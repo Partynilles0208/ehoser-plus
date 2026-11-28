@@ -86,8 +86,8 @@
             </div>
             <div class="w-full bg-surface-container-lowest rounded-xl px-4 py-3 flex items-center justify-between mb-4 border border-outline-variant/30">
               <div class="flex flex-col min-w-0">
-                <span id="dialDisplay" class="font-mono text-base tracking-widest text-primary truncate select-all">+49 800 707 EHOSER</span>
-                <span class="font-label-xs text-[10px] text-outline">Sovereign Direct Route</span>
+                <span id="dialDisplay" class="font-mono text-base tracking-widest text-primary truncate select-all"></span>
+                <span class="font-label-xs text-[10px] text-outline">Nummer oder Kontakt über Tastenfeld wählen</span>
               </div>
               <button id="dialClear" class="p-1.5 rounded-full text-outline hover:text-on-surface hover:bg-surface-container-high transition">
                 <span class="material-symbols-outlined text-[18px]">backspace</span>
@@ -125,8 +125,8 @@
           <div class="bg-surface-container-low/95 backdrop-blur-2xl rounded-xl p-6 border border-primary/25 shadow-[0_0_35px_rgba(245,158,11,0.15)] flex flex-col">
             <div class="flex items-center justify-between pb-3">
               <div class="flex items-center gap-2">
-                <span id="callStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
-                <span id="callStatusBadge" class="font-label-xs text-[11px] uppercase tracking-widest text-emerald-400 font-bold">Aktiv Verbunden</span>
+                <span id="callStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span id="callStatusBadge" class="font-label-xs text-[11px] uppercase tracking-widest text-primary font-bold">Bereit</span>
               </div>
               <div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-xs text-[11px]">
                 <span class="material-symbols-outlined text-[13px]">lock</span>
@@ -139,10 +139,10 @@
                 <div class="w-24 h-24 rounded-full bg-surface-container-high flex items-center justify-center shadow-[0_0_30px_rgba(245,158,11,0.25)] border border-primary/30">
                   <span class="material-symbols-outlined text-primary text-[44px]">record_voice_over</span>
                 </div>
-                <div class="absolute -bottom-1 -right-1 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-xs text-[10px] font-bold">VIP</div>
+                <div class="absolute -bottom-1 -right-1 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-xs text-[10px] font-bold">HD</div>
               </div>
-              <h3 id="activeCallName" class="font-headline-md text-xl font-bold text-secondary">Kaiser_Consortium</h3>
-              <span id="activeCallRoom" class="font-label-sm text-xs text-primary mt-0.5">Golden Room #707</span>
+              <h3 id="activeCallName" class="font-headline-md text-xl font-bold text-secondary">Kein aktiver Anruf</h3>
+              <span id="activeCallRoom" class="font-label-sm text-xs text-primary mt-0.5">Wähle einen Kontakt oder eine Nummer</span>
               <span id="callTimer" class="font-mono text-base text-outline mt-1 font-bold">00:00 Min</span>
             </div>
 
@@ -246,6 +246,10 @@
       function renderHistory() {
         const list = document.getElementById('callHistoryList');
         const items = filterMissed ? logs.filter((l) => l.missed) : logs;
+        if (!items.length) {
+          list.innerHTML = '<div class="text-xs text-outline text-center py-6">Noch keine Anrufe protokolliert.</div>';
+          return;
+        }
         list.innerHTML = items.map((l) => `
           <div class="group flex items-center justify-between p-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high transition cursor-pointer" onclick="window.__startCallWith('${escHtml(l.contact)}')">
             <div class="flex items-center gap-3 min-w-0">
@@ -283,7 +287,7 @@
         document.getElementById('addFavBtn').onclick = async () => {
           const name = prompt('Name des Favoriten:');
           if (!name) return;
-          const handle = prompt('Nummer oder Handle:', '+49 800 707 VIP') || '+49 800 707';
+          const handle = prompt('Nummer oder Benutzername:', '') || '';
           await apiFetch('/api/calls/favorites', { method: 'POST', body: JSON.stringify({ name, handle }) });
           showToast('Favorit hinzugefügt');
           loadOverview();
@@ -291,15 +295,20 @@
       }
 
       window.__startCallWith = async (contact) => {
+        const target = String(contact || '').trim();
+        if (!target) {
+          showToast('Bitte Nummer oder Kontakt eingeben', 'error');
+          return;
+        }
         if (callInterval) clearInterval(callInterval);
         callSeconds = 0;
-        document.getElementById('activeCallName').textContent = contact;
+        document.getElementById('activeCallName').textContent = target;
         document.getElementById('activeCallRoom').textContent = 'Golden Room #' + Math.floor(100 + Math.random() * 899);
         document.getElementById('callStatusBadge').textContent = 'Aktiv Verbunden';
         document.getElementById('callStatusBadge').className = 'font-label-xs text-[11px] uppercase tracking-widest text-emerald-400 font-bold';
         document.getElementById('callStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
 
-        const res = await apiFetch('/api/calls/start', { method: 'POST', body: JSON.stringify({ contact, direction: 'Ausgehend' }) });
+        const res = await apiFetch('/api/calls/start', { method: 'POST', body: JSON.stringify({ contact: target, direction: 'Ausgehend' }) });
         currentCallId = res.call.id;
         callInterval = setInterval(() => {
           callSeconds++;
@@ -307,7 +316,7 @@
           const s = String(callSeconds % 60).padStart(2, '0');
           document.getElementById('callTimer').textContent = `${m}:${s} Min`;
         }, 1000);
-        showToast(`Anruf mit ${contact} gestartet`);
+        showToast(`Anruf mit ${target} gestartet`);
         loadOverview();
       };
 
@@ -316,16 +325,16 @@
           const val = btn.dataset.val;
           playTone(val);
           const disp = document.getElementById('dialDisplay');
-          if (disp.textContent.includes('EHOSER')) disp.textContent = val;
-          else disp.textContent += val;
+          disp.textContent += val;
         };
       });
       document.getElementById('dialClear').onclick = () => {
         const disp = document.getElementById('dialDisplay');
-        disp.textContent = disp.textContent.slice(0, -1) || '0';
+        disp.textContent = disp.textContent.slice(0, -1);
       };
       document.getElementById('dialCallBtn').onclick = () => {
-        window.__startCallWith(document.getElementById('dialDisplay').textContent);
+        const val = document.getElementById('dialDisplay').textContent.trim();
+        window.__startCallWith(val || 'Direktwahl');
       };
       document.getElementById('btnQuickRoom').onclick = () => {
         window.__startCallWith('Golden Audio-Raum');
@@ -368,7 +377,17 @@
         loadOverview();
       };
 
-      initShell('anrufe').then(loadOverview);
+      initShell('anrufe').then((user) => {
+        if (!user) {
+          EhoserUI.renderAuthGate(
+            document.querySelector('main > div'),
+            'ehoser+ Voice HQ – Anmeldung erforderlich',
+            'Melde dich an, um deine Anrufliste, Favoriten und verschlüsselte Sprachräume zu nutzen.'
+          );
+          return;
+        }
+        loadOverview();
+      });
     })();
   </script>
 </body>

@@ -35,7 +35,7 @@
         <div class="flex items-center gap-3">
           <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="font-label-xs text-[11px] text-on-surface uppercase tracking-wider">Sync: Live SQLite Node</span>
+            <span class="font-label-xs text-[11px] text-on-surface uppercase tracking-wider">Sync: Live Relay</span>
           </div>
           <button id="rotateKeyBtn" class="px-3.5 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-sm text-xs flex items-center gap-1.5 transition-all shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
             <span class="material-symbols-outlined text-primary text-[18px]">lock_reset</span>
@@ -66,7 +66,7 @@
           <div class="pt-3 mt-2 flex items-center justify-between bg-surface-container-low/70 px-3 py-2 rounded-xl border border-outline-variant/20">
             <div class="flex items-center gap-2">
               <div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#ffc174]"></div>
-              <span class="font-label-xs text-[11px] text-on-surface-variant uppercase tracking-wider">Vault ID: #707-ORION</span>
+              <span class="font-label-xs text-[11px] text-on-surface-variant uppercase tracking-wider">Vault E2EE Node</span>
             </div>
             <button id="newThreadBtn" class="px-2.5 py-1 rounded-lg bg-primary-container text-on-primary-container font-label-xs text-[11px] font-bold flex items-center gap-1 hover:brightness-110">
               <span class="material-symbols-outlined text-[16px]">add_circle</span>
@@ -88,12 +88,12 @@
               </div>
               <div class="flex flex-col min-w-0">
                 <div class="flex items-center gap-2">
-                  <h2 id="activeThreadTitle" class="font-headline-sm text-base font-bold text-on-surface truncate">Aureus Council / Alpha</h2>
-                  <span id="activeThreadBadge" class="px-2 py-0.5 rounded-full bg-surface-container-highest text-tertiary font-label-xs text-[10px] uppercase font-semibold">Council VIP</span>
+                  <h2 id="activeThreadTitle" class="font-headline-sm text-base font-bold text-on-surface truncate">Wähle einen Chat</h2>
+                  <span id="activeThreadBadge" class="px-2 py-0.5 rounded-full bg-surface-container-highest text-tertiary font-label-xs text-[10px] uppercase font-semibold">E2EE</span>
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="material-symbols-outlined text-primary text-[14px]">lock</span>
-                  <span id="activeThreadMeta" class="font-label-xs text-[11px] text-primary font-medium truncate">Schlüssel: 0x88F4...A94E</span>
+                  <span id="activeThreadMeta" class="font-label-xs text-[11px] text-primary font-medium truncate">Ende-zu-Ende verschlüsselt</span>
                 </div>
               </div>
             </div>
@@ -169,8 +169,14 @@
       </div>
       <form id="newThreadForm" class="flex flex-col gap-3">
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Name / Kontakt</label>
-          <input id="newThreadName" required placeholder="z.B. Projekt Titan" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary" />
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Benutzer suchen (Direktchat)</label>
+          <input id="newThreadUserSearch" type="text" placeholder="Benutzername suchen (optional)..." class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs text-on-surface focus:outline-none focus:border-primary" />
+          <div id="newThreadUserResults" class="hidden mt-1.5 max-h-32 overflow-y-auto flex flex-col gap-1"></div>
+          <input id="newThreadTargetUserId" type="hidden" value="" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Name / Kanal</label>
+          <input id="newThreadName" required placeholder="z.B. Projekt Team" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary" />
         </div>
         <div>
           <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Kategorie</label>
@@ -180,23 +186,27 @@
             <option value="vip">VIP Kreis</option>
           </select>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Kanal erstellen</button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Chat / Kanal erstellen</button>
       </form>
     </div>
   </div>
 
   <script>
     (function () {
-      const { apiFetch, showToast, escHtml, initShell } = window.EhoserUI;
+      const { apiFetch, showToast, escHtml, initShell, renderAuthGate } = window.EhoserUI;
       let threads = [];
-      let activeThreadId = 'aureus-council';
+      let activeThreadId = null;
       let activeCategory = 'all';
       let searchTerm = '';
 
       async function loadThreads() {
         const data = await apiFetch('/api/chat/threads');
         threads = data.threads || [];
+        if (!activeThreadId || !threads.some((t) => t.id === activeThreadId)) {
+          activeThreadId = threads[0]?.id || null;
+        }
         renderThreads();
+        return threads;
       }
 
       function renderThreads() {
@@ -240,6 +250,13 @@
       }
 
       async function selectThread(threadId) {
+        if (!threadId) {
+          document.getElementById('activeThreadTitle').textContent = 'Kein aktiver Chat';
+          document.getElementById('activeThreadBadge').textContent = 'Leer';
+          document.getElementById('activeThreadMeta').textContent = 'Erstelle oben links einen neuen Chat';
+          document.getElementById('chatMessages').innerHTML = '<div class="m-auto text-center text-outline text-sm p-6">Noch keine Konversation ausgewählt. Klicke links auf <strong>Neu</strong>, um zu starten.</div>';
+          return;
+        }
         activeThreadId = threadId;
         const data = await apiFetch(`/api/chat/threads/${encodeURIComponent(threadId)}/messages`);
         const t = data.thread;
@@ -254,7 +271,7 @@
       function renderMessages(messages) {
         const container = document.getElementById('chatMessages');
         const activeThread = threads.find((t) => t.id === activeThreadId);
-        const keyTxt = activeThread ? activeThread.encryption_key : '0x88F4...A94E';
+        const keyTxt = activeThread ? activeThread.encryption_key : 'E2EE-PENDING';
         let html = `
           <div class="mx-auto max-w-md w-full p-2.5 rounded-xl bg-surface-container-low border border-primary/15 flex items-center justify-center gap-2">
             <span class="material-symbols-outlined text-primary text-[16px]">verified_user</span>
@@ -426,45 +443,103 @@
       });
 
       document.getElementById('rotateKeyBtn').onclick = async () => {
+        if (!activeThreadId) return showToast('Bitte zuerst einen Chat wählen', 'error');
         const res = await apiFetch(`/api/chat/threads/${encodeURIComponent(activeThreadId)}/rotate-key`, { method: 'POST' });
         showToast(`Neuer E2EE-Schlüssel: ${res.encryption_key}`);
         await selectThread(activeThreadId);
       };
 
       const newModal = document.getElementById('newThreadModal');
-      document.getElementById('newThreadBtn').onclick = () => newModal.classList.remove('hidden');
+      const userSearchInp = document.getElementById('newThreadUserSearch');
+      const userResultsEl = document.getElementById('newThreadUserResults');
+      const targetUserIdInp = document.getElementById('newThreadTargetUserId');
+
+      document.getElementById('newThreadBtn').onclick = () => {
+        targetUserIdInp.value = '';
+        userSearchInp.value = '';
+        userResultsEl.innerHTML = '';
+        userResultsEl.classList.add('hidden');
+        newModal.classList.remove('hidden');
+      };
       document.getElementById('closeNewThread').onclick = () => newModal.classList.add('hidden');
+
+      userSearchInp.oninput = async (e) => {
+        const q = e.target.value.trim();
+        targetUserIdInp.value = '';
+        if (q.length < 2) {
+          userResultsEl.classList.add('hidden');
+          return;
+        }
+        try {
+          const data = await apiFetch(`/api/users/search?q=${encodeURIComponent(q)}`);
+          const users = data.users || [];
+          if (!users.length) {
+            userResultsEl.innerHTML = '<div class="px-3 py-1.5 text-xs text-outline">Keine Benutzer gefunden</div>';
+          } else {
+            userResultsEl.innerHTML = users.map((u) => `
+              <button type="button" data-uid="${u.id}" data-uname="${escHtml(u.display_name || u.username)}" class="pick-user-btn w-full text-left px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/20 text-xs flex items-center justify-between">
+                <span class="font-semibold text-on-surface">${escHtml(u.display_name || u.username)}</span>
+                <span class="text-[10px] text-primary">@${escHtml(u.username)}</span>
+              </button>
+            `).join('');
+            userResultsEl.querySelectorAll('.pick-user-btn').forEach((b) => {
+              b.onclick = () => {
+                targetUserIdInp.value = b.dataset.uid;
+                document.getElementById('newThreadName').value = b.dataset.uname;
+                document.getElementById('newThreadCat').value = 'direct';
+                userSearchInp.value = `@${b.dataset.uname}`;
+                userResultsEl.classList.add('hidden');
+              };
+            });
+          }
+          userResultsEl.classList.remove('hidden');
+        } catch {}
+      };
+
       document.getElementById('newThreadForm').onsubmit = async (e) => {
         e.preventDefault();
         const res = await apiFetch('/api/chat/threads', {
           method: 'POST',
           body: JSON.stringify({
             name: document.getElementById('newThreadName').value,
-            category: document.getElementById('newThreadCat').value
+            category: document.getElementById('newThreadCat').value,
+            targetUserId: targetUserIdInp.value ? Number(targetUserIdInp.value) : null
           })
         });
         newModal.classList.add('hidden');
         document.getElementById('newThreadName').value = '';
+        targetUserIdInp.value = '';
         await loadThreads();
         await selectThread(res.thread.id);
         showToast('Neuer verschlüsselter Chat erstellt!');
       };
 
-      // Live SSE updates
-      const evtSource = new EventSource('/api/chat/stream');
-      evtSource.addEventListener('message', (e) => {
+      initShell('chat').then(async (user) => {
+        if (!user) {
+          renderAuthGate(
+            document.querySelector('main > div'),
+            'Aureus Messenger – Anmeldung erforderlich',
+            'Melde dich mit deinem ehoser+ Konto an, um verschlüsselte Nachrichten zu senden, andere Nutzer zu finden und Aura AI zu nutzen.'
+          );
+          return;
+        }
         try {
-          const msg = JSON.parse(e.data);
-          if (msg.thread_id === activeThreadId) {
-            selectThread(activeThreadId);
-          } else {
-            loadThreads();
-          }
-        } catch {}
-      });
-
-      initShell('chat').then(() => {
-        loadThreads().then(() => selectThread(activeThreadId));
+          await loadThreads();
+          await selectThread(activeThreadId);
+          const evtSource = new EventSource('/api/chat/stream');
+          evtSource.addEventListener('message', (e) => {
+            try {
+              const msg = JSON.parse(e.data);
+              if (msg.thread_id === activeThreadId) {
+                selectThread(activeThreadId);
+              } else {
+                loadThreads();
+              }
+            } catch {}
+          });
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
       });
     })();
   </script>

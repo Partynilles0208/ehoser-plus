@@ -85,8 +85,8 @@
                 <span class="material-symbols-outlined text-[22px]">crown</span>
               </div>
               <div class="min-w-0">
-                <div id="ccSideName" class="font-bold text-sm text-on-surface truncate">meisterlool_707</div>
-                <div id="ccSideRole" class="font-mono text-[10px] text-primary">Master Admin • Golden Founder</div>
+                <div id="ccSideName" class="font-bold text-sm text-on-surface truncate">Gast</div>
+                <div id="ccSideRole" class="font-mono text-[10px] text-primary">Nicht angemeldet</div>
               </div>
             </div>
           </div>
@@ -284,6 +284,10 @@
       }
 
       async function loadSecurity() {
+        if (!window.__EHOSER_USER__) {
+          EhoserUI.renderAuthGate(document.getElementById('ccTab-security'), 'Sicherheit & 2FA – Anmeldung erforderlich', 'Melde dich an, um 2FA, Backup-Codes und aktive Sitzungen zu verwalten.');
+          return;
+        }
         const data = await apiFetch('/api/control/security');
         twoFaState = Boolean(data.two_fa_enabled);
         update2FAVisual();
@@ -339,6 +343,10 @@
 
       // Users
       async function loadUsers() {
+        if (!window.__EHOSER_USER__) {
+          EhoserUI.renderAuthGate(document.getElementById('ccTab-users'), 'Benutzerverwaltung – Anmeldung erforderlich', 'Melde dich mit deinem Konto an, um Rollen und Mitglieder einzusehen.');
+          return;
+        }
         const data = await apiFetch('/api/control/users');
         document.getElementById('usersTable').innerHTML = (data.users || []).map((u) => `
           <div class="p-3.5 rounded-xl bg-surface-container-high/50 flex flex-wrap items-center justify-between gap-3">
@@ -384,12 +392,19 @@
 
       document.addEventListener('ehoser:ready', (e) => {
         const u = e.detail.user;
+        if (!u) {
+          document.getElementById('ccSideName').textContent = 'Gast';
+          document.getElementById('ccSideRole').textContent = 'Nicht angemeldet';
+          EhoserUI.renderAuthGate(document.getElementById('ccTab-profile'), 'Profil – Anmeldung erforderlich', 'Melde dich an oder registriere ein Konto, um dein persönliches ehoser+ Profil zu bearbeiten.');
+          if (window.location.hash === '#security') switchCcTab('security');
+          return;
+        }
         document.getElementById('ccSideName').textContent = u.display_name;
         document.getElementById('ccSideRole').textContent = `${u.role} • ${u.tier}`;
         document.getElementById('ccDispName').value = u.display_name || '';
         document.getElementById('ccEmail').value = u.email || '';
         document.getElementById('ccStatus').value = u.status_text || 'Online';
-        document.getElementById('ccTier').value = u.tier || 'Golden Founder';
+        document.getElementById('ccTier').value = u.tier || 'ehoser+ Standard';
         document.getElementById('ccBio').value = u.bio || '';
 
         document.getElementById('ccProfileForm').onsubmit = async (ev) => {

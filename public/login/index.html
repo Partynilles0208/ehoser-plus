@@ -135,10 +135,10 @@
             <span class="font-label-xs text-[11px] uppercase tracking-widest bg-surface-container-low px-3 text-outline" data-i18n="or">oder</span>
           </div>
 
-          <button id="demoFounderBtn" type="button" class="w-full py-2.5 rounded-xl bg-surface-container-high/70 hover:bg-surface-container-high border border-primary/30 text-primary text-xs font-semibold flex items-center justify-center gap-2 transition">
-            <span class="material-symbols-outlined text-[18px]">crown</span>
-            <span>Als Founder Demo einsteigen (meisterlool_707)</span>
-          </button>
+          <a href="/register/" class="w-full py-2.5 rounded-xl bg-surface-container-high/70 hover:bg-surface-container-high border border-primary/30 text-primary text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <span class="material-symbols-outlined text-[18px]">person_add</span>
+            <span data-i18n="register">Kostenlos registrieren</span>
+          </a>
         </form>
 
         <div class="mt-6 text-center text-xs">
@@ -267,12 +267,6 @@
       document.getElementById('loginForm').onsubmit = (e) => {
         e.preventDefault();
         performLogin(document.getElementById('loginIdentifier').value, document.getElementById('loginPassword').value);
-      };
-
-      document.getElementById('demoFounderBtn').onclick = () => {
-        document.getElementById('loginIdentifier').value = 'meisterlool_707';
-        document.getElementById('loginPassword').value = 'ehoser2026!';
-        performLogin('meisterlool_707', 'ehoser2026!');
       };
 
       applyLanguage(getLang());

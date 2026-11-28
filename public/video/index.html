@@ -25,8 +25,8 @@
             <span id="recDot" class="w-2.5 h-2.5 rounded-full bg-error animate-pulse"></span>
             <span class="font-label-sm text-xs uppercase text-primary font-semibold tracking-wider">LIVE GOLDEN BROADCAST</span>
           </div>
-          <span class="font-headline-sm text-lg text-on-surface font-bold">Executive Vault Review</span>
-          <span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary font-label-xs text-[10px] uppercase">Room #888-AUREUS</span>
+          <span id="videoRoomTitle" class="font-headline-sm text-lg text-on-surface font-bold">ehoser+ Live Studio</span>
+          <span id="videoRoomBadge" class="px-2 py-0.5 rounded bg-primary-container/20 text-primary font-label-xs text-[10px] uppercase">Room #LIVE</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-high text-primary font-label-xs text-xs">
@@ -54,34 +54,35 @@
                 <div class="w-20 h-20 rounded-full bg-primary/15 border border-primary/40 flex items-center justify-center text-primary mb-2">
                   <span class="material-symbols-outlined text-[42px]">crown</span>
                 </div>
-                <span class="font-headline-sm text-base text-primary font-bold">meisterlool_707 (Host)</span>
+                <span id="hostFallbackName" class="font-headline-sm text-base text-primary font-bold">Gast (Host)</span>
                 <span class="text-xs text-outline mt-1">Klicke unten auf Kamera oder Bildschirm teilen</span>
               </div>
               <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5">
                 <span class="font-label-xs text-[10px] bg-primary text-on-primary font-bold px-2 py-0.5 rounded shadow">HOST</span>
               </div>
               <div class="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-lg">
-                <span id="hostTileName" class="text-sm font-bold text-secondary">meisterlool_707</span>
+                <span id="hostTileName" class="text-sm font-bold text-secondary">Host</span>
                 <span id="hostMicBadge" class="text-[11px] font-mono text-primary">MIC AN • 48 kHz</span>
               </div>
             </div>
 
-            <!-- Tile 2: Elena -->
-            <div class="relative rounded-xl overflow-hidden bg-surface-container-lowest border border-primary/20 aspect-[16/10] flex flex-col items-center justify-center bg-gradient-to-br from-surface-container to-surface-container-lowest">
-              <div class="w-16 h-16 rounded-full bg-surface-container-highest border border-primary/30 flex items-center justify-center text-primary font-bold text-xl mb-2">ER</div>
-              <span class="font-semibold text-on-surface">Elena Rostova</span>
-              <span class="text-xs text-outline">Zurich Private Branch</span>
-              <div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-high text-[10px] font-mono">PARTNER</div>
-              <div class="absolute top-3 right-3 p-1.5 rounded-lg bg-black/50"><span class="material-symbols-outlined text-error text-[16px]">mic_off</span></div>
+            <!-- Tile 2: Invite Slot 1 -->
+            <div class="relative rounded-xl overflow-hidden bg-surface-container-lowest border border-dashed border-primary/25 aspect-[16/10] flex flex-col items-center justify-center p-4 text-center">
+              <div class="w-14 h-14 rounded-full bg-surface-container-high border border-primary/20 flex items-center justify-center text-primary mb-2">
+                <span class="material-symbols-outlined text-[28px]">person_add</span>
+              </div>
+              <span class="font-semibold text-sm text-on-surface">Freier Teilnehmer-Slot</span>
+              <span class="text-xs text-outline mt-0.5">Teile den Raum-Link zum Einladen</span>
+              <button type="button" onclick="window.__copyRoomInvite && window.__copyRoomInvite()" class="mt-3 px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/20 text-primary text-xs font-semibold transition">Link kopieren</button>
             </div>
 
-            <!-- Tile 3: Marcus -->
-            <div class="relative rounded-xl overflow-hidden bg-surface-container-lowest border border-primary/20 aspect-[16/10] flex flex-col items-center justify-center bg-gradient-to-br from-surface-container to-surface-container-lowest">
-              <div class="w-16 h-16 rounded-full bg-surface-container-highest border border-primary/30 flex items-center justify-center text-primary font-bold text-xl mb-2">MV</div>
-              <span class="font-semibold text-on-surface">Marcus Vance</span>
-              <span class="text-xs text-outline">Capital Strategy</span>
-              <div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-high text-tertiary text-[10px] font-mono">QUANT LEAD</div>
-              <div class="absolute top-3 right-3 p-1.5 rounded-lg bg-black/50"><span class="material-symbols-outlined text-primary text-[16px]">mic</span></div>
+            <!-- Tile 3: Invite Slot 2 -->
+            <div class="relative rounded-xl overflow-hidden bg-surface-container-lowest border border-dashed border-primary/25 aspect-[16/10] flex flex-col items-center justify-center p-4 text-center">
+              <div class="w-14 h-14 rounded-full bg-surface-container-high border border-primary/20 flex items-center justify-center text-primary mb-2">
+                <span class="material-symbols-outlined text-[28px]">podcasts</span>
+              </div>
+              <span class="font-semibold text-sm text-on-surface">Co-Host / Gast-Stream</span>
+              <span class="text-xs text-outline mt-0.5">Ende-zu-Ende WebRTC bereit</span>
             </div>
 
             <!-- Tile 4: Presentation Deck -->
@@ -147,7 +148,7 @@
         <div class="xl:col-span-4 flex flex-col gap-4">
           <div class="w-full bg-surface-container-low/80 backdrop-blur-2xl rounded-xl border border-primary/15 shadow-xl p-4 flex flex-col gap-4">
             <div class="flex items-center justify-between bg-surface-container-lowest p-1 rounded-lg">
-              <button id="tabParticipants" class="flex-1 py-1.5 px-2 rounded text-xs font-bold bg-primary text-on-primary">Teilnehmer (4)</button>
+              <button id="tabParticipants" class="flex-1 py-1.5 px-2 rounded text-xs font-bold bg-primary text-on-primary">Teilnehmer (1)</button>
               <button id="tabChat" class="flex-1 py-1.5 px-2 rounded text-xs text-on-surface-variant hover:text-on-surface">Live Chat</button>
               <button id="tabNotes" class="flex-1 py-1.5 px-2 rounded text-xs text-on-surface-variant hover:text-on-surface">Notizen</button>
             </div>
@@ -155,20 +156,8 @@
             <!-- Participants -->
             <div id="contentParticipants" class="flex flex-col gap-2">
               <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-high/60">
-                <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold">M</div><div><div class="text-sm font-semibold">meisterlool_707 <span class="text-primary text-xs">(Du)</span></div><div class="text-[11px] text-outline">Host · 4K 60FPS</div></div></div>
+                <div class="flex items-center gap-2.5"><div id="participantHostAvatar" class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold">H</div><div><div class="text-sm font-semibold"><span id="participantHostName">Host</span> <span class="text-primary text-xs">(Du)</span></div><div class="text-[11px] text-outline">Host · 4K 60FPS</div></div></div>
                 <span class="material-symbols-outlined text-primary text-[18px]">mic</span>
-              </div>
-              <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-high/60">
-                <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-surface-container-highest text-primary flex items-center justify-center font-bold">ER</div><div><div class="text-sm font-semibold">Elena Rostova</div><div class="text-[11px] text-outline">Zürich Partner</div></div></div>
-                <span class="material-symbols-outlined text-error text-[18px]">mic_off</span>
-              </div>
-              <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-high/60">
-                <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-surface-container-highest text-primary flex items-center justify-center font-bold">MV</div><div><div class="text-sm font-semibold">Marcus Vance</div><div class="text-[11px] text-outline">Algorithmic Desk</div></div></div>
-                <span class="material-symbols-outlined text-primary text-[18px]">mic</span>
-              </div>
-              <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-high/60">
-                <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-surface-container-highest text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">query_stats</span></div><div><div class="text-sm font-semibold">Golden Analytics Bot</div><div class="text-[11px] text-tertiary">Telemetry</div></div></div>
-                <span class="material-symbols-outlined text-primary text-[18px]">cast</span>
               </div>
             </div>
 
@@ -325,32 +314,54 @@
         };
       });
 
+      const activeRoomId = new URLSearchParams(window.location.search).get('room') || 'STUDIO-MAIN';
+      document.getElementById('videoRoomBadge').textContent = `Room #${activeRoomId}`;
+
+      window.__copyRoomInvite = () => {
+        const url = `${window.location.origin}/video/?room=${encodeURIComponent(activeRoomId)}`;
+        navigator.clipboard?.writeText(url);
+        showToast('Raum-Einladungslink kopiert!');
+      };
+
       // Sync Room Chat & Notes
-      async function loadRoom() {
-        const data = await apiFetch('/api/video/room?room=888-AUREUS');
+      async function loadRoom(user) {
+        const roomKey = new URLSearchParams(window.location.search).get('room') || `room-${user.id}`;
+        document.getElementById('videoRoomBadge').textContent = `Room #${roomKey}`;
+        document.getElementById('hostFallbackName').textContent = `${user.display_name} (Host)`;
+        document.getElementById('hostTileName').textContent = user.display_name;
+        document.getElementById('participantHostName').textContent = user.display_name;
+        document.getElementById('participantHostAvatar').textContent = (user.display_name || 'H').slice(0, 1).toUpperCase();
+
+        const data = await apiFetch(`/api/video/room?room=${encodeURIComponent(roomKey)}`);
         const log = document.getElementById('videoChatLog');
-        log.innerHTML = (data.messages || []).map((m) => {
-          if (m.is_system) {
-            return `<div class="p-2 rounded bg-surface-container-lowest text-[11px] font-mono text-outline">${escHtml(m.body)}</div>`;
-          }
-          return `
-            <div class="flex flex-col gap-0.5 ${m.is_own ? 'items-end' : ''}">
-              <span class="font-label-xs text-[10px] ${m.is_own ? 'text-secondary' : 'text-primary'} font-bold">${escHtml(m.sender)}</span>
-              <div class="p-2.5 rounded-lg ${m.is_own ? 'bg-primary/20 text-primary' : 'bg-surface-container-high text-on-surface'} text-xs max-w-[90%]">${escHtml(m.body)}</div>
-            </div>
-          `;
-        }).join('');
+        const msgs = data.messages || [];
+        log.innerHTML = msgs.length
+          ? msgs.map((m) => {
+              if (m.is_system) {
+                return `<div class="p-2 rounded bg-surface-container-lowest text-[11px] font-mono text-outline">${escHtml(m.body)}</div>`;
+              }
+              return `
+                <div class="flex flex-col gap-0.5 ${m.is_own ? 'items-end' : ''}">
+                  <span class="font-label-xs text-[10px] ${m.is_own ? 'text-secondary' : 'text-primary'} font-bold">${escHtml(m.sender)}</span>
+                  <div class="p-2.5 rounded-lg ${m.is_own ? 'bg-primary/20 text-primary' : 'bg-surface-container-high text-on-surface'} text-xs max-w-[90%]">${escHtml(m.body)}</div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="text-xs text-outline text-center py-6">Noch keine Chat-Nachrichten in diesem Studio-Raum.</div>';
         log.scrollTop = log.scrollHeight;
         document.getElementById('videoNotesSummary').value = data.notes?.summary || '';
       }
 
       async function sendRoomChat() {
+        const user = window.__EHOSER_USER__;
+        if (!user) return;
+        const roomKey = new URLSearchParams(window.location.search).get('room') || `room-${user.id}`;
         const inp = document.getElementById('videoChatInput');
         const text = inp.value.trim();
         if (!text) return;
         inp.value = '';
-        await apiFetch('/api/video/chat', { method: 'POST', body: JSON.stringify({ roomId: '888-AUREUS', body: text }) });
-        await loadRoom();
+        await apiFetch('/api/video/chat', { method: 'POST', body: JSON.stringify({ roomId: roomKey, body: text }) });
+        await loadRoom(user);
       }
       document.getElementById('videoChatSend').onclick = sendRoomChat;
       document.getElementById('videoChatInput').addEventListener('keydown', (e) => {
@@ -358,15 +369,20 @@
       });
 
       document.getElementById('saveVideoNotesBtn').onclick = async () => {
+        const user = window.__EHOSER_USER__;
+        if (!user) return;
+        const roomKey = new URLSearchParams(window.location.search).get('room') || `room-${user.id}`;
         await apiFetch('/api/video/notes', {
           method: 'PUT',
-          body: JSON.stringify({ roomId: '888-AUREUS', summary: document.getElementById('videoNotesSummary').value, checklist: [] })
+          body: JSON.stringify({ roomId: roomKey, summary: document.getElementById('videoNotesSummary').value, checklist: [] })
         });
         showToast('Sitzungs-Notizen gespeichert!');
       };
 
       document.getElementById('exportVideoNotesBtn').onclick = () => {
-        const content = `# Executive Vault Review (#888-AUREUS)\n\n${document.getElementById('videoNotesSummary').value}`;
+        const user = window.__EHOSER_USER__;
+        const roomKey = new URLSearchParams(window.location.search).get('room') || (user ? `room-${user.id}` : 'studio');
+        const content = `# ehoser+ Meeting Protokoll (${roomKey})\n\n${document.getElementById('videoNotesSummary').value}`;
         const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -374,7 +390,17 @@
         a.click();
       };
 
-      initShell('video').then(loadRoom);
+      initShell('video').then((user) => {
+        if (!user) {
+          EhoserUI.renderAuthGate(
+            document.querySelector('main > div'),
+            'ehoser+ Video Studio – Anmeldung erforderlich',
+            'Melde dich an, um eigene Video-Räume zu starten, Sitzungs-Notizen zu speichern und deinen Bildschirm zu teilen.'
+          );
+          return;
+        }
+        loadRoom(user);
+      });
     })();
   </script>
 </body>

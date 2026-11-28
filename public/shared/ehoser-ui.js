@@ -198,7 +198,7 @@
     const docs = {
       datenschutz: {
         title: 'Datenschutz (ehoser+ Golden Edition)',
-        body: 'Alle Daten dieser Instanz (Konten, Chats, Notizen, Aufgaben, API-Schlüssel) werden lokal in deiner SQLite-Datenbank (ehoser-plus.db) gespeichert. Es werden keine Passwörter im Klartext gespeichert (scrypt + Salt).'
+        body: 'Deine Kontodaten, Chats, Notizen, Aufgaben und API-Schlüssel werden verschlüsselt und sicher gespeichert. Passwörter werden niemals im Klartext abgelegt (scrypt + Salt).'
       },
       nutzungsbedingungen: {
         title: 'Nutzungsbedingungen',
@@ -246,7 +246,7 @@
             </div>
             <div>
               <h3 class="font-headline-sm text-lg font-bold text-on-surface">ehoser+ Account</h3>
-              <p class="font-label-xs text-[11px] text-outline">Aktiv: ${escHtml(user?.display_name || 'meisterlool_707')}</p>
+              <p class="font-label-xs text-[11px] text-outline">${user ? `Angemeldet als: ${escHtml(user.display_name)}` : 'Nicht angemeldet (Gast)'}</p>
             </div>
           </div>
           <button id="ehAuthClose" class="w-8 h-8 rounded-full bg-surface-container-high hover:bg-surface-bright flex items-center justify-center text-outline hover:text-on-surface">
@@ -256,7 +256,7 @@
 
         <div class="grid grid-cols-3 gap-2">
           <a href="/login/" class="py-2 px-2 rounded-xl bg-surface-container-high hover:bg-primary/20 text-primary text-xs font-semibold text-center flex items-center justify-center gap-1 transition">
-            <span class="material-symbols-outlined text-[15px]">login</span> Login-Seite
+            <span class="material-symbols-outlined text-[15px]">login</span> Login
           </a>
           <a href="/register/" class="py-2 px-2 rounded-xl bg-surface-container-high hover:bg-primary/20 text-primary text-xs font-semibold text-center flex items-center justify-center gap-1 transition">
             <span class="material-symbols-outlined text-[15px]">person_add</span> Registrieren
@@ -269,7 +269,7 @@
         <form id="ehAuthForm" class="flex flex-col gap-3 pt-1 border-t border-outline-variant/20">
           <div>
             <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Schnell-Anmeldung (Benutzername oder E-Mail)</label>
-            <input id="ehAuthUser" type="text" required minlength="3" placeholder="meisterlool_707" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary" />
+            <input id="ehAuthUser" type="text" required minlength="3" placeholder="Benutzername oder E-Mail" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary" />
           </div>
           <div>
             <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Passwort</label>
@@ -282,8 +282,8 @@
         </form>
 
         <div class="pt-2 border-t border-outline-variant/20 flex items-center justify-between text-xs text-outline">
-          <span>Demo: meisterlool_707 / ehoser2026!</span>
-          <button id="ehLogoutBtn" class="text-error hover:underline">Abmelden</button>
+          <span>Session im Browser gespeichert</span>
+          ${user ? '<button id="ehLogoutBtn" class="text-error hover:underline font-semibold">Abmelden</button>' : '<a href="/register/" class="text-primary hover:underline font-semibold">Konto erstellen →</a>'}
         </div>
       </div>
     `;
@@ -292,12 +292,16 @@
     const errEl = modal.querySelector('#ehAuthErr');
     modal.querySelector('#ehAuthClose').onclick = () => modal.remove();
     modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
-    modal.querySelector('#ehLogoutBtn').onclick = () => {
-      setToken('');
-      showToast('Abgemeldet – weiter zur Anmeldung');
-      modal.remove();
-      navigateTo('/login/');
-    };
+    const logoutBtn = modal.querySelector('#ehLogoutBtn');
+    if (logoutBtn) {
+      logoutBtn.onclick = async () => {
+        try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch {}
+        setToken('');
+        showToast('Erfolgreich abgemeldet');
+        modal.remove();
+        navigateTo('/login/');
+      };
+    }
     modal.querySelector('#ehAuthForm').onsubmit = async (e) => {
       e.preventDefault();
       errEl.classList.add('hidden');
@@ -320,15 +324,46 @@
     };
   }
 
+  function renderAuthGate(targetEl, title = 'Anmeldung erforderlich', desc = 'Melde dich mit deinem ehoser+ Konto an oder erstelle kostenlos ein neues Konto, um diesen Bereich zu nutzen.') {
+    if (!targetEl) return;
+    targetEl.innerHTML = `
+      <div class="w-full max-w-lg mx-auto my-8 p-6 sm:p-8 rounded-2xl bg-surface-container-low/95 border border-primary/30 shadow-[0_0_50px_rgba(245,158,11,0.18)] text-center flex flex-col items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[30px]">lock_person</span>
+        </div>
+        <div>
+          <h2 class="font-headline-sm text-xl font-bold text-on-surface">${escHtml(title)}</h2>
+          <p class="text-sm text-on-surface-variant mt-1.5 leading-relaxed">${escHtml(desc)}</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 w-full pt-2">
+          <a href="/login/" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary-container to-primary text-on-primary-container font-bold text-sm flex items-center gap-2 shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:scale-[1.02] transition">
+            <span class="material-symbols-outlined text-[18px]">login</span>
+            <span>Jetzt anmelden</span>
+          </a>
+          <a href="/register/" class="px-5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-bright border border-primary/25 text-primary font-semibold text-sm flex items-center gap-2 transition">
+            <span class="material-symbols-outlined text-[18px]">person_add</span>
+            <span>Konto erstellen</span>
+          </a>
+        </div>
+      </div>
+    `;
+  }
+
   async function initShell(activeKey) {
     const headerTarget = document.getElementById('ehoser-header');
     const footerTarget = document.getElementById('ehoser-footer');
 
-    let user = { display_name: 'meisterlool_707', status_text: 'Online', role: 'Master Admin', tier: 'Golden Founder' };
+    let user = null;
     try {
       const me = await apiFetch('/api/auth/me');
-      if (me.user) user = me.user;
-    } catch {}
+      if (me && me.user) {
+        user = me.user;
+      } else if (getToken()) {
+        setToken('');
+      }
+    } catch {
+      user = null;
+    }
     window.__EHOSER_USER__ = user;
 
     if (headerTarget) {
@@ -347,6 +382,10 @@
           : 'px-3 py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high text-sm flex items-center gap-2';
         return `<a href="${item.href}" class="${cls}"><span class="material-symbols-outlined text-[18px]">${item.icon}</span><span>${item.label}</span></a>`;
       }).join('');
+
+      const displayName = user ? user.display_name : 'Anmelden';
+      const statusText = user ? (user.status_text || 'Online') : 'Gast-Modus';
+      const dotClass = user ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-amber-400/70';
 
       headerTarget.innerHTML = `
         <header class="fixed top-0 w-full z-50 bg-surface-container-lowest/85 backdrop-blur-xl border-b border-primary/20 shadow-[0_8px_32px_rgba(0,0,0,0.8)]">
@@ -375,19 +414,17 @@
               </a>
               <button id="ehHeaderUserBtn" class="flex items-center gap-3 pl-3 pr-2 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high border border-primary/20 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
                 <div class="hidden sm:flex flex-col text-right">
-                  <span class="font-label-md text-xs font-semibold text-on-surface">${escHtml(user.display_name)}</span>
+                  <span class="font-label-md text-xs font-semibold text-on-surface">${escHtml(displayName)}</span>
                   <div class="flex items-center justify-end gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-                    <span class="font-label-xs text-[10px] text-on-surface-variant">${escHtml(user.status_text || 'Online')}</span>
+                    <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
+                    <span class="font-label-xs text-[10px] text-on-surface-variant">${escHtml(statusText)}</span>
                   </div>
                 </div>
                 <div class="relative">
                   <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(245,158,11,0.3)]">
-                    <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+                    <span class="material-symbols-outlined text-on-primary text-[18px]">${user ? 'person' : 'login'}</span>
                   </div>
-                  <div class="absolute -top-1.5 -right-1 w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center">
-                    <span class="material-symbols-outlined text-primary text-[11px]">crown</span>
-                  </div>
+                  ${user ? '<div class="absolute -top-1.5 -right-1 w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center"><span class="material-symbols-outlined text-primary text-[11px]">crown</span></div>' : ''}
                 </div>
               </button>
               <button id="ehMobileMenuBtn" class="xl:hidden w-10 h-10 rounded-xl bg-surface-container-low border border-primary/20 flex items-center justify-center text-primary">
@@ -445,6 +482,7 @@
     escHtml,
     openLegalModal,
     openAuthModal,
+    renderAuthGate,
     initShell
   };
 })();

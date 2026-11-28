@@ -178,8 +178,8 @@
       const ENDPOINTS = {
         'post-msg': {
           method: 'POST', path: '/api/v1/messages',
-          desc: 'Sendet eine echte Nachricht direkt in einen Aureus Messenger Kanal (z.B. aureus-council) und protokolliert das Event.',
-          body: '{\n  "recipient_id": "aureus-council",\n  "payload": "Goldener Gruß via Aureate API!"\n}'
+          desc: 'Sendet eine echte Nachricht direkt in einen deiner Chat-Kanäle und protokolliert das Event.',
+          body: '{\n  "recipient_id": "",\n  "payload": "Hallo via ehoser+ API!"\n}'
         },
         'get-msg': {
           method: 'GET', path: '/api/v1/messages',
@@ -326,7 +326,15 @@
         }
       };
 
-      initShell('api').then(() => {
+      initShell('api').then((user) => {
+        if (!user) {
+          EhoserUI.renderAuthGate(
+            document.querySelector('main > div'),
+            'ehoser+ API Portal – Anmeldung erforderlich',
+            'Melde dich an, um eigene API-Schlüssel zu generieren und Live-Requests in der Sandbox zu testen.'
+          );
+          return;
+        }
         loadOverview().then(renderEndpoint);
       });
     })();

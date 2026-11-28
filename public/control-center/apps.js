@@ -320,7 +320,7 @@
         card.innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div class="font-label-xs text-xs uppercase text-primary">${d.offlineFallback ? 'Offline Demo-Werte' : 'Live Open-Meteo'}</div>
+              <div class="font-label-xs text-xs uppercase text-primary">${d.offlineFallback ? 'Offline Fallback-Werte' : 'Live Open-Meteo'}</div>
               <h3 class="font-headline-lg text-3xl font-bold text-on-surface mt-1">${escHtml(d.location)}</h3>
             </div>
             <div class="text-5xl font-extrabold text-primary">${c.temperature_2m ?? '–'}°C</div>
@@ -379,6 +379,10 @@
 
   // ── 5. NOTIZEN-TRESOR ─────────────────────────────────────────────────────
   function buildNotesApp(root) {
+    if (!window.__EHOSER_USER__) {
+      window.EhoserUI.renderAuthGate(root, 'Notizen-Tresor – Anmeldung erforderlich', 'Melde dich an, um deine persönlichen Cloud-Notizen sicher zu speichern.');
+      return;
+    }
     root.innerHTML = `
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
         <div class="md:col-span-5 flex flex-col gap-3">
@@ -422,6 +426,10 @@
 
   // ── 6. TO-DO & KANBAN ─────────────────────────────────────────────────────
   function buildTodosApp(root) {
+    if (!window.__EHOSER_USER__) {
+      window.EhoserUI.renderAuthGate(root, 'Aufgaben-Board – Anmeldung erforderlich', 'Melde dich an, um dein persönliches Kanban-Board zu verwalten.');
+      return;
+    }
     root.innerHTML = `
       <div class="flex flex-col gap-4">
         <div class="flex gap-2">
@@ -530,6 +538,10 @@
 
   // ── 8. SITES STUDIO ───────────────────────────────────────────────────────
   function buildSitesApp(root) {
+    if (!window.__EHOSER_USER__) {
+      window.EhoserUI.renderAuthGate(root, 'Sites Studio – Anmeldung erforderlich', 'Melde dich an, um eigene Microsites zu erstellen und unter /site/<slug> zu veröffentlichen.');
+      return;
+    }
     root.innerHTML = `
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
         <div class="md:col-span-5 flex flex-col gap-3">

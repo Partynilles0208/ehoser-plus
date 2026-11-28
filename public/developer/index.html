@@ -162,6 +162,10 @@
 
       function renderProjects() {
         const list = state.projects.filter((p) => filterEnv === 'all' || p.env === filterEnv);
+        if (!list.length) {
+          document.getElementById('projectsGrid').innerHTML = '<div class="col-span-full rounded-2xl bg-surface-container-lowest/80 border border-primary/15 p-8 text-center text-outline text-sm">Noch keine Projekte angelegt. Klicke oben auf <strong>Neues Projekt</strong>, um zu starten.</div>';
+          return;
+        }
         document.getElementById('projectsGrid').innerHTML = list.map((p) => `
           <div class="rounded-2xl bg-surface-container-lowest/90 border border-primary/20 p-6 shadow-xl flex flex-col justify-between gap-4 hover:border-primary/50 transition">
             <div class="flex flex-col gap-3">
@@ -281,7 +285,17 @@
         } catch {}
       });
 
-      initShell('developer').then(loadOverview);
+      initShell('developer').then((user) => {
+        if (!user) {
+          EhoserUI.renderAuthGate(
+            document.querySelector('main > div'),
+            'Developer Console – Anmeldung erforderlich',
+            'Melde dich an, um deine eigenen Projekte, API-Keys, Webhooks und Event-Streams zu verwalten.'
+          );
+          return;
+        }
+        loadOverview();
+      });
     })();
   </script>
 </body>

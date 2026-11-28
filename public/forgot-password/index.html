@@ -98,7 +98,7 @@
             </label>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined absolute left-3.5 text-primary/80 text-[20px]">alternate_email</span>
-              <input id="recIdentifier" required type="text" placeholder="meisterlool_707 oder name@ehoser.plus" class="w-full bg-surface-container-lowest/90 text-secondary placeholder:text-outline pl-11 pr-4 py-3 rounded-xl border border-outline-variant/40 focus:outline-none focus:border-primary text-sm" />
+              <input id="recIdentifier" required type="text" placeholder="Benutzername oder E-Mail-Adresse" class="w-full bg-surface-container-lowest/90 text-secondary placeholder:text-outline pl-11 pr-4 py-3 rounded-xl border border-outline-variant/40 focus:outline-none focus:border-primary text-sm" />
             </div>
           </div>
 
@@ -132,7 +132,7 @@
               <span class="material-symbols-outlined text-[16px]">mark_email_read</span>
               <span>Code generiert für <strong id="maskedTargetLabel"></strong></span>
             </div>
-            <div>Lokaler Demo-Sicherheitscode: <strong id="demoCodeBox" class="text-secondary font-mono text-sm"></strong></div>
+            <div id="demoCodeWrap" class="hidden">Einmal-Sicherheitscode: <strong id="demoCodeBox" class="text-secondary font-mono text-sm"></strong></div>
           </div>
 
           <div class="text-left space-y-1.5">
@@ -229,9 +229,18 @@
             method: 'POST',
             body: JSON.stringify({ identifier: activeIdentifier, method })
           });
-          document.getElementById('maskedTargetLabel').textContent = res.maskedTarget;
-          document.getElementById('demoCodeBox').textContent = res.demoCode;
-          document.getElementById('recCodeInput').value = res.demoCode;
+          document.getElementById('maskedTargetLabel').textContent = res.maskedTarget || activeIdentifier;
+          const wrap = document.getElementById('demoCodeWrap');
+          const box = document.getElementById('demoCodeBox');
+          if (res.demoCode) {
+            box.textContent = res.demoCode;
+            wrap.classList.remove('hidden');
+            document.getElementById('recCodeInput').value = res.demoCode;
+          } else {
+            box.textContent = '';
+            wrap.classList.add('hidden');
+            document.getElementById('recCodeInput').value = '';
+          }
           setStep(2);
           showToast('Sicherheitscode generiert');
         } catch (err) {
