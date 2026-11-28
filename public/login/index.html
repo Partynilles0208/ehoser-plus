@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html class="dark" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ehoser+ – Anmelden</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/shared/ehoser-ui.js"></script>
+  <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+  <!-- Cosmic Auric Horizon Backdrop -->
+  <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(245,158,11,0.12),transparent_70%)]"></div>
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-primary/10 rounded-full blur-[120px]"></div>
+    <div class="absolute -bottom-36 left-1/2 -translate-x-1/2 w-[1400px] h-[420px] rounded-[100%] bg-gradient-to-t from-primary/20 via-primary-container/10 to-transparent blur-3xl opacity-50"></div>
+  </div>
+
+  <!-- Minimal Auth Header with Language Selector -->
+  <header class="relative z-30 w-full">
+    <div class="h-20 max-w-[1440px] mx-auto px-4 lg:px-10 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-lg bg-surface-container-high border border-primary/30 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.2)] group-hover:scale-105 transition-transform">
+          <span class="material-symbols-outlined text-primary text-[20px]">crown</span>
+        </div>
+        <div class="flex items-baseline gap-0.5">
+          <span class="font-headline-sm text-xl font-bold text-primary tracking-tight">ehoser</span>
+          <span class="font-label-md text-lg text-secondary font-bold">+</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-3">
+        <a href="/" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/40 text-xs text-on-surface-variant hover:text-primary transition">
+          <span class="material-symbols-outlined text-[15px]">home</span>
+          <span data-i18n="backHome">Zur Plattform</span>
+        </a>
+
+        <!-- Floating Language Selector -->
+        <div class="relative" id="langContainer">
+          <button id="langToggleBtn" type="button" class="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-high/90 text-primary border border-primary/40 shadow-[0_0_20px_rgba(245,158,11,0.25)] backdrop-blur-xl transition-all hover:scale-105">
+            <span class="material-symbols-outlined text-primary text-[18px]">public</span>
+            <span id="activeLangName" class="font-label-md text-xs font-semibold tracking-wider text-primary">Deutsch</span>
+            <span id="langChevron" class="material-symbols-outlined text-[16px] text-primary transition-transform duration-300">expand_more</span>
+          </button>
+
+          <!-- Language Dropdown Popover -->
+          <div id="langDropdown" class="hidden absolute right-0 mt-3 w-80 rounded-2xl bg-surface-container-lowest/95 backdrop-blur-2xl border border-primary/45 shadow-[0_20px_50px_rgba(0,0,0,0.9),0_0_35px_rgba(245,158,11,0.22)] p-4 flex flex-col gap-3 z-50 animate-fade-in">
+            <div class="flex items-center justify-between pb-2 border-b border-outline-variant/30">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[18px]">language</span>
+                <span class="font-headline-sm text-sm font-semibold text-on-surface" data-i18n="selectLang">Sprache auswählen</span>
+              </div>
+              <span class="font-label-xs text-[10px] uppercase tracking-widest text-primary/80 bg-surface-variant/70 px-2 py-0.5 rounded-full">Global</span>
+            </div>
+            <div class="relative w-full">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[16px]">search</span>
+              <input id="langSearchInput" type="text" placeholder="Sprache suchen / Search..." class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-surface-container-low/90 text-on-surface text-xs placeholder:text-outline/60 border border-outline-variant/40 focus:outline-none focus:border-primary" />
+            </div>
+            <div id="languageList" class="flex flex-col gap-1 max-h-60 overflow-y-auto pr-1"></div>
+            <div class="pt-2 border-t border-outline-variant/30 flex items-center gap-2 text-outline/80 text-[10px] font-mono">
+              <span class="material-symbols-outlined text-[14px] text-primary">schedule</span>
+              <span>Währung &amp; Zeitzone: <strong>EUR / CET (Berlin)</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="w-full flex-1 flex flex-col items-center justify-center relative z-10 px-4 py-6">
+    <!-- Center Brand Emblem -->
+    <div class="relative flex flex-col items-center text-center mb-6 select-none">
+      <div class="flex items-center justify-center gap-1.5 relative">
+        <span class="material-symbols-outlined text-primary text-[38px] -rotate-12 drop-shadow-[0_0_15px_rgba(245,158,11,0.7)]" style="font-variation-settings:'FILL' 1;">crown</span>
+        <h1 class="font-headline-xl text-[42px] md:text-[58px] tracking-tighter font-black hero-logo-3d leading-none">ehoser+@</h1>
+      </div>
+      <div class="w-64 h-[1px] mx-auto mt-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-80"></div>
+      <p class="font-label-md text-[11px] tracking-[0.35em] uppercase text-primary/90 mt-2 font-medium" data-i18n="tagline">MEHR ALS EINE PLATTFORM</p>
+    </div>
+
+    <!-- Side Claims + Central Login Card -->
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
+      <div class="hidden lg:flex lg:col-span-3 flex-col items-end text-right pr-4 pointer-events-none select-none">
+        <span class="font-headline-lg text-[30px] font-extrabold italic leading-tight text-primary/75">Chatten.</span>
+        <span class="font-headline-lg text-[30px] font-extrabold italic leading-tight text-primary/90">Anrufen.</span>
+        <span class="font-headline-lg text-[30px] font-extrabold italic leading-tight text-on-surface">Entdecken.</span>
+      </div>
+
+      <!-- Central Login Card -->
+      <div class="lg:col-span-6 w-full max-w-md mx-auto rounded-3xl bg-surface-container-low/80 backdrop-blur-2xl border border-primary/30 p-7 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_30px_rgba(245,158,11,0.15)] flex flex-col items-center">
+        <div class="w-12 h-12 rounded-2xl bg-surface-container-high/90 border border-primary/40 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.25)] mb-3">
+          <span class="material-symbols-outlined text-primary text-[24px]">lock</span>
+        </div>
+        <h2 class="font-headline-md text-2xl text-on-surface font-bold tracking-tight mb-1" data-i18n="title">Anmelden</h2>
+        <p class="text-xs text-on-surface-variant mb-6 text-center">
+          <span data-i18n="welcome">Willkommen bei</span> <span class="text-primary font-semibold">ehoser+@</span>
+        </p>
+
+        <form id="loginForm" class="w-full flex flex-col gap-4">
+          <div class="relative w-full">
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-primary/70 text-[20px]">person</span>
+            <input id="loginIdentifier" required type="text" autocomplete="username" placeholder="Benutzername oder E-Mail" class="w-full pl-11 pr-4 py-3 rounded-xl bg-surface-container-lowest/85 text-on-surface placeholder:text-outline text-sm border border-outline-variant/50 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all" />
+          </div>
+
+          <div class="relative w-full">
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-primary/70 text-[20px]">key</span>
+            <input id="loginPassword" required type="password" autocomplete="current-password" placeholder="Passwort" class="w-full pl-11 pr-11 py-3 rounded-xl bg-surface-container-lowest/85 text-on-surface placeholder:text-outline text-sm border border-outline-variant/50 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all" />
+            <button id="togglePassBtn" type="button" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors">
+              <span class="material-symbols-outlined text-[20px]">visibility</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-0.5">
+            <label class="flex items-center gap-2 cursor-pointer text-on-surface-variant hover:text-on-surface select-none">
+              <input id="rememberCheck" checked type="checkbox" class="w-4 h-4 rounded bg-surface-container border border-primary/50 accent-primary cursor-pointer" />
+              <span data-i18n="remember">Angemeldet bleiben</span>
+            </label>
+            <a href="/forgot-password/" class="text-primary hover:underline underline-offset-4" data-i18n="forgot">Passwort vergessen?</a>
+          </div>
+
+          <div id="loginError" class="hidden p-2.5 rounded-xl bg-error-container/50 border border-error/40 text-error text-xs text-center"></div>
+
+          <button id="loginSubmitBtn" type="submit" class="w-full mt-1 py-3 rounded-xl bg-gradient-to-r from-primary-container via-primary to-primary-fixed-dim text-on-primary font-bold text-sm tracking-wide flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(245,158,11,0.35)] hover:shadow-[0_0_35px_rgba(245,158,11,0.55)] hover:scale-[1.01] active:scale-[0.99] transition-all">
+            <span class="material-symbols-outlined text-[20px]">login</span>
+            <span data-i18n="submit">Jetzt anmelden</span>
+          </button>
+
+          <div class="relative flex items-center justify-center my-1">
+            <div class="w-full border-t border-outline-variant/40"></div>
+            <span class="font-label-xs text-[11px] uppercase tracking-widest bg-surface-container-low px-3 text-outline" data-i18n="or">oder</span>
+          </div>
+
+          <button id="demoFounderBtn" type="button" class="w-full py-2.5 rounded-xl bg-surface-container-high/70 hover:bg-surface-container-high border border-primary/30 text-primary text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <span class="material-symbols-outlined text-[18px]">crown</span>
+            <span>Als Founder Demo einsteigen (meisterlool_707)</span>
+          </button>
+        </form>
+
+        <div class="mt-6 text-center text-xs">
+          <span class="text-on-surface-variant" data-i18n="noAccount">Noch kein Konto? </span>
+          <a href="/register/" class="text-primary font-semibold hover:underline inline-flex items-center gap-1 ml-1">
+            <span data-i18n="register">Kostenlos registrieren</span>
+            <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="hidden lg:flex lg:col-span-3 flex-col items-start text-left pl-4 pointer-events-none select-none">
+        <span class="font-headline-lg text-[30px] font-extrabold italic leading-tight text-primary/75">Deine Welt.</span>
+        <span class="font-headline-lg text-[30px] font-extrabold italic leading-tight text-on-surface">Deine Freiheit.</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full relative z-10 py-5 border-t border-primary/10">
+    <div class="max-w-[1440px] mx-auto px-4 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
+      <span>© 2026 ehoser+. Alle Rechte vorbehalten.</span>
+      <div class="flex items-center gap-4">
+        <button type="button" onclick="window.EhoserUI.openLegalModal('datenschutz')" class="hover:text-primary transition">Datenschutz</button>
+        <button type="button" onclick="window.EhoserUI.openLegalModal('nutzungsbedingungen')" class="hover:text-primary transition">Nutzungsbedingungen</button>
+        <button type="button" onclick="window.EhoserUI.openLegalModal('impressum')" class="hover:text-primary transition">Impressum</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const { LANGUAGES, getLang, setLang, setToken, navigateTo, apiFetch, showToast, escHtml } = window.EhoserUI;
+
+      const I18N = {
+        DE: { backHome: 'Zur Plattform', selectLang: 'Sprache auswählen', tagline: 'MEHR ALS EINE PLATTFORM', title: 'Anmelden', welcome: 'Willkommen bei', remember: 'Angemeldet bleiben', forgot: 'Passwort vergessen?', submit: 'Jetzt anmelden', or: 'oder', noAccount: 'Noch kein Konto?', register: 'Kostenlos registrieren' },
+        EN: { backHome: 'To Platform', selectLang: 'Select Language', tagline: 'MORE THAN A PLATFORM', title: 'Sign In', welcome: 'Welcome to', remember: 'Stay signed in', forgot: 'Forgot password?', submit: 'Sign in now', or: 'or', noAccount: 'No account yet?', register: 'Create free account' },
+        FR: { backHome: 'Plateforme', selectLang: 'Choisir la langue', tagline: 'PLUS QU\'UNE PLATEFORME', title: 'Connexion', welcome: 'Bienvenue sur', remember: 'Rester connecté', forgot: 'Mot de passe oublié ?', submit: 'Se connecter', or: 'ou', noAccount: 'Pas encore de compte ?', register: 'S\'inscrire gratuitement' },
+        ES: { backHome: 'Plataforma', selectLang: 'Elegir idioma', tagline: 'MÁS QUE UNA PLATAFORMA', title: 'Iniciar sesión', welcome: 'Bienvenido a', remember: 'Mantener sesión', forgot: '¿Olvidaste tu contraseña?', submit: 'Entrar ahora', or: 'o', noAccount: '¿Sin cuenta?', register: 'Regístrate gratis' }
+      };
+
+      function applyLanguage(code) {
+        setLang(code);
+        const langObj = LANGUAGES.find((l) => l.code === code) || LANGUAGES[0];
+        document.getElementById('activeLangName').textContent = langObj.name;
+        const dict = I18N[code] || I18N.DE;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        renderLangList(document.getElementById('langSearchInput').value);
+      }
+
+      function renderLangList(filter = '') {
+        const current = getLang();
+        const q = filter.trim().toLowerCase();
+        const list = document.getElementById('languageList');
+        list.innerHTML = LANGUAGES.filter((l) => !q || l.name.toLowerCase().includes(q) || l.sub.toLowerCase().includes(q) || l.code.toLowerCase().includes(q)).map((l) => {
+          const active = l.code === current;
+          return `
+            <button type="button" data-code="${l.code}" class="lang-opt w-full flex items-center justify-between px-3 py-2 rounded-xl ${active ? 'bg-surface-container-highest/90 border border-primary/50' : 'hover:bg-surface-container-high/60 border border-transparent'} text-left transition-all">
+              <div class="flex items-center gap-3">
+                <span class="text-lg">${l.flag}</span>
+                <div class="flex flex-col">
+                  <span class="text-xs font-semibold ${active ? 'text-primary' : 'text-on-surface'}">${escHtml(l.name)}</span>
+                  <span class="text-[10px] text-outline">${escHtml(l.sub)}</span>
+                </div>
+              </div>
+              ${active ? '<div class="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center border border-primary"><span class="material-symbols-outlined text-primary text-[14px]">check</span></div>' : `<span class="text-[10px] font-mono text-outline">${l.code}</span>`}
+            </button>
+          `;
+        }).join('');
+        list.querySelectorAll('.lang-opt').forEach((btn) => {
+          btn.onclick = () => {
+            applyLanguage(btn.dataset.code);
+            setDropdownOpen(false);
+            showToast(`Sprache: ${btn.dataset.code}`);
+          };
+        });
+      }
+
+      const dropdown = document.getElementById('langDropdown');
+      const chevron = document.getElementById('langChevron');
+      let isOpen = false;
+      function setDropdownOpen(open) {
+        isOpen = open;
+        dropdown.classList.toggle('hidden', !open);
+        chevron.classList.toggle('rotate-180', open);
+      }
+      document.getElementById('langToggleBtn').onclick = (e) => {
+        e.stopPropagation();
+        setDropdownOpen(!isOpen);
+      };
+      document.getElementById('langSearchInput').oninput = (e) => renderLangList(e.target.value);
+      document.addEventListener('click', (e) => {
+        if (!document.getElementById('langContainer').contains(e.target)) setDropdownOpen(false);
+      });
+
+      document.getElementById('togglePassBtn').onclick = () => {
+        const inp = document.getElementById('loginPassword');
+        const icon = document.getElementById('togglePassBtn').querySelector('span');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        icon.textContent = show ? 'visibility_off' : 'visibility';
+      };
+
+      async function performLogin(username, password) {
+        const errEl = document.getElementById('loginError');
+        const btn = document.getElementById('loginSubmitBtn');
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        try {
+          const data = await apiFetch('/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ username, password })
+          });
+          setToken(data.token);
+          showToast(`Willkommen zurück, ${data.user.display_name}!`);
+          setTimeout(() => navigateTo('/'), 280);
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+          btn.disabled = false;
+        }
+      }
+
+      document.getElementById('loginForm').onsubmit = (e) => {
+        e.preventDefault();
+        performLogin(document.getElementById('loginIdentifier').value, document.getElementById('loginPassword').value);
+      };
+
+      document.getElementById('demoFounderBtn').onclick = () => {
+        document.getElementById('loginIdentifier').value = 'meisterlool_707';
+        document.getElementById('loginPassword').value = 'ehoser2026!';
+        performLogin('meisterlool_707', 'ehoser2026!');
+      };
+
+      applyLanguage(getLang());
+    })();
+  </script>
+</body>
+</html>

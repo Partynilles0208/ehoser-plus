@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30
+    }
+  },
+  "redirects": [
+    { "source": "/api", "destination": "/api-portal/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/site/(.*)", "destination": "/api/index.js" }
+  ]
+}

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html class="dark" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ehoser+ API – Aureate API Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/shared/ehoser-ui.js"></script>
+  <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
+  <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(245,158,11,0.12),transparent_70%)] z-0"></div>
+  <div id="ehoser-header"></div>
+
+  <main class="w-full pt-20 relative z-10 flex-1">
+    <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-8 py-6 flex flex-col gap-6">
+      <!-- Top Banner & Live Key Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-8 bg-surface-container-low/80 backdrop-blur-xl rounded-xl p-6 border border-primary/15 flex flex-col justify-between shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary shadow-[0_0_20px_rgba(245,158,11,0.25)]">
+                <span class="material-symbols-outlined text-[28px]">terminal</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-headline-md text-2xl text-primary font-bold">Aureate API</span>
+                  <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-xs text-[10px] uppercase">v1.0 Live</span>
+                </div>
+                <p class="text-sm text-on-surface-variant">Echtes Schnittstellen-Gateway für Messaging, Calls, Auth &amp; Webhooks</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 bg-surface-container-highest/60 px-4 py-1.5 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="font-label-xs text-[11px] uppercase">99.992% Uptime</span>
+            </div>
+          </div>
+
+          <div class="bg-surface-container/50 rounded-xl p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="flex items-center gap-1.5 font-semibold"><span class="material-symbols-outlined text-primary text-[18px]">data_usage</span> MONATSKONTINGENT (REQUESTS)</span>
+              <span><strong id="quotaUsed" class="text-primary">0</strong> <span class="text-outline">/ 100.000</span></span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+              <div id="quotaBar" class="h-full bg-gradient-to-r from-primary-container via-primary to-secondary-container rounded-full transition-all duration-500" style="width: 10%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Token Card -->
+        <div class="lg:col-span-4 bg-surface-container-low/80 backdrop-blur-xl rounded-xl p-6 border border-primary/15 flex flex-col justify-between shadow-xl">
+          <div class="flex items-center justify-between">
+            <span class="font-label-sm text-xs uppercase font-semibold tracking-wider flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[18px]">key</span> Produktions-Schlüssel</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-label-xs text-[10px]">Aktiv</span>
+          </div>
+          <div class="my-3 bg-surface-container-lowest p-3.5 rounded-lg border border-outline-variant/25">
+            <div class="flex items-center justify-between text-[10px] font-mono text-outline mb-1">
+              <span>LIVE SECRET KEY</span>
+              <button id="toggleKeyVis" class="hover:text-primary flex items-center gap-1">
+                <span id="eyeIcon" class="material-symbols-outlined text-[14px]">visibility</span>
+                <span id="eyeText">Anzeigen</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between font-mono text-xs text-primary">
+              <span id="maskedKey" class="truncate">Lädt...</span>
+              <button id="copyKeyBtn" class="p-1 hover:text-secondary" title="Kopieren"><span class="material-symbols-outlined text-[16px]">content_copy</span></button>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button id="rotateApiBtn" class="flex-1 py-2 rounded-lg bg-surface-container-high hover:bg-surface-bright text-xs font-semibold flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">refresh</span> Rollieren
+            </button>
+            <button id="newApiBtn" class="flex-1 py-2 rounded-lg bg-primary-container text-on-primary-container text-xs font-bold flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">add_circle</span> Neuer Key
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Sidebar Endpoints -->
+        <aside class="lg:col-span-3 flex flex-col gap-2 bg-surface-container-low/70 backdrop-blur-xl rounded-xl p-4 border border-primary/15 shadow-xl">
+          <div class="px-2 py-1 text-outline font-label-xs text-[10px] uppercase tracking-widest">Endpunkte</div>
+          <button data-ep="post-msg" class="ep-btn flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container-highest text-primary text-xs font-mono text-left">
+            <span><b class="mr-1.5">POST</b>/api/v1/messages</span>
+          </button>
+          <button data-ep="get-msg" class="ep-btn flex items-center justify-between px-3 py-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant text-xs font-mono text-left">
+            <span><b class="mr-1.5">GET</b>/api/v1/messages</span>
+          </button>
+          <button data-ep="post-call" class="ep-btn flex items-center justify-between px-3 py-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant text-xs font-mono text-left">
+            <span><b class="mr-1.5">POST</b>/api/v1/calls/initiate</span>
+          </button>
+          <button data-ep="get-calls" class="ep-btn flex items-center justify-between px-3 py-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant text-xs font-mono text-left">
+            <span><b class="mr-1.5">GET</b>/api/v1/calls/active</span>
+          </button>
+          <button data-ep="post-token" class="ep-btn flex items-center justify-between px-3 py-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant text-xs font-mono text-left">
+            <span><b class="mr-1.5">POST</b>/api/v1/auth/tokens</span>
+          </button>
+          <button data-ep="get-hooks" class="ep-btn flex items-center justify-between px-3 py-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant text-xs font-mono text-left">
+            <span><b class="mr-1.5">GET</b>/api/v1/webhooks/logs</span>
+          </button>
+        </aside>
+
+        <!-- Docs + Live Console -->
+        <section class="lg:col-span-9 flex flex-col gap-6">
+          <div class="bg-surface-container-low/90 rounded-xl p-6 border border-primary/15 shadow-xl flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span id="epMethod" class="px-2.5 py-1 rounded bg-primary-container text-on-primary-container font-mono text-xs font-bold">POST</span>
+                <span id="epUrl" class="font-mono text-base sm:text-lg text-on-surface font-semibold">/api/v1/messages</span>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-xs text-[11px]">Bearer / x-api-key</span>
+            </div>
+            <p id="epDesc" class="text-sm text-on-surface-variant"></p>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+            <!-- Code Snippets -->
+            <div class="xl:col-span-6 bg-surface-container-lowest/90 rounded-xl p-5 border border-primary/15 flex flex-col justify-between shadow-xl">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex gap-1.5">
+                  <button data-lang="curl" class="lang-tab px-3 py-1 rounded bg-primary-container text-on-primary-container text-xs font-bold">cURL</button>
+                  <button data-lang="node" class="lang-tab px-3 py-1 rounded text-on-surface-variant hover:bg-surface-container-high text-xs">Node.js</button>
+                  <button data-lang="python" class="lang-tab px-3 py-1 rounded text-on-surface-variant hover:bg-surface-container-high text-xs">Python</button>
+                </div>
+                <button id="copyCodeBtn" class="text-xs text-primary hover:underline flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[15px]">content_copy</span> Kopieren
+                </button>
+              </div>
+              <pre class="bg-surface-dim p-4 rounded-lg overflow-x-auto text-xs font-mono text-primary leading-relaxed"><code id="codeDisplay"></code></pre>
+            </div>
+
+            <!-- Live Sandbox Runner -->
+            <div class="xl:col-span-6 bg-surface-container-low/90 rounded-xl p-5 border border-primary/15 flex flex-col justify-between shadow-xl">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="font-label-md text-xs font-bold uppercase tracking-wider flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[18px]">play_circle</span> Live Sandbox</h4>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">Echter Server-Call</span>
+                </div>
+                <div class="mb-3">
+                  <label class="font-label-xs text-[10px] text-outline block mb-1">REQUEST BODY (JSON)</label>
+                  <textarea id="sandboxBody" rows="4" class="w-full bg-surface-container-lowest px-3 py-2 rounded-lg text-primary font-mono text-xs border border-outline-variant/30 focus:outline-none focus:border-primary"></textarea>
+                </div>
+                <button id="sendSandboxBtn" class="w-full py-2.5 rounded-lg bg-gradient-to-r from-primary-container to-primary text-on-primary-container font-bold text-xs flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(245,158,11,0.35)]">
+                  <span class="material-symbols-outlined text-[18px]">send</span>
+                  <span>ECHTEN REQUEST AUSFÜHREN</span>
+                </button>
+              </div>
+              <div class="mt-4 bg-surface-dim rounded-lg p-3 border border-outline-variant/20">
+                <div class="flex items-center justify-between text-[10px] font-mono text-outline mb-1">
+                  <span>SERVER RESPONSE</span>
+                  <span id="respStatus" class="text-emerald-400 font-bold">BEREIT</span>
+                </div>
+                <pre id="respJson" class="overflow-x-auto text-[11px] font-mono text-secondary-fixed max-h-48 overflow-y-auto">{ "status": "Bereit für Test-Request" }</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="ehoser-footer"></div>
+
+  <script>
+    (function () {
+      const { apiFetch, showToast, initShell } = window.EhoserUI;
+      let activeKey = null;
+      let keyVisible = false;
+      let activeLang = 'curl';
+      let activeEpKey = 'post-msg';
+
+      const ENDPOINTS = {
+        'post-msg': {
+          method: 'POST', path: '/api/v1/messages',
+          desc: 'Sendet eine echte Nachricht direkt in einen Aureus Messenger Kanal (z.B. aureus-council) und protokolliert das Event.',
+          body: '{\n  "recipient_id": "aureus-council",\n  "payload": "Goldener Gruß via Aureate API!"\n}'
+        },
+        'get-msg': {
+          method: 'GET', path: '/api/v1/messages',
+          desc: 'Ruft die letzten 10 Nachrichten aus der Datenbank ab.',
+          body: ''
+        },
+        'post-call': {
+          method: 'POST', path: '/api/v1/calls/initiate',
+          desc: 'Startet eine neue Voice/WebRTC-Sitzung und speichert den Anruf im Voice-HQ Verlauf.',
+          body: '{\n  "target": "Sovereign_Node"\n}'
+        },
+        'get-calls': {
+          method: 'GET', path: '/api/v1/calls/active',
+          desc: 'Listet aktuell aktive Audio- und Video-Räume samt Latenzmetriken.',
+          body: ''
+        },
+        'post-token': {
+          method: 'POST', path: '/api/v1/auth/tokens',
+          desc: 'Erzeugt ein signiertes Bearer-Token für serverseitige Integrationen.',
+          body: '{}'
+        },
+        'get-hooks': {
+          method: 'GET', path: '/api/v1/webhooks/logs',
+          desc: 'Liefert die neuesten protokollierten Plattform-Events.',
+          body: ''
+        }
+      };
+
+      async function loadOverview() {
+        const data = await apiFetch('/api/dev/overview');
+        const keys = (data.keys || []).filter((k) => !k.revoked);
+        activeKey = keys[0] || null;
+        updateKeyDisplay();
+        const used = data.quota?.used || 0;
+        const limit = data.quota?.limit || 100000;
+        document.getElementById('quotaUsed').textContent = used.toLocaleString('de-DE');
+        document.getElementById('quotaBar').style.width = Math.min(100, Math.max(2, (used / limit) * 100)) + '%';
+      }
+
+      function updateKeyDisplay() {
+        const el = document.getElementById('maskedKey');
+        if (!activeKey) { el.textContent = 'Kein aktiver Key'; return; }
+        el.textContent = keyVisible ? activeKey.key_value : activeKey.key_prefix;
+      }
+
+      function renderEndpoint() {
+        const ep = ENDPOINTS[activeEpKey];
+        document.getElementById('epMethod').textContent = ep.method;
+        document.getElementById('epUrl').textContent = ep.path;
+        document.getElementById('epDesc').textContent = ep.desc;
+        document.getElementById('sandboxBody').value = ep.body;
+        document.getElementById('sandboxBody').disabled = ep.method === 'GET';
+        renderSnippet();
+      }
+
+      function renderSnippet() {
+        const ep = ENDPOINTS[activeEpKey];
+        const keyStr = activeKey ? activeKey.key_prefix : 'eh_live_...';
+        const fullUrl = `${window.location.origin}${ep.path}`;
+        let code = '';
+        if (activeLang === 'curl') {
+          code = `curl -X ${ep.method} "${fullUrl}" \\\n  -H "x-api-key: ${keyStr}" \\\n  -H "Content-Type: application/json"${ep.method !== 'GET' ? ` \\\n  -d '${ep.body.replace(/\n/g, ' ')}'` : ''}`;
+        } else if (activeLang === 'node') {
+          code = `const res = await fetch("${fullUrl}", {\n  method: "${ep.method}",\n  headers: { "x-api-key": "${keyStr}", "Content-Type": "application/json" }${ep.method !== 'GET' ? `,\n  body: JSON.stringify(${ep.body})` : ''}\n});\nconsole.log(await res.json());`;
+        } else {
+          code = `import requests\nres = requests.request("${ep.method}", "${fullUrl}", headers={"x-api-key": "${keyStr}"}${ep.method !== 'GET' ? `, json=${ep.body}` : ''})\nprint(res.json())`;
+        }
+        document.getElementById('codeDisplay').textContent = code;
+      }
+
+      document.querySelectorAll('.ep-btn').forEach((btn) => {
+        btn.onclick = () => {
+          activeEpKey = btn.dataset.ep;
+          document.querySelectorAll('.ep-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'ep-btn flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container-highest text-primary text-xs font-mono text-left'
+              : 'ep-btn flex items-center justify-between px-3 py-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant text-xs font-mono text-left';
+          });
+          renderEndpoint();
+        };
+      });
+
+      document.querySelectorAll('.lang-tab').forEach((btn) => {
+        btn.onclick = () => {
+          activeLang = btn.dataset.lang;
+          document.querySelectorAll('.lang-tab').forEach((b) => {
+            b.className = b === btn
+              ? 'lang-tab px-3 py-1 rounded bg-primary-container text-on-primary-container text-xs font-bold'
+              : 'lang-tab px-3 py-1 rounded text-on-surface-variant hover:bg-surface-container-high text-xs';
+          });
+          renderSnippet();
+        };
+      });
+
+      document.getElementById('toggleKeyVis').onclick = () => {
+        keyVisible = !keyVisible;
+        document.getElementById('eyeIcon').textContent = keyVisible ? 'visibility_off' : 'visibility';
+        document.getElementById('eyeText').textContent = keyVisible ? 'Verbergen' : 'Anzeigen';
+        updateKeyDisplay();
+      };
+
+      document.getElementById('copyKeyBtn').onclick = () => {
+        if (!activeKey) return;
+        navigator.clipboard.writeText(activeKey.key_value);
+        showToast('API Key kopiert!');
+      };
+
+      document.getElementById('copyCodeBtn').onclick = () => {
+        navigator.clipboard.writeText(document.getElementById('codeDisplay').textContent);
+        showToast('Code-Snippet kopiert!');
+      };
+
+      document.getElementById('rotateApiBtn').onclick = async () => {
+        if (!activeKey) return;
+        await apiFetch(`/api/dev/keys/${encodeURIComponent(activeKey.id)}/rotate`, { method: 'POST' });
+        showToast('API Key sicher rotiert!');
+        await loadOverview();
+      };
+
+      document.getElementById('newApiBtn').onclick = async () => {
+        const name = prompt('Name für neuen API Key:', 'Sandbox Key') || 'Sandbox Key';
+        await apiFetch('/api/dev/keys', { method: 'POST', body: JSON.stringify({ name, scope: 'all' }) });
+        showToast('Neuer API Key erstellt!');
+        await loadOverview();
+      };
+
+      document.getElementById('sendSandboxBtn').onclick = async () => {
+        const ep = ENDPOINTS[activeEpKey];
+        const t0 = performance.now();
+        try {
+          const opts = {
+            method: ep.method,
+            headers: activeKey ? { 'x-api-key': activeKey.key_value } : {}
+          };
+          if (ep.method !== 'GET') opts.body = document.getElementById('sandboxBody').value || '{}';
+          const res = await apiFetch(ep.path, opts);
+          const ms = Math.round(performance.now() - t0);
+          document.getElementById('respStatus').textContent = `200/201 OK (${ms}ms)`;
+          document.getElementById('respJson').textContent = JSON.stringify(res, null, 2);
+          loadOverview();
+        } catch (err) {
+          document.getElementById('respStatus').textContent = 'FEHLER';
+          document.getElementById('respJson').textContent = JSON.stringify({ error: err.message }, null, 2);
+        }
+      };
+
+      initShell('api').then(() => {
+        loadOverview().then(renderEndpoint);
+      });
+    })();
+  </script>
+</body>
+</html>

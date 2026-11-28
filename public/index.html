@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html class="dark" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ehoser+ – Mehr als eine Plattform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/shared/ehoser-ui.js"></script>
+  <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+  <canvas id="cosmic-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+  <div id="ehoser-header"></div>
+
+  <div class="pt-20 relative z-10 flex-1 flex flex-col justify-between">
+    <!-- Hero Section -->
+    <section class="flex flex-col items-center justify-center pt-10 pb-8 px-4 select-none">
+      <div class="relative inline-flex items-center justify-center">
+        <svg class="w-20 h-20 md:w-24 md:h-24 absolute -top-9 -left-7 -rotate-12 drop-shadow-[0_4px_14px_rgba(245,184,46,0.75)] z-20" fill="none" viewBox="0 0 64 64">
+          <defs>
+            <linearGradient id="heroCrownGrad" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0%" stop-color="#FFF8D6" />
+              <stop offset="45%" stop-color="#FFD25A" />
+              <stop offset="100%" stop-color="#9C5E05" />
+            </linearGradient>
+          </defs>
+          <path d="M10 46L6 20L20 30L32 12L44 30L58 20L54 46H10Z" fill="url(#heroCrownGrad)" stroke="#FFF0B3" stroke-linejoin="round" stroke-width="1.8" />
+          <rect fill="url(#heroCrownGrad)" height="5" rx="2" stroke="#FFF0B3" stroke-width="1" width="42" x="11" y="48" />
+          <circle cx="32" cy="10" fill="#FFF8D6" r="2.8" />
+          <circle cx="6" cy="18" fill="#FFF8D6" r="2.3" />
+          <circle cx="58" cy="18" fill="#FFF8D6" r="2.3" />
+        </svg>
+        <h1 class="text-[64px] sm:text-[84px] md:text-[108px] font-black italic tracking-tight leading-none hero-logo-3d">
+          ehoser+@
+        </h1>
+      </div>
+      <div class="flex items-center gap-5 mt-3 w-full max-w-[660px] justify-center">
+        <div class="h-[1.5px] flex-1 bg-gradient-to-r from-transparent via-amber-400/80 to-amber-300"></div>
+        <p class="text-xs md:text-sm font-medium tracking-[0.42em] text-amber-100/95 uppercase whitespace-nowrap">
+          MEHR ALS EINE PLATTFORM
+        </p>
+        <div class="h-[1.5px] flex-1 bg-gradient-to-l from-transparent via-amber-400/80 to-amber-300"></div>
+      </div>
+    </section>
+
+    <!-- Main Dashboard Grid -->
+    <main class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 pb-10 flex-1 flex flex-col justify-center gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left 3x2 Feature Cards Grid -->
+        <div class="lg:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Card 1: Chat -->
+          <a href="/chat/" class="gold-glass-card rounded-2xl p-6 flex items-center justify-between min-h-[152px] group">
+            <div class="flex items-center gap-5">
+              <div class="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-primary text-[34px]">forum</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-xl font-bold text-white tracking-wide">Chat</h2>
+                  <span id="badgeChatCount" class="px-2 py-0.5 rounded-full bg-primary/20 text-primary font-label-xs text-[10px] font-bold">Live</span>
+                </div>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">Aureus Messenger &amp;<br />Aura AI Echtzeit-Chat</p>
+              </div>
+            </div>
+            <span class="self-end w-8 h-8 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-amber-400/20 transition">
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </span>
+          </a>
+
+          <!-- Card 2: Anrufe -->
+          <a href="/anrufe/" class="gold-glass-card rounded-2xl p-6 flex items-center justify-between min-h-[152px] group">
+            <div class="flex items-center gap-5">
+              <div class="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-primary text-[34px]">call</span>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-white tracking-wide">Anrufe</h2>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">Voice-HQ, Direktwahl<br />&amp; Audio-Räume</p>
+              </div>
+            </div>
+            <span class="self-end w-8 h-8 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-amber-400/20 transition">
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </span>
+          </a>
+
+          <!-- Card 3: Video -->
+          <a href="/video/" class="gold-glass-card rounded-2xl p-6 flex items-center justify-between min-h-[152px] group">
+            <div class="flex items-center gap-5">
+              <div class="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-primary text-[34px]">videocam</span>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-white tracking-wide">Video</h2>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">4K Video-Konferenz,<br />Kamera &amp; Screen-Share</p>
+              </div>
+            </div>
+            <span class="self-end w-8 h-8 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-amber-400/20 transition">
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </span>
+          </a>
+
+          <!-- Card 4: API -->
+          <a href="/api-portal/" class="gold-glass-card rounded-2xl p-6 flex items-center justify-between min-h-[152px] group">
+            <div class="flex items-center gap-5">
+              <div class="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-primary text-[34px]">code</span>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-white tracking-wide">API</h2>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">Aureate API Docs,<br />Keys &amp; Live Sandbox</p>
+              </div>
+            </div>
+            <span class="self-end w-8 h-8 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-amber-400/20 transition">
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </span>
+          </a>
+
+          <!-- Card 5: Developer -->
+          <a href="/developer/" class="gold-glass-card rounded-2xl p-6 flex items-center justify-between min-h-[152px] group">
+            <div class="flex items-center gap-5">
+              <div class="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-primary text-[34px]">rocket_launch</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-xl font-bold text-white tracking-wide">Developer</h2>
+                  <span id="badgeProjectCount" class="px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-xs text-[10px]">3 Apps</span>
+                </div>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">Projekte, Webhooks<br />&amp; Live Event Stream</p>
+              </div>
+            </div>
+            <span class="self-end w-8 h-8 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-amber-400/20 transition">
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </span>
+          </a>
+
+          <!-- Card 6: Control Center -->
+          <a href="/control-center/" class="gold-glass-card rounded-2xl p-6 flex items-center justify-between min-h-[152px] group border-amber-400/60">
+            <div class="flex items-center gap-5">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-container/30 to-primary/10 border border-primary/40 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(245,158,11,0.25)]">
+                <span class="material-symbols-outlined text-primary text-[34px]">apps</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-xl font-bold text-white tracking-wide">Control Center</h2>
+                  <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-xs text-[10px] font-bold">HUB</span>
+                </div>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">Wichtige Apps, KI, Karte,<br />Wetter, Sicherheit &amp; Admin</p>
+              </div>
+            </div>
+            <span class="self-end w-8 h-8 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-amber-400/20 transition">
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </span>
+          </a>
+        </div>
+
+        <!-- Right Vertical User Panel -->
+        <aside class="lg:col-span-3 gold-glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-amber-200 font-semibold text-base">
+              <span class="material-symbols-outlined text-amber-400 text-[20px]">star</span>
+              <span>Willkommen zurück!</span>
+            </div>
+            <div class="mt-5 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-surface-container-highest border border-primary/40 flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[22px]">crown</span>
+              </div>
+              <div class="min-w-0">
+                <div id="homeUserName" class="text-base font-bold text-white truncate">meisterlool_707</div>
+                <div id="homeUserTier" class="font-label-xs text-[10px] text-primary uppercase tracking-wider">Golden Founder</div>
+              </div>
+            </div>
+            <div class="mt-3 flex items-center gap-2.5 pl-1 text-sm text-gray-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_#22c55e]"></span>
+              <span id="homeUserStatus">Online</span>
+            </div>
+            <div class="my-5 h-px bg-gradient-to-r from-amber-500/40 via-amber-400/20 to-transparent"></div>
+            <ul class="space-y-3 text-sm text-gray-200">
+              <li>
+                <button id="btnEditProfile" class="w-full flex items-center gap-3 hover:text-amber-300 transition text-left">
+                  <span class="material-symbols-outlined text-amber-400 text-[18px]">person</span>
+                  <span>Profil bearbeiten</span>
+                </button>
+              </li>
+              <li>
+                <a href="/control-center/#security" class="flex items-center gap-3 hover:text-amber-300 transition">
+                  <span class="material-symbols-outlined text-amber-400 text-[18px]">settings</span>
+                  <span>Einstellungen &amp; 2FA</span>
+                </a>
+              </li>
+              <li>
+                <button id="btnShowNotifs" class="w-full flex items-center justify-between hover:text-amber-300 transition text-left">
+                  <span class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-amber-400 text-[18px]">notifications</span>
+                    <span>Benachrichtigungen</span>
+                  </span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-primary/20 text-primary font-label-xs text-[10px]">Live</span>
+                </button>
+              </li>
+              <li>
+                <a href="/login/" class="flex items-center gap-3 hover:text-amber-300 transition">
+                  <span class="material-symbols-outlined text-amber-400 text-[18px]">login</span>
+                  <span>Anmelden / Sprache</span>
+                </a>
+              </li>
+              <li>
+                <a href="/register/" class="flex items-center gap-3 hover:text-amber-300 transition">
+                  <span class="material-symbols-outlined text-amber-400 text-[18px]">person_add</span>
+                  <span>Neues Konto registrieren</span>
+                </a>
+              </li>
+              <li>
+                <button id="btnSwitchAccount" class="w-full flex items-center gap-3 hover:text-amber-300 transition text-left">
+                  <span class="material-symbols-outlined text-amber-400 text-[18px]">swap_horiz</span>
+                  <span>Schnell-Wechsel / Abmelden</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-6 pt-4 border-t border-amber-500/20 flex items-center justify-between text-xs text-outline font-label-xs">
+            <span>Server Status</span>
+            <span id="homeSysPill" class="text-emerald-400 font-semibold">100% Operativ</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div id="ehoser-footer"></div>
+
+  <!-- Profile Edit Modal -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
+    <div class="w-full max-w-md rounded-2xl bg-surface-container-low border border-primary/30 p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline-sm text-lg font-bold text-on-surface">Profil bearbeiten</h3>
+        <button id="closeProfileModal" class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <form id="profileForm" class="flex flex-col gap-3">
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
+          <input id="profDisplayName" type="text" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Status</label>
+          <select id="profStatus" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary">
+            <option value="Online">Online</option>
+            <option value="Fokus">Fokus</option>
+            <option value="Beschäftigt">Beschäftigt</option>
+            <option value="Unsichtbar">Unsichtbar</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Bio</label>
+          <textarea id="profBio" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Speichern</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Cosmic Golden Globe + Stardust Canvas
+      const canvas = document.getElementById('cosmic-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        const particles = [];
+        function resize() {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        for (let i = 0; i < 140; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.8 + 0.3,
+            alpha: Math.random() * 0.7 + 0.2,
+            speed: Math.random() * 0.15 + 0.03
+          });
+        }
+        function draw() {
+          ctx.clearRect(0, 0, width, height);
+          const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.28, 40, width * 0.5, height * 0.4, width * 0.85);
+          bgGrad.addColorStop(0, '#2a1a05');
+          bgGrad.addColorStop(0.45, '#0d0802');
+          bgGrad.addColorStop(1, '#020201');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, width, height);
+
+          const globeX = width * 0.5;
+          const globeY = height * 0.36;
+          const globeR = Math.min(width, height) * 0.34;
+          ctx.save();
+          const globeGlow = ctx.createRadialGradient(globeX, globeY - globeR * 0.35, globeR * 0.2, globeX, globeY, globeR * 1.15);
+          globeGlow.addColorStop(0, 'rgba(255, 215, 100, 0.30)');
+          globeGlow.addColorStop(0.55, 'rgba(217, 147, 17, 0.12)');
+          globeGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = globeGlow;
+          ctx.beginPath();
+          ctx.arc(globeX, globeY, globeR * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 214, 102, 0.32)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(globeX, globeY, globeR, Math.PI * 1.05, Math.PI * 1.95);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(width * 0.5, height * 0.27);
+          ctx.rotate(-0.08);
+          const swooshGrad = ctx.createLinearGradient(-width * 0.4, 0, width * 0.4, 0);
+          swooshGrad.addColorStop(0, 'rgba(255, 214, 102, 0)');
+          swooshGrad.addColorStop(0.2, 'rgba(255, 214, 102, 0.65)');
+          swooshGrad.addColorStop(0.5, 'rgba(255, 240, 180, 0.25)');
+          swooshGrad.addColorStop(0.85, 'rgba(255, 214, 102, 0.7)');
+          swooshGrad.addColorStop(1, 'rgba(255, 214, 102, 0)');
+          ctx.strokeStyle = swooshGrad;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, width * 0.38, height * 0.11, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          for (const p of particles) {
+            p.y -= p.speed;
+            if (p.y < 0) {
+              p.y = height;
+              p.x = Math.random() * width;
+            }
+            ctx.fillStyle = `rgba(255, 218, 120, ${p.alpha})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          requestAnimationFrame(draw);
+        }
+        draw();
+      }
+
+      document.addEventListener('ehoser:ready', async (e) => {
+        const user = e.detail.user;
+        document.getElementById('homeUserName').textContent = user.display_name;
+        document.getElementById('homeUserTier').textContent = user.tier || 'Golden Founder';
+        document.getElementById('homeUserStatus').textContent = user.status_text || 'Online';
+
+        try {
+          const sys = await EhoserUI.apiFetch('/api/system/status');
+          document.getElementById('badgeChatCount').textContent = `${sys.messagesCount} Msgs`;
+          document.getElementById('badgeProjectCount').textContent = `${sys.projectsCount} Apps`;
+          document.getElementById('homeSysPill').textContent = `Operativ (${sys.memoryMb} MB)`;
+        } catch {}
+
+        const modal = document.getElementById('profileModal');
+        document.getElementById('btnEditProfile').onclick = () => {
+          document.getElementById('profDisplayName').value = user.display_name || '';
+          document.getElementById('profStatus').value = user.status_text || 'Online';
+          document.getElementById('profBio').value = user.bio || '';
+          modal.classList.remove('hidden');
+        };
+        document.getElementById('closeProfileModal').onclick = () => modal.classList.add('hidden');
+        document.getElementById('profileForm').onsubmit = async (ev) => {
+          ev.preventDefault();
+          try {
+            const res = await EhoserUI.apiFetch('/api/auth/profile', {
+              method: 'PUT',
+              body: JSON.stringify({
+                display_name: document.getElementById('profDisplayName').value,
+                status_text: document.getElementById('profStatus').value,
+                bio: document.getElementById('profBio').value
+              })
+            });
+            document.getElementById('homeUserName').textContent = res.user.display_name;
+            document.getElementById('homeUserStatus').textContent = res.user.status_text;
+            modal.classList.add('hidden');
+            EhoserUI.showToast('Profil gespeichert!');
+          } catch (err) {
+            EhoserUI.showToast(err.message, 'error');
+          }
+        };
+
+        document.getElementById('btnShowNotifs').onclick = () => {
+          EhoserUI.showToast('Alle Nodes synchronisiert · 0 Sicherheitswarnungen');
+        };
+        document.getElementById('btnSwitchAccount').onclick = () => {
+          EhoserUI.openAuthModal(user);
+        };
+      });
+
+      EhoserUI.initShell('home');
+    })();
+  </script>
+</body>
+</html>

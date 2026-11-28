@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html class="dark" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ehoser+ Video – 4K Konferenz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/shared/ehoser-ui.js"></script>
+  <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
+  <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(245,158,11,0.12),transparent_70%)] z-0"></div>
+  <div id="ehoser-header"></div>
+
+  <main class="w-full pt-20 relative z-10 flex-1">
+    <div class="w-full max-w-[1560px] mx-auto px-4 lg:px-8 py-6 flex flex-col gap-6">
+      <!-- Top Ribbon -->
+      <div class="w-full flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-container-low/75 backdrop-blur-xl p-4 rounded-xl border border-primary/15 shadow-xl">
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex items-center gap-2 px-3 py-1 bg-surface-container-highest rounded-full">
+            <span id="recDot" class="w-2.5 h-2.5 rounded-full bg-error animate-pulse"></span>
+            <span class="font-label-sm text-xs uppercase text-primary font-semibold tracking-wider">LIVE GOLDEN BROADCAST</span>
+          </div>
+          <span class="font-headline-sm text-lg text-on-surface font-bold">Executive Vault Review</span>
+          <span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary font-label-xs text-[10px] uppercase">Room #888-AUREUS</span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-high text-primary font-label-xs text-xs">
+            <span class="material-symbols-outlined text-[16px] text-tertiary">videocam</span>
+            <span class="font-bold">4K UltraHD</span>
+            <span class="text-outline">|</span>
+            <span>60 FPS</span>
+          </div>
+          <button id="layoutToggleBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-highest hover:bg-surface-bright text-on-surface font-label-sm text-xs transition">
+            <span class="material-symbols-outlined text-[18px]">grid_view</span>
+            <span id="layoutLabel">Raster (2x2)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Stage + Sidebar -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Stage -->
+        <div class="xl:col-span-8 flex flex-col gap-4">
+          <div id="videoContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <!-- Tile 1: Host (supports real webcam / screen share!) -->
+            <div class="relative group rounded-xl overflow-hidden bg-surface-container-lowest shadow-[0_0_35px_rgba(245,158,11,0.28)] aspect-[16/10] border-2 border-primary/60">
+              <video id="localVideo" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
+              <div id="localAvatarFallback" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-surface-container-high to-surface-container-lowest">
+                <div class="w-20 h-20 rounded-full bg-primary/15 border border-primary/40 flex items-center justify-center text-primary mb-2">
+                  <span class="material-symbols-outlined text-[42px]">crown</span>
+                </div>
+                <span class="font-headline-sm text-base text-primary font-bold">meisterlool_707 (Host)</span>
+                <span class="text-xs text-outline mt-1">Klicke unten auf Kamera oder Bildschirm teilen</span>
+              </div>
+              <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5">
+                <span class="font-label-xs text-[10px] bg-primary text-on-primary font-bold px-2 py-0.5 rounded shadow">HOST</span>
+              </div>
+              <div class="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-lg">
+                <span id="hostTileName" class="text-sm font-bold text-secondary">meisterlool_707</span>
+                <span id="hostMicBadge" class="text-[11px] font-mono text-primary">MIC AN • 48 kHz</span>
+              </div>
+            </div>
+
+            <!-- Tile 2: Elena -->
+            <div class="relative rounded-xl overflow-hidden bg-surface-container-lowest border border-primary/20 aspect-[16/10] flex flex-col items-center justify-center bg-gradient-to-br from-surface-container to-surface-container-lowest">
+              <div class="w-16 h-16 rounded-full bg-surface-container-highest border border-primary/30 flex items-center justify-center text-primary font-bold text-xl mb-2">ER</div>
+              <span class="font-semibold text-on-surface">Elena Rostova</span>
+              <span class="text-xs text-outline">Zurich Private Branch</span>
+              <div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-high text-[10px] font-mono">PARTNER</div>
+              <div class="absolute top-3 right-3 p-1.5 rounded-lg bg-black/50"><span class="material-symbols-outlined text-error text-[16px]">mic_off</span></div>
+            </div>
+
+            <!-- Tile 3: Marcus -->
+            <div class="relative rounded-xl overflow-hidden bg-surface-container-lowest border border-primary/20 aspect-[16/10] flex flex-col items-center justify-center bg-gradient-to-br from-surface-container to-surface-container-lowest">
+              <div class="w-16 h-16 rounded-full bg-surface-container-highest border border-primary/30 flex items-center justify-center text-primary font-bold text-xl mb-2">MV</div>
+              <span class="font-semibold text-on-surface">Marcus Vance</span>
+              <span class="text-xs text-outline">Capital Strategy</span>
+              <div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-high text-tertiary text-[10px] font-mono">QUANT LEAD</div>
+              <div class="absolute top-3 right-3 p-1.5 rounded-lg bg-black/50"><span class="material-symbols-outlined text-primary text-[16px]">mic</span></div>
+            </div>
+
+            <!-- Tile 4: Presentation Deck -->
+            <div class="relative rounded-xl overflow-hidden bg-surface-container-lowest border border-primary/20 aspect-[16/10] flex flex-col justify-between p-4 bg-gradient-to-b from-surface-container-high/50 to-surface-dim">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5 text-primary text-xs font-mono font-bold uppercase">
+                  <span class="material-symbols-outlined text-[18px]">present_to_all</span>
+                  <span>Shared Ledger Deck</span>
+                </div>
+                <span class="text-[10px] font-mono text-outline bg-surface-container-highest px-2 py-0.5 rounded">Q3 Growth</span>
+              </div>
+              <div class="flex items-end justify-between gap-2 h-24 px-4">
+                <div class="w-full bg-surface-container-high rounded-t h-8"></div>
+                <div class="w-full bg-surface-container-high rounded-t h-12"></div>
+                <div class="w-full bg-primary/40 rounded-t h-16"></div>
+                <div class="w-full bg-primary/70 rounded-t h-20"></div>
+                <div class="w-full bg-gradient-to-t from-primary-container to-primary rounded-t h-24 shadow-[0_0_20px_rgba(245,158,11,0.5)]"></div>
+              </div>
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span class="text-on-surface-variant">+418.4% Net Liquidity</span>
+                <span class="text-primary font-bold">Auto-Sync ON</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dock -->
+          <div class="w-full flex items-center justify-center pt-1">
+            <div class="flex items-center gap-2 sm:gap-3 px-4 py-2.5 rounded-full bg-surface-container-low/95 backdrop-blur-2xl border border-primary/20 shadow-[0_12px_40px_rgba(0,0,0,0.85)] flex-wrap justify-center">
+              <button id="micBtn" class="w-11 h-11 rounded-full bg-surface-container-high hover:bg-surface-bright flex items-center justify-center text-on-surface transition" title="Mikrofon">
+                <span class="material-symbols-outlined text-[21px]">mic</span>
+              </button>
+              <button id="camBtn" class="w-11 h-11 rounded-full bg-surface-container-high hover:bg-surface-bright flex items-center justify-center text-on-surface transition" title="Kamera starten/stoppen">
+                <span class="material-symbols-outlined text-[21px]">videocam</span>
+              </button>
+              <button id="screenBtn" class="px-4 h-11 rounded-full bg-gradient-to-r from-primary-container to-primary text-on-primary-container font-bold text-xs flex items-center gap-2 shadow-[0_0_22px_rgba(245,158,11,0.4)] hover:brightness-110 transition">
+                <span class="material-symbols-outlined text-[19px]">screen_share</span>
+                <span class="hidden md:inline">Bildschirm teilen</span>
+              </button>
+              <div class="relative">
+                <button id="reactionBtn" class="w-11 h-11 rounded-full bg-surface-container-high hover:bg-surface-bright flex items-center justify-center text-primary transition" title="Reaktion">
+                  <span class="material-symbols-outlined text-[21px]">crown</span>
+                </button>
+                <div id="reactionMenu" class="hidden absolute bottom-14 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-surface-container-highest border border-primary/30 shadow-xl flex items-center gap-2">
+                  <button class="react-emoji hover:scale-125 transition text-lg">👑</button>
+                  <button class="react-emoji hover:scale-125 transition text-lg">🔥</button>
+                  <button class="react-emoji hover:scale-125 transition text-lg">💎</button>
+                  <button class="react-emoji hover:scale-125 transition text-lg">⚡</button>
+                  <button class="react-emoji hover:scale-125 transition text-lg">🚀</button>
+                </div>
+              </div>
+              <button id="recordBtn" class="w-11 h-11 rounded-full bg-surface-container-high hover:bg-surface-bright flex items-center justify-center text-on-surface transition" title="Aufnahme">
+                <span class="material-symbols-outlined text-[21px]">fiber_manual_record</span>
+              </button>
+              <a href="/" class="px-4 h-11 rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error font-bold text-xs flex items-center gap-1.5 transition">
+                <span class="material-symbols-outlined text-[19px]">call_end</span>
+                <span>Verlassen</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="xl:col-span-4 flex flex-col gap-4">
+          <div class="w-full bg-surface-container-low/80 backdrop-blur-2xl rounded-xl border border-primary/15 shadow-xl p-4 flex flex-col gap-4">
+            <div class="flex items-center justify-between bg-surface-container-lowest p-1 rounded-lg">
+              <button id="tabParticipants" class="flex-1 py-1.5 px-2 rounded text-xs font-bold bg-primary text-on-primary">Teilnehmer (4)</button>
+              <button id="tabChat" class="flex-1 py-1.5 px-2 rounded text-xs text-on-surface-variant hover:text-on-surface">Live Chat</button>
+              <button id="tabNotes" class="flex-1 py-1.5 px-2 rounded text-xs text-on-surface-variant hover:text-on-surface">Notizen</button>
+            </div>
+
+            <!-- Participants -->
+            <div id="contentParticipants" class="flex flex-col gap-2">
+              <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-high/60">
+                <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold">M</div><div><div class="text-sm font-semibold">meisterlool_707 <span class="text-primary text-xs">(Du)</span></div><div class="text-[11px] text-outline">Host · 4K 60FPS</div></div></div>
+                <span class="material-symbols-outlined text-primary text-[18px]">mic</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-high/60">
+                <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-surface-container-highest text-primary flex items-center justify-center font-bold">ER</div><div><div class="text-sm font-semibold">Elena Rostova</div><div class="text-[11px] text-outline">Zürich Partner</div></div></div>
+                <span class="material-symbols-outlined text-error text-[18px]">mic_off</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-high/60">
+                <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-surface-container-highest text-primary flex items-center justify-center font-bold">MV</div><div><div class="text-sm font-semibold">Marcus Vance</div><div class="text-[11px] text-outline">Algorithmic Desk</div></div></div>
+                <span class="material-symbols-outlined text-primary text-[18px]">mic</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-high/60">
+                <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-surface-container-highest text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">query_stats</span></div><div><div class="text-sm font-semibold">Golden Analytics Bot</div><div class="text-[11px] text-tertiary">Telemetry</div></div></div>
+                <span class="material-symbols-outlined text-primary text-[18px]">cast</span>
+              </div>
+            </div>
+
+            <!-- Live Chat -->
+            <div id="contentChat" class="hidden flex-col gap-3 h-[340px]">
+              <div id="videoChatLog" class="flex-1 overflow-y-auto pr-1 flex flex-col gap-2.5"></div>
+              <div class="flex items-center gap-2">
+                <input id="videoChatInput" type="text" placeholder="Nachricht an Sitzung..." class="flex-1 bg-surface-container-lowest rounded-lg px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" />
+                <button id="videoChatSend" class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[18px]">send</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div id="contentNotes" class="hidden flex-col gap-3">
+              <textarea id="videoNotesSummary" rows="4" class="w-full bg-surface-container-lowest rounded-xl p-3 text-sm text-on-surface border border-outline-variant/30 focus:outline-none focus:border-primary"></textarea>
+              <div class="flex gap-2">
+                <button id="saveVideoNotesBtn" class="flex-1 py-2 rounded-lg bg-primary-container text-on-primary-container font-bold text-xs">Notizen speichern</button>
+                <button id="exportVideoNotesBtn" class="py-2 px-3 rounded-lg bg-surface-container-highest text-on-surface text-xs flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[16px]">download</span> Export
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-low/75 rounded-xl border border-primary/15 p-4 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-mono uppercase text-outline">Sitzungs-Integrität</div>
+              <div class="text-sm font-bold text-emerald-400">100% OPTIMAL • 12ms Latenz</div>
+            </div>
+            <span class="material-symbols-outlined text-primary text-[24px]">verified_user</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="reactionFlyZone" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+  <div id="ehoser-footer"></div>
+
+  <script>
+    (function () {
+      const { apiFetch, showToast, escHtml, initShell } = window.EhoserUI;
+      let activeStream = null;
+      let micMuted = false;
+      let recording = false;
+      let isFocus = false;
+
+      // Tabs
+      const tabs = {
+        participants: [document.getElementById('tabParticipants'), document.getElementById('contentParticipants')],
+        chat: [document.getElementById('tabChat'), document.getElementById('contentChat')],
+        notes: [document.getElementById('tabNotes'), document.getElementById('contentNotes')]
+      };
+      function activateTab(key) {
+        Object.entries(tabs).forEach(([k, [btn, panel]]) => {
+          const on = k === key;
+          btn.className = on
+            ? 'flex-1 py-1.5 px-2 rounded text-xs font-bold bg-primary text-on-primary'
+            : 'flex-1 py-1.5 px-2 rounded text-xs text-on-surface-variant hover:text-on-surface';
+          panel.classList.toggle('hidden', !on);
+          if (k === 'chat' || k === 'notes') panel.classList.toggle('flex', on);
+        });
+      }
+      tabs.participants[0].onclick = () => activateTab('participants');
+      tabs.chat[0].onclick = () => activateTab('chat');
+      tabs.notes[0].onclick = () => activateTab('notes');
+
+      // Real Webcam / Screen Share
+      const localVideo = document.getElementById('localVideo');
+      const fallback = document.getElementById('localAvatarFallback');
+      function stopStream() {
+        if (activeStream) {
+          activeStream.getTracks().forEach((t) => t.stop());
+          activeStream = null;
+        }
+        localVideo.srcObject = null;
+        localVideo.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
+
+      document.getElementById('camBtn').onclick = async () => {
+        if (activeStream) {
+          stopStream();
+          showToast('Kamera deaktiviert');
+          return;
+        }
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          localVideo.srcObject = activeStream;
+          localVideo.classList.remove('hidden');
+          fallback.classList.add('hidden');
+          showToast('Live-Kamera aktiv!');
+        } catch {
+          showToast('Keine Kamera verfügbar oder Zugriff verweigert', 'error');
+        }
+      };
+
+      document.getElementById('screenBtn').onclick = async () => {
+        try {
+          stopStream();
+          activeStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+          localVideo.srcObject = activeStream;
+          localVideo.classList.remove('hidden');
+          fallback.classList.add('hidden');
+          showToast('Bildschirmfreigabe aktiv!');
+        } catch {
+          showToast('Bildschirmfreigabe abgebrochen', 'error');
+        }
+      };
+
+      document.getElementById('micBtn').onclick = () => {
+        micMuted = !micMuted;
+        document.getElementById('micBtn').innerHTML = `<span class="material-symbols-outlined text-[21px] ${micMuted ? 'text-error' : ''}">${micMuted ? 'mic_off' : 'mic'}</span>`;
+        document.getElementById('hostMicBadge').textContent = micMuted ? 'STUMM' : 'MIC AN • 48 kHz';
+        showToast(micMuted ? 'Mikrofon stumm' : 'Mikrofon aktiv');
+      };
+
+      document.getElementById('recordBtn').onclick = () => {
+        recording = !recording;
+        document.getElementById('recordBtn').classList.toggle('text-error', recording);
+        showToast(recording ? 'Aufnahme gestartet' : 'Aufnahme gestoppt');
+      };
+
+      document.getElementById('layoutToggleBtn').onclick = () => {
+        isFocus = !isFocus;
+        const cont = document.getElementById('videoContainer');
+        cont.className = isFocus ? 'grid grid-cols-1 gap-4 w-full' : 'grid grid-cols-1 sm:grid-cols-2 gap-4 w-full';
+        document.getElementById('layoutLabel').textContent = isFocus ? 'Fokus (1x1)' : 'Raster (2x2)';
+      };
+
+      // Reactions
+      const reactMenu = document.getElementById('reactionMenu');
+      document.getElementById('reactionBtn').onclick = (e) => {
+        e.stopPropagation();
+        reactMenu.classList.toggle('hidden');
+      };
+      document.addEventListener('click', () => reactMenu.classList.add('hidden'));
+      document.querySelectorAll('.react-emoji').forEach((btn) => {
+        btn.onclick = () => {
+          const zone = document.getElementById('reactionFlyZone');
+          const el = document.createElement('div');
+          el.textContent = btn.textContent;
+          el.className = 'absolute text-3xl transition-all duration-1000';
+          el.style.left = (window.innerWidth / 2 + (Math.random() * 140 - 70)) + 'px';
+          el.style.top = (window.innerHeight - 100) + 'px';
+          zone.appendChild(el);
+          requestAnimationFrame(() => {
+            el.style.transform = 'translateY(-280px) scale(1.6)';
+            el.style.opacity = '0';
+          });
+          setTimeout(() => el.remove(), 1000);
+        };
+      });
+
+      // Sync Room Chat & Notes
+      async function loadRoom() {
+        const data = await apiFetch('/api/video/room?room=888-AUREUS');
+        const log = document.getElementById('videoChatLog');
+        log.innerHTML = (data.messages || []).map((m) => {
+          if (m.is_system) {
+            return `<div class="p-2 rounded bg-surface-container-lowest text-[11px] font-mono text-outline">${escHtml(m.body)}</div>`;
+          }
+          return `
+            <div class="flex flex-col gap-0.5 ${m.is_own ? 'items-end' : ''}">
+              <span class="font-label-xs text-[10px] ${m.is_own ? 'text-secondary' : 'text-primary'} font-bold">${escHtml(m.sender)}</span>
+              <div class="p-2.5 rounded-lg ${m.is_own ? 'bg-primary/20 text-primary' : 'bg-surface-container-high text-on-surface'} text-xs max-w-[90%]">${escHtml(m.body)}</div>
+            </div>
+          `;
+        }).join('');
+        log.scrollTop = log.scrollHeight;
+        document.getElementById('videoNotesSummary').value = data.notes?.summary || '';
+      }
+
+      async function sendRoomChat() {
+        const inp = document.getElementById('videoChatInput');
+        const text = inp.value.trim();
+        if (!text) return;
+        inp.value = '';
+        await apiFetch('/api/video/chat', { method: 'POST', body: JSON.stringify({ roomId: '888-AUREUS', body: text }) });
+        await loadRoom();
+      }
+      document.getElementById('videoChatSend').onclick = sendRoomChat;
+      document.getElementById('videoChatInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') sendRoomChat();
+      });
+
+      document.getElementById('saveVideoNotesBtn').onclick = async () => {
+        await apiFetch('/api/video/notes', {
+          method: 'PUT',
+          body: JSON.stringify({ roomId: '888-AUREUS', summary: document.getElementById('videoNotesSummary').value, checklist: [] })
+        });
+        showToast('Sitzungs-Notizen gespeichert!');
+      };
+
+      document.getElementById('exportVideoNotesBtn').onclick = () => {
+        const content = `# Executive Vault Review (#888-AUREUS)\n\n${document.getElementById('videoNotesSummary').value}`;
+        const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'ehoser-meeting-protokoll.md';
+        a.click();
+      };
+
+      initShell('video').then(loadRoom);
+    })();
+  </script>
+</body>
+</html>

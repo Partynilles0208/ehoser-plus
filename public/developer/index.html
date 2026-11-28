@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html class="dark" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ehoser+ Developer Console &amp; Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/shared/ehoser-ui.js"></script>
+  <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
+  <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(245,158,11,0.12),transparent_70%)] z-0"></div>
+  <div id="ehoser-header"></div>
+
+  <main class="w-full pt-20 relative z-10 flex-1">
+    <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-8 py-8 flex flex-col gap-8">
+      <!-- Header -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-label-xs text-[10px] uppercase tracking-widest">Developer Portal v3.4</span>
+            <span class="font-label-xs text-[10px] text-outline uppercase">Cluster: EU-Central</span>
+          </div>
+          <h1 class="font-headline-xl text-4xl font-extrabold tracking-tight">Developer <span class="text-primary">Console</span> &amp; Hub</h1>
+          <p class="text-sm text-on-surface-variant mt-1">Verwalte Projekte, Webhooks, API-Schlüssel und verfolge Live-Events in Echtzeit.</p>
+        </div>
+        <div class="flex items-center flex-wrap gap-3">
+          <button id="btnWebhookConfig" class="px-4 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-primary/25 text-primary font-semibold text-xs flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">hub</span> Webhook konfigurieren
+          </button>
+          <button id="btnCreateProject" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-tertiary via-primary to-primary-container text-on-primary-container font-bold text-xs shadow-[0_0_25px_rgba(245,158,11,0.35)] flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">add_circle</span> + Neues Projekt
+          </button>
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-surface-container-lowest/85 border border-primary/15 p-5 shadow-xl">
+          <span class="font-label-xs text-[10px] uppercase text-outline">Aktive Projekte</span>
+          <div id="metricProjects" class="font-headline-lg text-3xl font-bold text-on-surface mt-1">3</div>
+          <div class="text-xs text-primary mt-2">Production &amp; Staging</div>
+        </div>
+        <div class="rounded-2xl bg-surface-container-lowest/85 border border-primary/15 p-5 shadow-xl">
+          <span class="font-label-xs text-[10px] uppercase text-outline">API Requests</span>
+          <div id="metricRequests" class="font-headline-lg text-3xl font-bold text-primary mt-1">0</div>
+          <div class="text-xs text-outline mt-2">Live aus SQLite</div>
+        </div>
+        <div class="rounded-2xl bg-surface-container-lowest/85 border border-primary/15 p-5 shadow-xl">
+          <span class="font-label-xs text-[10px] uppercase text-outline">Latenz (P99)</span>
+          <div class="font-headline-lg text-3xl font-bold text-on-surface mt-1">12<span class="text-primary text-xl ml-1">ms</span></div>
+          <div class="text-xs text-emerald-400 mt-2">Gateway Optimal</div>
+        </div>
+        <div class="rounded-2xl bg-surface-container-lowest/85 border border-primary/15 p-5 shadow-xl">
+          <span class="font-label-xs text-[10px] uppercase text-outline">Fehlerrate</span>
+          <div class="font-headline-lg text-3xl font-bold text-on-surface mt-1">0.01<span class="text-primary text-xl">%</span></div>
+          <div class="text-xs text-outline mt-2">99.999% SLA</div>
+        </div>
+      </div>
+
+      <!-- Projects Header & Filter -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h2 class="font-headline-lg text-2xl font-bold text-on-surface">Deine Projekte</h2>
+        <div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-xl">
+          <button data-env="all" class="env-btn px-3 py-1 rounded-lg bg-primary-container text-on-primary-container text-xs font-semibold">Alle</button>
+          <button data-env="Production" class="env-btn px-3 py-1 rounded-lg text-on-surface-variant text-xs">Production</button>
+          <button data-env="Staging" class="env-btn px-3 py-1 rounded-lg text-on-surface-variant text-xs">Staging</button>
+        </div>
+      </div>
+
+      <!-- Projects Grid -->
+      <div id="projectsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Live Events & Keys -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 rounded-2xl bg-surface-container-lowest/85 border border-primary/15 p-6 shadow-xl flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary animate-ping"></span>
+              <h3 class="font-headline-sm text-lg font-bold">Live Event Stream</h3>
+            </div>
+            <button id="testWebhookBtn" class="px-3 py-1 rounded-lg bg-surface-container-high hover:bg-surface-bright text-primary text-xs font-semibold">Test-Event feuern</button>
+          </div>
+          <div id="eventStreamList" class="bg-surface-container-low rounded-xl p-4 font-mono text-xs flex flex-col gap-2.5 max-h-64 overflow-y-auto"></div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-2xl bg-surface-container-lowest/85 border border-primary/15 p-6 shadow-xl flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-headline-sm text-lg font-bold flex items-center gap-2"><span class="material-symbols-outlined text-primary">key</span> API Credentials</h3>
+            <span class="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-mono">E2EE</span>
+          </div>
+          <div id="devKeysList" class="flex flex-col gap-2.5 max-h-56 overflow-y-auto"></div>
+          <button id="devRotateAllBtn" class="w-full py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-primary text-xs font-semibold flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">add</span> Neuen Credential Key erzeugen
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="ehoser-footer"></div>
+
+  <!-- Webhook Modal -->
+  <div id="modalWebhook" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
+    <div class="w-full max-w-lg rounded-2xl bg-surface-container-low border border-primary/30 p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline-sm text-lg font-bold">Webhook Konfigurieren</h3>
+        <button id="closeWebhookModal" class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      </div>
+      <div>
+        <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Delivery URL</label>
+        <input id="whUrlInput" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm text-on-surface" />
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container-high cursor-pointer"><input type="checkbox" value="app.event_trigger" class="wh-ev accent-primary" checked /> app.event_trigger</label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container-high cursor-pointer"><input type="checkbox" value="user.verified" class="wh-ev accent-primary" checked /> user.verified</label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container-high cursor-pointer"><input type="checkbox" value="call.completed" class="wh-ev accent-primary" checked /> call.completed</label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container-high cursor-pointer"><input type="checkbox" value="chat.message_sent" class="wh-ev accent-primary" /> chat.message_sent</label>
+      </div>
+      <button id="saveWebhookBtn" class="w-full py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Endpunkt speichern</button>
+    </div>
+  </div>
+
+  <!-- Create Project Modal -->
+  <div id="modalProject" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
+    <div class="w-full max-w-md rounded-2xl bg-surface-container-low border border-primary/30 p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline-sm text-lg font-bold">Neues Projekt erstellen</h3>
+        <button id="closeProjModal" class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      </div>
+      <form id="projForm" class="flex flex-col gap-3">
+        <input id="projName" required placeholder="Projektname (z.B. aura-edge-worker)" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+        <select id="projEnv" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
+          <option value="Production">Production</option>
+          <option value="Staging">Staging</option>
+        </select>
+        <textarea id="projDesc" rows="2" placeholder="Kurze Beschreibung..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm"></textarea>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Projekt anlegen</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const { apiFetch, showToast, escHtml, initShell } = window.EhoserUI;
+      let state = { projects: [], keys: [], events: [], webhook: null };
+      let filterEnv = 'all';
+
+      async function loadOverview() {
+        state = await apiFetch('/api/dev/overview');
+        document.getElementById('metricProjects').textContent = state.projects.length;
+        document.getElementById('metricRequests').textContent = (state.quota?.used || 0).toLocaleString('de-DE');
+        if (state.webhook) document.getElementById('whUrlInput').value = state.webhook.url || '';
+        renderProjects();
+        renderEvents();
+        renderKeys();
+      }
+
+      function renderProjects() {
+        const list = state.projects.filter((p) => filterEnv === 'all' || p.env === filterEnv);
+        document.getElementById('projectsGrid').innerHTML = list.map((p) => `
+          <div class="rounded-2xl bg-surface-container-lowest/90 border border-primary/20 p-6 shadow-xl flex flex-col justify-between gap-4 hover:border-primary/50 transition">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined text-[24px]">${escHtml(p.icon)}</span>
+                  </div>
+                  <div>
+                    <div class="font-headline-sm text-base font-bold text-on-surface">${escHtml(p.name)}</div>
+                    <div class="font-mono text-[10px] text-outline">ID: ${escHtml(p.id)}</div>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full ${p.env === 'Production' ? 'bg-primary/15 text-primary' : 'bg-surface-container-highest text-secondary-fixed'} font-mono text-[10px] font-bold">${escHtml(p.env)}</span>
+              </div>
+              <p class="text-xs text-on-surface-variant leading-relaxed">${escHtml(p.description)}</p>
+              <div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between text-xs font-mono">
+                <span class="text-outline">${escHtml(p.metric_label)}</span>
+                <span class="text-primary font-bold">${escHtml(p.metric_value)}</span>
+              </div>
+              <div class="flex items-center justify-between bg-surface-container-high px-3 py-2 rounded-xl text-xs font-mono">
+                <span class="truncate text-on-surface-variant">${escHtml(p.endpoint_url)}</span>
+                <button onclick="navigator.clipboard.writeText('${escHtml(p.endpoint_url)}');window.EhoserUI.showToast('URL kopiert!')" class="text-primary ml-2"><span class="material-symbols-outlined text-[16px]">content_copy</span></button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs font-mono text-outline pt-2 border-t border-outline-variant/20">
+              <span>${escHtml(p.uptime)}</span>
+              <span>${escHtml(p.version)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderEvents() {
+        document.getElementById('eventStreamList').innerHTML = (state.events || []).map((ev) => `
+          <div class="flex items-center gap-2 border-b border-outline-variant/15 pb-1.5">
+            <span class="text-outline text-[10px]">${String(ev.created_at || '').slice(11, 19) || 'Live'}</span>
+            <span class="px-1.5 py-0.5 rounded bg-primary/20 text-primary text-[10px] font-bold">${escHtml(ev.status_code)}</span>
+            <span class="text-on-surface truncate">${escHtml(ev.method)} ${escHtml(ev.path)} [${escHtml(ev.event_name)}]</span>
+            <span class="ml-auto text-primary text-[10px] shrink-0">${ev.latency_ms}ms</span>
+          </div>
+        `).join('');
+      }
+
+      function renderKeys() {
+        document.getElementById('devKeysList').innerHTML = (state.keys || []).filter((k) => !k.revoked).map((k) => `
+          <div class="bg-surface-container-high/60 p-3 rounded-xl flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-on-surface truncate">${escHtml(k.name)}</div>
+              <div class="font-mono text-[11px] text-primary truncate">${escHtml(k.key_prefix)}</div>
+            </div>
+            <button onclick="navigator.clipboard.writeText('${escHtml(k.key_value)}');window.EhoserUI.showToast('Key kopiert!')" class="text-primary p-1.5 rounded-lg hover:bg-surface-container-highest"><span class="material-symbols-outlined text-[16px]">content_copy</span></button>
+          </div>
+        `).join('');
+      }
+
+      document.querySelectorAll('.env-btn').forEach((btn) => {
+        btn.onclick = () => {
+          filterEnv = btn.dataset.env;
+          document.querySelectorAll('.env-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'env-btn px-3 py-1 rounded-lg bg-primary-container text-on-primary-container text-xs font-semibold'
+              : 'env-btn px-3 py-1 rounded-lg text-on-surface-variant text-xs';
+          });
+          renderProjects();
+        };
+      });
+
+      const whModal = document.getElementById('modalWebhook');
+      document.getElementById('btnWebhookConfig').onclick = () => whModal.classList.remove('hidden');
+      document.getElementById('closeWebhookModal').onclick = () => whModal.classList.add('hidden');
+      document.getElementById('saveWebhookBtn').onclick = async () => {
+        const events = Array.from(document.querySelectorAll('.wh-ev:checked')).map((c) => c.value);
+        await apiFetch('/api/dev/webhooks', { method: 'PUT', body: JSON.stringify({ url: document.getElementById('whUrlInput').value, events }) });
+        whModal.classList.add('hidden');
+        showToast('Webhook gespeichert!');
+        loadOverview();
+      };
+
+      const projModal = document.getElementById('modalProject');
+      document.getElementById('btnCreateProject').onclick = () => projModal.classList.remove('hidden');
+      document.getElementById('closeProjModal').onclick = () => projModal.classList.add('hidden');
+      document.getElementById('projForm').onsubmit = async (e) => {
+        e.preventDefault();
+        await apiFetch('/api/dev/projects', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('projName').value,
+            env: document.getElementById('projEnv').value,
+            description: document.getElementById('projDesc').value
+          })
+        });
+        projModal.classList.add('hidden');
+        document.getElementById('projForm').reset();
+        showToast('Projekt erstellt!');
+        loadOverview();
+      };
+
+      document.getElementById('testWebhookBtn').onclick = async () => {
+        await apiFetch('/api/dev/webhooks/test', { method: 'POST' });
+        showToast('Test-Event ausgelöst!');
+      };
+
+      document.getElementById('devRotateAllBtn').onclick = async () => {
+        await apiFetch('/api/dev/keys', { method: 'POST', body: JSON.stringify({ name: 'Credential Key ' + new Date().toLocaleTimeString('de-DE') }) });
+        showToast('Neuer Key erzeugt!');
+        loadOverview();
+      };
+
+      const es = new EventSource('/api/dev/stream');
+      es.addEventListener('dev-event', (e) => {
+        try {
+          const ev = JSON.parse(e.data);
+          state.events.unshift(ev);
+          state.events = state.events.slice(0, 20);
+          renderEvents();
+        } catch {}
+      });
+
+      initShell('developer').then(loadOverview);
+    })();
+  </script>
+</body>
+</html>
