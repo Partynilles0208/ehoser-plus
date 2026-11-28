@@ -180,16 +180,19 @@
     const resize = () => { w = cvs.width = window.innerWidth; h = cvs.height = window.innerHeight; };
     window.addEventListener('resize', resize, { passive: true });
     resize();
-    const motes = Array.from({ length: 34 }, () => ({
+    const pridePalette = ['228,3,3', '255,140,0', '255,237,0', '0,128,38', '36,64,142', '115,41,130'];
+    const motes = Array.from({ length: 34 }, (_, idx) => ({
       x: Math.random() * w,
       y: Math.random() * h,
       r: Math.random() * 1.6 + 0.4,
       vy: -(Math.random() * 0.22 + 0.06),
       vx: (Math.random() - 0.5) * 0.14,
-      a: Math.random() * 0.55 + 0.18
+      a: Math.random() * 0.55 + 0.18,
+      pIdx: idx % pridePalette.length
     }));
     const tick = () => {
       if (document.visibilityState === 'visible') {
+        const theme = document.documentElement.getAttribute('data-ehoser-theme') || 'golden';
         ctx.clearRect(0, 0, w, h);
         for (const m of motes) {
           m.x += m.vx;
@@ -197,9 +200,13 @@
           if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
           if (m.x < -10) m.x = w + 10;
           if (m.x > w + 10) m.x = -10;
+          let rgb = '255,214,102';
+          if (theme === 'obsidian') rgb = '226,232,240';
+          else if (theme === 'emerald') rgb = '52,211,153';
+          else if (theme === 'lgbtqia') rgb = pridePalette[m.pIdx];
           ctx.beginPath();
           ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 214, 102, ${m.a})`;
+          ctx.fillStyle = `rgba(${rgb}, ${m.a})`;
           ctx.fill();
         }
       }
