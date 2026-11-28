@@ -772,7 +772,7 @@
         document.getElementById('ehMobileNav').classList.toggle('hidden');
       };
 
-      if (user && user.email && user.email.includes('@') && !user.email_verified && activeRoute !== 'account' && !document.getElementById('ehVerifyBanner')) {
+      if (user && user.email && user.email.includes('@') && !user.email_verified && activeKey !== 'account' && !document.getElementById('ehVerifyBanner')) {
         const banner = document.createElement('div');
         banner.id = 'ehVerifyBanner';
         banner.className = 'fixed bottom-5 left-5 z-[110] max-w-sm rounded-2xl legend-halo-border p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.88)] flex items-center gap-3';
