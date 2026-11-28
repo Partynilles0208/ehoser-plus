@@ -94,26 +94,42 @@
         </button>
       </div>
 
-      <div id="botsStepConfirm" class="flex flex-col gap-4">
+      <div id="botsStepGender" class="flex flex-col gap-4">
         <p class="text-xs text-on-surface-variant leading-relaxed">
-          Für den Zugang zu <strong class="text-primary">ehoser bots</strong> musst du die folgende Beschreibung vollständig lesen und bestätigen:
+          Wähle dein Geschlecht aus, um die Zugriffsbedingungen für <strong class="text-primary">ehoser bots</strong> zu laden:
+        </p>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="botsPickMale" type="button" class="p-4 rounded-2xl bg-black/50 hover:bg-primary/15 border border-primary/35 hover:border-primary text-center flex flex-col items-center gap-2 transition group">
+            <span class="material-symbols-outlined text-primary text-[28px] group-hover:scale-110 transition-transform">male</span>
+            <span class="text-sm font-bold text-secondary">Männlich</span>
+          </button>
+          <button id="botsPickFemale" type="button" class="p-4 rounded-2xl bg-black/50 hover:bg-primary/15 border border-primary/35 hover:border-primary text-center flex flex-col items-center gap-2 transition group">
+            <span class="material-symbols-outlined text-primary text-[28px] group-hover:scale-110 transition-transform">female</span>
+            <span class="text-sm font-bold text-secondary">Weiblich</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="botsStepLoading" class="hidden flex-col items-center justify-center text-center gap-3 py-8">
+        <div class="w-12 h-12 rounded-full border-2 border-primary/25 border-t-primary animate-spin shadow-[0_0_20px_rgba(245,158,11,0.35)]"></div>
+        <div class="text-sm font-bold text-primary tracking-wide">Laden...</div>
+        <div class="text-[11px] font-mono text-outline">Zugriffsbeschreibung wird vorbereitet</div>
+      </div>
+
+      <div id="botsStepConfirm" class="hidden flex-col gap-4">
+        <p class="text-xs text-on-surface-variant leading-relaxed">
+          Bitte lies die Beschreibung und setze unten das Häkchen, um fortzufahren:
         </p>
 
-        <div id="botsGenderPickerWrap" class="hidden flex-col gap-1.5">
-          <label class="font-label-xs text-[10px] uppercase text-primary">Geschlecht auswählen</label>
-          <select id="botsGenderSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-primary/40 text-sm text-secondary focus:outline-none focus:border-primary">
-            <option value="">Bitte wählen...</option>
-            <option value="male">Männlich</option>
-            <option value="female">Weiblich</option>
-          </select>
-        </div>
-
         <div class="p-4 rounded-2xl bg-black/50 border border-primary/30 text-xs text-secondary leading-relaxed">
-          <div class="text-[10px] font-mono uppercase text-primary/80 mb-1.5">Beschreibung &amp; Bestätigung</div>
-          <p id="botsConfirmText" class="font-semibold text-amber-200"></p>
+          <div class="text-[10px] font-mono uppercase text-primary/80 mb-2">Beschreibung</div>
+          <label class="flex items-start gap-3 cursor-pointer select-none">
+            <input id="botsAgreeCheck" type="checkbox" class="w-4 h-4 mt-0.5 rounded bg-surface-container-lowest accent-primary cursor-pointer shrink-0" />
+            <span id="botsConfirmText" class="font-semibold text-amber-200 leading-snug"></span>
+          </label>
         </div>
 
-        <button id="botsConfirmBtn" type="button" class="w-full py-3 rounded-xl btn-legend-gold text-sm font-extrabold flex items-center justify-center gap-2">
+        <button id="botsConfirmBtn" type="button" disabled class="w-full py-3 rounded-xl btn-legend-gold text-sm font-extrabold flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
           <span class="material-symbols-outlined text-[18px]">check_circle</span> Bestätigen
         </button>
       </div>
@@ -156,12 +172,23 @@
       }
 
       const modal = document.getElementById('botsModal');
+      const stepGender = document.getElementById('botsStepGender');
+      const stepLoading = document.getElementById('botsStepLoading');
       const stepConfirm = document.getElementById('botsStepConfirm');
       const stepWaitlist = document.getElementById('botsStepWaitlist');
-      const genderWrap = document.getElementById('botsGenderPickerWrap');
-      const genderSel = document.getElementById('botsGenderSelect');
+      const agreeCheck = document.getElementById('botsAgreeCheck');
       const confirmText = document.getElementById('botsConfirmText');
       const confirmBtn = document.getElementById('botsConfirmBtn');
+      let chosenGender = '';
+
+      function showStep(target) {
+        [stepGender, stepLoading, stepConfirm, stepWaitlist].forEach((el) => {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        });
+        target.classList.remove('hidden');
+        target.classList.add('flex');
+      }
 
       const shellPromise = initShell('labs').then((user) => {
         currentUser = user;
@@ -173,6 +200,17 @@
         return null;
       });
 
+      function startLoadingForGender(g) {
+        chosenGender = g;
+        showStep(stepLoading);
+        setTimeout(() => {
+          confirmText.textContent = getConfirmCopy(g);
+          agreeCheck.checked = false;
+          confirmBtn.disabled = true;
+          showStep(stepConfirm);
+        }, 900);
+      }
+
       const openBotsModal = async () => {
         if (!shellReady) await shellPromise;
         if (!currentUser) {
@@ -181,24 +219,12 @@
           return;
         }
         if (currentUser.labs_bots_waitlist) {
-          stepConfirm.classList.add('hidden');
-          stepWaitlist.classList.remove('hidden');
-          stepWaitlist.classList.add('flex');
+          showStep(stepWaitlist);
         } else {
-          stepWaitlist.classList.add('hidden');
-          stepConfirm.classList.remove('hidden');
-          const g = currentUser.gender || '';
-          if (g === 'male' || g === 'female') {
-            genderWrap.classList.add('hidden');
-            genderSel.value = g;
-            confirmBtn.disabled = false;
-          } else {
-            genderWrap.classList.remove('hidden');
-            genderWrap.classList.add('flex');
-            genderSel.value = '';
-            confirmBtn.disabled = true;
-          }
-          confirmText.textContent = getConfirmCopy(g);
+          chosenGender = '';
+          agreeCheck.checked = false;
+          confirmBtn.disabled = true;
+          showStep(stepGender);
         }
         const card = document.getElementById('botsModalCard');
         card.classList.remove('labs-pop-in');
@@ -207,11 +233,11 @@
         modal.classList.remove('hidden');
       };
 
-      genderSel.onchange = () => {
-        const g = genderSel.value;
-        confirmText.textContent = getConfirmCopy(g);
-        confirmBtn.disabled = !(g === 'male' || g === 'female');
-      };
+      document.getElementById('botsPickMale').addEventListener('click', () => startLoadingForGender('male'));
+      document.getElementById('botsPickFemale').addEventListener('click', () => startLoadingForGender('female'));
+      agreeCheck.addEventListener('change', () => {
+        confirmBtn.disabled = !agreeCheck.checked;
+      });
 
       document.getElementById('cardEhoserBots').addEventListener('click', openBotsModal);
       document.getElementById('closeBotsModal').addEventListener('click', () => modal.classList.add('hidden'));
@@ -219,7 +245,8 @@
       modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
 
       confirmBtn.addEventListener('click', async () => {
-        const selectedGender = currentUser?.gender || genderSel.value;
+        if (!agreeCheck.checked) return;
+        const selectedGender = chosenGender || currentUser?.gender;
         confirmBtn.disabled = true;
         try {
           const res = await apiFetch('/api/labs/bots/waitlist', {
@@ -228,9 +255,7 @@
           });
           currentUser = res.user;
           updateWaitlistBadge();
-          stepConfirm.classList.add('hidden');
-          stepWaitlist.classList.remove('hidden');
-          stepWaitlist.classList.add('flex');
+          showStep(stepWaitlist);
           document.getElementById('botsWaitlistDesc').textContent = res.emailSent
             ? 'Deine Bestätigung wurde gespeichert und wir haben dir eine E-Mail-Bestätigung geschickt.'
             : 'Deine Bestätigung wurde gespeichert. Du stehst jetzt auf der ehoser bots Warteliste.';
