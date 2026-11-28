@@ -139,6 +139,7 @@
     (function () {
       const { apiFetch, showToast, initShell, navigateTo } = window.EhoserUI;
       let currentUser = null;
+      let shellReady = false;
 
       function getConfirmCopy(gender) {
         if (gender === 'male') return 'Um fortzufahren bestätige ich, dass ich auf Jungs stehe.';
@@ -154,84 +155,90 @@
         }
       }
 
-      initShell('labs').then((user) => {
+      const modal = document.getElementById('botsModal');
+      const stepConfirm = document.getElementById('botsStepConfirm');
+      const stepWaitlist = document.getElementById('botsStepWaitlist');
+      const genderWrap = document.getElementById('botsGenderPickerWrap');
+      const genderSel = document.getElementById('botsGenderSelect');
+      const confirmText = document.getElementById('botsConfirmText');
+      const confirmBtn = document.getElementById('botsConfirmBtn');
+
+      const shellPromise = initShell('labs').then((user) => {
         currentUser = user;
+        shellReady = true;
         updateWaitlistBadge();
+        return user;
+      }).catch(() => {
+        shellReady = true;
+        return null;
+      });
 
-        const modal = document.getElementById('botsModal');
-        const stepConfirm = document.getElementById('botsStepConfirm');
-        const stepWaitlist = document.getElementById('botsStepWaitlist');
-        const genderWrap = document.getElementById('botsGenderPickerWrap');
-        const genderSel = document.getElementById('botsGenderSelect');
-        const confirmText = document.getElementById('botsConfirmText');
-        const confirmBtn = document.getElementById('botsConfirmBtn');
-
-        const openBotsModal = () => {
-          if (!currentUser) {
-            showToast('Bitte melde dich zuerst an.', 'error');
-            navigateTo('/login/?next=/labs/');
-            return;
-          }
-          if (currentUser.labs_bots_waitlist) {
-            stepConfirm.classList.add('hidden');
-            stepWaitlist.classList.remove('hidden');
-            stepWaitlist.classList.add('flex');
-          } else {
-            stepWaitlist.classList.add('hidden');
-            stepConfirm.classList.remove('hidden');
-            const g = currentUser.gender || '';
-            if (g === 'male' || g === 'female') {
-              genderWrap.classList.add('hidden');
-              genderSel.value = g;
-              confirmBtn.disabled = false;
-            } else {
-              genderWrap.classList.remove('hidden');
-              genderWrap.classList.add('flex');
-              genderSel.value = '';
-              confirmBtn.disabled = true;
-            }
-            confirmText.textContent = getConfirmCopy(g);
-          }
-          const card = document.getElementById('botsModalCard');
-          card.classList.remove('labs-pop-in');
-          void card.offsetWidth;
-          card.classList.add('labs-pop-in');
-          modal.classList.remove('hidden');
-        };
-
-        genderSel.onchange = () => {
-          const g = genderSel.value;
-          confirmText.textContent = getConfirmCopy(g);
-          confirmBtn.disabled = !(g === 'male' || g === 'female');
-        };
-
-        document.getElementById('cardEhoserBots').onclick = openBotsModal;
-        document.getElementById('closeBotsModal').onclick = () => modal.classList.add('hidden');
-        document.getElementById('botsDoneBtn').onclick = () => modal.classList.add('hidden');
-        modal.onclick = (e) => { if (e.target === modal) modal.classList.add('hidden'); };
-
-        confirmBtn.onclick = async () => {
-          const selectedGender = currentUser.gender || genderSel.value;
-          confirmBtn.disabled = true;
-          try {
-            const res = await apiFetch('/api/labs/bots/waitlist', {
-              method: 'POST',
-              body: JSON.stringify({ gender: selectedGender })
-            });
-            currentUser = res.user;
-            updateWaitlistBadge();
-            stepConfirm.classList.add('hidden');
-            stepWaitlist.classList.remove('hidden');
-            stepWaitlist.classList.add('flex');
-            document.getElementById('botsWaitlistDesc').textContent = res.emailSent
-              ? 'Deine Bestätigung wurde gespeichert und wir haben dir eine E-Mail-Bestätigung geschickt.'
-              : 'Deine Bestätigung wurde gespeichert. Du stehst jetzt auf der ehoser bots Warteliste.';
-            showToast('Sie stehen in der Warteliste!');
-          } catch (err) {
-            showToast(err.message, 'error');
+      const openBotsModal = async () => {
+        if (!shellReady) await shellPromise;
+        if (!currentUser) {
+          showToast('Bitte melde dich zuerst an.', 'error');
+          navigateTo('/login/?next=/labs/');
+          return;
+        }
+        if (currentUser.labs_bots_waitlist) {
+          stepConfirm.classList.add('hidden');
+          stepWaitlist.classList.remove('hidden');
+          stepWaitlist.classList.add('flex');
+        } else {
+          stepWaitlist.classList.add('hidden');
+          stepConfirm.classList.remove('hidden');
+          const g = currentUser.gender || '';
+          if (g === 'male' || g === 'female') {
+            genderWrap.classList.add('hidden');
+            genderSel.value = g;
             confirmBtn.disabled = false;
+          } else {
+            genderWrap.classList.remove('hidden');
+            genderWrap.classList.add('flex');
+            genderSel.value = '';
+            confirmBtn.disabled = true;
           }
-        };
+          confirmText.textContent = getConfirmCopy(g);
+        }
+        const card = document.getElementById('botsModalCard');
+        card.classList.remove('labs-pop-in');
+        void card.offsetWidth;
+        card.classList.add('labs-pop-in');
+        modal.classList.remove('hidden');
+      };
+
+      genderSel.onchange = () => {
+        const g = genderSel.value;
+        confirmText.textContent = getConfirmCopy(g);
+        confirmBtn.disabled = !(g === 'male' || g === 'female');
+      };
+
+      document.getElementById('cardEhoserBots').addEventListener('click', openBotsModal);
+      document.getElementById('closeBotsModal').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('botsDoneBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+
+      confirmBtn.addEventListener('click', async () => {
+        const selectedGender = currentUser?.gender || genderSel.value;
+        confirmBtn.disabled = true;
+        try {
+          const res = await apiFetch('/api/labs/bots/waitlist', {
+            method: 'POST',
+            body: JSON.stringify({ gender: selectedGender })
+          });
+          currentUser = res.user;
+          updateWaitlistBadge();
+          stepConfirm.classList.add('hidden');
+          stepWaitlist.classList.remove('hidden');
+          stepWaitlist.classList.add('flex');
+          document.getElementById('botsWaitlistDesc').textContent = res.emailSent
+            ? 'Deine Bestätigung wurde gespeichert und wir haben dir eine E-Mail-Bestätigung geschickt.'
+            : 'Deine Bestätigung wurde gespeichert. Du stehst jetzt auf der ehoser bots Warteliste.';
+          showToast('Sie stehen in der Warteliste!');
+        } catch (err) {
+          showToast(err.message, 'error');
+          confirmBtn.disabled = false;
+        }
       });
     })();
   </script>
