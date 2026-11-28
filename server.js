@@ -587,6 +587,8 @@ async function requestHandler(req, res) {
       const displayName = String(body.displayName || body.display_name || rawUsername).trim().slice(0, 50);
       const password = String(body.password || '');
       const email = String(body.email || '').trim();
+      const genderRaw = String(body.gender || '').trim().toLowerCase();
+      const gender = (genderRaw === 'male' || genderRaw === 'female') ? genderRaw : '';
       if (rawUsername.length < 3) return sendJson(res, 400, { error: 'Benutzername muss mindestens 3 Zeichen haben.' });
       if (password.length < 6) return sendJson(res, 400, { error: 'Passwort muss mindestens 6 Zeichen haben.' });
 
@@ -605,7 +607,8 @@ async function requestHandler(req, res) {
         role: isFirstUser ? 'Admin' : 'Mitglied',
         tier: isFirstUser ? 'ehoser+ Founder' : 'ehoser+ Standard',
         status_text: 'Online',
-        bio: ''
+        bio: '',
+        gender
       });
 
       const sessId = 'sess_' + crypto.randomBytes(6).toString('hex');
@@ -836,6 +839,8 @@ async function requestHandler(req, res) {
       }
       const emailAlertsSecurity = body.email_alerts_security !== undefined ? Boolean(body.email_alerts_security) : Boolean(user.email_alerts_security);
       const emailAlertsMessages = body.email_alerts_messages !== undefined ? Boolean(body.email_alerts_messages) : Boolean(user.email_alerts_messages);
+      const genderRaw = body.gender !== undefined ? String(body.gender || '').trim().toLowerCase() : String(user.gender || '');
+      const gender = (genderRaw === 'male' || genderRaw === 'female') ? genderRaw : '';
       const updated = await db.users.updateProfile(user.id, {
         display_name: String(body.display_name || user.display_name).trim().slice(0, 40),
         email: newEmail,
@@ -847,7 +852,8 @@ async function requestHandler(req, res) {
         tagline,
         email_alerts_security: emailAlertsSecurity,
         email_alerts_messages: emailAlertsMessages,
-        email_verified: emailChanged ? false : Boolean(user.email_verified)
+        email_verified: emailChanged ? false : Boolean(user.email_verified),
+        gender
       });
       let verificationSent = false;
       if (emailChanged && newEmail) {
@@ -868,6 +874,34 @@ async function requestHandler(req, res) {
         verificationSent = Boolean(mail.sent);
       }
       return sendJson(res, 200, { user: updated, verificationSent });
+    }
+
+    if (pathname === '/api/labs/bots/waitlist' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const body = await readJsonBody(req);
+      const gRaw = String(body.gender || user.gender || '').trim().toLowerCase();
+      if (gRaw !== 'male' && gRaw !== 'female') {
+        return sendJson(res, 400, { error: 'Bitte zuerst dein Geschlecht (Männlich oder Weiblich) wählen.' });
+      }
+      const updated = await db.users.joinLabsBotsWaitlist(user.id, gRaw);
+      let emailSent = false;
+      if (updated.email && updated.email.includes('@')) {
+        const mail = await sendGoldenEmail({
+          to: updated.email,
+          subject: '🤖 ehoser Labs: Du stehst auf der Warteliste für ehoser bots!',
+          badge: 'EHOSER LABS · WARTELISTE',
+          heading: `Hallo ${updated.display_name}, du bist auf der Warteliste!`,
+          intro: 'Deine Anfrage für ehoser bots wurde bestätigt. Du stehst jetzt offiziell auf der Warteliste und wirst benachrichtigt, sobald dein Zugang freigeschaltet wird.',
+          details: [
+            ['Konto', `@${updated.username}`],
+            ['Labor-Modul', 'ehoser bots'],
+            ['Status', 'Warteliste bestätigt']
+          ]
+        }).catch(() => ({ sent: false }));
+        emailSent = Boolean(mail.sent);
+      }
+      return sendJson(res, 200, { success: true, user: updated, emailSent });
     }
 
     if (pathname === '/api/users/directory' && method === 'GET') {
@@ -1680,7 +1714,7 @@ async function requestHandler(req, res) {
       res.writeHead(302, { Location: '/api-portal/' });
       return res.end();
     }
-    const cleanRoutes = ['/account', '/gate', '/login', '/register', '/forgot-password', '/chat', '/anrufe', '/video', '/api-portal', '/developer', '/control-center'];
+    const cleanRoutes = ['/account', '/labs', '/gate', '/login', '/register', '/forgot-password', '/chat', '/anrufe', '/video', '/api-portal', '/developer', '/control-center'];
     if (cleanRoutes.includes(relPath)) {
       res.writeHead(302, { Location: relPath + '/' });
       return res.end();

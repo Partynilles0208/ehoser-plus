@@ -126,6 +126,18 @@
             </div>
 
             <div class="flex flex-col gap-1">
+              <label class="font-label-xs text-[10px] uppercase tracking-wider text-on-surface-variant">Geschlecht</label>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-3 text-[18px] text-primary/70">wc</span>
+                <select id="regGender" required class="w-full pl-10 pr-3 py-2.5 bg-surface-container-lowest/90 rounded-lg text-secondary text-sm border border-outline-variant/40 focus:outline-none focus:border-primary transition">
+                  <option value="" disabled selected>Bitte Geschlecht wählen</option>
+                  <option value="male">Männlich</option>
+                  <option value="female">Weiblich</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
               <div class="flex items-center justify-between">
                 <label class="font-label-xs text-[10px] uppercase tracking-wider text-on-surface-variant">Passwort erstellen</label>
                 <span id="strengthLabel" class="font-label-xs text-[10px] text-outline font-medium">Mind. 6 Zeichen</span>
@@ -255,6 +267,7 @@
               displayName: document.getElementById('regDisplayName').value.trim(),
               username: document.getElementById('regUsername').value.trim(),
               email: document.getElementById('regEmail').value.trim(),
+              gender: document.getElementById('regGender').value,
               password
             })
           });

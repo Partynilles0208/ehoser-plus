@@ -422,8 +422,7 @@
         draw();
       }
 
-      document.addEventListener('ehoser:ready', async (e) => {
-        const user = e.detail.user;
+      EhoserUI.initShell('home').then(async (user) => {
         const dotEl = document.getElementById('homeUserDot');
         const avatarWrap = document.getElementById('homeUserAvatarWrap');
         if (user) {
@@ -517,8 +516,6 @@
           EhoserUI.openAuthModal(user);
         };
       });
-
-      EhoserUI.initShell('home');
     })();
   </script>
 </body>

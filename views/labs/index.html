@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html class="dark" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ehoser Labs – Geheimes Labor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/shared/ehoser-ui.js"></script>
+  <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+  <style>
+    @keyframes labsPopIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.92); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .labs-pop-in {
+      animation: labsPopIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
+  <div id="ehoser-header"></div>
+
+  <main class="w-full pt-28 pb-16 relative z-10 flex-1 flex flex-col items-center">
+    <div class="w-full max-w-[1040px] mx-auto px-4 sm:px-8 flex flex-col gap-8">
+      <div class="text-center flex flex-col items-center gap-3">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/15 border border-primary/35 text-primary font-mono text-[10px] uppercase tracking-[0.22em] font-bold">
+          <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+          ehoser Labs · Experimental Vault
+        </div>
+        <h1 class="font-headline-xl text-4xl sm:text-5xl font-extrabold gold-text-gradient">ehoser Labs</h1>
+        <p class="text-sm text-on-surface-variant max-w-xl">
+          Versteckte Experimental-Module der Golden Edition. Wähle ein Labor-Projekt aus, um Details oder Zugang anzufragen.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card 1: ehoser bots -->
+        <button id="cardEhoserBots" type="button" class="text-left legend-halo-border legend-card rounded-3xl p-7 flex flex-col justify-between gap-6 group hover:scale-[1.015] transition-all cursor-pointer">
+          <div class="flex items-start justify-between gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400/25 to-amber-900/30 border border-primary/50 flex items-center justify-center text-primary shadow-[0_0_28px_rgba(245,158,11,0.35)]">
+              <span class="material-symbols-outlined text-[30px]">smart_toy</span>
+            </div>
+            <span id="botsStatusBadge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono text-[10px] uppercase font-bold">Early Access</span>
+          </div>
+          <div>
+            <h2 class="font-headline-md text-2xl font-extrabold text-secondary group-hover:text-primary transition">ehoser bots</h2>
+            <p class="text-xs text-on-surface-variant mt-2 leading-relaxed">
+              Autonome, goldene Multi-Agenten-Bots für dein ehoser+ Ökosystem. Klicke hier, um Zugriff anzufordern.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-primary/15 text-xs font-semibold text-primary">
+            <span>Zugriff anfordern</span>
+            <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+          </div>
+        </button>
+
+        <!-- Card 2: cetus ai -->
+        <div id="cardCetusAi" class="legend-card rounded-3xl p-7 flex flex-col justify-between gap-6 border border-primary/25">
+          <div class="flex items-start justify-between gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400/20 to-amber-500/20 border border-primary/40 flex items-center justify-center text-primary shadow-[0_0_28px_rgba(245,158,11,0.25)]">
+              <span class="material-symbols-outlined text-[30px]">neurology</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-primary/15 border border-primary/35 text-primary font-mono text-[10px] uppercase font-bold">Research</span>
+          </div>
+          <div>
+            <h2 class="font-headline-md text-2xl font-extrabold text-secondary">cetus ai</h2>
+            <p class="text-xs text-on-surface-variant mt-2 leading-relaxed">
+              Experimentelle Next-Gen Reasoning- &amp; Deep-Context-Engine im ehoser Labs Cluster. Derzeit in interner Kalibrierung.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-primary/15 text-xs font-mono text-outline">
+            <span>Status: Interne Testphase</span>
+            <span class="material-symbols-outlined text-[18px] text-primary/60">science</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Animated Access Request Modal for ehoser bots -->
+  <div id="botsModal" class="hidden fixed inset-0 z-[150] bg-black/80 backdrop-blur-xl flex items-center justify-center p-4">
+    <div id="botsModalCard" class="w-full max-w-md rounded-3xl legend-halo-border legend-card p-6 sm:p-8 shadow-[0_30px_90px_rgba(0,0,0,0.95),0_0_60px_rgba(245,158,11,0.3)] flex flex-col gap-5 labs-pop-in">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-primary text-[24px]">smart_toy</span>
+          <h3 class="font-headline-sm text-xl font-extrabold gold-text-gradient">Zugriff anfordern</h3>
+        </div>
+        <button id="closeBotsModal" type="button" class="w-8 h-8 rounded-full bg-surface-container-high text-outline hover:text-primary flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div id="botsStepConfirm" class="flex flex-col gap-4">
+        <p class="text-xs text-on-surface-variant leading-relaxed">
+          Für den Zugang zu <strong class="text-primary">ehoser bots</strong> musst du die folgende Beschreibung vollständig lesen und bestätigen:
+        </p>
+
+        <div id="botsGenderPickerWrap" class="hidden flex-col gap-1.5">
+          <label class="font-label-xs text-[10px] uppercase text-primary">Geschlecht auswählen</label>
+          <select id="botsGenderSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-primary/40 text-sm text-secondary focus:outline-none focus:border-primary">
+            <option value="">Bitte wählen...</option>
+            <option value="male">Männlich</option>
+            <option value="female">Weiblich</option>
+          </select>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-black/50 border border-primary/30 text-xs text-secondary leading-relaxed">
+          <div class="text-[10px] font-mono uppercase text-primary/80 mb-1.5">Beschreibung &amp; Bestätigung</div>
+          <p id="botsConfirmText" class="font-semibold text-amber-200"></p>
+        </div>
+
+        <button id="botsConfirmBtn" type="button" class="w-full py-3 rounded-xl btn-legend-gold text-sm font-extrabold flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">check_circle</span> Bestätigen
+        </button>
+      </div>
+
+      <div id="botsStepWaitlist" class="hidden flex-col items-center text-center gap-4 py-2">
+        <div class="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400/60 flex items-center justify-center text-emerald-300 shadow-[0_0_30px_rgba(52,211,153,0.4)]">
+          <span class="material-symbols-outlined text-[34px]">verified</span>
+        </div>
+        <div>
+          <h4 class="font-headline-sm text-xl font-extrabold text-emerald-300">Sie stehen in der Warteliste!</h4>
+          <p id="botsWaitlistDesc" class="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
+            Deine Bestätigung wurde gespeichert und eine E-Mail-Benachrichtigung wurde an deine hinterlegte Adresse gesendet.
+          </p>
+        </div>
+        <button id="botsDoneBtn" type="button" class="px-6 py-2.5 rounded-xl btn-legend-gold text-xs font-bold">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ehoser-footer"></div>
+
+  <script>
+    (function () {
+      const { apiFetch, showToast, initShell, navigateTo } = window.EhoserUI;
+      let currentUser = null;
+
+      function getConfirmCopy(gender) {
+        if (gender === 'male') return 'Um fortzufahren bestätige ich, dass ich auf Jungs stehe.';
+        if (gender === 'female') return 'Ich bestätige, dass ich auf Mädchen stehe.';
+        return 'Bitte wähle oben dein Geschlecht (Männlich oder Weiblich), um die Bestätigung anzuzeigen.';
+      }
+
+      function updateWaitlistBadge() {
+        const badge = document.getElementById('botsStatusBadge');
+        if (currentUser && currentUser.labs_bots_waitlist) {
+          badge.textContent = 'Auf der Warteliste';
+          badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono text-[10px] uppercase font-bold';
+        }
+      }
+
+      initShell('labs').then((user) => {
+        currentUser = user;
+        updateWaitlistBadge();
+
+        const modal = document.getElementById('botsModal');
+        const stepConfirm = document.getElementById('botsStepConfirm');
+        const stepWaitlist = document.getElementById('botsStepWaitlist');
+        const genderWrap = document.getElementById('botsGenderPickerWrap');
+        const genderSel = document.getElementById('botsGenderSelect');
+        const confirmText = document.getElementById('botsConfirmText');
+        const confirmBtn = document.getElementById('botsConfirmBtn');
+
+        const openBotsModal = () => {
+          if (!currentUser) {
+            showToast('Bitte melde dich zuerst an.', 'error');
+            navigateTo('/login/?next=/labs/');
+            return;
+          }
+          if (currentUser.labs_bots_waitlist) {
+            stepConfirm.classList.add('hidden');
+            stepWaitlist.classList.remove('hidden');
+            stepWaitlist.classList.add('flex');
+          } else {
+            stepWaitlist.classList.add('hidden');
+            stepConfirm.classList.remove('hidden');
+            const g = currentUser.gender || '';
+            if (g === 'male' || g === 'female') {
+              genderWrap.classList.add('hidden');
+              genderSel.value = g;
+              confirmBtn.disabled = false;
+            } else {
+              genderWrap.classList.remove('hidden');
+              genderWrap.classList.add('flex');
+              genderSel.value = '';
+              confirmBtn.disabled = true;
+            }
+            confirmText.textContent = getConfirmCopy(g);
+          }
+          const card = document.getElementById('botsModalCard');
+          card.classList.remove('labs-pop-in');
+          void card.offsetWidth;
+          card.classList.add('labs-pop-in');
+          modal.classList.remove('hidden');
+        };
+
+        genderSel.onchange = () => {
+          const g = genderSel.value;
+          confirmText.textContent = getConfirmCopy(g);
+          confirmBtn.disabled = !(g === 'male' || g === 'female');
+        };
+
+        document.getElementById('cardEhoserBots').onclick = openBotsModal;
+        document.getElementById('closeBotsModal').onclick = () => modal.classList.add('hidden');
+        document.getElementById('botsDoneBtn').onclick = () => modal.classList.add('hidden');
+        modal.onclick = (e) => { if (e.target === modal) modal.classList.add('hidden'); };
+
+        confirmBtn.onclick = async () => {
+          const selectedGender = currentUser.gender || genderSel.value;
+          confirmBtn.disabled = true;
+          try {
+            const res = await apiFetch('/api/labs/bots/waitlist', {
+              method: 'POST',
+              body: JSON.stringify({ gender: selectedGender })
+            });
+            currentUser = res.user;
+            updateWaitlistBadge();
+            stepConfirm.classList.add('hidden');
+            stepWaitlist.classList.remove('hidden');
+            stepWaitlist.classList.add('flex');
+            document.getElementById('botsWaitlistDesc').textContent = res.emailSent
+              ? 'Deine Bestätigung wurde gespeichert und wir haben dir eine E-Mail-Bestätigung geschickt.'
+              : 'Deine Bestätigung wurde gespeichert. Du stehst jetzt auf der ehoser bots Warteliste.';
+            showToast('Sie stehen in der Warteliste!');
+          } catch (err) {
+            showToast(err.message, 'error');
+            confirmBtn.disabled = false;
+          }
+        };
+      });
+    })();
+  </script>
+</body>
+</html>

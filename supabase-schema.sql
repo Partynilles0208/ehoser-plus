@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS public.users (
   email_verified BOOLEAN NOT NULL DEFAULT FALSE,
   email_verification_code TEXT NOT NULL DEFAULT '',
   email_verification_expires BIGINT NOT NULL DEFAULT 0,
+  gender TEXT NOT NULL DEFAULT '',
+  labs_bots_waitlist BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
