@@ -356,6 +356,28 @@ html[data-ehoser-theme="obsidian"] .bg-primary\/20,
 html[data-ehoser-theme="obsidian"] .bg-amber-500\/20 {
   background-color: rgba(148, 163, 184, 0.16) !important;
 }
+html[data-ehoser-theme="obsidian"] .legend-card,
+html[data-ehoser-theme="obsidian"] .gold-glass-card {
+  border-color: rgba(203, 213, 225, 0.28) !important;
+  background: linear-gradient(155deg, rgba(20, 24, 33, 0.92) 0%, rgba(10, 12, 18, 0.95) 55%, rgba(16, 20, 28, 0.92) 100%) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72), 0 0 24px rgba(148, 163, 184, 0.1) !important;
+}
+html[data-ehoser-theme="obsidian"] .legend-card:hover,
+html[data-ehoser-theme="obsidian"] .gold-glass-card:hover {
+  border-color: rgba(248, 250, 252, 0.65) !important;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.85), 0 0 36px rgba(226, 232, 240, 0.22) !important;
+}
+html[data-ehoser-theme="obsidian"] .bg-primary,
+html[data-ehoser-theme="obsidian"] .bg-amber-500,
+html[data-ehoser-theme="obsidian"] .bg-amber-400 {
+  background-color: #cbd5e1 !important;
+  color: #090b10 !important;
+}
+html[data-ehoser-theme="obsidian"] .ring-primary,
+html[data-ehoser-theme="obsidian"] .border-primary {
+  --tw-ring-color: #e2e8f0 !important;
+  border-color: #e2e8f0 !important;
+}
 html[data-ehoser-theme="obsidian"] .gold-glass-card::before,
 html[data-ehoser-theme="obsidian"] .legend-card::before {
   background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(226, 232, 240, 0.16), rgba(148, 163, 184, 0.05) 35%, transparent 65%);
@@ -425,6 +447,28 @@ html[data-ehoser-theme="emerald"] .bg-primary\/15,
 html[data-ehoser-theme="emerald"] .bg-primary\/20,
 html[data-ehoser-theme="emerald"] .bg-amber-500\/20 {
   background-color: rgba(16, 185, 129, 0.18) !important;
+}
+html[data-ehoser-theme="emerald"] .legend-card,
+html[data-ehoser-theme="emerald"] .gold-glass-card {
+  border-color: rgba(52, 211, 153, 0.28) !important;
+  background: linear-gradient(155deg, rgba(8, 28, 19, 0.92) 0%, rgba(4, 14, 10, 0.95) 55%, rgba(7, 24, 16, 0.92) 100%) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72), 0 0 24px rgba(16, 185, 129, 0.12) !important;
+}
+html[data-ehoser-theme="emerald"] .legend-card:hover,
+html[data-ehoser-theme="emerald"] .gold-glass-card:hover {
+  border-color: rgba(110, 231, 183, 0.68) !important;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.85), 0 0 36px rgba(52, 211, 153, 0.25) !important;
+}
+html[data-ehoser-theme="emerald"] .bg-primary,
+html[data-ehoser-theme="emerald"] .bg-amber-500,
+html[data-ehoser-theme="emerald"] .bg-amber-400 {
+  background-color: #34d399 !important;
+  color: #02140c !important;
+}
+html[data-ehoser-theme="emerald"] .ring-primary,
+html[data-ehoser-theme="emerald"] .border-primary {
+  --tw-ring-color: #34d399 !important;
+  border-color: #34d399 !important;
 }
 html[data-ehoser-theme="emerald"] .gold-glass-card::before,
 html[data-ehoser-theme="emerald"] .legend-card::before {
@@ -538,6 +582,17 @@ html[data-ehoser-theme="lgbtqia"] .bg-primary\/15,
 html[data-ehoser-theme="lgbtqia"] .bg-primary\/20,
 html[data-ehoser-theme="lgbtqia"] .bg-amber-500\/20 {
   background-color: rgba(115, 41, 130, 0.25) !important;
+}
+html[data-ehoser-theme="lgbtqia"] .bg-primary,
+html[data-ehoser-theme="lgbtqia"] .bg-amber-500,
+html[data-ehoser-theme="lgbtqia"] .bg-amber-400 {
+  background: linear-gradient(90deg, #E40303, #FF8C00, #FFED00, #008026, #24408E, #732982) !important;
+  color: #ffffff !important;
+}
+html[data-ehoser-theme="lgbtqia"] .ring-primary,
+html[data-ehoser-theme="lgbtqia"] .border-primary {
+  --tw-ring-color: #74D7EE !important;
+  border-color: #74D7EE !important;
 }
 html[data-ehoser-theme="lgbtqia"] .gold-glass-card::before,
 html[data-ehoser-theme="lgbtqia"] .legend-card::before {
