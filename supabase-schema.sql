@@ -12,6 +12,10 @@ CREATE TABLE IF NOT EXISTS public.users (
   status_text TEXT NOT NULL DEFAULT 'Online',
   two_fa_enabled BOOLEAN NOT NULL DEFAULT TRUE,
   bio TEXT NOT NULL DEFAULT '',
+  avatar_url TEXT NOT NULL DEFAULT '',
+  birthday TEXT NOT NULL DEFAULT '',
+  city TEXT NOT NULL DEFAULT '',
+  tagline TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -212,6 +216,21 @@ CREATE TABLE IF NOT EXISTS public.app_sites (
 );
 CREATE INDEX IF NOT EXISTS app_sites_user_id_idx ON public.app_sites (user_id);
 
+CREATE TABLE IF NOT EXISTS public.rtc_signals (
+  id BIGSERIAL PRIMARY KEY,
+  call_id TEXT NOT NULL,
+  room_id TEXT NOT NULL DEFAULT '',
+  from_user_id BIGINT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  to_user_id BIGINT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  mode TEXT NOT NULL DEFAULT 'audio',
+  signal_type TEXT NOT NULL,
+  payload_json TEXT NOT NULL DEFAULT '{}',
+  consumed BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS rtc_signals_to_user_idx ON public.rtc_signals (to_user_id, id);
+CREATE INDEX IF NOT EXISTS rtc_signals_call_id_idx ON public.rtc_signals (call_id, id);
+
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.backup_codes ENABLE ROW LEVEL SECURITY;
@@ -230,3 +249,4 @@ ALTER TABLE public.dev_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_notes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_todos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_sites ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.rtc_signals ENABLE ROW LEVEL SECURITY;

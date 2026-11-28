@@ -192,6 +192,182 @@
     return div.innerHTML;
   }
 
+  function formatBirthday(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+    try {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const formatted = dt.toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' });
+      const now = new Date();
+      let age = now.getFullYear() - y;
+      if (now.getMonth() < m - 1 || (now.getMonth() === m - 1 && now.getDate() < d)) age--;
+      return age >= 0 && age < 130 ? `${formatted} (${age} Jahre)` : formatted;
+    } catch {
+      return iso;
+    }
+  }
+
+  function renderAvatarHtml(name, avatarUrl, sizeClass = 'w-10 h-10', extraClass = '') {
+    const label = String(name || '?').trim();
+    const initials = label.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+    if (avatarUrl && (avatarUrl.startsWith('data:image/') || avatarUrl.startsWith('https://'))) {
+      return `<img src="${escHtml(avatarUrl)}" alt="${escHtml(label)}" class="${sizeClass} rounded-full object-cover border border-primary/50 shadow-[0_0_16px_rgba(245,158,11,0.3)] ${extraClass}" />`;
+    }
+    return `<div class="${sizeClass} rounded-full bg-gradient-to-br from-amber-500/30 via-primary/20 to-surface-container-highest border border-primary/45 text-primary font-bold flex items-center justify-center shadow-[0_0_16px_rgba(245,158,11,0.22)] select-none ${extraClass}">${escHtml(initials)}</div>`;
+  }
+
+  function compressAvatarFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith('image/')) return reject(new Error('Bitte eine gültige Bilddatei wählen.'));
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Bildformat nicht unterstützt.'));
+        img.onload = () => {
+          const size = 256;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          let dataUrl = canvas.toDataURL('image/webp', 0.82);
+          if (!dataUrl.startsWith('data:image/webp') || dataUrl.length > 150000) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          }
+          resolve(dataUrl);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function startDirectRtcCall(targetUser, mode = 'audio') {
+    const res = await apiFetch('/api/rtc/invite', {
+      method: 'POST',
+      body: JSON.stringify({ toUserId: targetUser.id, mode })
+    });
+    const base = mode === 'video' ? '/video/' : '/anrufe/';
+    navigateTo(`${base}?callId=${encodeURIComponent(res.callId)}&peer=${encodeURIComponent(targetUser.id)}&role=caller&room=${encodeURIComponent(res.roomId)}`);
+  }
+
+  async function openUserProfile(userId, opts = {}) {
+    if (!userId) return;
+    let profile = opts.prefill || null;
+    try {
+      const data = await apiFetch(`/api/users/${encodeURIComponent(userId)}/profile`);
+      if (data.profile) profile = data.profile;
+    } catch (err) {
+      if (!profile) {
+        showToast(err.message || 'Profil nicht verfügbar', 'error');
+        return;
+      }
+    }
+    const old = document.getElementById('ehoser-public-profile-modal');
+    if (old) old.remove();
+
+    const isSelf = window.__EHOSER_USER__ && Number(window.__EHOSER_USER__.id) === Number(profile.id);
+    const bdayLabel = formatBirthday(profile.birthday) || 'Nicht angegeben';
+    const joinedLabel = profile.created_at ? String(profile.created_at).slice(0, 10) : '';
+
+    const modal = document.createElement('div');
+    modal.id = 'ehoser-public-profile-modal';
+    modal.className = 'fixed inset-0 z-[9992] flex items-center justify-center p-4 bg-black/85 backdrop-blur-2xl';
+    modal.innerHTML = `
+      <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-[#261e10] via-[#161108] to-[#0e0b05] border border-primary/45 shadow-[0_0_80px_rgba(245,158,11,0.32)] overflow-hidden animate-fade-in">
+        <div class="h-24 bg-gradient-to-r from-amber-600/35 via-yellow-500/25 to-amber-900/30 relative border-b border-primary/25">
+          <button id="ehProfClose" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 hover:bg-black/80 flex items-center justify-center text-on-surface border border-primary/30">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+        <div class="px-6 pb-6 -mt-12 relative">
+          <div class="flex items-end justify-between gap-3">
+            <div class="p-1 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-600 shadow-[0_0_30px_rgba(245,158,11,0.45)]">
+              ${renderAvatarHtml(profile.display_name, profile.avatar_url, 'w-20 h-20 text-2xl', 'border-2 border-[#161108]')}
+            </div>
+            <span class="px-3 py-1 rounded-full bg-primary/15 border border-primary/35 text-primary font-mono text-[10px] uppercase font-bold mb-1">${escHtml(profile.tier || 'ehoser+ Mitglied')}</span>
+          </div>
+
+          <div class="mt-3">
+            <div class="flex items-center gap-2">
+              <h3 class="font-headline-sm text-xl font-extrabold text-secondary truncate">${escHtml(profile.display_name)}</h3>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" title="${escHtml(profile.status_text || 'Online')}"></span>
+            </div>
+            <div class="text-xs font-mono text-primary/90">@${escHtml(profile.username)} • ${escHtml(profile.status_text || 'Online')}</div>
+            ${profile.tagline ? `<p class="mt-2 text-xs italic text-amber-200/90">"${escHtml(profile.tagline)}"</p>` : ''}
+          </div>
+
+          <div class="mt-4 grid grid-cols-1 gap-2.5 bg-black/35 rounded-2xl p-4 border border-primary/20 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-outline flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[16px]">cake</span> Geburtstag</span>
+              <span class="text-on-surface font-semibold text-right">${escHtml(bdayLabel)}</span>
+            </div>
+            ${profile.city ? `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-outline flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[16px]">location_on</span> Standort</span>
+              <span class="text-on-surface font-semibold">${escHtml(profile.city)}</span>
+            </div>` : ''}
+            ${joinedLabel ? `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-outline flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[16px]">verified</span> Dabei seit</span>
+              <span class="text-on-surface font-mono">${escHtml(joinedLabel)}</span>
+            </div>` : ''}
+            ${profile.bio ? `
+            <div class="pt-2 border-t border-outline-variant/25">
+              <span class="text-[10px] font-mono uppercase text-outline block mb-1">Über mich</span>
+              <p class="text-on-surface-variant leading-relaxed whitespace-pre-wrap">${escHtml(profile.bio)}</p>
+            </div>` : ''}
+          </div>
+
+          ${!isSelf ? `
+          <div class="mt-4 grid grid-cols-3 gap-2">
+            <button id="ehProfChatBtn" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-primary-container to-primary text-on-primary-container font-bold text-xs flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:scale-[1.02] transition">
+              <span class="material-symbols-outlined text-[16px]">forum</span> Chat
+            </button>
+            <button id="ehProfAudioBtn" class="py-2.5 px-2 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/30 text-primary font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+              <span class="material-symbols-outlined text-[16px]">call</span> Anruf
+            </button>
+            <button id="ehProfVideoBtn" class="py-2.5 px-2 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/30 text-primary font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+              <span class="material-symbols-outlined text-[16px]">videocam</span> Video
+            </button>
+          </div>` : `
+          <div class="mt-4">
+            <a href="/control-center/" class="w-full py-2.5 rounded-xl bg-primary/15 border border-primary/35 text-primary font-bold text-xs flex items-center justify-center gap-2 hover:bg-primary/25 transition">
+              <span class="material-symbols-outlined text-[16px]">edit</span> Eigenes Profil &amp; Foto bearbeiten
+            </a>
+          </div>`}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    modal.querySelector('#ehProfClose').onclick = () => modal.remove();
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+
+    const chatBtn = modal.querySelector('#ehProfChatBtn');
+    if (chatBtn) {
+      chatBtn.onclick = async () => {
+        modal.remove();
+        if (typeof opts.onStartChat === 'function') {
+          opts.onStartChat(profile);
+        } else {
+          const res = await apiFetch('/api/chat/threads', {
+            method: 'POST',
+            body: JSON.stringify({ targetUserId: profile.id, category: 'direct', name: profile.display_name })
+          });
+          navigateTo(`/chat/?thread=${encodeURIComponent(res.thread.id)}`);
+        }
+      };
+    }
+    const audioBtn = modal.querySelector('#ehProfAudioBtn');
+    if (audioBtn) audioBtn.onclick = () => { modal.remove(); startDirectRtcCall(profile, 'audio'); };
+    const videoBtn = modal.querySelector('#ehProfVideoBtn');
+    if (videoBtn) videoBtn.onclick = () => { modal.remove(); startDirectRtcCall(profile, 'video'); };
+  }
+
   function openLegalModal(type = 'datenschutz') {
     const old = document.getElementById('ehoser-legal-modal');
     if (old) old.remove();
@@ -421,9 +597,7 @@
                   </div>
                 </div>
                 <div class="relative">
-                  <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(245,158,11,0.3)]">
-                    <span class="material-symbols-outlined text-on-primary text-[18px]">${user ? 'person' : 'login'}</span>
-                  </div>
+                  ${user ? renderAvatarHtml(user.display_name, user.avatar_url, 'w-8 h-8 text-xs') : '<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(245,158,11,0.3)]"><span class="material-symbols-outlined text-on-primary text-[18px]">login</span></div>'}
                   ${user ? '<div class="absolute -top-1.5 -right-1 w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center"><span class="material-symbols-outlined text-primary text-[11px]">crown</span></div>' : ''}
                 </div>
               </button>
@@ -466,8 +640,76 @@
       `;
     }
 
+    if (user && !window.__EHOSER_RTC_WATCHING) {
+      window.__EHOSER_RTC_WATCHING = true;
+      const seenInvites = new Set();
+      const urlCallId = new URLSearchParams(window.location.search).get('callId');
+      if (urlCallId) seenInvites.add(urlCallId);
+
+      const pollInbox = async () => {
+        if (document.visibilityState !== 'visible') return;
+        try {
+          const data = await apiFetch('/api/rtc/inbox');
+          const inv = (data.invites || [])[0];
+          if (!inv || seenInvites.has(inv.call_id)) return;
+          seenInvites.add(inv.call_id);
+          showIncomingCallBanner(inv);
+        } catch {}
+      };
+      setTimeout(pollInbox, 1200);
+      setInterval(pollInbox, 4000);
+    }
+
     document.dispatchEvent(new CustomEvent('ehoser:ready', { detail: { user } }));
     return user;
+  }
+
+  function showIncomingCallBanner(inv) {
+    const old = document.getElementById('ehoser-incoming-call');
+    if (old) old.remove();
+    const banner = document.createElement('div');
+    banner.id = 'ehoser-incoming-call';
+    banner.className = 'fixed top-24 right-4 sm:right-6 z-[9996] w-[calc(100vw-2rem)] max-w-sm rounded-2xl bg-gradient-to-br from-[#281e0c]/95 via-[#18130a]/95 to-[#0b0904]/95 backdrop-blur-2xl border-2 border-primary/70 p-4 shadow-[0_0_50px_rgba(245,158,11,0.5)] animate-fade-in';
+    const isVideo = inv.mode === 'video';
+    banner.innerHTML = `
+      <div class="flex items-center gap-3.5">
+        <div class="relative shrink-0">
+          ${renderAvatarHtml(inv.from_display_name, inv.from_avatar_url, 'w-12 h-12 text-base')}
+          <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-400 text-black flex items-center justify-center animate-bounce">
+            <span class="material-symbols-outlined text-[13px]">${isVideo ? 'videocam' : 'call'}</span>
+          </span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-[10px] font-mono uppercase tracking-widest text-primary font-bold">Eingehender ${isVideo ? 'Video-Call' : 'Audio-Anruf'}</div>
+          <div class="font-bold text-sm text-secondary truncate">${escHtml(inv.from_display_name)}</div>
+          <div class="text-[11px] text-outline truncate">@${escHtml(inv.from_username)}</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 mt-3.5">
+        <button id="ehIncReject" class="py-2 rounded-xl bg-error/20 hover:bg-error/35 text-error border border-error/40 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <span class="material-symbols-outlined text-[16px]">call_end</span> Ablehnen
+        </button>
+        <button id="ehIncAccept" class="py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 text-black text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(52,211,153,0.45)] hover:brightness-110 transition">
+          <span class="material-symbols-outlined text-[16px]">${isVideo ? 'videocam' : 'call'}</span> Annehmen
+        </button>
+      </div>
+    `;
+    document.body.appendChild(banner);
+    banner.querySelector('#ehIncReject').onclick = async () => {
+      banner.remove();
+      try {
+        await apiFetch('/api/rtc/signal', {
+          method: 'POST',
+          body: JSON.stringify({ callId: inv.call_id, toUserId: inv.from_user_id, mode: inv.mode, roomId: inv.room_id, type: 'reject' })
+        });
+      } catch {}
+    };
+    banner.querySelector('#ehIncAccept').onclick = () => {
+      banner.remove();
+      const base = isVideo ? '/video/' : '/anrufe/';
+      navigateTo(`${base}?callId=${encodeURIComponent(inv.call_id)}&peer=${encodeURIComponent(inv.from_user_id)}&role=callee&room=${encodeURIComponent(inv.room_id || inv.call_id)}`);
+    };
+    setTimeout(() => { if (document.body.contains(banner)) banner.remove(); }, 55000);
   }
 
   window.EhoserUI = {
@@ -480,6 +722,11 @@
     apiFetch,
     showToast,
     escHtml,
+    formatBirthday,
+    renderAvatarHtml,
+    compressAvatarFile,
+    startDirectRtcCall,
+    openUserProfile,
     openLegalModal,
     openAuthModal,
     renderAuthGate,

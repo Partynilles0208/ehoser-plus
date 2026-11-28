@@ -398,20 +398,50 @@ async function requestHandler(req, res) {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
       const body = await readJsonBody(req);
+      let avatarUrl = body.avatar_url !== undefined ? String(body.avatar_url || '').trim() : (user.avatar_url || '');
+      if (avatarUrl.length > 180000) return sendJson(res, 400, { error: 'Profilbild ist zu groß (max. 130 KB nach Komprimierung).' });
+      if (avatarUrl && !avatarUrl.startsWith('data:image/') && !avatarUrl.startsWith('https://')) {
+        avatarUrl = '';
+      }
+      const rawBday = body.birthday !== undefined ? String(body.birthday || '').trim() : (user.birthday || '');
+      const birthday = /^\d{4}-\d{2}-\d{2}$/.test(rawBday) ? rawBday : '';
+      const city = String(body.city ?? user.city ?? '').trim().slice(0, 48);
+      const tagline = String(body.tagline ?? user.tagline ?? '').trim().slice(0, 80);
       const updated = await db.users.updateProfile(user.id, {
         display_name: String(body.display_name || user.display_name).trim().slice(0, 40),
-        email: String(body.email || user.email || '').trim().slice(0, 80),
+        email: String(body.email ?? user.email ?? '').trim().slice(0, 80),
         status_text: String(body.status_text || user.status_text).trim().slice(0, 24),
-        bio: String(body.bio ?? user.bio ?? '').trim().slice(0, 240)
+        bio: String(body.bio ?? user.bio ?? '').trim().slice(0, 240),
+        avatar_url: avatarUrl,
+        birthday,
+        city,
+        tagline
       });
       return sendJson(res, 200, { user: updated });
+    }
+
+    if (pathname === '/api/users/directory' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const users = await db.users.listDirectory(user.id);
+      return sendJson(res, 200, { users });
+    }
+
+    const pubProfileMatch = pathname.match(/^\/api\/users\/(\d+)\/profile$/);
+    if (pubProfileMatch && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const targetId = Number(pubProfileMatch[1]);
+      const profile = await db.users.findPublicProfile(targetId);
+      if (!profile) return sendJson(res, 404, { error: 'Profil nicht gefunden.' });
+      return sendJson(res, 200, { profile, isSelf: Number(targetId) === Number(user.id) });
     }
 
     if (pathname === '/api/users/search' && method === 'GET') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
       const q = String(parsedUrl.searchParams.get('q') || '').trim();
-      const users = await db.users.search(q, user.id);
+      const users = q ? await db.users.search(q, user.id) : await db.users.listDirectory(user.id);
       return sendJson(res, 200, { users });
     }
 
@@ -525,14 +555,27 @@ async function requestHandler(req, res) {
 
       let threadName = name;
       const memberIds = [user.id];
+      const category = ['direct', 'channels', 'vip'].includes(body.category) ? body.category : (targetUserId ? 'direct' : 'channels');
+
       if (targetUserId) {
+        if (Number(targetUserId) === Number(user.id)) return sendJson(res, 400, { error: 'Du kannst keinen Direktchat mit dir selbst starten.' });
         const target = await db.users.findById(targetUserId);
         if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+        if (category === 'direct') {
+          const existing = await db.chat.findDirectThreadBetween(user.id, target.id);
+          if (existing) {
+            existing.peer_id = target.id;
+            existing.peer_username = target.username;
+            existing.peer_display_name = target.display_name;
+            existing.peer_avatar_url = target.avatar_url || '';
+            existing.peer_status_text = target.status_text || 'Online';
+            return sendJson(res, 200, { thread: existing, existing: true });
+          }
+        }
         memberIds.push(target.id);
-        if (!threadName) threadName = `${target.display_name} (@${target.username})`;
+        if (!threadName) threadName = target.display_name;
       }
 
-      const category = ['direct', 'channels', 'vip'].includes(body.category) ? body.category : (targetUserId ? 'direct' : 'channels');
       const id = 'chat-' + crypto.randomBytes(4).toString('hex');
       const key = '0x' + crypto.randomBytes(2).toString('hex').toUpperCase() + '...' + crypto.randomBytes(2).toString('hex').toUpperCase();
       const thread = await db.chat.createThread({
@@ -541,7 +584,7 @@ async function requestHandler(req, res) {
         name: threadName,
         category,
         badge: category === 'vip' ? 'VIP' : (category === 'channels' ? 'Channel' : 'Direct E2EE'),
-        subtitle: 'End-to-End verschlüsselt',
+        subtitle: 'Ende-zu-Ende verschlüsselt',
         is_bot: false,
         encryption_key: key,
         memberIds
@@ -551,9 +594,9 @@ async function requestHandler(req, res) {
         sender_user_id: null,
         sender: 'System',
         sender_role: 'INFO',
-        body: `Verschlüsselter Kanal "${threadName}" erstellt (${key}).`
+        body: `Verschlüsselter Chat "${threadName}" eröffnet (${key}).`
       });
-      return sendJson(res, 201, { thread });
+      return sendJson(res, 201, { thread, existing: false });
     }
 
     const threadMsgMatch = pathname.match(/^\/api\/chat\/threads\/([^/]+)\/messages$/);
@@ -563,9 +606,10 @@ async function requestHandler(req, res) {
       const threadId = decodeURIComponent(threadMsgMatch[1]);
       const thread = await db.chat.getThreadForUser(threadId, user.id);
       if (!thread) return sendJson(res, 404, { error: 'Chat nicht gefunden' });
-      const rows = await db.chat.listMessages(threadId);
+      const afterId = Number(parsedUrl.searchParams.get('after') || 0);
+      const rows = await db.chat.listMessages(threadId, afterId);
       const messages = rows.map((m) => ({ ...m, is_own: Number(m.sender_user_id) === Number(user.id) }));
-      return sendJson(res, 200, { thread, messages });
+      return sendJson(res, 200, { thread, messages, deltaAfter: afterId });
     }
 
     if (threadMsgMatch && method === 'POST') {
@@ -669,6 +713,83 @@ async function requestHandler(req, res) {
       if (!name || !handle) return sendJson(res, 400, { error: 'Name und Nummer erforderlich.' });
       const favorite = await db.calls.addFavorite({ user_id: user.id, name, handle, icon: 'person', status: 'online' });
       return sendJson(res, 201, { favorite });
+    }
+
+    // ── WEBRTC SIGNALING (REAL AUDIO & VIDEO CALLS) ──────────────────────────
+    if (pathname === '/api/rtc/inbox' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const invites = await db.rtc.listIncomingInvites(user.id, Date.now() - 60000);
+      return sendJson(res, 200, { invites });
+    }
+
+    if (pathname === '/api/rtc/invite' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const body = await readJsonBody(req);
+      const toUserId = Number(body.toUserId);
+      if (!toUserId || toUserId === Number(user.id)) return sendJson(res, 400, { error: 'Gültiger Empfänger erforderlich.' });
+      const target = await db.users.findPublicProfile(toUserId);
+      if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      const mode = body.mode === 'video' ? 'video' : 'audio';
+      const callId = 'rtc_' + crypto.randomBytes(6).toString('hex');
+      const roomId = String(body.roomId || callId);
+      const sig = await db.rtc.sendSignal({
+        call_id: callId,
+        room_id: roomId,
+        from_user_id: user.id,
+        to_user_id: toUserId,
+        mode,
+        signal_type: 'invite',
+        payload_json: JSON.stringify({ roomId, mode }),
+        created_at: Date.now()
+      });
+      await db.calls.startCall({
+        user_id: user.id,
+        contact: target.display_name,
+        direction: mode === 'video' ? 'Video Ausgehend' : 'Ausgehend',
+        duration: 'Klingelt...',
+        quality: mode === 'video' ? 'WebRTC 4K Studio' : 'WebRTC Opus HD',
+        missed: false,
+        badge: mode === 'video' ? 'videocam' : 'call'
+      });
+      return sendJson(res, 201, { callId, roomId, mode, target, signalId: sig.id });
+    }
+
+    if (pathname === '/api/rtc/signal' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const body = await readJsonBody(req);
+      const callId = String(body.callId || '').trim();
+      const toUserId = Number(body.toUserId);
+      const type = String(body.type || '').trim();
+      if (!callId || !toUserId || !['accept', 'reject', 'offer', 'answer', 'ice', 'hangup'].includes(type)) {
+        return sendJson(res, 400, { error: 'Ungültiges WebRTC Signal.' });
+      }
+      if (['accept', 'reject', 'hangup'].includes(type)) {
+        await db.rtc.markInviteHandled(callId);
+      }
+      const sig = await db.rtc.sendSignal({
+        call_id: callId,
+        room_id: String(body.roomId || callId),
+        from_user_id: user.id,
+        to_user_id: toUserId,
+        mode: body.mode === 'video' ? 'video' : 'audio',
+        signal_type: type,
+        payload_json: JSON.stringify(body.payload || {}),
+        created_at: Date.now()
+      });
+      return sendJson(res, 201, { signal: sig });
+    }
+
+    if (pathname === '/api/rtc/signals' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const callId = String(parsedUrl.searchParams.get('callId') || '').trim();
+      const afterId = Number(parsedUrl.searchParams.get('after') || 0);
+      if (!callId) return sendJson(res, 400, { error: 'callId fehlt' });
+      const signals = await db.rtc.listSignalsForCall(callId, user.id, afterId);
+      return sendJson(res, 200, { signals });
     }
 
     // ── VIDEO ────────────────────────────────────────────────────────────────

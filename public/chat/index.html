@@ -32,11 +32,11 @@
             <span class="font-label-xs text-[10px] text-outline uppercase tracking-widest">Verschlüsseltes Golden Relay • Aura AI integriert</span>
           </div>
         </div>
-        <div class="flex items-center gap-3">
-          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <button id="syncCacheBtn" type="button" title="Nur neue Nachrichten nachladen (localStorage-Cache spart Datenvolumen)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high border border-primary/20 shadow-[0_2px_12px_rgba(0,0,0,0.6)] transition">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="font-label-xs text-[11px] text-on-surface uppercase tracking-wider">Sync: Live Relay</span>
-          </div>
+            <span id="chatCacheBadge" class="font-label-xs text-[11px] text-on-surface uppercase tracking-wider">Datenspar-Cache: Bereit</span>
+          </button>
           <button id="rotateKeyBtn" class="px-3.5 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-sm text-xs flex items-center gap-1.5 transition-all shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
             <span class="material-symbols-outlined text-primary text-[18px]">lock_reset</span>
             <span>Keys rotieren</span>
@@ -55,9 +55,9 @@
             </div>
             <div class="grid grid-cols-4 gap-1 p-1 bg-surface-container-low rounded-xl" id="categoryTabs">
               <button data-cat="all" class="cat-tab py-1.5 text-center rounded-lg bg-primary-container text-on-primary-container font-label-xs text-[10px] uppercase font-semibold">Alle</button>
+              <button data-cat="members" class="cat-tab py-1.5 text-center rounded-lg text-on-surface-variant hover:text-on-surface font-label-xs text-[10px] uppercase">Mitglieder</button>
               <button data-cat="direct" class="cat-tab py-1.5 text-center rounded-lg text-on-surface-variant hover:text-on-surface font-label-xs text-[10px] uppercase">Direct</button>
               <button data-cat="channels" class="cat-tab py-1.5 text-center rounded-lg text-on-surface-variant hover:text-on-surface font-label-xs text-[10px] uppercase">Channels</button>
-              <button data-cat="vip" class="cat-tab py-1.5 text-center rounded-lg text-on-surface-variant hover:text-on-surface font-label-xs text-[10px] uppercase">VIP</button>
             </div>
           </div>
 
@@ -79,8 +79,8 @@
         <div class="lg:col-span-7 xl:col-span-8 flex flex-col h-[640px] lg:h-full bg-surface-container-lowest/85 backdrop-blur-2xl rounded-2xl border border-primary/15 shadow-[0_12px_40px_rgba(0,0,0,0.85)] overflow-hidden">
           <!-- Header -->
           <div class="px-5 py-4 bg-surface-container-low/90 backdrop-blur-md flex items-center justify-between gap-4 border-b border-outline-variant/20 z-10">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="relative flex-shrink-0">
+            <button id="activeProfileTrigger" type="button" class="flex items-center gap-3.5 min-w-0 text-left group">
+              <div id="activeThreadAvatarWrap" class="relative flex-shrink-0">
                 <div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.25)] text-primary">
                   <span id="activeThreadIcon" class="material-symbols-outlined text-[24px]">shield_lock</span>
                 </div>
@@ -88,7 +88,7 @@
               </div>
               <div class="flex flex-col min-w-0">
                 <div class="flex items-center gap-2">
-                  <h2 id="activeThreadTitle" class="font-headline-sm text-base font-bold text-on-surface truncate">Wähle einen Chat</h2>
+                  <h2 id="activeThreadTitle" class="font-headline-sm text-base font-bold text-on-surface group-hover:text-primary transition truncate">Wähle einen Chat</h2>
                   <span id="activeThreadBadge" class="px-2 py-0.5 rounded-full bg-surface-container-highest text-tertiary font-label-xs text-[10px] uppercase font-semibold">E2EE</span>
                 </div>
                 <div class="flex items-center gap-2">
@@ -96,14 +96,18 @@
                   <span id="activeThreadMeta" class="font-label-xs text-[11px] text-primary font-medium truncate">Ende-zu-Ende verschlüsselt</span>
                 </div>
               </div>
-            </div>
+            </button>
             <div class="flex items-center gap-2 flex-shrink-0">
-              <a href="/anrufe/" class="w-10 h-10 rounded-xl bg-surface-container-high hover:bg-surface-bright text-primary flex items-center justify-center transition-all" title="Sprachanruf starten">
+              <button id="chatViewProfileBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/25 text-primary text-xs font-semibold items-center gap-1.5 transition" title="Profil & Geburtstag ansehen">
+                <span class="material-symbols-outlined text-[17px]">badge</span>
+                <span class="hidden sm:inline">Profil</span>
+              </button>
+              <button id="chatAudioCallBtn" type="button" class="w-10 h-10 rounded-xl bg-surface-container-high hover:bg-primary/25 border border-primary/20 text-primary flex items-center justify-center transition-all" title="Echten Audio-Anruf starten">
                 <span class="material-symbols-outlined text-[20px]">call</span>
-              </a>
-              <a href="/video/" class="w-10 h-10 rounded-xl bg-surface-container-high hover:bg-surface-bright text-primary flex items-center justify-center transition-all" title="Videoanruf starten">
+              </button>
+              <button id="chatVideoCallBtn" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-container to-primary text-on-primary-container flex items-center justify-center shadow-[0_0_15px_rgba(245,158,11,0.35)] hover:brightness-110 transition-all" title="Echten Video-Call starten">
                 <span class="material-symbols-outlined text-[20px]">videocam</span>
-              </a>
+              </button>
             </div>
           </div>
 
@@ -193,95 +197,336 @@
 
   <script>
     (function () {
-      const { apiFetch, showToast, escHtml, initShell, renderAuthGate } = window.EhoserUI;
+      const { apiFetch, showToast, escHtml, initShell, renderAuthGate, renderAvatarHtml, openUserProfile, startDirectRtcCall, navigateTo } = window.EhoserUI;
+      let currentUser = null;
       let threads = [];
-      let activeThreadId = null;
+      let directory = [];
+      let activeThreadId = new URLSearchParams(window.location.search).get('thread') || null;
       let activeCategory = 'all';
       let searchTerm = '';
 
-      async function loadThreads() {
-        const data = await apiFetch('/api/chat/threads');
-        threads = data.threads || [];
+      // ── Data-Saving localStorage Cache (Delta Sync) ──
+      let cache = { threads: [], directory: [], messagesByThread: {}, lastIdByThread: {}, updatedAt: 0 };
+      function getCacheKey() {
+        return currentUser ? `ehoser_chat_cache_v2_${currentUser.id}` : 'ehoser_chat_cache_v2_guest';
+      }
+      function loadLocalCache() {
+        try {
+          const raw = localStorage.getItem(getCacheKey());
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              cache = {
+                threads: Array.isArray(parsed.threads) ? parsed.threads : [],
+                directory: Array.isArray(parsed.directory) ? parsed.directory : [],
+                messagesByThread: parsed.messagesByThread || {},
+                lastIdByThread: parsed.lastIdByThread || {},
+                updatedAt: parsed.updatedAt || 0
+              };
+            }
+          }
+        } catch {}
+        threads = cache.threads;
+        directory = cache.directory;
+        updateCacheBadge();
+      }
+      function saveLocalCache() {
+        cache.threads = threads;
+        cache.directory = directory;
+        cache.updatedAt = Date.now();
+        try {
+          localStorage.setItem(getCacheKey(), JSON.stringify(cache));
+        } catch {
+          // If quota tight, keep most recent 60 messages per thread
+          for (const tid of Object.keys(cache.messagesByThread)) {
+            cache.messagesByThread[tid] = (cache.messagesByThread[tid] || []).slice(-60);
+          }
+          try { localStorage.setItem(getCacheKey(), JSON.stringify(cache)); } catch {}
+        }
+        updateCacheBadge();
+      }
+      function updateCacheBadge() {
+        const badge = document.getElementById('chatCacheBadge');
+        if (!badge) return;
+        const totalMsgs = Object.values(cache.messagesByThread).reduce((a, arr) => a + (arr?.length || 0), 0);
+        badge.textContent = `Cache: ${totalMsgs} Msgs · Datenspar-Sync`;
+      }
+
+      function getThreadDisplay(t) {
+        if (!t.is_bot && t.category === 'direct' && t.peer_display_name) {
+          return {
+            title: t.peer_display_name,
+            avatar: t.peer_avatar_url || '',
+            peerId: t.peer_id || null,
+            peer: {
+              id: t.peer_id,
+              username: t.peer_username,
+              display_name: t.peer_display_name,
+              avatar_url: t.peer_avatar_url || '',
+              status_text: t.peer_status_text || 'Online'
+            }
+          };
+        }
+        return { title: t.name, avatar: '', peerId: t.peer_id || null, peer: null };
+      }
+
+      async function syncDirectoryAndThreads(forceRender = true) {
+        const [threadsRes, dirRes] = await Promise.all([
+          apiFetch('/api/chat/threads'),
+          apiFetch('/api/users/directory')
+        ]);
+        threads = threadsRes.threads || [];
+        directory = dirRes.users || [];
         if (!activeThreadId || !threads.some((t) => t.id === activeThreadId)) {
           activeThreadId = threads[0]?.id || null;
         }
-        renderThreads();
+        saveLocalCache();
+        if (forceRender) renderSidebarList();
         return threads;
       }
 
-      function renderThreads() {
+      async function openChatWithMember(u) {
+        try {
+          const res = await apiFetch('/api/chat/threads', {
+            method: 'POST',
+            body: JSON.stringify({
+              name: u.display_name,
+              category: 'direct',
+              targetUserId: u.id
+            })
+          });
+          await syncDirectoryAndThreads(false);
+          if (activeCategory === 'members') {
+            activeCategory = 'all';
+            document.querySelectorAll('.cat-tab').forEach((b) => {
+              b.className = b.dataset.cat === 'all'
+                ? 'cat-tab py-1.5 text-center rounded-lg bg-primary-container text-on-primary-container font-label-xs text-[10px] uppercase font-semibold'
+                : 'cat-tab py-1.5 text-center rounded-lg text-on-surface-variant hover:text-on-surface font-label-xs text-[10px] uppercase';
+            });
+          }
+          await selectThread(res.thread.id);
+          showToast(res.existing ? `Chat mit ${u.display_name} aus Cache geladen` : `Neuer Chat mit ${u.display_name}`);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      function renderSidebarList() {
         const list = document.getElementById('threadList');
-        const filtered = threads.filter((t) => {
+        const q = searchTerm.trim().toLowerCase();
+
+        const filteredThreads = threads.filter((t) => {
+          if (activeCategory === 'members') return false;
+          const disp = getThreadDisplay(t);
           const catOk = activeCategory === 'all' || t.category === activeCategory;
-          const searchOk = !searchTerm || t.name.toLowerCase().includes(searchTerm) || (t.last_message || '').toLowerCase().includes(searchTerm);
+          const searchOk = !q || disp.title.toLowerCase().includes(q) || (t.last_message || '').toLowerCase().includes(q);
           return catOk && searchOk;
         });
 
-        if (!filtered.length) {
-          list.innerHTML = '<div class="p-6 text-center text-outline text-sm">Keine Konversationen gefunden.</div>';
-          return;
+        const filteredMembers = directory.filter((u) => {
+          if (activeCategory !== 'all' && activeCategory !== 'members') return false;
+          return !q || (u.display_name || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q) || (u.city || '').toLowerCase().includes(q);
+        });
+
+        let html = '';
+
+        if (filteredThreads.length) {
+          html += filteredThreads.map((t) => {
+            const isActive = t.id === activeThreadId;
+            const disp = getThreadDisplay(t);
+            const cachedList = cache.messagesByThread[t.id];
+            const lastMsg = cachedList?.length ? cachedList[cachedList.length - 1].body : (t.last_message || t.subtitle || 'Keine Nachrichten');
+            const avatarBox = t.is_bot
+              ? `<div class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-500/30 to-surface-container-highest border border-primary/50 flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[22px]">smart_toy</span></div>`
+              : (t.category === 'channels'
+                ? `<div class="w-11 h-11 rounded-full bg-surface-container-highest border border-primary/30 flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[22px]">tag</span></div>`
+                : renderAvatarHtml(disp.title, disp.avatar, 'w-11 h-11 text-sm shrink-0'));
+            return `
+              <div data-thread-id="${escHtml(t.id)}" class="thread-item group w-full text-left flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all ${isActive ? 'bg-gradient-to-r from-amber-500/20 via-surface-container-high/95 to-surface-container-low border border-primary/50 shadow-[0_0_24px_rgba(245,158,11,0.22)]' : 'bg-surface-container-low/65 hover:bg-surface-container-high border border-transparent'}">
+                <div class="shrink-0 ${disp.peerId ? 'hover:scale-105 transition' : ''}" ${disp.peerId ? `data-view-prof="${disp.peerId}" title="Profil öffnen"` : ''}>${avatarBox}</div>
+                <div class="flex flex-col flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-sm ${isActive ? 'text-primary' : 'text-on-surface'} truncate">${escHtml(disp.title)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-surface-container text-tertiary font-label-xs text-[9px] uppercase shrink-0">${escHtml(t.badge)}</span>
+                  </div>
+                  <p class="text-xs text-on-surface-variant truncate mt-0.5">${escHtml(lastMsg)}</p>
+                </div>
+              </div>
+            `;
+          }).join('');
         }
 
-        list.innerHTML = filtered.map((t) => {
-          const isActive = t.id === activeThreadId;
-          const icon = t.is_bot ? 'smart_toy' : (t.category === 'vip' ? 'crown' : (t.category === 'channels' ? 'tag' : 'person'));
-          return `
-            <button data-thread-id="${escHtml(t.id)}" class="thread-item w-full text-left flex items-center gap-3.5 p-3 rounded-xl transition-all ${isActive ? 'bg-surface-container-high/95 border border-primary/40 shadow-[0_0_20px_rgba(245,158,11,0.18)]' : 'bg-surface-container-low/60 hover:bg-surface-container-high border border-transparent'}">
-              <div class="w-11 h-11 rounded-xl bg-surface-container-highest flex items-center justify-center text-primary shrink-0">
-                <span class="material-symbols-outlined text-[22px]">${icon}</span>
+        if (filteredMembers.length) {
+          html += `
+            <div class="pt-3 mt-1 border-t border-primary/15">
+              <div class="px-1 pb-2 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-primary">
+                <span>Mitglieder auf ehoser+ (${filteredMembers.length})</span>
+                <span class="text-outline">Klicken = Chatten</span>
               </div>
-              <div class="flex flex-col flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-semibold text-sm ${isActive ? 'text-primary' : 'text-on-surface'} truncate">${escHtml(t.name)}</span>
-                  ${t.unread_count > 0 ? `<span class="w-5 h-5 rounded-full bg-primary text-on-primary font-label-xs text-[10px] font-bold flex items-center justify-center">${t.unread_count}</span>` : ''}
-                </div>
-                <p class="text-xs text-on-surface-variant truncate mt-0.5">${escHtml(t.last_message || t.subtitle || 'Keine Nachrichten')}</p>
-                <div class="flex items-center gap-1.5 mt-1">
-                  <span class="px-1.5 py-0.5 rounded bg-surface-container text-tertiary font-label-xs text-[9px] uppercase">${escHtml(t.badge)}</span>
-                </div>
+              <div class="flex flex-col gap-1.5">
+                ${filteredMembers.map((u) => `
+                  <div class="member-row flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-container-low/75 hover:bg-surface-container-high border border-primary/15 hover:border-primary/40 transition cursor-pointer" data-member-chat="${u.id}">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div class="relative shrink-0" data-view-prof="${u.id}" title="Profil ansehen">
+                        ${renderAvatarHtml(u.display_name, u.avatar_url, 'w-10 h-10 text-xs')}
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-on-surface truncate">${escHtml(u.display_name)}</div>
+                        <div class="text-[10px] text-outline truncate">@${escHtml(u.username)} • ${escHtml(u.city || u.status_text || 'Online')}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" data-view-prof="${u.id}" class="p-1.5 rounded-lg bg-surface-container-highest hover:bg-primary/20 text-primary transition" title="Profil & Geburtstag ansehen">
+                        <span class="material-symbols-outlined text-[16px]">badge</span>
+                      </button>
+                      <button type="button" data-member-chat="${u.id}" class="px-2.5 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-bold text-[10px] flex items-center gap-1 hover:brightness-110 transition">
+                        <span class="material-symbols-outlined text-[14px]">chat</span> Chat
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
               </div>
-            </button>
+            </div>
           `;
-        }).join('');
+        }
 
-        list.querySelectorAll('.thread-item').forEach((btn) => {
-          btn.onclick = () => selectThread(btn.dataset.threadId);
+        if (!html) {
+          html = '<div class="p-6 text-center text-outline text-sm">Noch keine Einträge gefunden.</div>';
+        }
+
+        list.innerHTML = html;
+
+        list.querySelectorAll('.thread-item').forEach((el) => {
+          el.onclick = () => selectThread(el.dataset.threadId);
+        });
+        list.querySelectorAll('[data-view-prof]').forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const uid = Number(btn.dataset.viewProf);
+            const prefill = directory.find((u) => Number(u.id) === uid) || null;
+            openUserProfile(uid, { prefill, onStartChat: (p) => openChatWithMember(p) });
+          };
+        });
+        list.querySelectorAll('[data-member-chat]').forEach((el) => {
+          el.onclick = (e) => {
+            e.stopPropagation();
+            const uid = Number(el.dataset.memberChat);
+            const u = directory.find((x) => Number(x.id) === uid);
+            if (u) openChatWithMember(u);
+          };
         });
       }
 
-      async function selectThread(threadId) {
+      async function selectThread(threadId, opts = {}) {
         if (!threadId) {
-          document.getElementById('activeThreadTitle').textContent = 'Kein aktiver Chat';
-          document.getElementById('activeThreadBadge').textContent = 'Leer';
-          document.getElementById('activeThreadMeta').textContent = 'Erstelle oben links einen neuen Chat';
-          document.getElementById('chatMessages').innerHTML = '<div class="m-auto text-center text-outline text-sm p-6">Noch keine Konversation ausgewählt. Klicke links auf <strong>Neu</strong>, um zu starten.</div>';
+          document.getElementById('activeThreadTitle').textContent = 'Wähle einen Chat oder ein Mitglied';
+          document.getElementById('activeThreadBadge').textContent = 'Bereit';
+          document.getElementById('activeThreadMeta').textContent = 'Datenspar-Cache aktiv';
+          document.getElementById('chatMessages').innerHTML = '<div class="m-auto text-center text-outline text-sm p-6">Klicke links auf ein Mitglied oder auf <strong>Neu</strong>, um einen Chat zu öffnen.</div>';
           return;
         }
         activeThreadId = threadId;
-        const data = await apiFetch(`/api/chat/threads/${encodeURIComponent(threadId)}/messages`);
-        const t = data.thread;
-        document.getElementById('activeThreadTitle').textContent = t.name;
-        document.getElementById('activeThreadBadge').textContent = t.badge;
-        document.getElementById('activeThreadMeta').textContent = `${t.subtitle} • Schlüssel: ${t.encryption_key}`;
-        document.getElementById('activeThreadIcon').textContent = t.is_bot ? 'smart_toy' : (t.category === 'vip' ? 'crown' : 'shield_lock');
-        renderMessages(data.messages || []);
-        loadThreads();
+        const threadObj = threads.find((t) => t.id === threadId);
+        if (threadObj) {
+          updateActiveHeader(threadObj);
+          renderSidebarList();
+          // 1) Instant render from localStorage (0 bytes over network!)
+          const cachedMsgs = cache.messagesByThread[threadId] || [];
+          renderMessages(cachedMsgs, threadObj);
+        }
+
+        // 2) Delta Sync: only ask server for messages AFTER our cached last ID!
+        const afterId = opts.full ? 0 : (cache.lastIdByThread[threadId] || 0);
+        try {
+          const data = await apiFetch(`/api/chat/threads/${encodeURIComponent(threadId)}/messages?after=${afterId}`);
+          const t = data.thread;
+          const idx = threads.findIndex((x) => x.id === t.id);
+          if (idx >= 0) threads[idx] = { ...threads[idx], ...t };
+          else threads.unshift(t);
+
+          const existing = opts.full ? [] : (cache.messagesByThread[threadId] || []);
+          const existingIds = new Set(existing.map((m) => m.id));
+          const incoming = (data.messages || []).filter((m) => !existingIds.has(m.id));
+          const merged = existing.concat(incoming);
+
+          cache.messagesByThread[threadId] = merged;
+          if (merged.length) {
+            cache.lastIdByThread[threadId] = Math.max(...merged.map((m) => Number(m.id || 0)));
+            const last = merged[merged.length - 1];
+            const tRef = threads.find((x) => x.id === threadId);
+            if (tRef) {
+              tRef.last_message = last.body;
+              tRef.last_sender = last.sender;
+            }
+          }
+          saveLocalCache();
+
+          if (activeThreadId === threadId) {
+            updateActiveHeader(threads.find((x) => x.id === threadId) || t);
+            if (incoming.length > 0 || existing.length === 0) {
+              renderMessages(merged, t);
+            }
+            renderSidebarList();
+          }
+        } catch (err) {
+          if (!opts.silent) showToast(err.message, 'error');
+        }
       }
 
-      function renderMessages(messages) {
+      function updateActiveHeader(t) {
+        const disp = getThreadDisplay(t);
+        document.getElementById('activeThreadTitle').textContent = disp.title;
+        document.getElementById('activeThreadBadge').textContent = t.badge;
+        document.getElementById('activeThreadMeta').textContent = `${disp.peer ? `@${disp.peer.username} • ${disp.peer.status_text}` : t.subtitle} • Schlüssel: ${t.encryption_key}`;
+        const avWrap = document.getElementById('activeThreadAvatarWrap');
+        if (disp.peer) {
+          avWrap.innerHTML = renderAvatarHtml(disp.title, disp.avatar, 'w-11 h-11 text-sm') + '<span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>';
+        } else {
+          avWrap.innerHTML = `<div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.25)] text-primary"><span id="activeThreadIcon" class="material-symbols-outlined text-[24px]">${t.is_bot ? 'smart_toy' : 'shield_lock'}</span></div><span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>`;
+        }
+
+        const profBtn = document.getElementById('chatViewProfileBtn');
+        const profTrigger = document.getElementById('activeProfileTrigger');
+        const audioBtn = document.getElementById('chatAudioCallBtn');
+        const videoBtn = document.getElementById('chatVideoCallBtn');
+
+        if (disp.peerId) {
+          profBtn.classList.remove('hidden');
+          profBtn.classList.add('flex');
+          const openProf = () => openUserProfile(disp.peerId, { prefill: directory.find((u) => Number(u.id) === Number(disp.peerId)) || disp.peer, onStartChat: (p) => openChatWithMember(p) });
+          profBtn.onclick = openProf;
+          profTrigger.onclick = openProf;
+          audioBtn.onclick = () => startDirectRtcCall({ id: disp.peerId, display_name: disp.title }, 'audio');
+          videoBtn.onclick = () => startDirectRtcCall({ id: disp.peerId, display_name: disp.title }, 'video');
+        } else {
+          profBtn.classList.add('hidden');
+          profBtn.classList.remove('flex');
+          profTrigger.onclick = null;
+          audioBtn.onclick = () => navigateTo('/anrufe/');
+          videoBtn.onclick = () => navigateTo('/video/');
+        }
+      }
+
+      function renderMessages(messages, threadObj) {
         const container = document.getElementById('chatMessages');
-        const activeThread = threads.find((t) => t.id === activeThreadId);
-        const keyTxt = activeThread ? activeThread.encryption_key : 'E2EE-PENDING';
+        const t = threadObj || threads.find((x) => x.id === activeThreadId);
+        const keyTxt = t ? t.encryption_key : 'E2EE-PENDING';
         let html = `
-          <div class="mx-auto max-w-md w-full p-2.5 rounded-xl bg-surface-container-low border border-primary/15 flex items-center justify-center gap-2">
+          <div class="mx-auto max-w-md w-full p-2.5 rounded-xl bg-surface-container-low/90 border border-primary/20 flex items-center justify-center gap-2 shadow">
             <span class="material-symbols-outlined text-primary text-[16px]">verified_user</span>
-            <p class="font-label-xs text-[10px] text-on-surface-variant uppercase tracking-wider">Schlüssel verifiziert: <span class="text-primary font-semibold">${escHtml(keyTxt)}</span></p>
+            <p class="font-label-xs text-[10px] text-on-surface-variant uppercase tracking-wider">E2EE &amp; Cache aktiv: <span class="text-primary font-semibold">${escHtml(keyTxt)}</span></p>
           </div>
         `;
-
         html += messages.map((m) => renderSingleMessageHtml(m)).join('');
         container.innerHTML = html;
         container.scrollTop = container.scrollHeight;
+        container.querySelectorAll('[data-msg-prof]').forEach((el) => {
+          el.onclick = () => {
+            const uid = Number(el.dataset.msgProf);
+            openUserProfile(uid, { prefill: directory.find((u) => Number(u.id) === uid), onStartChat: (p) => openChatWithMember(p) });
+          };
+        });
       }
 
       function renderSingleMessageHtml(m) {
@@ -304,31 +549,24 @@
               <span class="material-symbols-outlined text-[20px]">play_arrow</span>
             </button>
             <div class="flex-1">
-              <div class="h-4 flex items-center gap-1">
-                <span class="w-1 h-2 bg-primary rounded-full"></span>
-                <span class="w-1 h-4 bg-primary rounded-full"></span>
-                <span class="w-1 h-3 bg-primary rounded-full"></span>
-                <span class="w-1 h-4 bg-tertiary rounded-full"></span>
-                <span class="w-1 h-2 bg-outline rounded-full"></span>
-                <span class="w-1 h-3 bg-outline rounded-full"></span>
-              </div>
-              <div class="text-[10px] font-mono text-outline mt-1">${escHtml(m.voice_duration)} • AuraVoice HD</div>
+              <div class="text-[10px] font-mono text-outline">${escHtml(m.voice_duration)} • AuraVoice HD</div>
             </div>
           </div>
         ` : '';
 
-        if (m.is_own) {
+        const isOwn = Boolean(m.is_own || (currentUser && Number(m.sender_user_id) === Number(currentUser.id)));
+        const peerUser = m.sender_user_id ? directory.find((u) => Number(u.id) === Number(m.sender_user_id)) : null;
+
+        if (isOwn) {
           return `
             <div class="flex items-start gap-3 max-w-xl self-end flex-row-reverse animate-fade-in">
-              <div class="w-9 h-9 rounded-lg bg-primary-container flex-shrink-0 flex items-center justify-center text-on-primary-container">
-                <span class="material-symbols-outlined text-[20px]">person</span>
-              </div>
+              <div class="shrink-0">${renderAvatarHtml(currentUser?.display_name || m.sender, currentUser?.avatar_url || '', 'w-9 h-9 text-xs')}</div>
               <div class="flex flex-col gap-1 items-end">
                 <div class="flex items-center gap-2">
                   <span class="font-label-xs text-[10px] text-outline">${escHtml(time)}</span>
                   <span class="text-xs font-semibold text-primary">${escHtml(m.sender)}</span>
                 </div>
-                <div class="p-3.5 rounded-2xl rounded-tr-sm bg-surface-container-highest text-on-surface shadow-lg">
+                <div class="p-3.5 rounded-2xl rounded-tr-sm bg-gradient-to-br from-amber-500/20 via-surface-container-highest to-surface-container-high border border-primary/30 text-on-surface shadow-lg">
                   <p class="text-sm leading-relaxed whitespace-pre-wrap">${escHtml(m.body)}</p>
                   ${codeHtml}
                 </div>
@@ -336,18 +574,19 @@
             </div>
           `;
         }
+        const avHtml = m.sender.includes('Aura')
+          ? `<div class="w-9 h-9 rounded-full bg-surface-container-high flex-shrink-0 flex items-center justify-center text-primary border border-primary/30"><span class="material-symbols-outlined text-[18px]">smart_toy</span></div>`
+          : `<button type="button" ${m.sender_user_id ? `data-msg-prof="${m.sender_user_id}"` : ''} class="shrink-0 hover:scale-105 transition" title="Profil öffnen">${renderAvatarHtml(m.sender, peerUser?.avatar_url || '', 'w-9 h-9 text-xs')}</button>`;
         return `
           <div class="flex items-start gap-3 max-w-xl animate-fade-in">
-            <div class="w-9 h-9 rounded-lg bg-surface-container-high flex-shrink-0 flex items-center justify-center text-primary border border-primary/20">
-              <span class="material-symbols-outlined text-[18px]">${m.sender.includes('Aura') ? 'smart_toy' : 'person'}</span>
-            </div>
+            ${avHtml}
             <div class="flex flex-col gap-1">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-primary">${escHtml(m.sender)}</span>
+                <button type="button" ${m.sender_user_id ? `data-msg-prof="${m.sender_user_id}"` : ''} class="text-xs font-semibold text-primary hover:underline">${escHtml(m.sender)}</button>
                 <span class="font-label-xs text-[10px] text-outline">${escHtml(time)}</span>
                 ${m.sender_role ? `<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-tertiary font-label-xs text-[9px]">${escHtml(m.sender_role)}</span>` : ''}
               </div>
-              <div class="p-3.5 rounded-2xl rounded-tl-sm bg-surface-container-high/90 text-on-surface shadow-lg">
+              <div class="p-3.5 rounded-2xl rounded-tl-sm bg-surface-container-high/90 border border-outline-variant/25 text-on-surface shadow-lg">
                 <p class="text-sm leading-relaxed whitespace-pre-wrap">${escHtml(m.body)}</p>
                 ${codeHtml}
                 ${voiceHtml}
@@ -357,41 +596,40 @@
         `;
       }
 
-      window.__playVoiceSample = (btn) => {
-        try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          [440, 523.25, 659.25].forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.frequency.value = freq;
-            osc.type = 'sine';
-            g.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.15);
-            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.18);
-            osc.connect(g); g.connect(ctx.destination);
-            osc.start(ctx.currentTime + i * 0.15);
-            osc.stop(ctx.currentTime + i * 0.15 + 0.2);
-          });
-          showToast('AuraVoice HD Wiedergabe aktiv');
-        } catch {}
+      window.__playVoiceSample = () => {
+        showToast('AuraVoice HD Wiedergabe aktiv');
       };
 
       async function sendMessage() {
+        if (!activeThreadId) return showToast('Bitte zuerst einen Chat wählen', 'error');
         const input = document.getElementById('messageInput');
         const codeInput = document.getElementById('codeSnippetInput');
         const fileInput = document.getElementById('codeFilenameInput');
         const text = input.value.trim();
         const codeSnippet = codeInput.value.trim();
+        const codeFilename = fileInput.value.trim();
         if (!text && !codeSnippet) return;
         input.value = '';
         codeInput.value = '';
         fileInput.value = '';
         document.getElementById('codeAttachBar').classList.add('hidden');
         try {
-          await apiFetch(`/api/chat/threads/${encodeURIComponent(activeThreadId)}/messages`, {
+          const res = await apiFetch(`/api/chat/threads/${encodeURIComponent(activeThreadId)}/messages`, {
             method: 'POST',
-            body: JSON.stringify({ body: text, code_snippet: codeSnippet, code_filename: fileInput.value.trim() })
+            body: JSON.stringify({ body: text, code_snippet: codeSnippet, code_filename: codeFilename })
           });
-          await selectThread(activeThreadId);
+          // Optimistically append message & botReply into localStorage cache immediately!
+          const cur = cache.messagesByThread[activeThreadId] || [];
+          const ids = new Set(cur.map((m) => m.id));
+          if (res.message && !ids.has(res.message.id)) cur.push(res.message);
+          if (res.botReply && !ids.has(res.botReply.id)) cur.push(res.botReply);
+          cache.messagesByThread[activeThreadId] = cur;
+          if (cur.length) cache.lastIdByThread[activeThreadId] = Math.max(...cur.map((m) => Number(m.id || 0)));
+          const tRef = threads.find((x) => x.id === activeThreadId);
+          if (tRef && cur.length) tRef.last_message = cur[cur.length - 1].body;
+          saveLocalCache();
+          renderMessages(cur, tRef);
+          renderSidebarList();
         } catch (err) {
           showToast(err.message, 'error');
         }
@@ -428,7 +666,7 @@
 
       document.getElementById('threadSearch').oninput = (e) => {
         searchTerm = e.target.value.trim().toLowerCase();
-        renderThreads();
+        renderSidebarList();
       };
       document.querySelectorAll('.cat-tab').forEach((btn) => {
         btn.onclick = () => {
@@ -438,15 +676,21 @@
               ? 'cat-tab py-1.5 text-center rounded-lg bg-primary-container text-on-primary-container font-label-xs text-[10px] uppercase font-semibold'
               : 'cat-tab py-1.5 text-center rounded-lg text-on-surface-variant hover:text-on-surface font-label-xs text-[10px] uppercase';
           });
-          renderThreads();
+          renderSidebarList();
         };
       });
+
+      document.getElementById('syncCacheBtn').onclick = async () => {
+        await syncDirectoryAndThreads(true);
+        if (activeThreadId) await selectThread(activeThreadId);
+        showToast('Nur neue Nachrichten & Mitglieder nachgeladen (Datenspar-Sync)');
+      };
 
       document.getElementById('rotateKeyBtn').onclick = async () => {
         if (!activeThreadId) return showToast('Bitte zuerst einen Chat wählen', 'error');
         const res = await apiFetch(`/api/chat/threads/${encodeURIComponent(activeThreadId)}/rotate-key`, { method: 'POST' });
         showToast(`Neuer E2EE-Schlüssel: ${res.encryption_key}`);
-        await selectThread(activeThreadId);
+        await selectThread(activeThreadId, { silent: true });
       };
 
       const newModal = document.getElementById('newThreadModal');
@@ -464,36 +708,29 @@
       document.getElementById('closeNewThread').onclick = () => newModal.classList.add('hidden');
 
       userSearchInp.oninput = async (e) => {
-        const q = e.target.value.trim();
+        const q = e.target.value.trim().toLowerCase();
         targetUserIdInp.value = '';
-        if (q.length < 2) {
-          userResultsEl.classList.add('hidden');
-          return;
+        const localHits = directory.filter((u) => !q || (u.display_name || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q)).slice(0, 8);
+        if (!localHits.length) {
+          userResultsEl.innerHTML = '<div class="px-3 py-1.5 text-xs text-outline">Keine Benutzer gefunden</div>';
+        } else {
+          userResultsEl.innerHTML = localHits.map((u) => `
+            <button type="button" data-uid="${u.id}" data-uname="${escHtml(u.display_name || u.username)}" class="pick-user-btn w-full text-left px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/20 text-xs flex items-center justify-between">
+              <span class="font-semibold text-on-surface">${escHtml(u.display_name || u.username)}</span>
+              <span class="text-[10px] text-primary">@${escHtml(u.username)}</span>
+            </button>
+          `).join('');
+          userResultsEl.querySelectorAll('.pick-user-btn').forEach((b) => {
+            b.onclick = () => {
+              targetUserIdInp.value = b.dataset.uid;
+              document.getElementById('newThreadName').value = b.dataset.uname;
+              document.getElementById('newThreadCat').value = 'direct';
+              userSearchInp.value = `@${b.dataset.uname}`;
+              userResultsEl.classList.add('hidden');
+            };
+          });
         }
-        try {
-          const data = await apiFetch(`/api/users/search?q=${encodeURIComponent(q)}`);
-          const users = data.users || [];
-          if (!users.length) {
-            userResultsEl.innerHTML = '<div class="px-3 py-1.5 text-xs text-outline">Keine Benutzer gefunden</div>';
-          } else {
-            userResultsEl.innerHTML = users.map((u) => `
-              <button type="button" data-uid="${u.id}" data-uname="${escHtml(u.display_name || u.username)}" class="pick-user-btn w-full text-left px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/20 text-xs flex items-center justify-between">
-                <span class="font-semibold text-on-surface">${escHtml(u.display_name || u.username)}</span>
-                <span class="text-[10px] text-primary">@${escHtml(u.username)}</span>
-              </button>
-            `).join('');
-            userResultsEl.querySelectorAll('.pick-user-btn').forEach((b) => {
-              b.onclick = () => {
-                targetUserIdInp.value = b.dataset.uid;
-                document.getElementById('newThreadName').value = b.dataset.uname;
-                document.getElementById('newThreadCat').value = 'direct';
-                userSearchInp.value = `@${b.dataset.uname}`;
-                userResultsEl.classList.add('hidden');
-              };
-            });
-          }
-          userResultsEl.classList.remove('hidden');
-        } catch {}
+        userResultsEl.classList.remove('hidden');
       };
 
       document.getElementById('newThreadForm').onsubmit = async (e) => {
@@ -509,9 +746,9 @@
         newModal.classList.add('hidden');
         document.getElementById('newThreadName').value = '';
         targetUserIdInp.value = '';
-        await loadThreads();
+        await syncDirectoryAndThreads(false);
         await selectThread(res.thread.id);
-        showToast('Neuer verschlüsselter Chat erstellt!');
+        showToast('Chat geöffnet!');
       };
 
       initShell('chat').then(async (user) => {
@@ -523,20 +760,32 @@
           );
           return;
         }
+        currentUser = user;
+        // 1) Load instantly from localStorage cache (0 network wait!)
+        loadLocalCache();
+        if (threads.length) {
+          if (!activeThreadId || !threads.some((t) => t.id === activeThreadId)) activeThreadId = threads[0].id;
+          renderSidebarList();
+          if (cache.messagesByThread[activeThreadId]) {
+            updateActiveHeader(threads.find((t) => t.id === activeThreadId));
+            renderMessages(cache.messagesByThread[activeThreadId], threads.find((t) => t.id === activeThreadId));
+          }
+        }
+
+        // 2) Delta Sync from server
         try {
-          await loadThreads();
+          await syncDirectoryAndThreads(true);
           await selectThread(activeThreadId);
-          const evtSource = new EventSource('/api/chat/stream');
-          evtSource.addEventListener('message', (e) => {
-            try {
-              const msg = JSON.parse(e.data);
-              if (msg.thread_id === activeThreadId) {
-                selectThread(activeThreadId);
-              } else {
-                loadThreads();
-              }
-            } catch {}
-          });
+          // Lightweight delta poll every 5s when tab is visible
+          setInterval(() => {
+            if (document.visibilityState === 'visible' && activeThreadId) {
+              selectThread(activeThreadId, { silent: true });
+            }
+          }, 5000);
+          // Sync latest members every 20s when visible
+          setInterval(() => {
+            if (document.visibilityState === 'visible') syncDirectoryAndThreads(true).catch(() => {});
+          }, 20000);
         } catch (err) {
           showToast(err.message, 'error');
         }

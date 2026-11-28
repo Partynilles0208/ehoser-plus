@@ -166,7 +166,7 @@
               <span>Willkommen zurück!</span>
             </div>
             <div class="mt-5 flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-surface-container-highest border border-primary/40 flex items-center justify-center text-primary">
+              <div id="homeUserAvatarWrap" class="w-11 h-11 rounded-full bg-surface-container-highest border border-primary/40 flex items-center justify-center text-primary shrink-0 overflow-hidden">
                 <span class="material-symbols-outlined text-[22px]">crown</span>
               </div>
               <div class="min-w-0">
@@ -242,18 +242,42 @@
         </button>
       </div>
       <form id="profileForm" class="flex flex-col gap-3">
-        <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
-          <input id="profDisplayName" type="text" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary" />
+        <div class="flex items-center gap-3 pb-2 border-b border-outline-variant/25">
+          <div id="profAvatarPreview" class="shrink-0"></div>
+          <div class="flex-1">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/20 text-primary text-xs font-semibold cursor-pointer transition">
+              <span class="material-symbols-outlined text-[16px]">photo_camera</span>
+              <span>Profilbild wählen</span>
+              <input id="profAvatarFile" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="profAvatarClear" type="button" class="ml-2 text-xs text-outline hover:text-error">Entfernen</button>
+            <div class="text-[10px] text-outline mt-1">Automatisch auf 256×256 komprimiert</div>
+          </div>
         </div>
-        <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Status</label>
-          <select id="profStatus" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary">
-            <option value="Online">Online</option>
-            <option value="Fokus">Fokus</option>
-            <option value="Beschäftigt">Beschäftigt</option>
-            <option value="Unsichtbar">Unsichtbar</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
+            <input id="profDisplayName" type="text" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary" />
+          </div>
+          <div>
+            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geburtstag</label>
+            <input id="profBirthday" type="date" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Status</label>
+            <select id="profStatus" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary">
+              <option value="Online">Online</option>
+              <option value="Fokus">Fokus</option>
+              <option value="Beschäftigt">Beschäftigt</option>
+              <option value="Unsichtbar">Unsichtbar</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Wohnort / Stadt</label>
+            <input id="profCity" type="text" placeholder="z.B. Berlin" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary" />
+          </div>
         </div>
         <div>
           <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Bio</label>
@@ -350,11 +374,13 @@
       document.addEventListener('ehoser:ready', async (e) => {
         const user = e.detail.user;
         const dotEl = document.getElementById('homeUserDot');
+        const avatarWrap = document.getElementById('homeUserAvatarWrap');
         if (user) {
           document.getElementById('homeUserName').textContent = user.display_name;
           document.getElementById('homeUserTier').textContent = user.tier || 'ehoser+ Standard';
           document.getElementById('homeUserStatus').textContent = user.status_text || 'Online';
           if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_#22c55e]';
+          if (avatarWrap) avatarWrap.innerHTML = EhoserUI.renderAvatarHtml(user.display_name, user.avatar_url, 'w-11 h-11 text-sm');
         } else {
           document.getElementById('homeUserName').textContent = 'Gast';
           document.getElementById('homeUserTier').textContent = 'Nicht angemeldet';
@@ -374,15 +400,39 @@
         } catch {}
 
         const modal = document.getElementById('profileModal');
+        let pendingAvatar = user?.avatar_url || '';
+        const updateProfPreview = () => {
+          const prev = document.getElementById('profAvatarPreview');
+          if (prev) prev.innerHTML = EhoserUI.renderAvatarHtml(user?.display_name || 'U', pendingAvatar, 'w-14 h-14 text-lg');
+        };
         document.getElementById('btnEditProfile').onclick = () => {
           if (!user) {
             EhoserUI.openAuthModal(null);
             return;
           }
+          pendingAvatar = user.avatar_url || '';
+          updateProfPreview();
           document.getElementById('profDisplayName').value = user.display_name || '';
+          document.getElementById('profBirthday').value = user.birthday || '';
+          document.getElementById('profCity').value = user.city || '';
           document.getElementById('profStatus').value = user.status_text || 'Online';
           document.getElementById('profBio').value = user.bio || '';
           modal.classList.remove('hidden');
+        };
+        document.getElementById('profAvatarFile').onchange = async (ev) => {
+          const f = ev.target.files?.[0];
+          if (!f) return;
+          try {
+            pendingAvatar = await EhoserUI.compressAvatarFile(f);
+            updateProfPreview();
+            EhoserUI.showToast('Profilbild vorbereitet – Speichern klicken!');
+          } catch (err) {
+            EhoserUI.showToast(err.message, 'error');
+          }
+        };
+        document.getElementById('profAvatarClear').onclick = () => {
+          pendingAvatar = '';
+          updateProfPreview();
         };
         document.getElementById('closeProfileModal').onclick = () => modal.classList.add('hidden');
         document.getElementById('profileForm').onsubmit = async (ev) => {
@@ -392,12 +442,16 @@
               method: 'PUT',
               body: JSON.stringify({
                 display_name: document.getElementById('profDisplayName').value,
+                birthday: document.getElementById('profBirthday').value,
+                city: document.getElementById('profCity').value,
                 status_text: document.getElementById('profStatus').value,
-                bio: document.getElementById('profBio').value
+                bio: document.getElementById('profBio').value,
+                avatar_url: pendingAvatar
               })
             });
             document.getElementById('homeUserName').textContent = res.user.display_name;
             document.getElementById('homeUserStatus').textContent = res.user.status_text;
+            if (avatarWrap) avatarWrap.innerHTML = EhoserUI.renderAvatarHtml(res.user.display_name, res.user.avatar_url, 'w-11 h-11 text-sm');
             modal.classList.add('hidden');
             EhoserUI.showToast('Profil gespeichert!');
           } catch (err) {

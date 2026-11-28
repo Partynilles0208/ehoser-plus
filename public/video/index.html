@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/shared/ehoser-ui.js"></script>
+  <script src="/shared/webrtc-golden.js"></script>
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
@@ -47,42 +48,60 @@
         <!-- Stage -->
         <div class="xl:col-span-8 flex flex-col gap-4">
           <div id="videoContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-            <!-- Tile 1: Host (supports real webcam / screen share!) -->
-            <div class="relative group rounded-xl overflow-hidden bg-surface-container-lowest shadow-[0_0_35px_rgba(245,158,11,0.28)] aspect-[16/10] border-2 border-primary/60">
+            <!-- Tile 1: Host (Local Camera / Screen Share) -->
+            <div class="relative group rounded-2xl overflow-hidden bg-surface-container-lowest shadow-[0_0_45px_rgba(245,158,11,0.3)] aspect-[16/10] border-2 border-primary/70">
               <video id="localVideo" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
-              <div id="localAvatarFallback" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-surface-container-high to-surface-container-lowest">
-                <div class="w-20 h-20 rounded-full bg-primary/15 border border-primary/40 flex items-center justify-center text-primary mb-2">
-                  <span class="material-symbols-outlined text-[42px]">crown</span>
+              <div id="localAvatarFallback" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#2a1f0d] via-[#171208] to-[#0b0904]">
+                <div id="hostAvatarHalo" class="p-1 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-700 shadow-[0_0_30px_rgba(245,158,11,0.4)] mb-2">
+                  <div class="w-16 h-16 rounded-full bg-[#151008] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[36px]">crown</span></div>
                 </div>
                 <span id="hostFallbackName" class="font-headline-sm text-base text-primary font-bold">Gast (Host)</span>
-                <span class="text-xs text-outline mt-1">Klicke unten auf Kamera oder Bildschirm teilen</span>
+                <span class="text-xs text-outline mt-1">Kamera oder Bildschirm unten starten</span>
               </div>
               <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5">
-                <span class="font-label-xs text-[10px] bg-primary text-on-primary font-bold px-2 py-0.5 rounded shadow">HOST</span>
+                <span class="font-label-xs text-[10px] bg-gradient-to-r from-amber-500 to-yellow-400 text-black font-extrabold px-2.5 py-0.5 rounded-full shadow">DU • HOST</span>
               </div>
-              <div class="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-lg">
+              <div class="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between bg-black/60 backdrop-blur-md border border-primary/20 px-3 py-1.5 rounded-xl">
                 <span id="hostTileName" class="text-sm font-bold text-secondary">Host</span>
                 <span id="hostMicBadge" class="text-[11px] font-mono text-primary">MIC AN • 48 kHz</span>
               </div>
             </div>
 
-            <!-- Tile 2: Invite Slot 1 -->
-            <div class="relative rounded-xl overflow-hidden bg-surface-container-lowest border border-dashed border-primary/25 aspect-[16/10] flex flex-col items-center justify-center p-4 text-center">
-              <div class="w-14 h-14 rounded-full bg-surface-container-high border border-primary/20 flex items-center justify-center text-primary mb-2">
-                <span class="material-symbols-outlined text-[28px]">person_add</span>
+            <!-- Tile 2: Remote Live Video Participant -->
+            <div id="remoteTile" class="relative rounded-2xl overflow-hidden bg-surface-container-lowest border border-primary/35 shadow-[0_0_35px_rgba(245,158,11,0.18)] aspect-[16/10] flex flex-col items-center justify-center bg-gradient-to-br from-[#1f180b] via-[#120e07] to-[#080603]">
+              <video id="remoteVideo" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+              <div id="remoteAvatarFallback" class="w-full h-full flex flex-col items-center justify-center p-4 text-center">
+                <div id="remoteAvatarRing" class="w-16 h-16 rounded-full bg-surface-container-high border border-primary/35 flex items-center justify-center text-primary mb-2">
+                  <span class="material-symbols-outlined text-[30px]">person_add</span>
+                </div>
+                <span id="remoteNameLabel" class="font-semibold text-sm text-on-surface">Warte auf Gesprächspartner</span>
+                <span id="remoteStatusLabel" class="text-xs text-outline mt-0.5">Wähle rechts ein Mitglied für echten WebRTC Video-Call</span>
+                <button type="button" onclick="window.__copyRoomInvite && window.__copyRoomInvite()" class="mt-3 px-3.5 py-1.5 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/30 text-primary text-xs font-semibold transition">Raum-Link kopieren</button>
               </div>
-              <span class="font-semibold text-sm text-on-surface">Freier Teilnehmer-Slot</span>
-              <span class="text-xs text-outline mt-0.5">Teile den Raum-Link zum Einladen</span>
-              <button type="button" onclick="window.__copyRoomInvite && window.__copyRoomInvite()" class="mt-3 px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/20 text-primary text-xs font-semibold transition">Link kopieren</button>
+              <div id="remoteLiveBadge" class="hidden absolute top-3 left-3 z-20 px-2.5 py-0.5 rounded-full bg-emerald-400 text-black text-[10px] font-mono font-extrabold">WEBRTC HD LIVE</div>
+              <div class="hidden absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between bg-black/60 backdrop-blur-md border border-primary/20 px-3 py-1.5 rounded-xl" id="remoteFooterBar">
+                <span id="remoteFooterName" class="text-sm font-bold text-secondary">Partner</span>
+                <span class="text-[11px] font-mono text-emerald-400">E2EE P2P</span>
+              </div>
             </div>
 
-            <!-- Tile 3: Invite Slot 2 -->
-            <div class="relative rounded-xl overflow-hidden bg-surface-container-lowest border border-dashed border-primary/25 aspect-[16/10] flex flex-col items-center justify-center p-4 text-center">
-              <div class="w-14 h-14 rounded-full bg-surface-container-high border border-primary/20 flex items-center justify-center text-primary mb-2">
-                <span class="material-symbols-outlined text-[28px]">podcasts</span>
+            <!-- Tile 3: Quick Invite & Call Directory -->
+            <div class="relative rounded-2xl overflow-hidden bg-surface-container-lowest border border-primary/20 aspect-[16/10] flex flex-col justify-between p-4 bg-gradient-to-br from-surface-container to-surface-container-lowest">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5 text-primary text-xs font-mono font-bold uppercase">
+                  <span class="material-symbols-outlined text-[18px]">bolt</span>
+                  <span>Direct Studio Link</span>
+                </div>
+                <span id="rtcConnPill" class="text-[10px] font-mono text-primary bg-primary/15 px-2 py-0.5 rounded-full">Bereit</span>
               </div>
-              <span class="font-semibold text-sm text-on-surface">Co-Host / Gast-Stream</span>
-              <span class="text-xs text-outline mt-0.5">Ende-zu-Ende WebRTC bereit</span>
+              <div class="text-center my-auto px-2">
+                <div class="text-xs text-on-surface-variant">WebRTC Peer-to-Peer Video &amp; Audio mit STUN-Relay</div>
+                <div class="text-[11px] text-outline mt-1">Klicke rechts auf "Video-Call" bei jedem registrierten Mitglied</div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] font-mono text-outline border-t border-primary/15 pt-2">
+                <span>VP8 / H.264 Hardware</span>
+                <span class="text-primary">Ultra Golden Engine</span>
+              </div>
             </div>
 
             <!-- Tile 4: Presentation Deck -->
@@ -136,9 +155,9 @@
               <button id="recordBtn" class="w-11 h-11 rounded-full bg-surface-container-high hover:bg-surface-bright flex items-center justify-center text-on-surface transition" title="Aufnahme">
                 <span class="material-symbols-outlined text-[21px]">fiber_manual_record</span>
               </button>
-              <a href="/" class="px-4 h-11 rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error font-bold text-xs flex items-center gap-1.5 transition">
+              <a id="leaveVideoBtn" href="/" class="px-4 h-11 rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error font-bold text-xs flex items-center gap-1.5 transition">
                 <span class="material-symbols-outlined text-[19px]">call_end</span>
-                <span>Verlassen</span>
+                <span>Beenden</span>
               </a>
             </div>
           </div>
@@ -153,12 +172,13 @@
               <button id="tabNotes" class="flex-1 py-1.5 px-2 rounded text-xs text-on-surface-variant hover:text-on-surface">Notizen</button>
             </div>
 
-            <!-- Participants -->
-            <div id="contentParticipants" class="flex flex-col gap-2">
-              <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-high/60">
+            <!-- Participants & Live Invite Directory -->
+            <div id="contentParticipants" class="flex flex-col gap-2 max-h-[340px] overflow-y-auto pr-1">
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container-high/70 border border-primary/25">
                 <div class="flex items-center gap-2.5"><div id="participantHostAvatar" class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold">H</div><div><div class="text-sm font-semibold"><span id="participantHostName">Host</span> <span class="text-primary text-xs">(Du)</span></div><div class="text-[11px] text-outline">Host · 4K 60FPS</div></div></div>
                 <span class="material-symbols-outlined text-primary text-[18px]">mic</span>
               </div>
+              <div id="videoMemberInviteList" class="flex flex-col gap-1.5 pt-2 border-t border-outline-variant/20"></div>
             </div>
 
             <!-- Live Chat -->
@@ -201,8 +221,9 @@
 
   <script>
     (function () {
-      const { apiFetch, showToast, escHtml, initShell } = window.EhoserUI;
+      const { apiFetch, showToast, escHtml, initShell, renderAvatarHtml, openUserProfile, startDirectRtcCall } = window.EhoserUI;
       let activeStream = null;
+      let rtcSession = null;
       let micMuted = false;
       let recording = false;
       let isFocus = false;
@@ -227,9 +248,12 @@
       tabs.chat[0].onclick = () => activateTab('chat');
       tabs.notes[0].onclick = () => activateTab('notes');
 
-      // Real Webcam / Screen Share
+      // Real Webcam / Screen Share + WebRTC Stream Binding
       const localVideo = document.getElementById('localVideo');
       const fallback = document.getElementById('localAvatarFallback');
+      const remoteVideo = document.getElementById('remoteVideo');
+      const remoteFallback = document.getElementById('remoteAvatarFallback');
+
       function stopStream() {
         if (activeStream) {
           activeStream.getTracks().forEach((t) => t.stop());
@@ -240,30 +264,47 @@
         fallback.classList.remove('hidden');
       }
 
-      document.getElementById('camBtn').onclick = async () => {
-        if (activeStream) {
-          stopStream();
-          showToast('Kamera deaktiviert');
-          return;
-        }
+      async function startCameraStream(silentErr = false) {
         try {
+          stopStream();
           activeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
           localVideo.srcObject = activeStream;
           localVideo.classList.remove('hidden');
           fallback.classList.add('hidden');
-          showToast('Live-Kamera aktiv!');
-        } catch {
-          showToast('Keine Kamera verfügbar oder Zugriff verweigert', 'error');
+          if (rtcSession) await rtcSession.replaceStream(activeStream);
+          return activeStream;
+        } catch (err) {
+          if (!silentErr) showToast('Keine Kamera verfügbar oder Zugriff verweigert', 'error');
+          try {
+            // Audio-only fallback if device has no webcam
+            activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            if (rtcSession) await rtcSession.replaceStream(activeStream);
+            return activeStream;
+          } catch {
+            return null;
+          }
         }
+      }
+
+      document.getElementById('camBtn').onclick = async () => {
+        if (activeStream && activeStream.getVideoTracks().length) {
+          stopStream();
+          showToast('Kamera deaktiviert');
+          return;
+        }
+        const s = await startCameraStream(false);
+        if (s && s.getVideoTracks().length) showToast('Live-Kamera aktiv!');
       };
 
       document.getElementById('screenBtn').onclick = async () => {
         try {
+          const scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
           stopStream();
-          activeStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+          activeStream = scr;
           localVideo.srcObject = activeStream;
           localVideo.classList.remove('hidden');
           fallback.classList.add('hidden');
+          if (rtcSession) await rtcSession.replaceStream(activeStream);
           showToast('Bildschirmfreigabe aktiv!');
         } catch {
           showToast('Bildschirmfreigabe abgebrochen', 'error');
@@ -272,9 +313,21 @@
 
       document.getElementById('micBtn').onclick = () => {
         micMuted = !micMuted;
+        if (activeStream) {
+          activeStream.getAudioTracks().forEach((t) => { t.enabled = !micMuted; });
+        }
         document.getElementById('micBtn').innerHTML = `<span class="material-symbols-outlined text-[21px] ${micMuted ? 'text-error' : ''}">${micMuted ? 'mic_off' : 'mic'}</span>`;
         document.getElementById('hostMicBadge').textContent = micMuted ? 'STUMM' : 'MIC AN • 48 kHz';
         showToast(micMuted ? 'Mikrofon stumm' : 'Mikrofon aktiv');
+      };
+
+      document.getElementById('leaveVideoBtn').onclick = async (e) => {
+        if (rtcSession) {
+          e.preventDefault();
+          await rtcSession.hangup();
+          stopStream();
+          window.location.href = '/chat/';
+        }
       };
 
       document.getElementById('recordBtn').onclick = () => {
@@ -323,14 +376,99 @@
         showToast('Raum-Einladungslink kopiert!');
       };
 
-      // Sync Room Chat & Notes
+      // Sync Room Chat, Members & WebRTC Video Session
+      async function loadVideoDirectory() {
+        try {
+          const data = await apiFetch('/api/users/directory');
+          const users = data.users || [];
+          const list = document.getElementById('videoMemberInviteList');
+          if (!list) return;
+          list.innerHTML = users.length
+            ? `<div class="text-[10px] font-mono uppercase text-primary px-1 pt-1">Mitglieder per Video einladen</div>` + users.map((u) => `
+              <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high border border-primary/15 transition">
+                <button type="button" onclick="window.EhoserUI.openUserProfile(${u.id})" class="flex items-center gap-2 min-w-0 text-left">
+                  ${renderAvatarHtml(u.display_name, u.avatar_url, 'w-8 h-8 text-xs shrink-0')}
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-on-surface truncate">${escHtml(u.display_name)}</div>
+                    <div class="text-[10px] text-outline truncate">@${escHtml(u.username)}</div>
+                  </div>
+                </button>
+                <button type="button" data-vid-call="${u.id}" data-vid-name="${escHtml(u.display_name)}" class="px-2.5 py-1 rounded-lg bg-primary-container text-on-primary-container font-bold text-[10px] flex items-center gap-1 shrink-0 hover:brightness-110">
+                  <span class="material-symbols-outlined text-[14px]">videocam</span> Anrufen
+                </button>
+              </div>
+            `).join('')
+            : '<div class="text-xs text-outline p-2">Noch keine weiteren Mitglieder registriert.</div>';
+          list.querySelectorAll('[data-vid-call]').forEach((b) => {
+            b.onclick = () => startDirectRtcCall({ id: Number(b.dataset.vidCall), display_name: b.dataset.vidName }, 'video');
+          });
+        } catch {}
+      }
+
+      async function initRtcVideoIfPresent() {
+        const sp = new URLSearchParams(window.location.search);
+        const callId = sp.get('callId');
+        const peerId = sp.get('peer');
+        const role = sp.get('role');
+        if (!callId || !peerId || !role || !window.GoldenRTC) return;
+
+        let peer = null;
+        try { peer = (await apiFetch(`/api/users/${encodeURIComponent(peerId)}/profile`)).profile; } catch {}
+        if (peer) {
+          document.getElementById('remoteNameLabel').textContent = peer.display_name;
+          document.getElementById('remoteFooterName').textContent = peer.display_name;
+          document.getElementById('remoteAvatarRing').outerHTML = `<div id="remoteAvatarRing">${renderAvatarHtml(peer.display_name, peer.avatar_url, 'w-16 h-16 text-lg mb-2')}</div>`;
+        }
+        document.getElementById('remoteStatusLabel').textContent = role === 'caller' ? 'Klingelt beim Gesprächspartner...' : 'Verbinde Video-Stream...';
+        document.getElementById('rtcConnPill').textContent = 'Verbindet...';
+
+        const stream = await startCameraStream(true);
+        rtcSession = window.GoldenRTC.createSession({
+          callId,
+          peerId,
+          role,
+          mode: 'video',
+          roomId: activeRoomId,
+          localStream: stream,
+          onRemoteStream: (rStream) => {
+            remoteVideo.srcObject = rStream;
+            remoteVideo.classList.remove('hidden');
+            remoteFallback.classList.add('hidden');
+            document.getElementById('remoteLiveBadge').classList.remove('hidden');
+            document.getElementById('remoteFooterBar').classList.remove('hidden');
+            document.getElementById('rtcConnPill').textContent = 'LIVE HD';
+            document.getElementById('tabParticipants').textContent = 'Teilnehmer (2)';
+            showToast(`Video-Call mit ${peer?.display_name || 'Partner'} verbunden!`);
+          },
+          onStateChange: (st) => {
+            const pill = document.getElementById('rtcConnPill');
+            if (st === 'connected') pill.textContent = 'Verbunden';
+            else if (st === 'rejected') {
+              pill.textContent = 'Abgelehnt';
+              document.getElementById('remoteStatusLabel').textContent = 'Anruf wurde abgelehnt.';
+              showToast('Video-Call abgelehnt', 'error');
+            } else if (st === 'ended' || st === 'closed') {
+              pill.textContent = 'Beendet';
+              remoteVideo.classList.add('hidden');
+              remoteFallback.classList.remove('hidden');
+              document.getElementById('remoteStatusLabel').textContent = 'Sitzung beendet.';
+            }
+          }
+        });
+      }
+
       async function loadRoom(user) {
         const roomKey = new URLSearchParams(window.location.search).get('room') || `room-${user.id}`;
         document.getElementById('videoRoomBadge').textContent = `Room #${roomKey}`;
         document.getElementById('hostFallbackName').textContent = `${user.display_name} (Host)`;
         document.getElementById('hostTileName').textContent = user.display_name;
         document.getElementById('participantHostName').textContent = user.display_name;
-        document.getElementById('participantHostAvatar').textContent = (user.display_name || 'H').slice(0, 1).toUpperCase();
+        if (user.avatar_url) {
+          document.getElementById('hostAvatarHalo').innerHTML = renderAvatarHtml(user.display_name, user.avatar_url, 'w-16 h-16 text-lg');
+          document.getElementById('participantHostAvatar').outerHTML = renderAvatarHtml(user.display_name, user.avatar_url, 'w-9 h-9 text-xs shrink-0');
+        } else {
+          document.getElementById('participantHostAvatar').textContent = (user.display_name || 'H').slice(0, 1).toUpperCase();
+        }
 
         const data = await apiFetch(`/api/video/room?room=${encodeURIComponent(roomKey)}`);
         const log = document.getElementById('videoChatLog');
@@ -350,6 +488,8 @@
           : '<div class="text-xs text-outline text-center py-6">Noch keine Chat-Nachrichten in diesem Studio-Raum.</div>';
         log.scrollTop = log.scrollHeight;
         document.getElementById('videoNotesSummary').value = data.notes?.summary || '';
+        await loadVideoDirectory();
+        await initRtcVideoIfPresent();
       }
 
       async function sendRoomChat() {

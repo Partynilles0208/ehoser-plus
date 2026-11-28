@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/shared/ehoser-ui.js"></script>
+  <script src="/shared/webrtc-golden.js"></script>
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
@@ -115,14 +116,18 @@
           </div>
 
           <div class="bg-surface-container-low/90 backdrop-blur-xl rounded-xl p-4 border border-primary/15 shadow-[0_8px_32px_rgba(0,0,0,0.7)] flex flex-col gap-3">
-            <span class="font-label-xs text-[11px] uppercase tracking-wider text-outline">Favoriten Schnellzugriff</span>
+            <div class="flex items-center justify-between">
+              <span class="font-label-xs text-[11px] uppercase tracking-wider text-outline">Mitglieder &amp; Favoriten (WebRTC)</span>
+              <span class="text-[10px] font-mono text-primary">Direktruf</span>
+            </div>
             <div id="favoritesRow" class="flex items-center gap-4 overflow-x-auto py-1"></div>
           </div>
         </div>
 
-        <!-- Col 3: Active Call Card -->
+        <!-- Col 3: Active Call Card (Ultra Golden Edition) -->
         <div class="lg:col-span-4 flex flex-col gap-4">
-          <div class="bg-surface-container-low/95 backdrop-blur-2xl rounded-xl p-6 border border-primary/25 shadow-[0_0_35px_rgba(245,158,11,0.15)] flex flex-col">
+          <audio id="remoteAudio" autoplay playsinline></audio>
+          <div class="bg-gradient-to-b from-[#261d0d]/95 via-[#171209]/95 to-[#0d0a05]/95 backdrop-blur-2xl rounded-2xl p-6 border border-primary/40 shadow-[0_0_55px_rgba(245,158,11,0.22)] flex flex-col">
             <div class="flex items-center justify-between pb-3">
               <div class="flex items-center gap-2">
                 <span id="callStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
@@ -130,19 +135,19 @@
               </div>
               <div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-xs text-[11px]">
                 <span class="material-symbols-outlined text-[13px]">lock</span>
-                <span>Ende-zu-Ende</span>
+                <span>WebRTC E2EE</span>
               </div>
             </div>
 
             <div class="flex flex-col items-center text-center py-3">
-              <div class="relative mb-3">
-                <div class="w-24 h-24 rounded-full bg-surface-container-high flex items-center justify-center shadow-[0_0_30px_rgba(245,158,11,0.25)] border border-primary/30">
+              <div class="relative mb-3 p-1 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-700 shadow-[0_0_38px_rgba(245,158,11,0.4)]">
+                <div id="activeCallAvatarRing" class="w-24 h-24 rounded-full bg-[#151008] flex items-center justify-center overflow-hidden">
                   <span class="material-symbols-outlined text-primary text-[44px]">record_voice_over</span>
                 </div>
                 <div class="absolute -bottom-1 -right-1 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-xs text-[10px] font-bold">HD</div>
               </div>
               <h3 id="activeCallName" class="font-headline-md text-xl font-bold text-secondary">Kein aktiver Anruf</h3>
-              <span id="activeCallRoom" class="font-label-sm text-xs text-primary mt-0.5">Wähle einen Kontakt oder eine Nummer</span>
+              <span id="activeCallRoom" class="font-label-sm text-xs text-primary mt-0.5">Wähle ein Mitglied oder eine Nummer</span>
               <span id="callTimer" class="font-mono text-base text-outline mt-1 font-bold">00:00 Min</span>
             </div>
 
@@ -187,15 +192,20 @@
 
   <script>
     (function () {
-      const { apiFetch, showToast, escHtml, initShell } = window.EhoserUI;
+      const { apiFetch, showToast, escHtml, initShell, renderAvatarHtml, startDirectRtcCall } = window.EhoserUI;
       let logs = [];
       let favorites = [];
+      let directory = [];
       let filterMissed = false;
       let currentCallId = null;
+      let rtcSession = null;
+      let localAudioStream = null;
       let callSeconds = 0;
       let callInterval = null;
       let micMuted = false;
+      let speakerMuted = false;
       let audioCtx = null;
+      let analyserNode = null;
 
       const DTMF_FREQS = {
         '1': [697, 1209], '2': [697, 1336], '3': [697, 1477],
@@ -229,16 +239,29 @@
         waveEl.appendChild(bar);
       }
       setInterval(() => {
-        const active = Boolean(callInterval) && !micMuted;
-        waveEl.querySelectorAll('div').forEach((b) => {
-          b.style.height = active ? `${Math.floor(8 + Math.random() * 36)}px` : '6px';
-        });
-      }, 180);
+        const active = (Boolean(callInterval) || Boolean(rtcSession)) && !micMuted;
+        if (analyserNode && active) {
+          const dataArr = new Uint8Array(analyserNode.frequencyBinCount);
+          analyserNode.getByteFrequencyData(dataArr);
+          waveEl.querySelectorAll('div').forEach((b, idx) => {
+            const v = dataArr[idx % dataArr.length] || 0;
+            b.style.height = `${Math.max(6, Math.min(44, Math.round(v / 5)))}px`;
+          });
+        } else {
+          waveEl.querySelectorAll('div').forEach((b) => {
+            b.style.height = active ? `${Math.floor(8 + Math.random() * 34)}px` : '6px';
+          });
+        }
+      }, 140);
 
       async function loadOverview() {
-        const data = await apiFetch('/api/calls/overview');
-        logs = data.logs || [];
-        favorites = data.favorites || [];
+        const [ov, dir] = await Promise.all([
+          apiFetch('/api/calls/overview'),
+          apiFetch('/api/users/directory').catch(() => ({ users: [] }))
+        ]);
+        logs = ov.logs || [];
+        favorites = ov.favorites || [];
+        directory = dir.users || [];
         renderHistory();
         renderFavorites();
       }
@@ -268,7 +291,16 @@
 
       function renderFavorites() {
         const row = document.getElementById('favoritesRow');
-        row.innerHTML = favorites.map((f) => `
+        const memberBtns = directory.map((u) => `
+          <button type="button" data-rtc-user="${u.id}" data-rtc-name="${escHtml(u.display_name)}" class="flex flex-col items-center gap-1 group shrink-0" title="Echten Audio-Anruf mit ${escHtml(u.display_name)} starten">
+            <div class="relative group-hover:scale-105 transition">
+              ${renderAvatarHtml(u.display_name, u.avatar_url, 'w-12 h-12 text-xs')}
+              <span class="absolute top-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-surface-container"></span>
+            </div>
+            <span class="font-label-xs text-[10px] text-primary font-semibold truncate max-w-[74px]">${escHtml(u.display_name)}</span>
+          </button>
+        `).join('');
+        const favBtns = favorites.map((f) => `
           <button onclick="window.__startCallWith('${escHtml(f.name)}')" class="flex flex-col items-center gap-1 group shrink-0">
             <div class="w-12 h-12 rounded-full bg-surface-container-highest group-hover:scale-105 transition flex items-center justify-center relative border border-primary/20">
               <span class="material-symbols-outlined text-primary text-[22px]">${escHtml(f.icon || 'person')}</span>
@@ -276,7 +308,8 @@
             </div>
             <span class="font-label-xs text-[10px] text-on-surface truncate max-w-[70px]">${escHtml(f.name)}</span>
           </button>
-        `).join('') + `
+        `).join('');
+        row.innerHTML = memberBtns + favBtns + `
           <button id="addFavBtn" class="flex flex-col items-center gap-1 group shrink-0">
             <div class="w-12 h-12 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-outline group-hover:text-primary">
               <span class="material-symbols-outlined text-[20px]">add</span>
@@ -284,6 +317,9 @@
             <span class="font-label-xs text-[10px] text-outline">Neu</span>
           </button>
         `;
+        row.querySelectorAll('[data-rtc-user]').forEach((b) => {
+          b.onclick = () => startDirectRtcCall({ id: Number(b.dataset.rtcUser), display_name: b.dataset.rtcName }, 'audio');
+        });
         document.getElementById('addFavBtn').onclick = async () => {
           const name = prompt('Name des Favoriten:');
           if (!name) return;
@@ -292,6 +328,85 @@
           showToast('Favorit hinzugefügt');
           loadOverview();
         };
+      }
+
+      async function setupLocalMic() {
+        try {
+          if (localAudioStream) localAudioStream.getTracks().forEach((t) => t.stop());
+          localAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const src = audioCtx.createMediaStreamSource(localAudioStream);
+            analyserNode = audioCtx.createAnalyser();
+            analyserNode.fftSize = 64;
+            src.connect(analyserNode);
+          } catch {}
+          return localAudioStream;
+        } catch {
+          showToast('Mikrofon-Zugriff erforderlich für Sprachanrufe', 'error');
+          return null;
+        }
+      }
+
+      function startTimer() {
+        if (callInterval) clearInterval(callInterval);
+        callSeconds = 0;
+        callInterval = setInterval(() => {
+          callSeconds++;
+          const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+          const s = String(callSeconds % 60).padStart(2, '0');
+          document.getElementById('callTimer').textContent = `${m}:${s} Min`;
+        }, 1000);
+      }
+
+      async function initRtcAudioIfPresent() {
+        const sp = new URLSearchParams(window.location.search);
+        const callId = sp.get('callId');
+        const peerId = sp.get('peer');
+        const role = sp.get('role');
+        if (!callId || !peerId || !role || !window.GoldenRTC) return;
+
+        let peer = directory.find((u) => Number(u.id) === Number(peerId)) || null;
+        if (!peer) {
+          try { peer = (await apiFetch(`/api/users/${encodeURIComponent(peerId)}/profile`)).profile; } catch {}
+        }
+        const peerName = peer ? peer.display_name : `Mitglied #${peerId}`;
+        document.getElementById('activeCallName').textContent = peerName;
+        if (peer && peer.avatar_url) {
+          document.getElementById('activeCallAvatarRing').innerHTML = renderAvatarHtml(peer.display_name, peer.avatar_url, 'w-24 h-24 text-2xl');
+        }
+        document.getElementById('activeCallRoom').textContent = role === 'caller' ? 'Klingelt beim Empfänger...' : 'Verbinde Opus HD WebRTC...';
+        document.getElementById('callStatusBadge').textContent = role === 'caller' ? 'Klingelt' : 'Verbindet';
+
+        const stream = await setupLocalMic();
+        const remoteAudio = document.getElementById('remoteAudio');
+        rtcSession = window.GoldenRTC.createSession({
+          callId,
+          peerId,
+          role,
+          mode: 'audio',
+          roomId: callId,
+          localStream: stream,
+          onRemoteStream: (rStream) => {
+            remoteAudio.srcObject = rStream;
+            remoteAudio.play().catch(() => {});
+            document.getElementById('callStatusBadge').textContent = 'WebRTC Verbunden';
+            document.getElementById('callStatusBadge').className = 'font-label-xs text-[11px] uppercase tracking-widest text-emerald-400 font-bold';
+            document.getElementById('callStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
+            document.getElementById('activeCallRoom').textContent = 'Ende-zu-Ende verschlüsselter Sprachkanal';
+            startTimer();
+            showToast(`Sprachanruf mit ${peerName} verbunden!`);
+          },
+          onStateChange: (st) => {
+            if (st === 'rejected' || st === 'ended' || st === 'closed') {
+              if (callInterval) { clearInterval(callInterval); callInterval = null; }
+              document.getElementById('callStatusBadge').textContent = st === 'rejected' ? 'Abgelehnt' : 'Beendet';
+              document.getElementById('callStatusBadge').className = 'font-label-xs text-[11px] uppercase tracking-widest text-outline font-bold';
+              document.getElementById('callStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-outline';
+              if (localAudioStream) { localAudioStream.getTracks().forEach((t) => t.stop()); localAudioStream = null; }
+            }
+          }
+        });
       }
 
       window.__startCallWith = async (contact) => {
@@ -355,15 +470,32 @@
 
       document.getElementById('toggleMicBtn').onclick = () => {
         micMuted = !micMuted;
+        if (localAudioStream) localAudioStream.getAudioTracks().forEach((t) => { t.enabled = !micMuted; });
         const btn = document.getElementById('toggleMicBtn');
         btn.innerHTML = `<span class="material-symbols-outlined text-[22px] ${micMuted ? 'text-error' : ''}">${micMuted ? 'mic_off' : 'mic'}</span>`;
         showToast(micMuted ? 'Mikrofon stummgeschaltet' : 'Mikrofon aktiv');
+      };
+
+      document.getElementById('toggleSpeakerBtn').onclick = () => {
+        speakerMuted = !speakerMuted;
+        const remoteAudio = document.getElementById('remoteAudio');
+        if (remoteAudio) remoteAudio.muted = speakerMuted;
+        document.getElementById('toggleSpeakerBtn').innerHTML = `<span class="material-symbols-outlined text-[22px] ${speakerMuted ? 'text-error' : ''}">${speakerMuted ? 'volume_off' : 'volume_up'}</span>`;
+        showToast(speakerMuted ? 'Ton stummgeschaltet' : 'Lautsprecher aktiv');
       };
 
       document.getElementById('hangupBtn').onclick = async () => {
         if (callInterval) {
           clearInterval(callInterval);
           callInterval = null;
+        }
+        if (rtcSession) {
+          await rtcSession.hangup();
+          rtcSession = null;
+        }
+        if (localAudioStream) {
+          localAudioStream.getTracks().forEach((t) => t.stop());
+          localAudioStream = null;
         }
         const dur = document.getElementById('callTimer').textContent;
         if (currentCallId) {
@@ -377,7 +509,7 @@
         loadOverview();
       };
 
-      initShell('anrufe').then((user) => {
+      initShell('anrufe').then(async (user) => {
         if (!user) {
           EhoserUI.renderAuthGate(
             document.querySelector('main > div'),
@@ -386,7 +518,8 @@
           );
           return;
         }
-        loadOverview();
+        await loadOverview();
+        await initRtcAudioIfPresent();
       });
     })();
   </script>

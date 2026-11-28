@@ -138,6 +138,19 @@
             <div class="rounded-2xl p-6 bg-surface-container-low/85 border border-primary/15 shadow-xl flex flex-col gap-4">
               <h2 class="font-headline-sm text-xl font-bold">Konto &amp; Plattform-Einstellungen</h2>
               <form id="ccProfileForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="md:col-span-2 flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-surface-container-lowest/70 border border-primary/20">
+                  <div id="ccAvatarPreview"></div>
+                  <div class="flex flex-col gap-1.5">
+                    <div class="text-xs font-semibold text-on-surface">Dein Golden-Profilbild</div>
+                    <div class="flex items-center gap-2">
+                      <label class="px-3.5 py-1.5 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 hover:brightness-110 transition">
+                        <span class="material-symbols-outlined text-[16px]">upload</span> Bild hochladen
+                        <input id="ccAvatarFile" type="file" accept="image/*" class="hidden" />
+                      </label>
+                      <button id="ccAvatarClear" type="button" class="px-3 py-1.5 rounded-xl bg-surface-container-high text-outline hover:text-error text-xs">Entfernen</button>
+                    </div>
+                  </div>
+                </div>
                 <div>
                   <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
                   <input id="ccDispName" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
@@ -145,6 +158,18 @@
                 <div>
                   <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">E-Mail</label>
                   <input id="ccEmail" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+                </div>
+                <div>
+                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geburtstag</label>
+                  <input id="ccBirthday" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+                </div>
+                <div>
+                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Stadt / Region</label>
+                  <input id="ccCity" placeholder="z.B. München" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+                </div>
+                <div>
+                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Golden Tagline / Motto</label>
+                  <input id="ccTagline" placeholder="z.B. Building in Gold" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
                 </div>
                 <div>
                   <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Status</label>
@@ -395,14 +420,41 @@
         if (!u) {
           document.getElementById('ccSideName').textContent = 'Gast';
           document.getElementById('ccSideRole').textContent = 'Nicht angemeldet';
-          EhoserUI.renderAuthGate(document.getElementById('ccTab-profile'), 'Profil – Anmeldung erforderlich', 'Melde dich an oder registriere ein Konto, um dein persönliches ehoser+ Profil zu bearbeiten.');
+          EhoserUI.renderAuthGate(document.getElementById('ccTab-general'), 'Profil – Anmeldung erforderlich', 'Melde dich an oder registriere ein Konto, um dein persönliches ehoser+ Profil zu bearbeiten.');
           if (window.location.hash === '#security') switchCcTab('security');
           return;
         }
         document.getElementById('ccSideName').textContent = u.display_name;
         document.getElementById('ccSideRole').textContent = `${u.role} • ${u.tier}`;
+        const sideIconBox = document.getElementById('ccSideName').parentElement.previousElementSibling;
+        if (sideIconBox) sideIconBox.outerHTML = EhoserUI.renderAvatarHtml(u.display_name, u.avatar_url, 'w-11 h-11 text-sm shrink-0');
+
+        let pendingAvatar = u.avatar_url || '';
+        const renderCcPreview = () => {
+          document.getElementById('ccAvatarPreview').innerHTML = EhoserUI.renderAvatarHtml(u.display_name, pendingAvatar, 'w-16 h-16 text-xl');
+        };
+        renderCcPreview();
+        document.getElementById('ccAvatarFile').onchange = async (ev) => {
+          const f = ev.target.files?.[0];
+          if (!f) return;
+          try {
+            pendingAvatar = await EhoserUI.compressAvatarFile(f);
+            renderCcPreview();
+            showToast('Profilbild geladen – jetzt "Änderungen speichern" klicken!');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        };
+        document.getElementById('ccAvatarClear').onclick = () => {
+          pendingAvatar = '';
+          renderCcPreview();
+        };
+
         document.getElementById('ccDispName').value = u.display_name || '';
         document.getElementById('ccEmail').value = u.email || '';
+        document.getElementById('ccBirthday').value = u.birthday || '';
+        document.getElementById('ccCity').value = u.city || '';
+        document.getElementById('ccTagline').value = u.tagline || '';
         document.getElementById('ccStatus').value = u.status_text || 'Online';
         document.getElementById('ccTier').value = u.tier || 'ehoser+ Standard';
         document.getElementById('ccBio').value = u.bio || '';
@@ -414,8 +466,12 @@
             body: JSON.stringify({
               display_name: document.getElementById('ccDispName').value,
               email: document.getElementById('ccEmail').value,
+              birthday: document.getElementById('ccBirthday').value,
+              city: document.getElementById('ccCity').value,
+              tagline: document.getElementById('ccTagline').value,
               status_text: document.getElementById('ccStatus').value,
-              bio: document.getElementById('ccBio').value
+              bio: document.getElementById('ccBio').value,
+              avatar_url: pendingAvatar
             })
           });
           document.getElementById('ccSideName').textContent = res.user.display_name;
