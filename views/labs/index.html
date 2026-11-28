@@ -279,6 +279,9 @@
           });
           currentUser = res.user;
           updateWaitlistBadge();
+          if (window.EhoserUI && window.EhoserUI.applyTheme && res.user?.active_theme) {
+            window.EhoserUI.applyTheme(res.user.active_theme);
+          }
 
           document.getElementById('procStep2Text').textContent = selectedGender === 'male'
             ? 'Sie stehen auf Jungs'

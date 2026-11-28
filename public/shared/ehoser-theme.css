@@ -301,3 +301,125 @@ body.ehoser-leaving {
     animation: none !important;
   }
 }
+
+/* =========================================================
+   ehoser Themes Engine (golden | obsidian | emerald | lgbtqia)
+   ========================================================= */
+
+html[data-ehoser-theme="obsidian"] body {
+  background-image:
+    radial-gradient(ellipse 85% 55% at 50% -10%, rgba(203, 213, 225, 0.14), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 88% 18%, rgba(148, 163, 184, 0.1), transparent 60%),
+    linear-gradient(180deg, #090b10 0%, #050608 55%, #0a0c12 100%);
+}
+html[data-ehoser-theme="obsidian"] .gold-text-gradient,
+html[data-ehoser-theme="obsidian"] .hero-logo-3d {
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 32%, #94a3b8 65%, #f8fafc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+html[data-ehoser-theme="obsidian"] .legend-halo-border {
+  background:
+    linear-gradient(#0e1117, #080a0f) padding-box,
+    conic-gradient(from var(--gold-angle), rgba(148, 163, 184, 0.2) 0deg, #f8fafc 60deg, rgba(148, 163, 184, 0.4) 140deg, #cbd5e1 260deg, rgba(148, 163, 184, 0.2) 360deg) border-box;
+}
+html[data-ehoser-theme="obsidian"] .btn-legend-gold,
+html[data-ehoser-theme="obsidian"] .nav-active-pill {
+  background: linear-gradient(110deg, #94a3b8 0%, #e2e8f0 45%, #ffffff 55%, #cbd5e1 100%);
+  color: #090b10 !important;
+  box-shadow: 0 0 26px rgba(226, 232, 240, 0.35);
+}
+
+html[data-ehoser-theme="emerald"] body {
+  background-image:
+    radial-gradient(ellipse 85% 55% at 50% -10%, rgba(16, 185, 129, 0.18), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 88% 18%, rgba(245, 184, 46, 0.12), transparent 60%),
+    linear-gradient(180deg, #04110b 0%, #030906 55%, #06140d 100%);
+}
+html[data-ehoser-theme="emerald"] .gold-text-gradient,
+html[data-ehoser-theme="emerald"] .hero-logo-3d {
+  background: linear-gradient(135deg, #d1fae5 0%, #34d399 35%, #f5b82e 70%, #ecfdf5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+html[data-ehoser-theme="emerald"] .legend-halo-border {
+  background:
+    linear-gradient(#08150e, #050d09) padding-box,
+    conic-gradient(from var(--gold-angle), rgba(16, 185, 129, 0.25) 0deg, #6ee7b7 60deg, #f5b82e 150deg, #10b981 260deg, rgba(16, 185, 129, 0.25) 360deg) border-box;
+}
+html[data-ehoser-theme="emerald"] .btn-legend-gold,
+html[data-ehoser-theme="emerald"] .nav-active-pill {
+  background: linear-gradient(110deg, #059669 0%, #34d399 45%, #a7f3d0 55%, #10b981 100%);
+  color: #02140c !important;
+  box-shadow: 0 0 28px rgba(52, 211, 153, 0.42);
+}
+
+/* LGBTQIA+ Pride Edition (Exact Rainbow Order: Red -> Orange -> Yellow -> Green -> Blue -> Violet) */
+html[data-ehoser-theme="lgbtqia"] body {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 15% 0%, rgba(228, 3, 3, 0.18), transparent 55%),
+    radial-gradient(ellipse 65% 45% at 45% 0%, rgba(255, 140, 0, 0.15), transparent 55%),
+    radial-gradient(ellipse 65% 45% at 75% 5%, rgba(255, 237, 0, 0.12), transparent 55%),
+    radial-gradient(ellipse 60% 45% at 90% 45%, rgba(0, 128, 38, 0.16), transparent 58%),
+    radial-gradient(ellipse 65% 45% at 65% 95%, rgba(36, 64, 142, 0.2), transparent 58%),
+    radial-gradient(ellipse 65% 45% at 15% 90%, rgba(115, 41, 130, 0.22), transparent 58%),
+    linear-gradient(180deg, #0e0712 0%, #07050a 55%, #0c0610 100%);
+}
+html[data-ehoser-theme="lgbtqia"] body::before {
+  background-image:
+    linear-gradient(rgba(255, 175, 200, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(116, 215, 238, 0.04) 1px, transparent 1px);
+}
+html[data-ehoser-theme="lgbtqia"] .gold-text-gradient,
+html[data-ehoser-theme="lgbtqia"] .hero-logo-3d {
+  background: linear-gradient(90deg, #E40303 0%, #FF8C00 20%, #FFED00 40%, #008026 60%, #24408E 80%, #732982 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(255, 140, 0, 0.32));
+  animation: gold-shimmer-sweep 6s linear infinite;
+}
+html[data-ehoser-theme="lgbtqia"] .legend-halo-border {
+  background:
+    linear-gradient(#120c16, #0a070d) padding-box,
+    conic-gradient(
+      from var(--gold-angle),
+      #E40303 0deg,
+      #FF8C00 60deg,
+      #FFED00 120deg,
+      #008026 180deg,
+      #24408E 240deg,
+      #732982 300deg,
+      #E40303 360deg
+    ) border-box;
+  border: 2px solid transparent;
+  animation: gold-spin 5s linear infinite;
+}
+html[data-ehoser-theme="lgbtqia"] .legend-card,
+html[data-ehoser-theme="lgbtqia"] .gold-glass-card {
+  border-color: rgba(255, 175, 200, 0.32);
+  background: linear-gradient(155deg, rgba(28, 16, 34, 0.92) 0%, rgba(12, 9, 18, 0.95) 60%, rgba(22, 12, 26, 0.92) 100%);
+}
+html[data-ehoser-theme="lgbtqia"] .legend-card:hover,
+html[data-ehoser-theme="lgbtqia"] .gold-glass-card:hover {
+  border-color: rgba(116, 215, 238, 0.65);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.85), 0 0 36px rgba(115, 41, 130, 0.35), 0 0 22px rgba(255, 140, 0, 0.25);
+}
+html[data-ehoser-theme="lgbtqia"] .legend-card::after,
+html[data-ehoser-theme="lgbtqia"] .gold-glass-card::after {
+  background: linear-gradient(90deg, #E40303, #FF8C00, #FFED00, #008026, #24408E, #732982);
+  height: 2px;
+  opacity: 0.75;
+}
+html[data-ehoser-theme="lgbtqia"] .btn-legend-gold,
+html[data-ehoser-theme="lgbtqia"] .nav-active-pill {
+  background: linear-gradient(90deg, #E40303 0%, #FF8C00 20%, #FFED00 40%, #008026 60%, #24408E 80%, #732982 100%);
+  background-size: 200% 100%;
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 0 26px rgba(255, 140, 0, 0.4), 0 0 18px rgba(115, 41, 130, 0.4);
+}
+html[data-ehoser-theme="lgbtqia"] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #E40303, #FF8C00, #FFED00, #008026, #24408E, #732982);
+}

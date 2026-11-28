@@ -1,6 +1,31 @@
 (function () {
   'use strict';
 
+  const THEME_KEY = 'ehoser_theme';
+  function applyTheme(theme) {
+    const valid = ['golden', 'obsidian', 'emerald', 'lgbtqia'].includes(theme) ? theme : 'golden';
+    document.documentElement.setAttribute('data-ehoser-theme', valid);
+    try { localStorage.setItem(THEME_KEY, valid); } catch {}
+    const isPride = valid === 'lgbtqia';
+    const headerBrand = document.getElementById('ehHeaderBrandWord');
+    const headerSub = document.getElementById('ehHeaderBrandSub');
+    if (headerBrand) headerBrand.textContent = isPride ? 'LGBTQIA' : 'ehoser';
+    if (headerSub) headerSub.textContent = isPride ? 'Pride Edition' : '24K Sovereign OS';
+    const heroLogo = document.querySelector('.hero-logo-3d');
+    if (heroLogo && (heroLogo.textContent.includes('ehoser+@') || heroLogo.textContent.includes('LGBTQIA+@'))) {
+      heroLogo.textContent = isPride ? 'LGBTQIA+@' : 'ehoser+@';
+    }
+    if (document.title.includes('ehoser+') || document.title.includes('LGBTQIA+')) {
+      document.title = isPride
+        ? document.title.replace(/ehoser\+/g, 'LGBTQIA+')
+        : document.title.replace(/LGBTQIA\+/g, 'ehoser+');
+    }
+    return valid;
+  }
+  try {
+    applyTheme(localStorage.getItem(THEME_KEY) || 'golden');
+  } catch {}
+
   window.tailwind = window.tailwind || {};
   tailwind.config = {
     darkMode: 'class',
@@ -685,6 +710,9 @@
       return null;
     }
     window.__EHOSER_USER__ = user;
+    if (user && user.active_theme) {
+      applyTheme(user.active_theme);
+    }
 
     if (headerTarget) {
       const navHtml = NAV_ITEMS.map((item) => {
@@ -717,10 +745,10 @@
               </div>
               <div class="flex flex-col">
                 <div class="flex items-center gap-0.5">
-                  <span class="font-headline-md text-xl font-extrabold tracking-tight gold-text-gradient">ehoser</span>
+                  <span id="ehHeaderBrandWord" class="font-headline-md text-xl font-extrabold tracking-tight gold-text-gradient">ehoser</span>
                   <span class="font-headline-md text-xl font-extrabold text-secondary">+</span>
                 </div>
-                <span class="font-label-xs text-[9px] uppercase tracking-[0.24em] text-primary/75 -mt-1">24K Sovereign OS</span>
+                <span id="ehHeaderBrandSub" class="font-label-xs text-[9px] uppercase tracking-[0.24em] text-primary/75 -mt-1">24K Sovereign OS</span>
               </div>
             </a>
 
@@ -771,6 +799,7 @@
       document.getElementById('ehMobileMenuBtn').onclick = () => {
         document.getElementById('ehMobileNav').classList.toggle('hidden');
       };
+      applyTheme((user && user.active_theme) || localStorage.getItem(THEME_KEY) || 'golden');
 
       if (user && user.email && user.email.includes('@') && !user.email_verified && activeKey !== 'account' && !document.getElementById('ehVerifyBanner')) {
         const banner = document.createElement('div');
@@ -885,6 +914,7 @@
     LANGUAGES,
     getLang,
     setLang,
+    applyTheme,
     getToken,
     setToken,
     navigateTo,

@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS public.users (
   labs_bots_waitlist BOOLEAN NOT NULL DEFAULT FALSE,
   lgbtqia_perks BOOLEAN NOT NULL DEFAULT FALSE,
   attraction_note TEXT NOT NULL DEFAULT '',
+  active_theme TEXT NOT NULL DEFAULT 'golden',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

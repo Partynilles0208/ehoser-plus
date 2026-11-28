@@ -841,6 +841,12 @@ async function requestHandler(req, res) {
       const emailAlertsMessages = body.email_alerts_messages !== undefined ? Boolean(body.email_alerts_messages) : Boolean(user.email_alerts_messages);
       const genderRaw = body.gender !== undefined ? String(body.gender || '').trim().toLowerCase() : String(user.gender || '');
       const gender = (genderRaw === 'male' || genderRaw === 'female') ? genderRaw : '';
+      const allowedThemes = ['golden', 'obsidian', 'emerald', 'lgbtqia'];
+      let activeTheme = body.active_theme !== undefined ? String(body.active_theme || 'golden').trim().toLowerCase() : (user.active_theme || 'golden');
+      if (!allowedThemes.includes(activeTheme)) activeTheme = 'golden';
+      if (activeTheme === 'lgbtqia' && !user.lgbtqia_perks) {
+        return sendJson(res, 403, { error: 'Das LGBTQIA+ Theme ist noch nicht freigeschaltet.' });
+      }
       const updated = await db.users.updateProfile(user.id, {
         display_name: String(body.display_name || user.display_name).trim().slice(0, 40),
         email: newEmail,
@@ -853,7 +859,8 @@ async function requestHandler(req, res) {
         email_alerts_security: emailAlertsSecurity,
         email_alerts_messages: emailAlertsMessages,
         email_verified: emailChanged ? false : Boolean(user.email_verified),
-        gender
+        gender,
+        active_theme: activeTheme
       });
       let verificationSent = false;
       if (emailChanged && newEmail) {
