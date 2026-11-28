@@ -771,6 +771,22 @@
       document.getElementById('ehMobileMenuBtn').onclick = () => {
         document.getElementById('ehMobileNav').classList.toggle('hidden');
       };
+
+      if (user && user.email && user.email.includes('@') && !user.email_verified && activeRoute !== 'account' && !document.getElementById('ehVerifyBanner')) {
+        const banner = document.createElement('div');
+        banner.id = 'ehVerifyBanner';
+        banner.className = 'fixed bottom-5 left-5 z-[110] max-w-sm rounded-2xl legend-halo-border p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.88)] flex items-center gap-3';
+        banner.innerHTML = `
+          <span class="material-symbols-outlined text-amber-400 text-[22px] shrink-0">mark_email_unread</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-amber-200">E-Mail noch nicht verifiziert</div>
+            <div class="text-[11px] text-on-surface-variant truncate">${escHtml(user.email)}</div>
+          </div>
+          <button type="button" id="ehVerifyNowBtn" class="px-3 py-1.5 rounded-xl btn-legend-gold text-[11px] font-bold shrink-0">Verifizieren</button>
+        `;
+        document.body.appendChild(banner);
+        document.getElementById('ehVerifyNowBtn').onclick = () => navigateTo('/account/');
+      }
     }
 
     if (footerTarget) {

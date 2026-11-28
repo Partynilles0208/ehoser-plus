@@ -526,7 +526,7 @@ async function requestHandler(req, res) {
       const password = String(body.password || '');
       const userRow = await db.users.findAuthByIdentifier(identifier);
       if (!userRow || !verifyPassword(password, userRow.password_hash)) {
-        if (userRow && userRow.email && userRow.email_alerts_security !== false && userRow.email_alerts_security !== 0) {
+        if (userRow && userRow.email && userRow.email_verified && userRow.email_alerts_security !== false && userRow.email_alerts_security !== 0) {
           if (canSendCooldownEmail(`fail:${userRow.id}`, 10 * 60 * 1000)) {
             sendGoldenEmail({
               to: userRow.email,
@@ -560,7 +560,7 @@ async function requestHandler(req, res) {
       const token = signToken({ id: userRow.id, username: userRow.username, sessionId: sessId });
       setAuthCookie(res, req, 'ehoser_auth_token', token, 30 * 86400);
       await logDevEvent(userRow.id, '200 OK', 'POST', '/api/auth/login', `user.authenticated:${userRow.username}`, Date.now() - startMs);
-      if (userRow.email && userRow.email_alerts_security !== false && userRow.email_alerts_security !== 0) {
+      if (userRow.email && userRow.email_verified && userRow.email_alerts_security !== false && userRow.email_alerts_security !== 0) {
         sendGoldenEmail({
           to: userRow.email,
           subject: '🔐 Neuer Login bei deinem ehoser+ Konto',
@@ -577,7 +577,7 @@ async function requestHandler(req, res) {
           ctaPath: '/account/'
         }).catch(() => {});
       }
-      const { password_hash, ...safeUser } = userRow;
+      const { password_hash, email_verification_code, email_verification_expires, ...safeUser } = userRow;
       return sendJson(res, 200, { token, user: safeUser });
     }
 
@@ -645,19 +645,23 @@ async function requestHandler(req, res) {
       const token = signToken({ id: user.id, username: user.username, sessionId: sessId });
       setAuthCookie(res, req, 'ehoser_auth_token', token, 30 * 86400);
       await logDevEvent(user.id, '201 CREATED', 'POST', '/api/auth/register', `user.created:${user.username}`, Date.now() - startMs);
-      if (user.email) {
+      if (email && email.includes('@')) {
+        const vCode = String(crypto.randomInt(100000, 999999));
+        const vHash = crypto.createHash('sha256').update(vCode).digest('hex');
+        await db.users.setEmailVerification(user.id, vHash, Date.now() + 15 * 60 * 1000);
         sendGoldenEmail({
-          to: user.email,
-          subject: '👑 Willkommen bei ehoser+ Golden Edition!',
-          badge: 'KONTO AKTIVIERT',
-          heading: `Hallo ${user.display_name}, dein Konto ist bereit!`,
-          intro: 'Du erhältst ab sofort automatische Sicherheitswarnungen, Verifizierungscodes und Nachrichten-Hinweise an diese E-Mail-Adresse.',
+          to: email,
+          subject: `👑 Willkommen bei ehoser+ – Dein Verifizierungscode: ${vCode}`,
+          badge: 'E-MAIL VERIFIZIERUNG',
+          heading: `Hallo ${user.display_name}, bestätige deine E-Mail!`,
+          intro: 'Gib diesen 6-stelligen Code in deinen Account-Einstellungen ein, um deine E-Mail-Adresse für Sicherheitswarnungen und Nachrichten-Hinweise zu aktivieren.',
+          code: vCode,
           details: [
             ['Benutzername', `@${user.username}`],
-            ['Tarif', user.tier],
+            ['Gültig', '15 Minuten'],
             ['Absender', 'ehoser-golden-edition@ehoser.de']
           ],
-          ctaLabel: 'Account & Einstellungen ansehen',
+          ctaLabel: 'Jetzt verifizieren',
           ctaPath: '/account/'
         }).catch(() => {});
       }
@@ -740,7 +744,7 @@ async function requestHandler(req, res) {
       }
       await db.users.updatePassword(userRow.id, hashPassword(newPassword));
       await db.passwordResets.markUsed(reset.id);
-      if (userRow.email && userRow.email_alerts_security !== false && userRow.email_alerts_security !== 0) {
+      if (userRow.email && userRow.email_verified && userRow.email_alerts_security !== false && userRow.email_alerts_security !== 0) {
         sendGoldenEmail({
           to: userRow.email,
           subject: '⚠️ Sicherheitswarnung: Passwort wurde geändert',
@@ -754,28 +758,55 @@ async function requestHandler(req, res) {
       return sendJson(res, 200, { success: true });
     }
 
-    if (pathname === '/api/auth/test-email' && method === 'POST') {
+    if (pathname === '/api/auth/email/send-verification' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
+      const rl = checkRateLimit('email-verify-send', `${user.id}`, 5, 10 * 60 * 1000);
+      if (!rl.allowed) return sendJson(res, 429, { error: `Zu viele Code-Anfragen. Bitte warte ${rl.retryAfterSec}s.` });
       if (!user.email || !user.email.includes('@')) {
         return sendJson(res, 400, { error: 'Bitte zuerst eine gültige E-Mail-Adresse im Profil speichern.' });
       }
+      if (user.email_verified) {
+        return sendJson(res, 400, { error: 'Deine E-Mail-Adresse ist bereits verifiziert.' });
+      }
+      const code = String(crypto.randomInt(100000, 999999));
+      const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+      await db.users.setEmailVerification(user.id, codeHash, Date.now() + 15 * 60 * 1000);
       const mail = await sendGoldenEmail({
         to: user.email,
-        subject: '✨ ehoser+ Test-Benachrichtigung (Resend Live)',
-        badge: 'SYSTEM-TEST',
-        heading: `Hallo ${user.display_name}!`,
-        intro: 'Deine E-Mail-Benachrichtigungen über ehoser-golden-edition@ehoser.de funktionieren einwandfrei. Du erhältst hierüber Codes, Sicherheitswarnungen und Nachrichten-Hinweise.',
-        details: [
-          ['Empfänger', user.email],
-          ['Sicherheitswarnungen', user.email_alerts_security ? 'Aktiv' : 'Deaktiviert'],
-          ['Nachrichten-Hinweise', user.email_alerts_messages ? 'Aktiv' : 'Deaktiviert']
-        ],
-        ctaLabel: 'Zu deinen Account-Einstellungen',
+        subject: `🔐 Dein ehoser+ Verifizierungscode: ${code}`,
+        badge: 'E-MAIL VERIFIZIERUNG',
+        heading: `Hallo ${user.display_name}, bestätige deine E-Mail`,
+        intro: 'Gib diesen 6-stelligen Code innerhalb von 15 Minuten in deinen Account-Einstellungen ein, um deine E-Mail-Adresse zu verifizieren.',
+        code,
+        details: [['Konto', `@${user.username}`], ['E-Mail', user.email], ['Gültig', '15 Minuten']],
+        ctaLabel: 'Code eingeben',
         ctaPath: '/account/'
       });
-      if (!mail.sent) return sendJson(res, 502, { error: `E-Mail konnte nicht gesendet werden: ${mail.reason}` });
-      return sendJson(res, 200, { success: true, id: mail.id });
+      if (!mail.sent && IS_PROD) {
+        return sendJson(res, 502, { error: `Verifizierungscode konnte nicht gesendet werden: ${mail.reason}` });
+      }
+      return sendJson(res, 200, { success: true, emailSent: mail.sent, demoCode: IS_PROD ? undefined : code });
+    }
+
+    if (pathname === '/api/auth/email/verify' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const rl = checkRateLimit('email-verify-check', `${user.id}`, 10, 15 * 60 * 1000);
+      if (!rl.allowed) return sendJson(res, 429, { error: `Zu viele Fehlversuche. Bitte warte ${rl.retryAfterSec}s.` });
+      const body = await readJsonBody(req);
+      const code = String(body.code || '').trim();
+      if (!/^\d{6}$/.test(code)) return sendJson(res, 400, { error: 'Bitte einen 6-stelligen Code eingeben.' });
+      const ver = await db.users.getEmailVerification(user.id);
+      if (!ver || !ver.email_verification_code || Number(ver.email_verification_expires) < Date.now()) {
+        return sendJson(res, 400, { error: 'Kein gültiger Verifizierungscode aktiv. Bitte neuen Code anfordern.' });
+      }
+      const expectedHash = crypto.createHash('sha256').update(code).digest('hex');
+      if (expectedHash !== ver.email_verification_code) {
+        return sendJson(res, 400, { error: 'Verifizierungscode ist falsch.' });
+      }
+      const updated = await db.users.markEmailVerified(user.id);
+      return sendJson(res, 200, { success: true, user: updated });
     }
 
     if (pathname === '/api/auth/profile' && method === 'PUT') {
@@ -791,11 +822,23 @@ async function requestHandler(req, res) {
       const birthday = /^\d{4}-\d{2}-\d{2}$/.test(rawBday) ? rawBday : '';
       const city = String(body.city ?? user.city ?? '').trim().slice(0, 48);
       const tagline = String(body.tagline ?? user.tagline ?? '').trim().slice(0, 80);
+      const newEmail = String(body.email ?? user.email ?? '').trim().slice(0, 80);
+      const oldEmail = String(user.email || '').trim();
+      const emailChanged = newEmail.toLowerCase() !== oldEmail.toLowerCase();
+      if (emailChanged && newEmail) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+          return sendJson(res, 400, { error: 'Bitte eine gültige E-Mail-Adresse eingeben.' });
+        }
+        const conflict = await db.users.findByUsernameOrEmail('__email_check__' + Date.now(), newEmail);
+        if (conflict?.conflict === 'email') {
+          return sendJson(res, 409, { error: 'Diese E-Mail-Adresse wird bereits verwendet.' });
+        }
+      }
       const emailAlertsSecurity = body.email_alerts_security !== undefined ? Boolean(body.email_alerts_security) : Boolean(user.email_alerts_security);
       const emailAlertsMessages = body.email_alerts_messages !== undefined ? Boolean(body.email_alerts_messages) : Boolean(user.email_alerts_messages);
       const updated = await db.users.updateProfile(user.id, {
         display_name: String(body.display_name || user.display_name).trim().slice(0, 40),
-        email: String(body.email ?? user.email ?? '').trim().slice(0, 80),
+        email: newEmail,
         status_text: String(body.status_text || user.status_text).trim().slice(0, 24),
         bio: String(body.bio ?? user.bio ?? '').trim().slice(0, 240),
         avatar_url: avatarUrl,
@@ -803,9 +846,28 @@ async function requestHandler(req, res) {
         city,
         tagline,
         email_alerts_security: emailAlertsSecurity,
-        email_alerts_messages: emailAlertsMessages
+        email_alerts_messages: emailAlertsMessages,
+        email_verified: emailChanged ? false : Boolean(user.email_verified)
       });
-      return sendJson(res, 200, { user: updated });
+      let verificationSent = false;
+      if (emailChanged && newEmail) {
+        const code = String(crypto.randomInt(100000, 999999));
+        const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+        await db.users.setEmailVerification(user.id, codeHash, Date.now() + 15 * 60 * 1000);
+        const mail = await sendGoldenEmail({
+          to: newEmail,
+          subject: `🔐 Dein ehoser+ Verifizierungscode: ${code}`,
+          badge: 'E-MAIL VERIFIZIERUNG',
+          heading: 'Neue E-Mail-Adresse bestätigen',
+          intro: 'Du hast deine E-Mail-Adresse geändert. Gib diesen 6-stelligen Code innerhalb von 15 Minuten ein, um sie zu verifizieren.',
+          code,
+          details: [['Konto', `@${user.username}`], ['Neue E-Mail', newEmail], ['Gültig', '15 Minuten']],
+          ctaLabel: 'Jetzt verifizieren',
+          ctaPath: '/account/'
+        }).catch(() => ({ sent: false }));
+        verificationSent = Boolean(mail.sent);
+      }
+      return sendJson(res, 200, { user: updated, verificationSent });
     }
 
     if (pathname === '/api/users/directory' && method === 'GET') {
@@ -1035,7 +1097,7 @@ async function requestHandler(req, res) {
             if (uid === Number(user.id)) continue;
             if (!canSendCooldownEmail(`msg:${user.id}->${uid}`, 2 * 60 * 1000)) continue;
             const rec = await db.users.findById(uid);
-            if (rec && rec.email && rec.email_alerts_messages !== false && rec.email_alerts_messages !== 0) {
+            if (rec && rec.email && rec.email_verified && rec.email_alerts_messages !== false && rec.email_alerts_messages !== 0) {
               sendGoldenEmail({
                 to: rec.email,
                 subject: `💬 Neue Nachricht von ${user.display_name} auf ehoser+`,

@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS public.users (
   tagline TEXT NOT NULL DEFAULT '',
   email_alerts_security BOOLEAN NOT NULL DEFAULT TRUE,
   email_alerts_messages BOOLEAN NOT NULL DEFAULT TRUE,
+  email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+  email_verification_code TEXT NOT NULL DEFAULT '',
+  email_verification_expires BIGINT NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
