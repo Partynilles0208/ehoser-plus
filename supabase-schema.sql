@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS public.users (
   email_verification_expires BIGINT NOT NULL DEFAULT 0,
   gender TEXT NOT NULL DEFAULT '',
   labs_bots_waitlist BOOLEAN NOT NULL DEFAULT FALSE,
+  lgbtqia_perks BOOLEAN NOT NULL DEFAULT FALSE,
+  attraction_note TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

@@ -134,12 +134,35 @@
         </button>
       </div>
 
+      <div id="botsStepProcessing" class="hidden flex-col items-center justify-center gap-4 py-4">
+        <div class="w-12 h-12 rounded-full border-2 border-primary/25 border-t-primary animate-spin shadow-[0_0_24px_rgba(245,158,11,0.4)]"></div>
+        <div class="w-full flex flex-col gap-2.5 text-left">
+          <div id="procStep1" class="opacity-0 translate-y-2 transition-all duration-500 flex items-center gap-2.5 p-2.5 rounded-xl bg-black/45 border border-primary/25 text-xs">
+            <span class="material-symbols-outlined text-emerald-400 text-[18px]">check_circle</span>
+            <span class="font-semibold text-secondary">Verifizieren abgeschlossen</span>
+          </div>
+          <div id="procStep2" class="opacity-0 translate-y-2 transition-all duration-500 flex items-center gap-2.5 p-2.5 rounded-xl bg-black/45 border border-primary/25 text-xs">
+            <span class="material-symbols-outlined text-primary text-[18px]">favorite</span>
+            <span id="procStep2Text" class="font-semibold text-amber-200">Sie stehen auf Jungs</span>
+          </div>
+          <div id="procStep3" class="opacity-0 translate-y-2 transition-all duration-500 flex items-center gap-2.5 p-2.5 rounded-xl bg-black/45 border border-primary/25 text-xs">
+            <span class="material-symbols-outlined text-primary text-[18px]">badge</span>
+            <span class="font-semibold text-secondary">Dies wird in Ihrem Account vermerkt (LGBTQIA+ Vorteile aktiv)</span>
+          </div>
+          <div id="procStep4" class="opacity-0 translate-y-2 transition-all duration-500 flex items-center gap-2.5 p-2.5 rounded-xl bg-black/45 border border-primary/25 text-xs">
+            <span class="material-symbols-outlined text-primary text-[18px]">hourglass_top</span>
+            <span class="font-semibold text-secondary">Sie werden der Warteliste hinzugefügt...</span>
+          </div>
+        </div>
+      </div>
+
       <div id="botsStepWaitlist" class="hidden flex-col items-center text-center gap-4 py-2">
         <div class="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400/60 flex items-center justify-center text-emerald-300 shadow-[0_0_30px_rgba(52,211,153,0.4)]">
           <span class="material-symbols-outlined text-[34px]">verified</span>
         </div>
         <div>
-          <h4 class="font-headline-sm text-xl font-extrabold text-emerald-300">Sie stehen in der Warteliste!</h4>
+          <h4 class="font-headline-sm text-xl font-extrabold text-emerald-300">Sie wurden hinzugefügt!</h4>
+          <p id="botsWaitlistNote" class="text-[11px] font-mono text-primary mt-1"></p>
           <p id="botsWaitlistDesc" class="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
             Deine Bestätigung wurde gespeichert und eine E-Mail-Benachrichtigung wurde an deine hinterlegte Adresse gesendet.
           </p>
@@ -175,6 +198,7 @@
       const stepGender = document.getElementById('botsStepGender');
       const stepLoading = document.getElementById('botsStepLoading');
       const stepConfirm = document.getElementById('botsStepConfirm');
+      const stepProcessing = document.getElementById('botsStepProcessing');
       const stepWaitlist = document.getElementById('botsStepWaitlist');
       const agreeCheck = document.getElementById('botsAgreeCheck');
       const confirmText = document.getElementById('botsConfirmText');
@@ -182,7 +206,7 @@
       let chosenGender = '';
 
       function showStep(target) {
-        [stepGender, stepLoading, stepConfirm, stepWaitlist].forEach((el) => {
+        [stepGender, stepLoading, stepConfirm, stepProcessing, stepWaitlist].forEach((el) => {
           el.classList.add('hidden');
           el.classList.remove('flex');
         });
@@ -255,11 +279,30 @@
           });
           currentUser = res.user;
           updateWaitlistBadge();
-          showStep(stepWaitlist);
+
+          document.getElementById('procStep2Text').textContent = selectedGender === 'male'
+            ? 'Sie stehen auf Jungs'
+            : 'Sie stehen auf Mädchen';
+          const procIds = ['procStep1', 'procStep2', 'procStep3', 'procStep4'];
+          procIds.forEach((id) => {
+            const el = document.getElementById(id);
+            el.classList.add('opacity-0', 'translate-y-2');
+          });
+          showStep(stepProcessing);
+
+          for (let i = 0; i < procIds.length; i++) {
+            await new Promise((r) => setTimeout(r, 650));
+            const el = document.getElementById(procIds[i]);
+            el.classList.remove('opacity-0', 'translate-y-2');
+          }
+          await new Promise((r) => setTimeout(r, 750));
+
+          document.getElementById('botsWaitlistNote').textContent = `${res.attractionNote || ''} · LGBTQIA+ Vorteile im Account vermerkt`;
           document.getElementById('botsWaitlistDesc').textContent = res.emailSent
-            ? 'Deine Bestätigung wurde gespeichert und wir haben dir eine E-Mail-Bestätigung geschickt.'
-            : 'Deine Bestätigung wurde gespeichert. Du stehst jetzt auf der ehoser bots Warteliste.';
-          showToast('Sie stehen in der Warteliste!');
+            ? 'Deine Bestätigung wurde in deinem Account vermerkt und wir haben dir eine E-Mail-Bestätigung geschickt.'
+            : 'Deine Bestätigung und LGBTQIA+ Vorteile wurden in deinem Account vermerkt.';
+          showStep(stepWaitlist);
+          showToast('Sie wurden hinzugefügt!');
         } catch (err) {
           showToast(err.message, 'error');
           confirmBtn.disabled = false;

@@ -884,24 +884,26 @@ async function requestHandler(req, res) {
       if (gRaw !== 'male' && gRaw !== 'female') {
         return sendJson(res, 400, { error: 'Bitte zuerst dein Geschlecht (Männlich oder Weiblich) wählen.' });
       }
-      const updated = await db.users.joinLabsBotsWaitlist(user.id, gRaw);
+      const attractionNote = gRaw === 'male' ? 'Steht auf Jungs' : 'Steht auf Mädchen';
+      const updated = await db.users.joinLabsBotsWaitlist(user.id, gRaw, attractionNote);
       let emailSent = false;
       if (updated.email && updated.email.includes('@')) {
         const mail = await sendGoldenEmail({
           to: updated.email,
-          subject: '🤖 ehoser Labs: Du stehst auf der Warteliste für ehoser bots!',
+          subject: '🤖 ehoser Labs: Du wurdest zur Warteliste hinzugefügt!',
           badge: 'EHOSER LABS · WARTELISTE',
-          heading: `Hallo ${updated.display_name}, du bist auf der Warteliste!`,
-          intro: 'Deine Anfrage für ehoser bots wurde bestätigt. Du stehst jetzt offiziell auf der Warteliste und wirst benachrichtigt, sobald dein Zugang freigeschaltet wird.',
+          heading: `Hallo ${updated.display_name}, du wurdest hinzugefügt!`,
+          intro: 'Deine Verifizierung ist abgeschlossen. Dein Status und deine LGBTQIA+ Vorteile wurden in deinem Account vermerkt und du stehst jetzt auf der ehoser bots Warteliste.',
           details: [
             ['Konto', `@${updated.username}`],
-            ['Labor-Modul', 'ehoser bots'],
-            ['Status', 'Warteliste bestätigt']
+            ['Vermerk', attractionNote],
+            ['Vorteile', 'LGBTQIA+ Vorteile vorgemerkt'],
+            ['Status', 'Zur Warteliste hinzugefügt']
           ]
         }).catch(() => ({ sent: false }));
         emailSent = Boolean(mail.sent);
       }
-      return sendJson(res, 200, { success: true, user: updated, emailSent });
+      return sendJson(res, 200, { success: true, user: updated, emailSent, attractionNote });
     }
 
     if (pathname === '/api/users/directory' && method === 'GET') {
