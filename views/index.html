@@ -343,13 +343,12 @@
         function draw() {
           rot += 0.0028;
           const theme = document.documentElement.getAttribute('data-ehoser-theme') || 'golden';
-          const isObs = theme === 'obsidian';
-          const isEm = theme === 'emerald';
+          const meta = (window.EhoserUI && window.EhoserUI.getThemeMeta) ? window.EhoserUI.getThemeMeta(theme) : { rgb: '245,184,46', bg1: '#2e1d06', bg2: '#0e0903', a: '#fff4c2', b: '#f5b82e' };
           const isPride = theme === 'lgbtqia';
           ctx.clearRect(0, 0, width, height);
           const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.24, 30, width * 0.5, height * 0.42, width * 0.88);
-          bgGrad.addColorStop(0, isObs ? '#1e293b' : isEm ? '#063222' : isPride ? '#2a0f33' : '#2e1d06');
-          bgGrad.addColorStop(0.42, isObs ? '#090c12' : isEm ? '#04120c' : isPride ? '#0d0612' : '#0e0903');
+          bgGrad.addColorStop(0, meta.bg1);
+          bgGrad.addColorStop(0.42, meta.bg2);
           bgGrad.addColorStop(1, '#040302');
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, width, height);
@@ -360,8 +359,8 @@
 
           ctx.save();
           const globeGlow = ctx.createRadialGradient(globeX, globeY - globeR * 0.28, globeR * 0.12, globeX, globeY, globeR * 1.25);
-          globeGlow.addColorStop(0, isObs ? 'rgba(226, 232, 240, 0.28)' : isEm ? 'rgba(52, 211, 153, 0.3)' : isPride ? 'rgba(255, 140, 0, 0.26)' : 'rgba(255, 226, 128, 0.32)');
-          globeGlow.addColorStop(0.5, isObs ? 'rgba(148, 163, 184, 0.12)' : isEm ? 'rgba(16, 185, 129, 0.12)' : isPride ? 'rgba(115, 41, 130, 0.18)' : 'rgba(245, 158, 11, 0.13)');
+          globeGlow.addColorStop(0, isPride ? 'rgba(255, 140, 0, 0.26)' : `rgba(${meta.rgb}, 0.28)`);
+          globeGlow.addColorStop(0.5, isPride ? 'rgba(115, 41, 130, 0.18)' : `rgba(${meta.rgb}, 0.12)`);
           globeGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
           ctx.fillStyle = globeGlow;
           ctx.beginPath();
@@ -372,7 +371,7 @@
           for (let i = 0; i < 6; i++) {
             const a = rot + (i * Math.PI) / 6;
             const rx = Math.abs(Math.cos(a)) * globeR;
-            ctx.strokeStyle = isObs ? 'rgba(226, 232, 240, 0.16)' : isEm ? 'rgba(52, 211, 153, 0.18)' : isPride ? `rgba(${prideRgba[i]}, 0.34)` : 'rgba(255, 214, 102, 0.16)';
+            ctx.strokeStyle = isPride ? `rgba(${prideRgba[i]}, 0.34)` : `rgba(${meta.rgb}, 0.18)`;
             ctx.beginPath();
             ctx.ellipse(globeX, globeY, Math.max(4, rx), globeR, 0, 0, Math.PI * 2);
             ctx.stroke();
@@ -380,7 +379,7 @@
           for (let lat = -2; lat <= 2; lat++) {
             const yOff = (lat / 3) * globeR;
             const rLat = Math.sqrt(Math.max(0, globeR * globeR - yOff * yOff));
-            ctx.strokeStyle = isObs ? 'rgba(226, 232, 240, 0.14)' : isEm ? 'rgba(52, 211, 153, 0.15)' : isPride ? `rgba(${prideRgba[lat + 2]}, 0.28)` : 'rgba(255, 214, 102, 0.16)';
+            ctx.strokeStyle = isPride ? `rgba(${prideRgba[lat + 2]}, 0.28)` : `rgba(${meta.rgb}, 0.15)`;
             ctx.beginPath();
             ctx.ellipse(globeX, globeY + yOff, rLat, rLat * 0.22, 0, 0, Math.PI * 2);
             ctx.stroke();
@@ -393,20 +392,10 @@
           const swooshGrad = ctx.createLinearGradient(-width * 0.42, 0, width * 0.42, 0);
           if (isPride) {
             prideColors.forEach((c, idx) => swooshGrad.addColorStop(idx / (prideColors.length - 1), c));
-          } else if (isObs) {
-            swooshGrad.addColorStop(0, 'rgba(226, 232, 240, 0)');
-            swooshGrad.addColorStop(0.5, 'rgba(248, 250, 252, 0.65)');
-            swooshGrad.addColorStop(1, 'rgba(226, 232, 240, 0)');
-          } else if (isEm) {
-            swooshGrad.addColorStop(0, 'rgba(52, 211, 153, 0)');
-            swooshGrad.addColorStop(0.5, 'rgba(110, 231, 183, 0.68)');
-            swooshGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
           } else {
-            swooshGrad.addColorStop(0, 'rgba(255, 214, 102, 0)');
-            swooshGrad.addColorStop(0.22, 'rgba(255, 214, 102, 0.65)');
-            swooshGrad.addColorStop(0.5, 'rgba(255, 246, 200, 0.28)');
-            swooshGrad.addColorStop(0.82, 'rgba(255, 214, 102, 0.72)');
-            swooshGrad.addColorStop(1, 'rgba(255, 214, 102, 0)');
+            swooshGrad.addColorStop(0, `rgba(${meta.rgb}, 0)`);
+            swooshGrad.addColorStop(0.5, `rgba(${meta.rgb}, 0.68)`);
+            swooshGrad.addColorStop(1, `rgba(${meta.rgb}, 0)`);
           }
           ctx.strokeStyle = swooshGrad;
           ctx.lineWidth = 2.2;
@@ -415,7 +404,7 @@
           ctx.stroke();
           ctx.rotate(0.16);
           ctx.lineWidth = 1;
-          ctx.strokeStyle = isObs ? 'rgba(226, 232, 240, 0.2)' : isEm ? 'rgba(52, 211, 153, 0.22)' : isPride ? 'rgba(116, 215, 238, 0.35)' : 'rgba(255, 214, 102, 0.22)';
+          ctx.strokeStyle = isPride ? 'rgba(116, 215, 238, 0.35)' : `rgba(${meta.rgb}, 0.22)`;
           ctx.beginPath();
           ctx.ellipse(0, 0, width * 0.34, height * 0.08, 0, 0, Math.PI * 2);
           ctx.stroke();
@@ -428,7 +417,7 @@
               p.x = Math.random() * width;
             }
             const twinkle = 0.7 + 0.3 * Math.sin(rot * 18 + p.x);
-            const pRgb = isObs ? '226, 232, 240' : isEm ? '52, 211, 153' : isPride ? prideRgba[idx % prideRgba.length] : '255, 222, 130';
+            const pRgb = isPride ? prideRgba[idx % prideRgba.length] : meta.rgb;
             ctx.fillStyle = `rgba(${pRgb}, ${p.alpha * twinkle})`;
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);

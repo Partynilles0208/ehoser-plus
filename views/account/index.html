@@ -177,46 +177,16 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h2 class="font-headline-sm text-base font-bold text-on-surface flex items-center gap-2">
-                  <span class="material-symbols-outlined text-primary">palette</span> ehoser Themes
+                  <span class="material-symbols-outlined text-primary">palette</span> ehoser Themes (52)
                 </h2>
-                <p class="text-xs text-outline mt-0.5">Wechsle jederzeit zwischen deinen freigeschalteten Themes</p>
+                <p class="text-xs text-outline mt-0.5">Hacker, Matrix, Vice City, Love, Cyberpunk &amp; mehr</p>
               </div>
               <span id="accActiveThemePill" class="px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary font-mono text-[10px] uppercase font-bold">Golden</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="accThemeGrid">
-              <button type="button" data-theme-pick="golden" class="p-3 rounded-2xl bg-black/45 border border-amber-400/40 hover:border-amber-300 text-left flex items-center gap-3 transition">
-                <span class="w-7 h-7 rounded-full shrink-0" style="background: linear-gradient(135deg, #fff4c2, #f5b82e, #b8730b);"></span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-secondary truncate">ehoser+ Golden</div>
-                  <div class="text-[10px] text-outline">24K Standard</div>
-                </div>
-              </button>
+            <input id="accThemeSearch" type="search" placeholder="Theme suchen (z.B. Hacker, Matrix, Love, Vice City)..." class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs focus:outline-none focus:border-primary" />
 
-              <button type="button" data-theme-pick="obsidian" class="p-3 rounded-2xl bg-black/45 border border-slate-400/35 hover:border-slate-200 text-left flex items-center gap-3 transition">
-                <span class="w-7 h-7 rounded-full shrink-0" style="background: linear-gradient(135deg, #ffffff, #94a3b8, #1e293b);"></span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-secondary truncate">Midnight Obsidian</div>
-                  <div class="text-[10px] text-outline">Platin &amp; Silber</div>
-                </div>
-              </button>
-
-              <button type="button" data-theme-pick="emerald" class="p-3 rounded-2xl bg-black/45 border border-emerald-400/35 hover:border-emerald-300 text-left flex items-center gap-3 transition">
-                <span class="w-7 h-7 rounded-full shrink-0" style="background: linear-gradient(135deg, #6ee7b7, #10b981, #f5b82e);"></span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-secondary truncate">Royal Emerald</div>
-                  <div class="text-[10px] text-outline">Smaragd &amp; Gold</div>
-                </div>
-              </button>
-
-              <button id="accThemeLgbtqiaBtn" type="button" data-theme-pick="lgbtqia" class="p-3 rounded-2xl bg-black/45 border border-pink-400/35 hover:border-cyan-300 text-left flex items-center gap-3 transition">
-                <span class="w-7 h-7 rounded-full shrink-0" style="background: linear-gradient(180deg, #E40303 0%, #FF8C00 20%, #FFED00 40%, #008026 60%, #24408E 80%, #732982 100%);"></span>
-                <div class="min-w-0 flex-1">
-                  <div class="text-xs font-bold text-secondary truncate">LGBTQIA+</div>
-                  <div id="accThemeLgbtqiaSub" class="text-[10px] text-outline truncate">Pride Edition</div>
-                </div>
-              </button>
-            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1" id="accThemeGrid"></div>
           </div>
 
           <div class="legend-card rounded-3xl p-6 flex flex-col gap-4">
@@ -347,48 +317,55 @@
         };
         renderVerifyState(user);
 
-        const renderThemePicker = (u) => {
+        const renderThemePicker = (u, filterTerm = '') => {
           const cur = u.active_theme || 'golden';
-          const hasPride = Boolean(u.lgbtqia_perks);
-          document.getElementById('accActiveThemePill').textContent = cur === 'lgbtqia' ? 'LGBTQIA+' : cur;
-          const prideBtn = document.getElementById('accThemeLgbtqiaBtn');
-          const prideSub = document.getElementById('accThemeLgbtqiaSub');
-          if (!hasPride) {
-            prideBtn.classList.add('opacity-50', 'cursor-not-allowed');
-            prideSub.textContent = 'Gesperrt';
-          } else {
-            prideBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-            prideSub.textContent = 'Pride Edition';
-          }
-          document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
-            const t = btn.dataset.themePick;
-            if (t === cur) btn.classList.add('ring-2', 'ring-primary');
-            else btn.classList.remove('ring-2', 'ring-primary');
+          const hasPride = Boolean(u.lgbtqia_perks) || String(u.username || '').toLowerCase() === 'nils' || u.role === 'Admin';
+          const curMeta = window.EhoserUI.getThemeMeta(cur);
+          document.getElementById('accActiveThemePill').textContent = curMeta.name;
+          const q = filterTerm.trim().toLowerCase();
+          const list = window.EhoserUI.THEMES.filter((t) => !q || t.name.toLowerCase().includes(q) || t.sub.toLowerCase().includes(q) || t.id.includes(q));
+          const grid = document.getElementById('accThemeGrid');
+          grid.innerHTML = list.map((t) => {
+            const locked = t.id === 'lgbtqia' && !hasPride;
+            const isSel = t.id === cur;
+            const swatch = t.pride
+              ? 'linear-gradient(180deg, #E40303 0%, #FF8C00 20%, #FFED00 40%, #008026 60%, #24408E 80%, #732982 100%)'
+              : `linear-gradient(135deg, ${t.a}, ${t.b}, ${t.c})`;
+            return `
+              <button type="button" data-theme-pick="${escHtml(t.id)}" class="p-3 rounded-2xl bg-black/45 border border-outline-variant/35 hover:border-primary text-left flex items-center gap-3 transition ${isSel ? 'ring-2 ring-primary' : ''} ${locked ? 'opacity-50 cursor-not-allowed' : ''}">
+                <span class="w-7 h-7 rounded-full shrink-0 border border-white/15" style="background: ${swatch};"></span>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-secondary truncate">${escHtml(t.name)}</div>
+                  <div class="text-[10px] text-outline truncate">${locked ? 'Gesperrt' : escHtml(t.sub)}</div>
+                </div>
+              </button>
+            `;
+          }).join('');
+          grid.querySelectorAll('[data-theme-pick]').forEach((btn) => {
+            btn.onclick = async () => {
+              const theme = btn.dataset.themePick;
+              if (theme === 'lgbtqia' && !hasPride) {
+                showToast('LGBTQIA+ Theme ist noch nicht freigeschaltet.', 'error');
+                return;
+              }
+              try {
+                const res = await apiFetch('/api/auth/profile', {
+                  method: 'PUT',
+                  body: JSON.stringify({ active_theme: theme })
+                });
+                user = res.user;
+                window.EhoserUI.applyTheme(theme);
+                renderThemePicker(user, document.getElementById('accThemeSearch').value);
+                const m = window.EhoserUI.getThemeMeta(theme);
+                showToast(`Theme aktiviert: ${m.name}`);
+              } catch (err) {
+                showToast(err.message, 'error');
+              }
+            };
           });
         };
         renderThemePicker(user);
-
-        document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
-          btn.onclick = async () => {
-            const theme = btn.dataset.themePick;
-            if (theme === 'lgbtqia' && !user.lgbtqia_perks) {
-              showToast('LGBTQIA+ Theme ist noch nicht freigeschaltet.', 'error');
-              return;
-            }
-            try {
-              const res = await apiFetch('/api/auth/profile', {
-                method: 'PUT',
-                body: JSON.stringify({ active_theme: theme })
-              });
-              user = res.user;
-              window.EhoserUI.applyTheme(theme);
-              renderThemePicker(user);
-              showToast(theme === 'lgbtqia' ? 'LGBTQIA+ Theme aktiviert!' : `Theme gewechselt: ${theme}`);
-            } catch (err) {
-              showToast(err.message, 'error');
-            }
-          };
-        });
+        document.getElementById('accThemeSearch').oninput = (ev) => renderThemePicker(user, ev.target.value);
 
         document.getElementById('accAvatarFile').onchange = async (ev) => {
           const f = ev.target.files?.[0];

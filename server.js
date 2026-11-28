@@ -841,7 +841,14 @@ async function requestHandler(req, res) {
       const emailAlertsMessages = body.email_alerts_messages !== undefined ? Boolean(body.email_alerts_messages) : Boolean(user.email_alerts_messages);
       const genderRaw = body.gender !== undefined ? String(body.gender || '').trim().toLowerCase() : String(user.gender || '');
       const gender = (genderRaw === 'male' || genderRaw === 'female') ? genderRaw : '';
-      const allowedThemes = ['golden', 'obsidian', 'emerald', 'lgbtqia'];
+      const allowedThemes = [
+        'golden', 'lgbtqia', 'obsidian', 'emerald', 'hacker', 'matrix', 'vice-city', 'love', 'cyberpunk',
+        'vaporwave', 'synthwave', 'blood-moon', 'aurora', 'galaxy', 'tokyo-drift', 'sakura', 'arctic', 'lava',
+        'ocean', 'toxic', 'royal-purple', 'rose-gold', 'dracula', 'tron', 'stealth', 'diamond', 'copper',
+        'midnight-blue', 'solar-flare', 'forest', 'neon-lime', 'sunset', 'amethyst', 'cherry', 'mint',
+        'cobalt', 'inferno', 'ultraviolet', 'pearl', 'thunder', 'venom', 'sahara', 'nebula', 'retro-arcade',
+        'samurai', 'candy', 'coffee', 'jade', 'crimson-gold', 'ghost', 'peach', 'starlight'
+      ];
       let activeTheme = body.active_theme !== undefined ? String(body.active_theme || 'golden').trim().toLowerCase() : (user.active_theme || 'golden');
       if (!allowedThemes.includes(activeTheme)) activeTheme = 'golden';
       const hasAllPerks = Boolean(user.lgbtqia_perks) || String(user.username || '').toLowerCase() === 'nils' || user.role === 'Admin';

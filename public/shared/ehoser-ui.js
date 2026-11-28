@@ -2,15 +2,85 @@
   'use strict';
 
   const THEME_KEY = 'ehoser_theme';
+  const THEMES = [
+    { id: 'golden', name: 'ehoser+ Golden', sub: '24K Standard', a: '#fff4c2', b: '#f5b82e', c: '#b8730b', rgb: '245,184,46', bg1: '#2e1d06', bg2: '#0e0903', card1: 'rgba(28,22,12,0.92)', card2: 'rgba(13,10,5,0.95)', btnText: '#1f1100' },
+    { id: 'lgbtqia', name: 'LGBTQIA+', sub: 'Pride Edition', a: '#E40303', b: '#FFED00', c: '#732982', rgb: '255,140,0', bg1: '#2a0f33', bg2: '#0d0612', card1: 'rgba(28,16,34,0.92)', card2: 'rgba(12,9,18,0.95)', btnText: '#ffffff', pride: true },
+    { id: 'obsidian', name: 'Midnight Obsidian', sub: 'Platin & Silber', a: '#ffffff', b: '#cbd5e1', c: '#64748b', rgb: '226,232,240', bg1: '#1e293b', bg2: '#090c12', card1: 'rgba(20,24,33,0.92)', card2: 'rgba(10,12,18,0.95)', btnText: '#090b10' },
+    { id: 'emerald', name: 'Royal Emerald', sub: 'Smaragd & Mint', a: '#d1fae5', b: '#34d399', c: '#059669', rgb: '52,211,153', bg1: '#063222', bg2: '#04120c', card1: 'rgba(8,28,19,0.92)', card2: 'rgba(4,14,10,0.95)', btnText: '#02140c' },
+    { id: 'hacker', name: 'Hacker Terminal', sub: 'Phosphor 0x01', a: '#b9ffcb', b: '#00ff41', c: '#008f11', rgb: '0,255,65', bg1: '#04290c', bg2: '#020b04', card1: 'rgba(4,20,8,0.94)', card2: 'rgba(2,10,4,0.96)', btnText: '#021404' },
+    { id: 'matrix', name: 'Matrix Rain', sub: 'Digital Code', a: '#a7ffeb', b: '#00e676', c: '#00695c', rgb: '0,230,118', bg1: '#032b1c', bg2: '#020d08', card1: 'rgba(5,24,16,0.94)', card2: 'rgba(2,11,7,0.96)', btnText: '#021a10' },
+    { id: 'vice-city', name: 'Vice City 1986', sub: 'Miami Neon', a: '#00f0ff', b: '#ff2a85', c: '#9d4edd', rgb: '255,42,133', bg1: '#2b0926', bg2: '#090614', card1: 'rgba(30,10,32,0.92)', card2: 'rgba(11,7,20,0.95)', btnText: '#ffffff' },
+    { id: 'love', name: 'Pure Love', sub: 'Romantik & Rose', a: '#ffd6e7', b: '#ff4d8d', c: '#be123c', rgb: '255,77,141', bg1: '#360a1d', bg2: '#12050b', card1: 'rgba(34,10,22,0.92)', card2: 'rgba(15,5,10,0.95)', btnText: '#ffffff' },
+    { id: 'cyberpunk', name: 'Cyberpunk 2099', sub: 'Night City', a: '#fcee0a', b: '#00f0ff', c: '#ff003c', rgb: '252,238,10', bg1: '#292204', bg2: '#070912', card1: 'rgba(22,20,8,0.93)', card2: 'rgba(8,10,18,0.95)', btnText: '#090a0f' },
+    { id: 'vaporwave', name: 'Vaporwave Dream', sub: 'Retro Pastel', a: '#ff71ce', b: '#01cdfe', c: '#b967ff', rgb: '255,113,206', bg1: '#281038', bg2: '#0b0817', card1: 'rgba(28,14,40,0.92)', card2: 'rgba(12,8,22,0.95)', btnText: '#0b0614' },
+    { id: 'synthwave', name: 'Synthwave 84', sub: 'Outrun Sunset', a: '#ff007f', b: '#ff8c00', c: '#7928ca', rgb: '255,0,127', bg1: '#2e0927', bg2: '#0e0516', card1: 'rgba(32,10,28,0.92)', card2: 'rgba(12,5,18,0.95)', btnText: '#ffffff' },
+    { id: 'blood-moon', name: 'Blood Moon', sub: 'Dark Crimson', a: '#fecaca', b: '#ef4444', c: '#7f1d1d', rgb: '239,68,68', bg1: '#300909', bg2: '#0e0303', card1: 'rgba(30,8,8,0.93)', card2: 'rgba(14,4,4,0.96)', btnText: '#ffffff' },
+    { id: 'aurora', name: 'Aurora Borealis', sub: 'Polarlichter', a: '#5eead4', b: '#2dd4bf', c: '#a855f7', rgb: '45,212,191', bg1: '#072a2e', bg2: '#060814', card1: 'rgba(8,26,30,0.92)', card2: 'rgba(6,10,18,0.95)', btnText: '#031718' },
+    { id: 'galaxy', name: 'Deep Galaxy', sub: 'Cosmic Nebula', a: '#e9d5ff', b: '#a855f7', c: '#3b82f6', rgb: '168,85,247', bg1: '#200b38', bg2: '#070514', card1: 'rgba(22,10,38,0.92)', card2: 'rgba(8,6,20,0.95)', btnText: '#ffffff' },
+    { id: 'tokyo-drift', name: 'Tokyo Midnight', sub: 'Neon Drift', a: '#ff1e56', b: '#00d2ff', c: '#ffac41', rgb: '255,30,86', bg1: '#290816', bg2: '#070912', card1: 'rgba(26,9,18,0.93)', card2: 'rgba(9,10,18,0.95)', btnText: '#ffffff' },
+    { id: 'sakura', name: 'Sakura Blossom', sub: 'Kirschblüte', a: '#fce7f3', b: '#f472b6', c: '#db2777', rgb: '244,114,182', bg1: '#331024', bg2: '#12070e', card1: 'rgba(32,14,26,0.92)', card2: 'rgba(15,7,12,0.95)', btnText: '#240614' },
+    { id: 'arctic', name: 'Arctic Ice', sub: 'Polar Frost', a: '#ecfeff', b: '#67e8f9', c: '#0284c7', rgb: '103,232,249', bg1: '#082c38', bg2: '#040d14', card1: 'rgba(8,26,36,0.92)', card2: 'rgba(4,12,18,0.95)', btnText: '#031820' },
+    { id: 'lava', name: 'Volcanic Lava', sub: 'Magma Glut', a: '#fed7aa', b: '#ff5722', c: '#b91c1c', rgb: '255,87,34', bg1: '#331206', bg2: '#120503', card1: 'rgba(34,12,6,0.93)', card2: 'rgba(15,5,3,0.96)', btnText: '#ffffff' },
+    { id: 'ocean', name: 'Deep Ocean', sub: 'Tiefsee Blau', a: '#bae6fd', b: '#38bdf8', c: '#0369a1', rgb: '56,189,248', bg1: '#07243b', bg2: '#030b14', card1: 'rgba(7,22,36,0.92)', card2: 'rgba(3,10,18,0.95)', btnText: '#031524' },
+    { id: 'toxic', name: 'Toxic Biohazard', sub: 'Acid Lime', a: '#ecfccb', b: '#a3e635', c: '#4d7c0f', rgb: '163,230,53', bg1: '#1a2e05', bg2: '#070d02', card1: 'rgba(18,28,6,0.93)', card2: 'rgba(8,12,3,0.96)', btnText: '#111c02' },
+    { id: 'royal-purple', name: 'Royal Amethyst', sub: 'Königspurpur', a: '#f3e8ff', b: '#c084fc', c: '#7e22ce', rgb: '192,132,252', bg1: '#270c40', bg2: '#0c0414', card1: 'rgba(26,10,40,0.92)', card2: 'rgba(11,5,18,0.95)', btnText: '#1a052b' },
+    { id: 'rose-gold', name: 'Rose Gold', sub: 'Champagner Rosé', a: '#ffe4e6', b: '#fda4af', c: '#e11d48', rgb: '253,164,175', bg1: '#30141a', bg2: '#12080a', card1: 'rgba(32,15,20,0.92)', card2: 'rgba(14,7,9,0.95)', btnText: '#26080e' },
+    { id: 'dracula', name: 'Dracula Pro', sub: 'Vampire Purple', a: '#f8f8f2', b: '#bd93f9', c: '#ff79c6', rgb: '189,147,249', bg1: '#231c36', bg2: '#0c0a14', card1: 'rgba(24,20,38,0.93)', card2: 'rgba(12,10,20,0.96)', btnText: '#130d24' },
+    { id: 'tron', name: 'Tron Legacy', sub: 'Grid System', a: '#e0ffff', b: '#00f7ff', c: '#0066ff', rgb: '0,247,255', bg1: '#032933', bg2: '#02070d', card1: 'rgba(4,20,28,0.94)', card2: 'rgba(2,9,14,0.96)', btnText: '#011820' },
+    { id: 'stealth', name: 'Stealth Carbon', sub: 'Tactical Matte', a: '#e5e7eb', b: '#9ca3af', c: '#4b5563', rgb: '156,163,175', bg1: '#18181b', bg2: '#09090b', card1: 'rgba(22,22,26,0.94)', card2: 'rgba(10,10,12,0.96)', btnText: '#09090b' },
+    { id: 'diamond', name: 'Diamond Crystal', sub: 'Ice & Sky', a: '#ffffff', b: '#7dd3fc', c: '#38bdf8', rgb: '125,211,252', bg1: '#142638', bg2: '#070b12', card1: 'rgba(16,26,38,0.92)', card2: 'rgba(7,11,18,0.95)', btnText: '#071420' },
+    { id: 'copper', name: 'Steampunk Copper', sub: 'Kupfer & Bronze', a: '#ffedd5', b: '#fb923c', c: '#9a3412', rgb: '251,146,60', bg1: '#301607', bg2: '#120803', card1: 'rgba(32,16,7,0.93)', card2: 'rgba(14,7,3,0.96)', btnText: '#210c02' },
+    { id: 'midnight-blue', name: 'Midnight Sapphire', sub: 'Tiefes Saphir', a: '#dbeafe', b: '#60a5fa', c: '#1d4ed8', rgb: '96,165,250', bg1: '#091b3d', bg2: '#030814', card1: 'rgba(10,20,42,0.93)', card2: 'rgba(4,8,18,0.96)', btnText: '#041029' },
+    { id: 'solar-flare', name: 'Solar Flare', sub: 'Sonnensturm', a: '#fef08a', b: '#fbbf24', c: '#ea580c', rgb: '251,191,36', bg1: '#331c05', bg2: '#120802', card1: 'rgba(34,18,5,0.93)', card2: 'rgba(14,8,2,0.96)', btnText: '#241002' },
+    { id: 'forest', name: 'Mystic Forest', sub: 'Tiefer Wald', a: '#dcfce7', b: '#4ade80', c: '#15803d', rgb: '74,222,128', bg1: '#072b14', bg2: '#030f07', card1: 'rgba(8,28,15,0.93)', card2: 'rgba(3,12,6,0.96)', btnText: '#031c0a' },
+    { id: 'neon-lime', name: 'Hyper Lime', sub: 'Electric Volt', a: '#f7fee7', b: '#84cc16', c: '#10b981', rgb: '132,204,22', bg1: '#162b06', bg2: '#060d02', card1: 'rgba(16,28,7,0.93)', card2: 'rgba(6,12,3,0.96)', btnText: '#0d1a02' },
+    { id: 'sunset', name: 'Golden Sunset', sub: 'Abendrot', a: '#ffe4e6', b: '#fb7185', c: '#f59e0b', rgb: '251,113,133', bg1: '#33111c', bg2: '#12060a', card1: 'rgba(34,12,20,0.92)', card2: 'rgba(14,5,9,0.95)', btnText: '#260610' },
+    { id: 'amethyst', name: 'Amethyst Glow', sub: 'Kristall Lila', a: '#fae8ff', b: '#e879f9', c: '#a21caf', rgb: '232,121,249', bg1: '#2e0b36', bg2: '#100414', card1: 'rgba(30,10,36,0.92)', card2: 'rgba(12,4,16,0.95)', btnText: '#240429' },
+    { id: 'cherry', name: 'Cherry Bomb', sub: 'Kirschrot', a: '#ffe4e6', b: '#f43f5e', c: '#9f1239', rgb: '244,63,94', bg1: '#360916', bg2: '#120307', card1: 'rgba(34,9,16,0.93)', card2: 'rgba(14,4,7,0.96)', btnText: '#ffffff' },
+    { id: 'mint', name: 'Fresh Mint', sub: 'Eisminze', a: '#ccfbf1', b: '#5eead4', c: '#0f766e', rgb: '94,234,212', bg1: '#072e2a', bg2: '#030f0e', card1: 'rgba(7,28,26,0.92)', card2: 'rgba(3,12,11,0.95)', btnText: '#031c19' },
+    { id: 'cobalt', name: 'Cobalt Strike', sub: 'Kobaltblau', a: '#e0f2fe', b: '#38bdf8', c: '#2563eb', rgb: '37,99,235', bg1: '#081b3b', bg2: '#030814', card1: 'rgba(8,20,42,0.93)', card2: 'rgba(3,8,18,0.96)', btnText: '#ffffff' },
+    { id: 'inferno', name: 'Hellfire Inferno', sub: 'Höllenfeuer', a: '#fff3cd', b: '#ff3d00', c: '#ffab00', rgb: '255,61,0', bg1: '#360b02', bg2: '#120301', card1: 'rgba(36,10,4,0.93)', card2: 'rgba(14,4,1,0.96)', btnText: '#ffffff' },
+    { id: 'ultraviolet', name: 'Ultraviolet', sub: 'UV Spektrum', a: '#ede9fe', b: '#8b5cf6', c: '#4f46e5', rgb: '139,92,246', bg1: '#1d0d3d', bg2: '#070414', card1: 'rgba(20,10,42,0.93)', card2: 'rgba(8,4,18,0.96)', btnText: '#ffffff' },
+    { id: 'pearl', name: 'White Pearl', sub: 'Perlmutt Weiß', a: '#ffffff', b: '#e2e8f0', c: '#fef3c7', rgb: '241,245,249', bg1: '#23262e', bg2: '#0c0d12', card1: 'rgba(26,28,34,0.92)', card2: 'rgba(12,13,16,0.95)', btnText: '#0c0d12' },
+    { id: 'thunder', name: 'Thunder Storm', sub: 'Blitz & Sturm', a: '#fef08a', b: '#60a5fa', c: '#1e3a8a', rgb: '96,165,250', bg1: '#0d1b36', bg2: '#040812', card1: 'rgba(12,20,38,0.93)', card2: 'rgba(5,8,16,0.96)', btnText: '#040b1c' },
+    { id: 'venom', name: 'Venom Symbiote', sub: 'Dark Acid', a: '#d8b4fe', b: '#a855f7', c: '#22c55e', rgb: '168,85,247', bg1: '#1a092b', bg2: '#06030a', card1: 'rgba(20,8,30,0.94)', card2: 'rgba(7,3,11,0.96)', btnText: '#ffffff' },
+    { id: 'sahara', name: 'Sahara Dune', sub: 'Wüstengold', a: '#fef3c7', b: '#fcd34d', c: '#d97706', rgb: '252,211,77', bg1: '#302008', bg2: '#120b03', card1: 'rgba(32,22,8,0.92)', card2: 'rgba(14,9,3,0.95)', btnText: '#211302' },
+    { id: 'nebula', name: 'Cosmic Nebula', sub: 'Pink & Cyan', a: '#fbcfe8', b: '#f472b6', c: '#22d3ee', rgb: '34,211,238', bg1: '#280f2e', bg2: '#090612', card1: 'rgba(26,12,34,0.92)', card2: 'rgba(9,6,16,0.95)', btnText: '#0a0714' },
+    { id: 'retro-arcade', name: 'Retro Arcade 80s', sub: 'Pixel Neon', a: '#fde047', b: '#ef4444', c: '#3b82f6', rgb: '239,68,68', bg1: '#260b24', bg2: '#080614', card1: 'rgba(26,10,28,0.93)', card2: 'rgba(9,6,18,0.96)', btnText: '#ffffff' },
+    { id: 'samurai', name: 'Ronin Samurai', sub: 'Crimson Steel', a: '#f1f5f9', b: '#dc2626', c: '#475569', rgb: '220,38,38', bg1: '#2b090c', bg2: '#0b0608', card1: 'rgba(28,10,12,0.93)', card2: 'rgba(12,6,8,0.96)', btnText: '#ffffff' },
+    { id: 'candy', name: 'Cotton Candy', sub: 'Zuckerwatte', a: '#f9a8d4', b: '#7dd3fc', c: '#c084fc', rgb: '249,168,212', bg1: '#2b132b', bg2: '#0b0a17', card1: 'rgba(30,14,32,0.92)', card2: 'rgba(11,9,20,0.95)', btnText: '#14081a' },
+    { id: 'coffee', name: 'Espresso Velvet', sub: 'Mocha & Cream', a: '#f5ebe0', b: '#d6b88d', c: '#7f5539', rgb: '214,184,141', bg1: '#291b12', bg2: '#100a06', card1: 'rgba(28,19,13,0.93)', card2: 'rgba(12,8,5,0.96)', btnText: '#1a0f08' },
+    { id: 'jade', name: 'Imperial Jade', sub: 'Jade & Teal', a: '#d1fae5', b: '#34d399', c: '#0d9488', rgb: '13,148,136', bg1: '#062b26', bg2: '#020f0d', card1: 'rgba(6,28,24,0.92)', card2: 'rgba(3,12,10,0.95)', btnText: '#021714' },
+    { id: 'crimson-gold', name: 'Crimson & Gold', sub: 'Kaiserlich', a: '#fde68a', b: '#e11d48', c: '#f59e0b', rgb: '225,29,72', bg1: '#330a16', bg2: '#120408', card1: 'rgba(34,9,16,0.93)', card2: 'rgba(14,4,8,0.96)', btnText: '#ffffff' },
+    { id: 'ghost', name: 'Phantom Ghost', sub: 'Spectral Glow', a: '#f8fafc', b: '#94a3b8', c: '#22d3ee', rgb: '148,163,184', bg1: '#141e26', bg2: '#06090d', card1: 'rgba(16,22,28,0.93)', card2: 'rgba(7,10,14,0.96)', btnText: '#06090d' },
+    { id: 'peach', name: 'Velvet Peach', sub: 'Coral & Peach', a: '#ffedd5', b: '#fdba74', c: '#fb7185', rgb: '253,186,116', bg1: '#33170d', bg2: '#120704', card1: 'rgba(34,16,10,0.92)', card2: 'rgba(14,7,4,0.95)', btnText: '#240b03' },
+    { id: 'starlight', name: 'Starlight Silver', sub: 'Sternenlicht', a: '#eef2ff', b: '#c4b5fd', c: '#818cf8', rgb: '196,181,253', bg1: '#191736', bg2: '#070614', card1: 'rgba(18,16,38,0.92)', card2: 'rgba(8,7,18,0.95)', btnText: '#0d0b24' }
+  ];
+
+  function getThemeMeta(id) {
+    return THEMES.find((t) => t.id === id) || THEMES[0];
+  }
+
   function applyTheme(theme) {
-    const valid = ['golden', 'obsidian', 'emerald', 'lgbtqia'].includes(theme) ? theme : 'golden';
-    document.documentElement.setAttribute('data-ehoser-theme', valid);
+    const meta = getThemeMeta(theme);
+    const valid = meta.id;
+    const root = document.documentElement;
+    root.setAttribute('data-ehoser-theme', valid);
+    root.style.setProperty('--t-a', meta.a);
+    root.style.setProperty('--t-b', meta.b);
+    root.style.setProperty('--t-c', meta.c);
+    root.style.setProperty('--t-rgb', meta.rgb);
+    root.style.setProperty('--t-bg1', meta.bg1);
+    root.style.setProperty('--t-bg2', meta.bg2);
+    root.style.setProperty('--t-card1', meta.card1);
+    root.style.setProperty('--t-card2', meta.card2);
+    root.style.setProperty('--t-btn-text', meta.btnText);
     try { localStorage.setItem(THEME_KEY, valid); } catch {}
     const isPride = valid === 'lgbtqia';
     const headerBrand = document.getElementById('ehHeaderBrandWord');
     const headerSub = document.getElementById('ehHeaderBrandSub');
     if (headerBrand) headerBrand.textContent = isPride ? 'LGBTQIA' : 'ehoser';
-    if (headerSub) headerSub.textContent = isPride ? 'Pride Edition' : '24K Sovereign OS';
+    if (headerSub) headerSub.textContent = isPride ? 'Pride Edition' : meta.name.replace('ehoser+ ', '');
     const heroLogo = document.querySelector('.hero-logo-3d');
     if (heroLogo && (heroLogo.textContent.includes('ehoser+@') || heroLogo.textContent.includes('LGBTQIA+@'))) {
       heroLogo.textContent = isPride ? 'LGBTQIA+@' : 'ehoser+@';
@@ -200,10 +270,9 @@
           if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
           if (m.x < -10) m.x = w + 10;
           if (m.x > w + 10) m.x = -10;
-          let rgb = '255,214,102';
-          if (theme === 'obsidian') rgb = '226,232,240';
-          else if (theme === 'emerald') rgb = '52,211,153';
-          else if (theme === 'lgbtqia') rgb = pridePalette[m.pIdx];
+          const meta = getThemeMeta(theme);
+          let rgb = meta.rgb;
+          if (theme === 'lgbtqia') rgb = pridePalette[m.pIdx];
           ctx.beginPath();
           ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(${rgb}, ${m.a})`;
@@ -919,6 +988,8 @@
 
   window.EhoserUI = {
     LANGUAGES,
+    THEMES,
+    getThemeMeta,
     getLang,
     setLang,
     applyTheme,

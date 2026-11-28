@@ -303,191 +303,101 @@ body.ehoser-leaving {
 }
 
 /* =========================================================
-   ehoser Themes Engine (golden | obsidian | emerald | lgbtqia)
+   ehoser Themes Engine (52 Dynamic Themes via CSS Variables)
    ========================================================= */
 
-html[data-ehoser-theme="obsidian"] body {
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) body {
   background-image:
-    radial-gradient(ellipse 85% 55% at 50% -10%, rgba(203, 213, 225, 0.14), transparent 62%),
-    radial-gradient(ellipse 55% 40% at 88% 18%, rgba(148, 163, 184, 0.1), transparent 60%),
-    linear-gradient(180deg, #090b10 0%, #050608 55%, #0a0c12 100%);
+    radial-gradient(ellipse 85% 55% at 50% -10%, rgba(var(--t-rgb), 0.18), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 88% 18%, rgba(var(--t-rgb), 0.11), transparent 60%),
+    linear-gradient(180deg, var(--t-bg1) 0%, var(--t-bg2) 55%, var(--t-bg1) 100%);
 }
-html[data-ehoser-theme="obsidian"] .gold-text-gradient,
-html[data-ehoser-theme="obsidian"] .hero-logo-3d {
-  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 32%, #94a3b8 65%, #f8fafc 100%);
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .gold-text-gradient,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .hero-logo-3d {
+  background: linear-gradient(135deg, var(--t-a) 0%, var(--t-b) 45%, var(--t-c) 80%, var(--t-a) 100%);
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(var(--t-rgb), 0.3));
 }
-html[data-ehoser-theme="obsidian"] .legend-halo-border {
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .legend-halo-border {
   background:
-    linear-gradient(#0e1117, #080a0f) padding-box,
-    conic-gradient(from var(--gold-angle), rgba(148, 163, 184, 0.2) 0deg, #f8fafc 60deg, rgba(148, 163, 184, 0.4) 140deg, #cbd5e1 260deg, rgba(148, 163, 184, 0.2) 360deg) border-box;
+    linear-gradient(var(--t-card1), var(--t-card2)) padding-box,
+    conic-gradient(from var(--gold-angle), rgba(var(--t-rgb), 0.25) 0deg, var(--t-a) 60deg, var(--t-b) 150deg, var(--t-c) 260deg, rgba(var(--t-rgb), 0.25) 360deg) border-box;
 }
-html[data-ehoser-theme="obsidian"] .btn-legend-gold,
-html[data-ehoser-theme="obsidian"] .nav-active-pill {
-  background: linear-gradient(110deg, #94a3b8 0%, #e2e8f0 45%, #ffffff 55%, #cbd5e1 100%);
-  color: #090b10 !important;
-  box-shadow: 0 0 26px rgba(226, 232, 240, 0.35);
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .legend-card,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .gold-glass-card {
+  border-color: rgba(var(--t-rgb), 0.28) !important;
+  background: linear-gradient(155deg, var(--t-card1) 0%, var(--t-card2) 60%, var(--t-card1) 100%) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72), 0 0 24px rgba(var(--t-rgb), 0.12) !important;
 }
-html[data-ehoser-theme="obsidian"] .text-primary,
-html[data-ehoser-theme="obsidian"] .text-amber-400,
-html[data-ehoser-theme="obsidian"] .text-amber-300,
-html[data-ehoser-theme="obsidian"] .text-amber-200,
-html[data-ehoser-theme="obsidian"] .hover\:text-primary:hover,
-html[data-ehoser-theme="obsidian"] .hover\:text-amber-300:hover {
-  color: #e2e8f0 !important;
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .legend-card:hover,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .gold-glass-card:hover {
+  border-color: rgba(var(--t-rgb), 0.68) !important;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.85), 0 0 36px rgba(var(--t-rgb), 0.26) !important;
 }
-html[data-ehoser-theme="obsidian"] .border-primary\/15,
-html[data-ehoser-theme="obsidian"] .border-primary\/20,
-html[data-ehoser-theme="obsidian"] .border-primary\/25,
-html[data-ehoser-theme="obsidian"] .border-primary\/30,
-html[data-ehoser-theme="obsidian"] .border-primary\/35,
-html[data-ehoser-theme="obsidian"] .border-primary\/40,
-html[data-ehoser-theme="obsidian"] .border-primary\/50,
-html[data-ehoser-theme="obsidian"] .border-primary\/60,
-html[data-ehoser-theme="obsidian"] .border-amber-500\/25,
-html[data-ehoser-theme="obsidian"] .border-amber-400\/40,
-html[data-ehoser-theme="obsidian"] .border-amber-400\/50 {
-  border-color: rgba(203, 213, 225, 0.32) !important;
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .legend-card::before,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .gold-glass-card::before {
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--t-rgb), 0.18), rgba(var(--t-rgb), 0.06) 35%, transparent 65%);
 }
-html[data-ehoser-theme="obsidian"] .bg-primary\/10,
-html[data-ehoser-theme="obsidian"] .bg-primary\/15,
-html[data-ehoser-theme="obsidian"] .bg-primary\/20,
-html[data-ehoser-theme="obsidian"] .bg-amber-500\/20 {
-  background-color: rgba(148, 163, 184, 0.16) !important;
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .legend-card::after,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .gold-glass-card::after {
+  background: linear-gradient(90deg, transparent, rgba(var(--t-rgb), 0.55), transparent);
 }
-html[data-ehoser-theme="obsidian"] .legend-card,
-html[data-ehoser-theme="obsidian"] .gold-glass-card {
-  border-color: rgba(203, 213, 225, 0.28) !important;
-  background: linear-gradient(155deg, rgba(20, 24, 33, 0.92) 0%, rgba(10, 12, 18, 0.95) 55%, rgba(16, 20, 28, 0.92) 100%) !important;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72), 0 0 24px rgba(148, 163, 184, 0.1) !important;
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .btn-legend-gold,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .nav-active-pill {
+  background: linear-gradient(110deg, var(--t-c) 0%, var(--t-b) 45%, var(--t-a) 55%, var(--t-b) 100%);
+  color: var(--t-btn-text) !important;
+  box-shadow: 0 0 26px rgba(var(--t-rgb), 0.42);
 }
-html[data-ehoser-theme="obsidian"] .legend-card:hover,
-html[data-ehoser-theme="obsidian"] .gold-glass-card:hover {
-  border-color: rgba(248, 250, 252, 0.65) !important;
-  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.85), 0 0 36px rgba(226, 232, 240, 0.22) !important;
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .text-primary,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .text-amber-400,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .text-amber-300,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .text-amber-200,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .hover\:text-primary:hover,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .hover\:text-amber-300:hover {
+  color: var(--t-b) !important;
 }
-html[data-ehoser-theme="obsidian"] .bg-primary,
-html[data-ehoser-theme="obsidian"] .bg-amber-500,
-html[data-ehoser-theme="obsidian"] .bg-amber-400 {
-  background-color: #cbd5e1 !important;
-  color: #090b10 !important;
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .border-primary\/15,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .border-primary\/20,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .border-primary\/25,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .border-primary\/30,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .border-primary\/35,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .border-primary\/40,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .border-primary\/50,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .border-primary\/60,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .border-amber-500\/25,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .border-amber-400\/40,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .border-amber-400\/50 {
+  border-color: rgba(var(--t-rgb), 0.35) !important;
 }
-html[data-ehoser-theme="obsidian"] .ring-primary,
-html[data-ehoser-theme="obsidian"] .border-primary {
-  --tw-ring-color: #e2e8f0 !important;
-  border-color: #e2e8f0 !important;
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .bg-primary\/10,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .bg-primary\/15,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .bg-primary\/20,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .bg-amber-500\/20 {
+  background-color: rgba(var(--t-rgb), 0.16) !important;
 }
-html[data-ehoser-theme="obsidian"] .gold-glass-card::before,
-html[data-ehoser-theme="obsidian"] .legend-card::before {
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(226, 232, 240, 0.16), rgba(148, 163, 184, 0.05) 35%, transparent 65%);
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .bg-primary,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .bg-amber-500,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .bg-amber-400 {
+  background-color: var(--t-b) !important;
+  color: var(--t-btn-text) !important;
 }
-html[data-ehoser-theme="obsidian"] .gold-glass-card::after,
-html[data-ehoser-theme="obsidian"] .legend-card::after {
-  background: linear-gradient(90deg, transparent, rgba(226, 232, 240, 0.55), transparent);
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .ring-primary,
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .border-primary {
+  --tw-ring-color: var(--t-b) !important;
+  border-color: var(--t-b) !important;
 }
-html[data-ehoser-theme="obsidian"] header > div:first-child {
-  background: linear-gradient(90deg, transparent, rgba(226, 232, 240, 0.75), transparent) !important;
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) header > div:first-child {
+  background: linear-gradient(90deg, transparent, rgba(var(--t-rgb), 0.8), transparent) !important;
 }
-html[data-ehoser-theme="obsidian"] .from-amber-500 {
-  --tw-gradient-from: #e2e8f0 !important;
-  --tw-gradient-via: #ffffff !important;
-  --tw-gradient-to: #64748b !important;
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) .from-amber-500 {
+  --tw-gradient-from: var(--t-b) !important;
+  --tw-gradient-via: var(--t-a) !important;
+  --tw-gradient-to: var(--t-c) !important;
 }
-html[data-ehoser-theme="obsidian"] ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(226, 232, 240, 0.65), rgba(100, 116, 139, 0.5));
-}
-
-html[data-ehoser-theme="emerald"] body {
-  background-image:
-    radial-gradient(ellipse 85% 55% at 50% -10%, rgba(16, 185, 129, 0.18), transparent 62%),
-    radial-gradient(ellipse 55% 40% at 88% 18%, rgba(245, 184, 46, 0.12), transparent 60%),
-    linear-gradient(180deg, #04110b 0%, #030906 55%, #06140d 100%);
-}
-html[data-ehoser-theme="emerald"] .gold-text-gradient,
-html[data-ehoser-theme="emerald"] .hero-logo-3d {
-  background: linear-gradient(135deg, #d1fae5 0%, #34d399 35%, #f5b82e 70%, #ecfdf5 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-html[data-ehoser-theme="emerald"] .legend-halo-border {
-  background:
-    linear-gradient(#08150e, #050d09) padding-box,
-    conic-gradient(from var(--gold-angle), rgba(16, 185, 129, 0.25) 0deg, #6ee7b7 60deg, #f5b82e 150deg, #10b981 260deg, rgba(16, 185, 129, 0.25) 360deg) border-box;
-}
-html[data-ehoser-theme="emerald"] .btn-legend-gold,
-html[data-ehoser-theme="emerald"] .nav-active-pill {
-  background: linear-gradient(110deg, #059669 0%, #34d399 45%, #a7f3d0 55%, #10b981 100%);
-  color: #02140c !important;
-  box-shadow: 0 0 28px rgba(52, 211, 153, 0.42);
-}
-html[data-ehoser-theme="emerald"] .text-primary,
-html[data-ehoser-theme="emerald"] .text-amber-400,
-html[data-ehoser-theme="emerald"] .text-amber-300,
-html[data-ehoser-theme="emerald"] .text-amber-200,
-html[data-ehoser-theme="emerald"] .hover\:text-primary:hover,
-html[data-ehoser-theme="emerald"] .hover\:text-amber-300:hover {
-  color: #6ee7b7 !important;
-}
-html[data-ehoser-theme="emerald"] .border-primary\/15,
-html[data-ehoser-theme="emerald"] .border-primary\/20,
-html[data-ehoser-theme="emerald"] .border-primary\/25,
-html[data-ehoser-theme="emerald"] .border-primary\/30,
-html[data-ehoser-theme="emerald"] .border-primary\/35,
-html[data-ehoser-theme="emerald"] .border-primary\/40,
-html[data-ehoser-theme="emerald"] .border-primary\/50,
-html[data-ehoser-theme="emerald"] .border-primary\/60,
-html[data-ehoser-theme="emerald"] .border-amber-500\/25,
-html[data-ehoser-theme="emerald"] .border-amber-400\/40,
-html[data-ehoser-theme="emerald"] .border-amber-400\/50 {
-  border-color: rgba(52, 211, 153, 0.34) !important;
-}
-html[data-ehoser-theme="emerald"] .bg-primary\/10,
-html[data-ehoser-theme="emerald"] .bg-primary\/15,
-html[data-ehoser-theme="emerald"] .bg-primary\/20,
-html[data-ehoser-theme="emerald"] .bg-amber-500\/20 {
-  background-color: rgba(16, 185, 129, 0.18) !important;
-}
-html[data-ehoser-theme="emerald"] .legend-card,
-html[data-ehoser-theme="emerald"] .gold-glass-card {
-  border-color: rgba(52, 211, 153, 0.28) !important;
-  background: linear-gradient(155deg, rgba(8, 28, 19, 0.92) 0%, rgba(4, 14, 10, 0.95) 55%, rgba(7, 24, 16, 0.92) 100%) !important;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72), 0 0 24px rgba(16, 185, 129, 0.12) !important;
-}
-html[data-ehoser-theme="emerald"] .legend-card:hover,
-html[data-ehoser-theme="emerald"] .gold-glass-card:hover {
-  border-color: rgba(110, 231, 183, 0.68) !important;
-  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.85), 0 0 36px rgba(52, 211, 153, 0.25) !important;
-}
-html[data-ehoser-theme="emerald"] .bg-primary,
-html[data-ehoser-theme="emerald"] .bg-amber-500,
-html[data-ehoser-theme="emerald"] .bg-amber-400 {
-  background-color: #34d399 !important;
-  color: #02140c !important;
-}
-html[data-ehoser-theme="emerald"] .ring-primary,
-html[data-ehoser-theme="emerald"] .border-primary {
-  --tw-ring-color: #34d399 !important;
-  border-color: #34d399 !important;
-}
-html[data-ehoser-theme="emerald"] .gold-glass-card::before,
-html[data-ehoser-theme="emerald"] .legend-card::before {
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(52, 211, 153, 0.18), rgba(16, 185, 129, 0.06) 35%, transparent 65%);
-}
-html[data-ehoser-theme="emerald"] .gold-glass-card::after,
-html[data-ehoser-theme="emerald"] .legend-card::after {
-  background: linear-gradient(90deg, transparent, rgba(110, 231, 183, 0.55), transparent);
-}
-html[data-ehoser-theme="emerald"] header > div:first-child {
-  background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.8), transparent) !important;
-}
-html[data-ehoser-theme="emerald"] .from-amber-500 {
-  --tw-gradient-from: #34d399 !important;
-  --tw-gradient-via: #a7f3d0 !important;
-  --tw-gradient-to: #059669 !important;
-}
-html[data-ehoser-theme="emerald"] ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(52, 211, 153, 0.7), rgba(5, 150, 105, 0.5));
+html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme="lgbtqia"]) ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(var(--t-rgb), 0.72), var(--t-c));
 }
 
 /* LGBTQIA+ Pride Edition (Exact Rainbow Order: Red -> Orange -> Yellow -> Green -> Blue -> Violet) */
