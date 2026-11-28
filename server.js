@@ -539,7 +539,10 @@ async function callUpstreamAI(messages, mode = 'ki') {
 async function requestHandler(req, res) {
   const startMs = Date.now();
   const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
-  const pathname = parsedUrl.pathname;
+  const rewrittenPath = parsedUrl.searchParams.get('__path');
+  const pathname = rewrittenPath
+    ? (rewrittenPath.startsWith('/') ? rewrittenPath : '/' + rewrittenPath)
+    : parsedUrl.pathname;
   const method = req.method || 'GET';
 
   // CORS for API
