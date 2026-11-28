@@ -162,6 +162,10 @@
     }
     const res = await fetch(url, Object.assign({}, options, { headers }));
     const data = await res.json().catch(() => ({}));
+    if (res.status === 403 && data.code === 'ACCESS_GATE_REQUIRED') {
+      window.location.href = '/gate/?next=' + encodeURIComponent(window.location.pathname + window.location.search);
+      throw new Error(data.error || 'Zugangscode erforderlich.');
+    }
     if (!res.ok) {
       throw new Error(data.error || `HTTP ${res.status}`);
     }
@@ -539,6 +543,11 @@
       }
     } catch {
       user = null;
+    }
+    const publicPages = ['/gate/', '/login/', '/register/', '/forgot-password/'];
+    if (!user && !publicPages.some((p) => window.location.pathname.startsWith(p))) {
+      window.location.href = '/login/';
+      return null;
     }
     window.__EHOSER_USER__ = user;
 

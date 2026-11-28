@@ -28,8 +28,91 @@ const db = require('./lib/db');
 const PORT = Number(process.env.PORT || 3070);
 const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const VIEWS_DIR = path.join(__dirname, 'views');
 const START_TIME = Date.now();
 const TOKEN_SECRET = process.env.JWT_SECRET || crypto.createHash('sha256').update(__dirname + '-ehoser-plus-prod-secret').digest('hex');
+const ACCESS_GATE_CODE = String(process.env.ACCESS_GATE_CODE || '020818');
+const IS_PROD = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+
+const rateLimitStore = new Map();
+function checkRateLimit(bucket, ip, maxAttempts, windowMs) {
+  const key = `${bucket}:${ip || 'unknown'}`;
+  const now = Date.now();
+  const entry = rateLimitStore.get(key);
+  if (!entry || entry.resetAt <= now) {
+    rateLimitStore.set(key, { count: 1, resetAt: now + windowMs });
+    return { allowed: true, retryAfterSec: 0 };
+  }
+  if (entry.count >= maxAttempts) {
+    return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
+  }
+  entry.count += 1;
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+function getClientIp(req) {
+  return String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
+}
+
+function parseCookies(req) {
+  const header = String(req.headers.cookie || '');
+  const out = {};
+  if (!header) return out;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k) out[k] = decodeURIComponent(v);
+  }
+  return out;
+}
+
+function appendSetCookie(res, cookieStr) {
+  const prev = res.getHeader('Set-Cookie');
+  if (!prev) res.setHeader('Set-Cookie', [cookieStr]);
+  else if (Array.isArray(prev)) res.setHeader('Set-Cookie', [...prev, cookieStr]);
+  else res.setHeader('Set-Cookie', [String(prev), cookieStr]);
+}
+
+function setAuthCookie(res, req, name, value, maxAgeSec = 30 * 86400) {
+  const isHttps = req.headers['x-forwarded-proto'] === 'https' || Boolean(process.env.VERCEL);
+  const parts = [
+    `${name}=${encodeURIComponent(value)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${maxAgeSec}`
+  ];
+  if (isHttps) parts.push('Secure');
+  appendSetCookie(res, parts.join('; '));
+}
+
+function escapeHtmlServer(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function hasValidGateCookie(req) {
+  const cookies = parseCookies(req);
+  const token = cookies.ehoser_gate;
+  if (!token) return false;
+  const decoded = verifyToken(token);
+  return Boolean(decoded && decoded.gate === 'ehoser_access');
+}
+
+function getAllowedCorsOrigin(origin) {
+  if (!origin) return null;
+  if (origin === 'https://ehoser.de' || origin === 'https://www.ehoser.de' || origin === 'https://ehoser-plus.vercel.app') {
+    return origin;
+  }
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return origin;
+  return null;
+}
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -147,8 +230,10 @@ function readJsonBody(req) {
 
 async function getCurrentUser(req) {
   const auth = req.headers.authorization || '';
-  if (!auth.startsWith('Bearer ')) return null;
-  const decoded = verifyToken(auth.slice(7).trim());
+  const cookies = parseCookies(req);
+  const rawToken = auth.startsWith('Bearer ') ? auth.slice(7).trim() : (cookies.ehoser_auth_token || '');
+  if (!rawToken) return null;
+  const decoded = verifyToken(rawToken);
   if (!decoded || !decoded.id) return null;
   const user = await db.users.findById(decoded.id);
   if (!user) return null;
@@ -228,8 +313,18 @@ async function requestHandler(req, res) {
     : parsedUrl.pathname;
   const method = req.method || 'GET';
 
+  // Global Security Headers
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
   if (pathname.startsWith('/api/')) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    const allowedOrigin = getAllowedCorsOrigin(req.headers.origin);
+    if (allowedOrigin) {
+      res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader('Vary', 'Origin');
+    }
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-api-key');
     if (method === 'OPTIONS') {
@@ -240,13 +335,64 @@ async function requestHandler(req, res) {
   }
 
   try {
+    // ── SERVER-SIDE ACCESS CODE GATE (020818) ─────────────────────────────────
+    if (pathname === '/api/gate/status' && method === 'GET') {
+      return sendJson(res, 200, { unlocked: hasValidGateCookie(req) });
+    }
+
+    if (pathname === '/api/gate/verify' && method === 'POST') {
+      const ip = getClientIp(req);
+      const rl = checkRateLimit('gate', ip, 5, 10 * 60 * 1000);
+      if (!rl.allowed) {
+        return sendJson(res, 429, { error: `Zu viele Fehlversuche. Bitte warte ${rl.retryAfterSec}s.` });
+      }
+      const body = await readJsonBody(req);
+      const submitted = Buffer.from(String(body.code || '').trim(), 'utf8');
+      const expected = Buffer.from(ACCESS_GATE_CODE, 'utf8');
+      const match = submitted.length === expected.length && crypto.timingSafeEqual(submitted, expected);
+      if (!match) {
+        return sendJson(res, 403, { error: 'Zugangscode ungültig.' });
+      }
+      rateLimitStore.delete(`gate:${ip || 'unknown'}`);
+      const gateToken = signToken({ gate: 'ehoser_access', v: 1 });
+      setAuthCookie(res, req, 'ehoser_gate', gateToken, 30 * 86400);
+      return sendJson(res, 200, { success: true });
+    }
+
+    if (pathname === '/api/gate/lock' && method === 'POST') {
+      setAuthCookie(res, req, 'ehoser_gate', '', 0);
+      setAuthCookie(res, req, 'ehoser_auth_token', '', 0);
+      return sendJson(res, 200, { success: true });
+    }
+
+    const isGateExempt =
+      pathname.startsWith('/shared/') ||
+      pathname === '/gate' ||
+      pathname === '/gate/' ||
+      pathname.startsWith('/api/gate/') ||
+      pathname === '/favicon.ico';
+
+    if (!isGateExempt && !hasValidGateCookie(req)) {
+      if (pathname.startsWith('/api/')) {
+        return sendJson(res, 403, { error: 'Zugangscode erforderlich.', code: 'ACCESS_GATE_REQUIRED' });
+      }
+      const nextTarget = pathname && pathname !== '/' ? `?next=${encodeURIComponent(pathname)}` : '';
+      res.writeHead(302, { Location: `/gate/${nextTarget}`, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
+
     // ── AUTH & ACCOUNT ───────────────────────────────────────────────────────
     if (pathname === '/api/auth/me' && method === 'GET') {
       const user = await getCurrentUser(req);
-      return sendJson(res, 200, { user, authenticated: Boolean(user), dbDriver: db.driver });
+      return sendJson(res, 200, { user, authenticated: Boolean(user), gateUnlocked: true, dbDriver: db.driver });
     }
 
     if (pathname === '/api/auth/login' && method === 'POST') {
+      const ip = getClientIp(req);
+      const rl = checkRateLimit('login', ip, 12, 10 * 60 * 1000);
+      if (!rl.allowed) {
+        return sendJson(res, 429, { error: `Zu viele Login-Versuche. Bitte warte ${rl.retryAfterSec}s.` });
+      }
       const body = await readJsonBody(req);
       const identifier = String(body.username || body.identifier || '').trim().replace(/^@+/, '');
       const password = String(body.password || '');
@@ -254,16 +400,18 @@ async function requestHandler(req, res) {
       if (!userRow || !verifyPassword(password, userRow.password_hash)) {
         return sendJson(res, 401, { error: 'Benutzername/E-Mail oder Passwort ungültig.' });
       }
+      rateLimitStore.delete(`login:${ip || 'unknown'}`);
       const sessId = 'sess_' + crypto.randomBytes(6).toString('hex');
       await db.sessions.create({
         id: sessId,
         user_id: userRow.id,
         device: String(req.headers['user-agent'] || 'Web Browser').slice(0, 60),
         location: 'Web-Login',
-        ip: String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim(),
+        ip,
         last_active: 'Gerade aktiv'
       });
       const token = signToken({ id: userRow.id, username: userRow.username, sessionId: sessId });
+      setAuthCookie(res, req, 'ehoser_auth_token', token, 30 * 86400);
       await logDevEvent(userRow.id, '200 OK', 'POST', '/api/auth/login', `user.authenticated:${userRow.username}`, Date.now() - startMs);
       const { password_hash, ...safeUser } = userRow;
       return sendJson(res, 200, { token, user: safeUser });
@@ -331,6 +479,7 @@ async function requestHandler(req, res) {
       });
 
       const token = signToken({ id: user.id, username: user.username, sessionId: sessId });
+      setAuthCookie(res, req, 'ehoser_auth_token', token, 30 * 86400);
       await logDevEvent(user.id, '201 CREATED', 'POST', '/api/auth/register', `user.created:${user.username}`, Date.now() - startMs);
       return sendJson(res, 201, { token, user });
     }
@@ -340,10 +489,13 @@ async function requestHandler(req, res) {
       if (user && user.sessionId) {
         await db.sessions.deleteById(user.sessionId, user.id);
       }
+      setAuthCookie(res, req, 'ehoser_auth_token', '', 0);
       return sendJson(res, 200, { success: true });
     }
 
     if (pathname === '/api/auth/forgot-password' && method === 'POST') {
+      const rl = checkRateLimit('forgot', getClientIp(req), 8, 15 * 60 * 1000);
+      if (!rl.allowed) return sendJson(res, 429, { error: `Zu viele Anfragen. Bitte warte ${rl.retryAfterSec}s.` });
       const body = await readJsonBody(req);
       const identifier = String(body.identifier || '').trim().replace(/^@+/, '');
       const methodType = body.method === 'sms' ? 'sms' : 'email';
@@ -359,11 +511,13 @@ async function requestHandler(req, res) {
         success: true,
         method: methodType,
         maskedTarget: methodType === 'sms' ? 'Hinterlegte Nummer' : (userRow.email || userRow.username),
-        demoCode: process.env.NODE_ENV === 'production' && process.env.HIDE_RESET_DEMO_CODE === '1' ? undefined : code
+        demoCode: IS_PROD ? undefined : code
       });
     }
 
     if (pathname === '/api/auth/verify-reset-code' && method === 'POST') {
+      const rl = checkRateLimit('verify-reset', getClientIp(req), 8, 15 * 60 * 1000);
+      if (!rl.allowed) return sendJson(res, 429, { error: `Zu viele Fehlversuche. Bitte warte ${rl.retryAfterSec}s.` });
       const body = await readJsonBody(req);
       const identifier = String(body.identifier || '').trim().replace(/^@+/, '');
       const code = String(body.code || '').trim();
@@ -491,7 +645,8 @@ async function requestHandler(req, res) {
     if (pathname === '/api/control/users' && method === 'GET') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      const users = await db.users.listSafe();
+      const all = await db.users.listSafe();
+      const users = all.map(({ email, ...rest }) => (user.role === 'Admin' ? { ...rest, email } : rest));
       return sendJson(res, 200, { users });
     }
 
@@ -507,6 +662,7 @@ async function requestHandler(req, res) {
 
     if (pathname === '/api/system/status' && method === 'GET') {
       const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
       const mem = process.memoryUsage();
       const counts = await db.stats.getSystemCounts(user?.id || null);
       return sendJson(res, 200, {
@@ -939,6 +1095,15 @@ async function requestHandler(req, res) {
       const urlVal = String(body.url || '').trim();
       const events = Array.isArray(body.events) ? body.events : [];
       if (!urlVal) return sendJson(res, 400, { error: 'URL erforderlich' });
+      try {
+        const parsedWh = new URL(urlVal);
+        if (!['http:', 'https:'].includes(parsedWh.protocol)) throw new Error('bad protocol');
+        if (IS_PROD && /^(localhost|127\.|10\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(parsedWh.hostname)) {
+          return sendJson(res, 400, { error: 'Interne Webhook-Ziele sind nicht erlaubt.' });
+        }
+      } catch {
+        return sendJson(res, 400, { error: 'Ungültige Webhook-URL (nur http/https).' });
+      }
       await db.dev.saveWebhook(user.id, urlVal, JSON.stringify(events));
       await logDevEvent(user.id, '200 OK', 'PUT', '/api/dev/webhooks', 'webhook.configured', Date.now() - startMs);
       return sendJson(res, 200, { success: true, url: urlVal, events });
@@ -1021,6 +1186,8 @@ async function requestHandler(req, res) {
 
     // ── CONTROL CENTER APPS ──────────────────────────────────────────────────
     if (pathname === '/api/ki' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
       const body = await readJsonBody(req);
       const messages = Array.isArray(body.messages) ? body.messages : [];
       if (!messages.length) return sendJson(res, 400, { error: 'Nachricht erforderlich' });
@@ -1104,13 +1271,16 @@ async function requestHandler(req, res) {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
       const body = await readJsonBody(req);
-      const title = String(body.title || 'Meine ehoser+ Seite').trim();
-      const subtitle = String(body.subtitle || '').trim();
-      const accent = String(body.accent || '#f59e0b');
+      const title = String(body.title || 'Meine ehoser+ Seite').trim().slice(0, 80);
+      const subtitle = String(body.subtitle || '').trim().slice(0, 300);
+      const rawAccent = String(body.accent || '#f59e0b').trim();
+      const accent = /^#[0-9a-fA-F]{6}$/.test(rawAccent) ? rawAccent : '#f59e0b';
       const slugBase = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'site';
       const slug = `${slugBase}-${crypto.randomBytes(2).toString('hex')}`;
       const id = 'site_' + crypto.randomBytes(4).toString('hex');
-      const html_content = String(body.html_content || `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${title}</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0804;color:#fff3cf;font-family:system-ui,sans-serif;text-align:center"><main style="padding:48px;border:1px solid ${accent};border-radius:24px;background:#17130a;max-width:600px"><h1 style="color:${accent}">${title}</h1><p>${subtitle}</p></main></body></html>`);
+      const safeTitle = escapeHtmlServer(title);
+      const safeSub = escapeHtmlServer(subtitle);
+      const html_content = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${safeTitle}</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0804;color:#fff3cf;font-family:system-ui,sans-serif;text-align:center"><main style="padding:48px;border:1px solid ${accent};border-radius:24px;background:#17130a;max-width:600px"><h1 style="color:${accent}">${safeTitle}</h1><p>${safeSub}</p></main></body></html>`;
       const site = await db.apps.createSite({ id, user_id: user.id, slug, title, subtitle, accent, html_content });
       return sendJson(res, 201, { site });
     }
@@ -1122,15 +1292,25 @@ async function requestHandler(req, res) {
     }
 
     if (pathname.startsWith('/site/')) {
+      const user = await getCurrentUser(req);
+      if (!user) {
+        res.writeHead(302, { Location: '/login/', 'Cache-Control': 'no-store' });
+        return res.end();
+      }
       const slug = decodeURIComponent(pathname.slice('/site/'.length)).replace(/\/+$/, '');
       const site = await db.apps.findSiteBySlug(slug);
       if (site) {
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data: https:"
+        });
         return res.end(site.html_content);
       }
     }
 
     if (pathname === '/api/news' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
       const cat = parsedUrl.searchParams.get('category') || 'de';
       try {
         if (cat === 'de') {
@@ -1157,6 +1337,8 @@ async function requestHandler(req, res) {
     }
 
     if (pathname === '/api/weather' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
       const city = String(parsedUrl.searchParams.get('city') || 'München').trim();
       try {
         const geoResp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=de&format=json`, { signal: AbortSignal.timeout(4500) });
@@ -1171,20 +1353,33 @@ async function requestHandler(req, res) {
       }
     }
 
-    // ── STATIC FILE SERVING ──────────────────────────────────────────────────
+    // ── STATIC & PROTECTED VIEW SERVING ──────────────────────────────────────
     let relPath = decodeURIComponent(pathname);
     if (relPath === '/api' || relPath === '/api/') {
       res.writeHead(302, { Location: '/api-portal/' });
       return res.end();
     }
-    const cleanRoutes = ['/login', '/register', '/forgot-password', '/chat', '/anrufe', '/video', '/api-portal', '/developer', '/control-center'];
+    const cleanRoutes = ['/gate', '/login', '/register', '/forgot-password', '/chat', '/anrufe', '/video', '/api-portal', '/developer', '/control-center'];
     if (cleanRoutes.includes(relPath)) {
       res.writeHead(302, { Location: relPath + '/' });
       return res.end();
     }
+
+    const isSharedAsset = relPath.startsWith('/shared/');
+    const isAuthPage = relPath.startsWith('/gate/') || relPath.startsWith('/login/') || relPath.startsWith('/register/') || relPath.startsWith('/forgot-password/');
+
+    if (!isSharedAsset && !isAuthPage) {
+      const user = await getCurrentUser(req);
+      if (!user) {
+        res.writeHead(302, { Location: '/login/', 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+    }
+
     if (relPath.endsWith('/')) relPath += 'index.html';
-    let filePath = path.join(PUBLIC_DIR, relPath);
-    if (!filePath.startsWith(PUBLIC_DIR)) {
+    const baseDir = isSharedAsset ? PUBLIC_DIR : VIEWS_DIR;
+    let filePath = path.join(baseDir, relPath);
+    if (!filePath.startsWith(baseDir)) {
       res.writeHead(403);
       return res.end('Forbidden');
     }
@@ -1197,7 +1392,10 @@ async function requestHandler(req, res) {
     }
 
     const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+      'Cache-Control': isSharedAsset ? 'public, max-age=300' : 'no-store'
+    });
     fs.createReadStream(filePath).pipe(res);
   } catch (err) {
     console.error('Server error:', err);

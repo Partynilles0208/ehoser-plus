@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html class="dark" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ehoser+ – Zugangscode erforderlich</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/shared/ehoser-ui.js"></script>
+  <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
+  <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.16),transparent_62%)] z-0"></div>
+
+  <main class="flex-1 flex items-center justify-center px-4 py-12 relative z-10">
+    <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-[#251d0e]/95 via-[#171208]/95 to-[#0c0904]/95 backdrop-blur-2xl border border-primary/40 p-8 shadow-[0_0_80px_rgba(245,158,11,0.28)] flex flex-col items-center text-center gap-6 animate-fade-in">
+      <div class="p-1.5 rounded-2xl bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-700 shadow-[0_0_30px_rgba(245,158,11,0.4)]">
+        <div class="w-16 h-16 rounded-xl bg-[#130e06] flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[34px]">shield_lock</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-center gap-1 mb-1">
+          <span class="font-headline-lg text-3xl font-extrabold text-primary">ehoser</span>
+          <span class="font-headline-lg text-3xl font-extrabold text-secondary">+</span>
+        </div>
+        <h1 class="font-headline-sm text-lg font-bold text-on-surface">Privater Plattform-Zugang</h1>
+        <p class="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
+          Bitte gib zuerst den serverseitig geprüften Zugangscode ein, um zum Login zu gelangen.
+        </p>
+      </div>
+
+      <form id="gateForm" class="w-full flex flex-col gap-4">
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-primary/75 text-[20px]">pin</span>
+          <input
+            id="gateCodeInput"
+            type="password"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            required
+            minlength="4"
+            maxlength="24"
+            placeholder="Zugangscode eingeben"
+            class="w-full pl-12 pr-4 py-3.5 rounded-xl bg-surface-container-lowest/90 text-center font-mono text-lg tracking-[0.35em] text-primary placeholder:tracking-normal placeholder:font-sans placeholder:text-sm placeholder:text-outline border border-primary/30 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all"
+          />
+        </div>
+
+        <div id="gateError" class="hidden p-2.5 rounded-xl bg-error-container/50 border border-error/40 text-error text-xs text-center"></div>
+
+        <button id="gateSubmitBtn" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-primary-container via-primary to-primary-fixed-dim text-on-primary font-bold text-sm tracking-wide flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(245,158,11,0.4)] hover:brightness-110 active:scale-[0.99] transition-all">
+          <span class="material-symbols-outlined text-[20px]">lock_open</span>
+          <span>Zugang freischalten</span>
+        </button>
+      </form>
+
+      <div class="w-full pt-3 border-t border-outline-variant/25 flex items-center justify-between text-[10px] font-mono text-outline">
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary">verified_user</span> Serverseitig geschützt</span>
+        <span>HMAC-SHA256</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full relative z-10 py-4 text-center text-[11px] text-outline">
+    © 2026 ehoser+ • Geschützte Plattform
+  </footer>
+
+  <script>
+    (function () {
+      const form = document.getElementById('gateForm');
+      const input = document.getElementById('gateCodeInput');
+      const errEl = document.getElementById('gateError');
+      const btn = document.getElementById('gateSubmitBtn');
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        try {
+          const res = await fetch('/api/gate/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: input.value.trim() })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || 'Zugangscode ungültig.');
+          }
+          const next = new URLSearchParams(window.location.search).get('next') || '/login/';
+          const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/login/';
+          window.location.href = safeNext.startsWith('/gate') ? '/login/' : safeNext;
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+          btn.disabled = false;
+          input.select();
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -3,11 +3,13 @@
   "outputDirectory": "public",
   "functions": {
     "api/index.js": {
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "views/**"
     }
   },
   "redirects": [
     { "source": "/api", "destination": "/api-portal/", "permanent": false },
+    { "source": "/gate", "destination": "/gate/", "permanent": false },
     { "source": "/login", "destination": "/login/", "permanent": false },
     { "source": "/register", "destination": "/register/", "permanent": false },
     { "source": "/forgot-password", "destination": "/forgot-password/", "permanent": false },
@@ -19,7 +21,7 @@
     { "source": "/control-center", "destination": "/control-center/", "permanent": false }
   ],
   "rewrites": [
-    { "source": "/api/:path*", "destination": "/api/index.js?__path=/api/:path*" },
-    { "source": "/site/:path*", "destination": "/api/index.js?__path=/site/:path*" }
+    { "source": "/shared/:path*", "destination": "/shared/:path*" },
+    { "source": "/:path*", "destination": "/api/index.js?__path=/:path*" }
   ]
 }
