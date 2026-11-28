@@ -1302,4 +1302,7 @@ if (require.main === module) {
   });
 }
 
-module.exports = { server, db, requestHandler };
+module.exports = requestHandler;
+module.exports.server = server;
+module.exports.db = db;
+module.exports.requestHandler = requestHandler;
