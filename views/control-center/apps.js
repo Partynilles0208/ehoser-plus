@@ -3,103 +3,102 @@
 
   const { apiFetch, showToast, escHtml } = window.EhoserUI;
 
-  // Curated ONLY important apps from ehoser-store-co!
   const IMPORTANT_APPS = [
     {
       id: 'ki',
-      title: 'ehoser KI',
-      desc: 'Intelligenter Assistent für Texte, Code, Zusammenfassungen & Ideen.',
-      badge: 'AI Core',
+      title: 'ehoser AI Studio',
+      desc: '3 KI-Modelle via Groq: Standard, Thinking (Reasoning) & Pro (120B Flaggschiff).',
+      badge: '3 KI-Modelle',
       cat: 'ki',
-      icon: 'smart_toy'
+      asset: '/shared/assets/app-ki.jpg'
     },
     {
       id: 'map',
       title: 'Weltkarte',
-      desc: 'Interaktive OpenStreetMap- & Satellitenkarte mit Live-Ortssuche.',
+      desc: 'Interaktive OpenStreetMap- & Satellitenkarte mit Ortssuche & Schnellzielen.',
       badge: 'Leaflet Live',
       cat: 'ki',
-      icon: 'map'
+      asset: '/shared/assets/app-map.jpg'
     },
     {
       id: 'weather',
       title: 'Live-Wetter',
-      desc: 'Aktuelle Temperatur, Wind & Vorhersage für jede Stadt weltweit.',
+      desc: 'Echtzeit-Temperatur, Wind, Luftfeuchte & Schnellauswahl weltweit.',
       badge: 'Open-Meteo',
       cat: 'ki',
-      icon: 'partly_cloudy_day'
+      asset: '/shared/assets/app-weather.jpg'
     },
     {
       id: 'news',
       title: 'Nachrichten',
-      desc: 'Aktuelle Tagesschau- & Tech-Headlines kompakt im Control Center.',
+      desc: 'Aktuelle Tagesschau- & Tech-Headlines mit Suchfilter im Control Center.',
       badge: 'Live Feed',
       cat: 'ki',
-      icon: 'newspaper'
+      asset: '/shared/assets/app-news.jpg'
     },
     {
       id: 'notes',
       title: 'Notizen-Tresor',
-      desc: 'Wichtige Notizen anheften, bearbeiten und dauerhaft speichern.',
-      badge: 'SQLite Sync',
+      desc: 'Notizen anheften, bearbeiten, durchsuchen und in der Cloud speichern.',
+      badge: 'Cloud Sync',
       cat: 'prod',
-      icon: 'edit_note'
+      asset: '/shared/assets/app-notes.jpg'
     },
     {
       id: 'todos',
       title: 'To-Do & Kanban',
-      desc: 'Aufgaben in To-Do, In Arbeit und Erledigt verwalten.',
+      desc: 'Kanban-Board mit Prioritäten, Fortschrittsbalken & Status-Wechsel.',
       badge: 'Produktivität',
       cat: 'prod',
-      icon: 'check_circle'
+      asset: '/shared/assets/app-todos.jpg'
     },
     {
       id: 'calc',
       title: 'Taschenrechner',
-      desc: 'Wissenschaftlicher Rechner mit sin, cos, tan, Wurzel & Verlauf.',
+      desc: 'Wissenschaftlicher Rechner mit Tastatur-Support, Verlauf & Funktionen.',
       badge: 'Wissenschaft',
       cat: 'prod',
-      icon: 'calculate'
+      asset: '/shared/assets/app-calc.jpg'
     },
     {
       id: 'sites',
       title: 'Sites Studio',
-      desc: 'Eigene Mini-Webseiten erstellen, vorschauen und direkt veröffentlichen.',
+      desc: 'Eigene Microsites mit Live-Vorschau erstellen und sicher veröffentlichen.',
       badge: 'Web Builder',
       cat: 'prod',
-      icon: 'web'
+      asset: '/shared/assets/app-sites.jpg'
     },
     {
       id: 'security',
       title: 'Passwort & Hash',
-      desc: 'Crypto-Passwörter generieren, Stärke prüfen & SHA-256 berechnen.',
+      desc: 'Entropie-Meter, Crypto-Passwörter, SHA-256 & Base64-Konverter.',
       badge: 'Web Crypto',
       cat: 'dev',
-      icon: 'password'
+      asset: '/shared/assets/app-security.jpg'
     },
     {
       id: 'qr',
       title: 'QR-Code Studio',
-      desc: 'QR-Codes für Links & Texte sofort generieren und als PNG speichern.',
-      badge: 'Offline',
+      desc: 'QR-Codes im Golden- oder Classic-Look erzeugen & als PNG laden.',
+      badge: 'Studio HD',
       cat: 'dev',
-      icon: 'qr_code_2'
+      asset: '/shared/assets/app-qr.jpg'
     },
     {
       id: 'sandbox',
       title: 'JSON & JS Sandbox',
-      desc: 'JSON formatieren/prüfen und JavaScript-Snippets live ausführen.',
+      desc: 'JSON formatieren/komprimieren & JavaScript inkl. console.log testen.',
       badge: 'Dev Tool',
       cat: 'dev',
-      icon: 'terminal'
+      asset: '/shared/assets/app-sandbox.jpg'
     },
     {
       id: 'games',
       title: 'Spiele-Ecke',
-      desc: 'Die 3 Klassiker: Snake, 2048 & Tic-Tac-Toe direkt im Browser.',
+      desc: 'Snake, 2048 & Tic-Tac-Toe mit Highscore-Speicher & Touch-Steuerung.',
       badge: '3 Spiele',
       cat: 'games',
-      icon: 'sports_esports'
+      asset: '/shared/assets/app-games.jpg'
     }
   ];
 
@@ -116,23 +115,23 @@
     });
 
     if (!filtered.length) {
-      grid.innerHTML = '<div class="sm:col-span-2 xl:col-span-3 p-8 text-center text-outline">Keine passende App gefunden.</div>';
+      grid.innerHTML = '<div class="col-span-full p-8 text-center text-outline">Keine passende App gefunden.</div>';
       return;
     }
 
     grid.innerHTML = filtered.map((app) => `
-      <button data-app-id="${app.id}" class="cc-app-card gold-glass-card rounded-2xl p-5 text-left flex flex-col justify-between gap-4 group">
+      <button data-app-id="${app.id}" class="cc-app-card gold-glass-card rounded-2xl p-5 text-left flex flex-col justify-between gap-4 group border border-primary/20 hover:border-primary/55 bg-gradient-to-b from-[#231b0e]/85 to-[#141008]/95 shadow-[0_8px_28px_rgba(0,0,0,0.65)] transition-all hover:-translate-y-0.5">
         <div class="flex items-start justify-between gap-3">
-          <div class="w-12 h-12 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
-            <span class="material-symbols-outlined text-[26px]">${app.icon}</span>
+          <div class="p-0.5 rounded-2xl bg-gradient-to-tr from-amber-500/70 via-yellow-300/60 to-amber-800/60 shadow-[0_0_20px_rgba(245,158,11,0.25)] group-hover:scale-105 transition-transform">
+            <img src="${escHtml(app.asset)}" alt="${escHtml(app.title)}" class="w-14 h-14 rounded-2xl object-cover bg-[#141008]" loading="lazy" />
           </div>
-          <span class="px-2.5 py-0.5 rounded-full bg-surface-container-highest text-primary font-mono text-[10px] font-semibold">${escHtml(app.badge)}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-surface-container-highest text-primary font-mono text-[10px] font-semibold border border-primary/20">${escHtml(app.badge)}</span>
         </div>
         <div>
           <h3 class="font-headline-sm text-base font-bold text-on-surface group-hover:text-primary transition-colors">${escHtml(app.title)}</h3>
           <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">${escHtml(app.desc)}</p>
         </div>
-        <div class="flex items-center justify-between text-xs font-mono text-primary pt-2 border-t border-outline-variant/20">
+        <div class="flex items-center justify-between text-xs font-mono text-primary pt-2.5 border-t border-outline-variant/20">
           <span>App öffnen</span>
           <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
         </div>
@@ -168,6 +167,8 @@
     document.getElementById('runnerTitle').textContent = app.title;
     document.getElementById('runnerDesc').textContent = app.desc;
     document.getElementById('runnerBadge').textContent = app.badge;
+    const assetEl = document.getElementById('runnerAssetImg');
+    if (assetEl) assetEl.src = app.asset;
 
     const container = document.getElementById('runnerContent');
     container.innerHTML = '';
@@ -188,38 +189,76 @@
     if (builders[appId]) activeCleanup = builders[appId](container) || null;
   }
 
-  // ── 1. EHOSER KI ──────────────────────────────────────────────────────────
+  // ── 1. EHOSER AI STUDIO (STANDARD / THINKING / PRO VIA GROQ) ──────────────
   function buildKIApp(root) {
+    const MODELS = [
+      { id: 'standard', name: 'ehoser AI Standard', sub: 'Blitzschnell (Groq Llama 8B)', icon: 'bolt' },
+      { id: 'thinking', name: 'ehoser AI Thinking', sub: 'Reasoning & Logik (Groq Qwen 3)', icon: 'psychology' },
+      { id: 'pro', name: 'ehoser AI Pro', sub: 'Flaggschiff-Experte (Groq 120B)', icon: 'workspace_premium' }
+    ];
+    let selectedTier = localStorage.getItem('ehoser_ai_tier') || 'standard';
     const history = JSON.parse(localStorage.getItem('ehoser_ki_history') || '[]');
     if (!history.length) {
-      history.push({ role: 'assistant', content: 'Hallo! Ich bin deine ehoser+ KI. Wie kann ich dir heute helfen?' });
+      history.push({ role: 'assistant', content: 'Willkommen im ehoser AI Studio. Wähle oben zwischen ehoser AI Standard, Thinking oder Pro und stelle deine Frage.', provider: 'ehoser AI System' });
     }
+
     root.innerHTML = `
-      <div class="flex flex-col gap-3 h-[460px]">
-        <div class="flex flex-wrap gap-2">
-          <button class="ki-q px-2.5 py-1 rounded-lg bg-surface-container-high hover:text-primary text-xs">📚 Thema erklären</button>
-          <button class="ki-q px-2.5 py-1 rounded-lg bg-surface-container-high hover:text-primary text-xs">📝 Text zusammenfassen</button>
-          <button class="ki-q px-2.5 py-1 rounded-lg bg-surface-container-high hover:text-primary text-xs">🛠️ Code-Beispiel</button>
-          <button id="kiClearBtn" class="ml-auto px-2.5 py-1 rounded-lg bg-surface-container-highest text-error text-xs">Verlauf leeren</button>
+      <div class="flex flex-col gap-3 h-[520px]">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="kiModelSelector"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button class="ki-q px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-primary text-xs flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-primary">menu_book</span> Thema erklären</button>
+          <button class="ki-q px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-primary text-xs flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-primary">summarize</span> Text zusammenfassen</button>
+          <button class="ki-q px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-primary text-xs flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-primary">code</span> Code-Architektur</button>
+          <button id="kiClearBtn" class="ml-auto px-3 py-1.5 rounded-lg bg-surface-container-highest text-error text-xs flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">delete_sweep</span> Verlauf leeren</button>
         </div>
-        <div id="kiChatBox" class="flex-1 overflow-y-auto bg-surface-container-lowest rounded-xl p-4 flex flex-col gap-3 border border-outline-variant/25"></div>
+        <div id="kiChatBox" class="flex-1 overflow-y-auto bg-surface-container-lowest rounded-2xl p-4 flex flex-col gap-3 border border-primary/20"></div>
         <div class="flex gap-2">
-          <input id="kiPromptInput" type="text" placeholder="Frag die KI etwas..." class="flex-1 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary" />
-          <button id="kiSendBtn" class="px-5 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Senden</button>
+          <input id="kiPromptInput" type="text" placeholder="Frag ehoser AI etwas..." class="flex-1 px-4 py-3 rounded-xl bg-surface-container-lowest border border-primary/25 text-sm focus:outline-none focus:border-primary" />
+          <button id="kiSendBtn" class="px-5 py-3 rounded-xl bg-gradient-to-r from-primary-container to-primary text-on-primary-container font-bold text-sm flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">send</span>
+            <span>Senden</span>
+          </button>
         </div>
       </div>
     `;
+
+    const selBox = root.querySelector('#kiModelSelector');
+    function renderModelTabs() {
+      selBox.innerHTML = MODELS.map((m) => {
+        const active = m.id === selectedTier;
+        return `
+          <button type="button" data-tier="${m.id}" class="ki-tier-btn p-3 rounded-xl border text-left flex items-center gap-2.5 transition ${active ? 'bg-primary/20 border-primary shadow-[0_0_20px_rgba(245,158,11,0.2)]' : 'bg-surface-container-lowest border-outline-variant/30 hover:border-primary/40'}">
+            <div class="w-9 h-9 rounded-lg ${active ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-primary'} flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">${m.icon}</span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold ${active ? 'text-primary' : 'text-on-surface'} truncate">${m.name}</div>
+              <div class="text-[10px] text-outline truncate">${m.sub}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+      selBox.querySelectorAll('.ki-tier-btn').forEach((b) => {
+        b.onclick = () => {
+          selectedTier = b.dataset.tier;
+          localStorage.setItem('ehoser_ai_tier', selectedTier);
+          renderModelTabs();
+        };
+      });
+    }
+
     const box = root.querySelector('#kiChatBox');
     function render() {
       box.innerHTML = history.map((m) => `
         <div class="flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}">
-          <span class="text-[10px] font-mono text-outline mb-0.5">${m.role === 'user' ? 'Du' : 'ehoser+ KI'}</span>
-          <div class="max-w-[85%] px-3.5 py-2.5 rounded-xl text-sm whitespace-pre-wrap ${m.role === 'user' ? 'bg-primary-container text-on-primary-container font-medium' : 'bg-surface-container-high text-on-surface'}">${escHtml(m.content)}</div>
+          <span class="text-[10px] font-mono text-outline mb-0.5">${m.role === 'user' ? 'Du' : escHtml(m.provider || 'ehoser AI')}</span>
+          <div class="max-w-[88%] px-4 py-3 rounded-2xl text-sm whitespace-pre-wrap leading-relaxed ${m.role === 'user' ? 'bg-primary-container text-on-primary-container font-medium' : 'bg-surface-container-high border border-primary/15 text-on-surface'}">${escHtml(m.content)}</div>
         </div>
       `).join('');
       box.scrollTop = box.scrollHeight;
       localStorage.setItem('ehoser_ki_history', JSON.stringify(history.slice(-30)));
     }
+
     async function send() {
       const inp = root.querySelector('#kiPromptInput');
       const txt = inp.value.trim();
@@ -228,27 +267,33 @@
       history.push({ role: 'user', content: txt });
       render();
       try {
-        const res = await apiFetch('/api/ki', { method: 'POST', body: JSON.stringify({ messages: history }) });
-        history.push({ role: 'assistant', content: res.reply });
+        const res = await apiFetch('/api/ki', {
+          method: 'POST',
+          body: JSON.stringify({ messages: history, modelTier: selectedTier })
+        });
+        history.push({ role: 'assistant', content: res.reply, provider: res.provider });
       } catch (err) {
-        history.push({ role: 'assistant', content: 'Fehler: ' + err.message });
+        history.push({ role: 'assistant', content: 'Fehler: ' + err.message, provider: 'System' });
       }
       render();
     }
+
     root.querySelector('#kiSendBtn').onclick = send;
     root.querySelector('#kiPromptInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
     root.querySelector('#kiClearBtn').onclick = () => {
       history.length = 0;
-      history.push({ role: 'assistant', content: 'Verlauf geleert. Was möchtest du wissen?' });
+      history.push({ role: 'assistant', content: 'Verlauf geleert. Wähle dein ehoser AI Modell und starte neu.', provider: 'ehoser AI' });
       render();
     };
     root.querySelectorAll('.ki-q').forEach((b) => {
       b.onclick = () => {
         const inp = root.querySelector('#kiPromptInput');
-        inp.value = b.textContent.replace(/^[^\w]+/, '') + ': ';
+        const label = b.textContent.replace(b.querySelector('span')?.textContent || '', '').trim();
+        inp.value = label + ': ';
         inp.focus();
       };
     });
+    renderModelTabs();
     render();
   }
 
@@ -257,28 +302,41 @@
     root.innerHTML = `
       <div class="flex flex-col gap-3">
         <div class="flex flex-wrap gap-2">
-          <input id="mapQuery" type="text" placeholder="Ort suchen (z.B. Berlin, München, Zürich)..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary" />
-          <button id="mapSearchBtn" class="px-4 py-2 rounded-xl bg-primary-container text-on-primary-container font-bold text-xs">Suchen</button>
-          <button id="mapLayerBtn" class="px-4 py-2 rounded-xl bg-surface-container-high text-primary text-xs font-semibold">Satellit wechseln</button>
+          <input id="mapQuery" type="text" placeholder="Ort suchen (z.B. Berlin, München, Zürich)..." class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary" />
+          <button id="mapSearchBtn" class="px-4 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-xs">Suchen</button>
+          <button id="mapLayerBtn" class="px-4 py-2.5 rounded-xl bg-surface-container-high text-primary text-xs font-semibold">Satellit wechseln</button>
         </div>
-        <div id="leafletMapBox" class="w-full h-[420px] rounded-xl overflow-hidden border border-primary/25 bg-surface-container-lowest"></div>
+        <div class="flex flex-wrap gap-1.5">
+          ${[['Berlin', 52.52, 13.405], ['München', 48.137, 11.576], ['Zürich', 47.376, 8.541], ['Wien', 48.208, 16.373], ['New York', 40.712, -74.006]].map(([name, lat, lon]) => `
+            <button data-jump="${lat},${lon},${name}" class="px-3 py-1 rounded-lg bg-surface-container-high hover:bg-primary/20 text-xs text-on-surface-variant hover:text-primary transition">${name}</button>
+          `).join('')}
+        </div>
+        <div id="leafletMapBox" class="w-full h-[420px] rounded-2xl overflow-hidden border border-primary/25 bg-surface-container-lowest"></div>
       </div>
     `;
     if (typeof L === 'undefined') {
       root.querySelector('#leafletMapBox').innerHTML = '<div class="p-8 text-center text-outline">Leaflet Bibliothek offline – Kartenkacheln benötigen Internetverbindung.</div>';
       return;
     }
-    const map = L.map(root.querySelector('#leafletMapBox')).setView([48.137, 11.576], 11);
+    const map = L.map(root.querySelector('#leafletMapBox')).setView([52.52, 13.405], 11);
     const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
     const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri' });
     let isSat = false;
-    let marker = L.marker([48.137, 11.576]).addTo(map).bindPopup('München — ehoser+ Node').openPopup();
+    let marker = L.marker([52.52, 13.405]).addTo(map).bindPopup('Berlin — ehoser+').openPopup();
 
     root.querySelector('#mapLayerBtn').onclick = () => {
       isSat = !isSat;
       if (isSat) { map.removeLayer(osm); sat.addTo(map); root.querySelector('#mapLayerBtn').textContent = 'Standardkarte'; }
       else { map.removeLayer(sat); osm.addTo(map); root.querySelector('#mapLayerBtn').textContent = 'Satellit wechseln'; }
     };
+    root.querySelectorAll('[data-jump]').forEach((b) => {
+      b.onclick = () => {
+        const [lat, lon, name] = b.dataset.jump.split(',');
+        map.setView([Number(lat), Number(lon)], 12);
+        if (marker) map.removeLayer(marker);
+        marker = L.marker([Number(lat), Number(lon)]).addTo(map).bindPopup(name).openPopup();
+      };
+    });
     async function searchPlace() {
       const q = root.querySelector('#mapQuery').value.trim();
       if (!q) return;
@@ -305,14 +363,18 @@
     root.innerHTML = `
       <div class="flex flex-col gap-4">
         <div class="flex gap-2">
-          <input id="weatherCity" type="text" value="München" placeholder="Stadt eingeben..." class="flex-1 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+          <input id="weatherCity" type="text" value="Berlin" placeholder="Stadt eingeben..." class="flex-1 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
           <button id="weatherSearchBtn" class="px-5 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Abrufen</button>
         </div>
-        <div id="weatherCard" class="p-6 rounded-2xl bg-surface-container-lowest border border-primary/20">Lädt Wetterdaten...</div>
+        <div class="flex flex-wrap gap-1.5">
+          ${['Berlin', 'München', 'Hamburg', 'Zürich', 'Wien', 'London'].map((c) => `<button data-wc="${c}" class="px-3 py-1 rounded-lg bg-surface-container-high hover:text-primary text-xs">${c}</button>`).join('')}
+        </div>
+        <div id="weatherCard" class="p-6 rounded-2xl bg-gradient-to-br from-[#231b0e] to-[#110e06] border border-primary/25 shadow-xl">Lädt Wetterdaten...</div>
       </div>
     `;
-    async function load() {
-      const city = root.querySelector('#weatherCity').value.trim() || 'München';
+    async function load(cityOverride) {
+      if (cityOverride) root.querySelector('#weatherCity').value = cityOverride;
+      const city = root.querySelector('#weatherCity').value.trim() || 'Berlin';
       const card = root.querySelector('#weatherCard');
       try {
         const d = await apiFetch(`/api/weather?city=${encodeURIComponent(city)}`);
@@ -320,52 +382,61 @@
         card.innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div class="font-label-xs text-xs uppercase text-primary">${d.offlineFallback ? 'Offline Fallback-Werte' : 'Live Open-Meteo'}</div>
+              <div class="font-label-xs text-xs uppercase text-primary">Live Open-Meteo</div>
               <h3 class="font-headline-lg text-3xl font-bold text-on-surface mt-1">${escHtml(d.location)}</h3>
             </div>
             <div class="text-5xl font-extrabold text-primary">${c.temperature_2m ?? '–'}°C</div>
           </div>
           <div class="grid grid-cols-3 gap-3 mt-6">
-            <div class="p-3 rounded-xl bg-surface-container-high"><span class="text-xs text-outline block">Gefühlt</span><strong class="text-lg">${c.apparent_temperature ?? '–'}°C</strong></div>
-            <div class="p-3 rounded-xl bg-surface-container-high"><span class="text-xs text-outline block">Luftfeuchte</span><strong class="text-lg">${c.relative_humidity_2m ?? '–'}%</strong></div>
-            <div class="p-3 rounded-xl bg-surface-container-high"><span class="text-xs text-outline block">Wind</span><strong class="text-lg">${c.wind_speed_10m ?? '–'} km/h</strong></div>
+            <div class="p-3.5 rounded-xl bg-surface-container-high/80"><span class="text-xs text-outline block">Gefühlt</span><strong class="text-lg">${c.apparent_temperature ?? '–'}°C</strong></div>
+            <div class="p-3.5 rounded-xl bg-surface-container-high/80"><span class="text-xs text-outline block">Luftfeuchte</span><strong class="text-lg">${c.relative_humidity_2m ?? '–'}%</strong></div>
+            <div class="p-3.5 rounded-xl bg-surface-container-high/80"><span class="text-xs text-outline block">Wind</span><strong class="text-lg">${c.wind_speed_10m ?? '–'} km/h</strong></div>
           </div>
         `;
       } catch (err) {
         card.innerHTML = `<div class="text-error text-sm">${escHtml(err.message)}</div>`;
       }
     }
-    root.querySelector('#weatherSearchBtn').onclick = load;
+    root.querySelectorAll('[data-wc]').forEach((b) => { b.onclick = () => load(b.dataset.wc); });
+    root.querySelector('#weatherSearchBtn').onclick = () => load();
     root.querySelector('#weatherCity').addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); });
     load();
   }
 
   // ── 4. NACHRICHTEN ────────────────────────────────────────────────────────
   function buildNewsApp(root) {
+    let allItems = [];
     root.innerHTML = `
       <div class="flex flex-col gap-4">
-        <div class="flex gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button data-nc="de" class="news-cat px-4 py-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold">Deutschland (Tagesschau)</button>
           <button data-nc="tech" class="news-cat px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold">Tech Pulse</button>
+          <input id="newsFilterInput" placeholder="Schlagzeilen filtern..." class="ml-auto px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs" />
         </div>
         <div id="newsFeedList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1"></div>
       </div>
     `;
-    async function loadNews(cat) {
-      const box = root.querySelector('#newsFeedList');
-      box.innerHTML = '<div class="text-sm text-outline p-4">Lädt Schlagzeilen...</div>';
-      const data = await apiFetch(`/api/news?category=${encodeURIComponent(cat)}`);
-      box.innerHTML = (data.items || []).map((n) => `
+    function renderFeed() {
+      const q = root.querySelector('#newsFilterInput').value.trim().toLowerCase();
+      const filtered = allItems.filter((n) => !q || n.title.toLowerCase().includes(q) || (n.summary || '').toLowerCase().includes(q));
+      root.querySelector('#newsFeedList').innerHTML = filtered.map((n) => `
         <a href="${escHtml(n.url)}" target="_blank" rel="noopener noreferrer" class="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant/25 hover:border-primary/50 transition flex flex-col justify-between gap-2">
           <div>
             <span class="font-mono text-[10px] text-primary uppercase">${escHtml(n.source)}</span>
             <h4 class="font-semibold text-sm text-on-surface mt-1">${escHtml(n.title)}</h4>
             <p class="text-xs text-on-surface-variant mt-1 line-clamp-2">${escHtml(n.summary)}</p>
           </div>
-          <span class="text-[10px] font-mono text-outline">Öffnen →</span>
+          <span class="text-[10px] font-mono text-outline">Artikel öffnen →</span>
         </a>
-      `).join('');
+      `).join('') || '<div class="text-sm text-outline p-4">Keine passenden Meldungen.</div>';
     }
+    async function loadNews(cat) {
+      root.querySelector('#newsFeedList').innerHTML = '<div class="text-sm text-outline p-4">Lädt Schlagzeilen...</div>';
+      const data = await apiFetch(`/api/news?category=${encodeURIComponent(cat)}`);
+      allItems = data.items || [];
+      renderFeed();
+    }
+    root.querySelector('#newsFilterInput').oninput = renderFeed;
     root.querySelectorAll('.news-cat').forEach((btn) => {
       btn.onclick = () => {
         root.querySelectorAll('.news-cat').forEach((b) => {
@@ -383,27 +454,62 @@
       window.EhoserUI.renderAuthGate(root, 'Notizen-Tresor – Anmeldung erforderlich', 'Melde dich an, um deine persönlichen Cloud-Notizen sicher zu speichern.');
       return;
     }
+    let notesCache = [];
+    let editingId = null;
     root.innerHTML = `
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
         <div class="md:col-span-5 flex flex-col gap-3">
           <input id="noteTitle" placeholder="Titel der Notiz..." class="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
           <textarea id="noteContent" rows="6" placeholder="Inhalt schreiben..." class="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm"></textarea>
-          <button id="saveNoteBtn" class="py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Notiz speichern</button>
+          <div class="flex gap-2">
+            <button id="saveNoteBtn" class="flex-1 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Notiz speichern</button>
+            <button id="cancelEditNoteBtn" class="hidden px-3 py-2.5 rounded-xl bg-surface-container-high text-xs">Abbrechen</button>
+          </div>
         </div>
-        <div id="notesList" class="md:col-span-7 flex flex-col gap-2.5 max-h-[360px] overflow-y-auto"></div>
+        <div class="md:col-span-7 flex flex-col gap-2.5">
+          <input id="noteSearch" placeholder="Notizen durchsuchen..." class="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/30 text-xs" />
+          <div id="notesList" class="flex flex-col gap-2.5 max-h-[340px] overflow-y-auto"></div>
+        </div>
       </div>
     `;
-    async function load() {
-      const data = await apiFetch('/api/apps/notes');
-      root.querySelector('#notesList').innerHTML = (data.notes || []).map((n) => `
-        <div class="p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/30 flex justify-between gap-3">
+    function renderList() {
+      const q = root.querySelector('#noteSearch').value.trim().toLowerCase();
+      const filtered = notesCache.filter((n) => !q || n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q));
+      root.querySelector('#notesList').innerHTML = filtered.map((n) => `
+        <div class="p-3.5 rounded-xl bg-surface-container-lowest border ${n.pinned ? 'border-primary/60' : 'border-outline-variant/30'} flex justify-between gap-3">
           <div class="min-w-0">
-            <div class="font-bold text-sm text-primary">${escHtml(n.title)}</div>
+            <div class="font-bold text-sm text-primary flex items-center gap-1.5">
+              ${n.pinned ? '<span class="material-symbols-outlined text-[15px]">push_pin</span>' : ''}
+              <span>${escHtml(n.title)}</span>
+            </div>
             <p class="text-xs text-on-surface-variant whitespace-pre-wrap mt-1">${escHtml(n.content)}</p>
           </div>
-          <button data-del-note="${n.id}" class="text-error hover:underline text-xs shrink-0 self-start">Löschen</button>
+          <div class="flex items-center gap-2 shrink-0 self-start">
+            <button data-pin-note="${n.id}" class="text-outline hover:text-primary text-xs" title="Anheften"><span class="material-symbols-outlined text-[16px]">push_pin</span></button>
+            <button data-edit-note="${n.id}" class="text-outline hover:text-primary text-xs" title="Bearbeiten"><span class="material-symbols-outlined text-[16px]">edit</span></button>
+            <button data-del-note="${n.id}" class="text-error hover:underline text-xs">Löschen</button>
+          </div>
         </div>
       `).join('') || '<div class="text-sm text-outline">Noch keine Notizen.</div>';
+      root.querySelectorAll('[data-pin-note]').forEach((b) => {
+        b.onclick = async () => {
+          const n = notesCache.find((x) => String(x.id) === String(b.dataset.pinNote));
+          if (!n) return;
+          await apiFetch(`/api/apps/notes/${n.id}`, { method: 'PUT', body: JSON.stringify({ title: n.title, content: n.content, pinned: !n.pinned }) });
+          load();
+        };
+      });
+      root.querySelectorAll('[data-edit-note]').forEach((b) => {
+        b.onclick = () => {
+          const n = notesCache.find((x) => String(x.id) === String(b.dataset.editNote));
+          if (!n) return;
+          editingId = n.id;
+          root.querySelector('#noteTitle').value = n.title;
+          root.querySelector('#noteContent').value = n.content;
+          root.querySelector('#saveNoteBtn').textContent = 'Änderung speichern';
+          root.querySelector('#cancelEditNoteBtn').classList.remove('hidden');
+        };
+      });
       root.querySelectorAll('[data-del-note]').forEach((b) => {
         b.onclick = async () => {
           await apiFetch(`/api/apps/notes/${b.dataset.delNote}`, { method: 'DELETE' });
@@ -411,11 +517,31 @@
         };
       });
     }
+    async function load() {
+      const data = await apiFetch('/api/apps/notes');
+      notesCache = data.notes || [];
+      renderList();
+    }
+    root.querySelector('#noteSearch').oninput = renderList;
+    root.querySelector('#cancelEditNoteBtn').onclick = () => {
+      editingId = null;
+      root.querySelector('#noteTitle').value = '';
+      root.querySelector('#noteContent').value = '';
+      root.querySelector('#saveNoteBtn').textContent = 'Notiz speichern';
+      root.querySelector('#cancelEditNoteBtn').classList.add('hidden');
+    };
     root.querySelector('#saveNoteBtn').onclick = async () => {
       const title = root.querySelector('#noteTitle').value.trim();
       const content = root.querySelector('#noteContent').value.trim();
       if (!title && !content) return;
-      await apiFetch('/api/apps/notes', { method: 'POST', body: JSON.stringify({ title: title || 'Notiz', content }) });
+      if (editingId) {
+        await apiFetch(`/api/apps/notes/${editingId}`, { method: 'PUT', body: JSON.stringify({ title: title || 'Notiz', content }) });
+        editingId = null;
+        root.querySelector('#saveNoteBtn').textContent = 'Notiz speichern';
+        root.querySelector('#cancelEditNoteBtn').classList.add('hidden');
+      } else {
+        await apiFetch('/api/apps/notes', { method: 'POST', body: JSON.stringify({ title: title || 'Notiz', content }) });
+      }
       root.querySelector('#noteTitle').value = '';
       root.querySelector('#noteContent').value = '';
       showToast('Notiz gespeichert!');
@@ -432,9 +558,19 @@
     }
     root.innerHTML = `
       <div class="flex flex-col gap-4">
-        <div class="flex gap-2">
-          <input id="todoInput" placeholder="Neue Aufgabe hinzufügen..." class="flex-1 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+        <div class="flex flex-wrap gap-2">
+          <input id="todoInput" placeholder="Neue Aufgabe hinzufügen..." class="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+          <select id="todoPriority" class="px-3 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs text-primary">
+            <option value="normal">Priorität: Normal</option>
+            <option value="high">Priorität: Hoch</option>
+            <option value="low">Priorität: Niedrig</option>
+          </select>
           <button id="addTodoBtn" class="px-5 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Hinzufügen</button>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-mono text-outline">
+          <span>Fortschritt:</span>
+          <div class="flex-1 h-2 rounded-full bg-surface-container-lowest overflow-hidden"><div id="todoProgressBar" class="h-full bg-gradient-to-r from-primary-container to-emerald-400 transition-all" style="width:0%"></div></div>
+          <span id="todoProgressTxt" class="text-primary font-bold">0%</span>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="kanbanCols"></div>
       </div>
@@ -447,14 +583,22 @@
     async function load() {
       const data = await apiFetch('/api/apps/todos');
       const todos = data.todos || [];
+      const doneCount = todos.filter((t) => t.status === 'done').length;
+      const pct = todos.length ? Math.round((doneCount / todos.length) * 100) : 0;
+      root.querySelector('#todoProgressBar').style.width = `${pct}%`;
+      root.querySelector('#todoProgressTxt').textContent = `${pct}%`;
+
       root.querySelector('#kanbanCols').innerHTML = COLS.map((col) => {
         const items = todos.filter((t) => t.status === col.key);
         return `
           <div class="p-3 rounded-xl bg-surface-container-lowest border border-outline-variant/25 flex flex-col gap-2 min-h-[260px]">
             <div class="font-mono text-xs uppercase font-bold ${col.color} pb-1 border-b border-outline-variant/20">${col.label} (${items.length})</div>
             ${items.map((t) => `
-              <div class="p-2.5 rounded-lg bg-surface-container-high flex flex-col gap-2">
-                <div class="text-xs font-medium text-on-surface">${escHtml(t.title)}</div>
+              <div class="p-2.5 rounded-lg bg-surface-container-high flex flex-col gap-2 border ${t.priority === 'high' ? 'border-primary/40' : 'border-transparent'}">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-xs font-medium text-on-surface">${escHtml(t.title)}</div>
+                  ${t.priority === 'high' ? '<span class="px-1.5 py-0.5 rounded bg-primary/20 text-primary text-[9px] font-mono font-bold">HOCH</span>' : ''}
+                </div>
                 <div class="flex items-center justify-between text-[10px]">
                   <div class="flex gap-1">
                     ${col.key !== 'todo' ? `<button data-mv="${t.id}:todo" class="px-1.5 py-0.5 rounded bg-surface-container-highest hover:text-primary">←</button>` : ''}
@@ -486,8 +630,9 @@
       const inp = root.querySelector('#todoInput');
       const title = inp.value.trim();
       if (!title) return;
+      const priority = root.querySelector('#todoPriority').value;
       inp.value = '';
-      await apiFetch('/api/apps/todos', { method: 'POST', body: JSON.stringify({ title, status: 'todo' }) });
+      await apiFetch('/api/apps/todos', { method: 'POST', body: JSON.stringify({ title, status: 'todo', priority }) });
       load();
     }
     root.querySelector('#addTodoBtn').onclick = add;
@@ -498,42 +643,64 @@
   // ── 7. TASCHENRECHNER ─────────────────────────────────────────────────────
   function buildCalcApp(root) {
     let expr = '';
+    const history = [];
     root.innerHTML = `
-      <div class="max-w-sm mx-auto flex flex-col gap-3">
-        <div id="calcScreen" class="p-4 rounded-xl bg-surface-container-lowest border border-primary/25 text-right font-mono text-2xl text-primary min-h-[64px] break-all">0</div>
-        <div class="grid grid-cols-4 gap-2" id="calcKeys">
-          ${['C', '(', ')', '/', 'sin(', 'cos(', 'sqrt(', '*', '7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '^', '0', '.', 'pi', '='].map((k) => `
-            <button data-k="${k}" class="py-3 rounded-xl font-mono text-sm font-bold ${k === '=' ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container-high hover:bg-surface-bright text-on-surface'}">${k}</button>
-          `).join('')}
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 max-w-2xl mx-auto">
+        <div class="md:col-span-7 flex flex-col gap-3">
+          <div id="calcScreen" class="p-4 rounded-xl bg-surface-container-lowest border border-primary/25 text-right font-mono text-2xl text-primary min-h-[64px] break-all">0</div>
+          <div class="grid grid-cols-4 gap-2">
+            ${['C', '(', ')', '/', 'sin(', 'cos(', 'sqrt(', '*', '7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '^', '0', '.', 'pi', '='].map((k) => `
+              <button data-k="${k}" class="py-3 rounded-xl font-mono text-sm font-bold ${k === '=' ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container-high hover:bg-surface-bright text-on-surface'}">${k}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="md:col-span-5 p-4 rounded-xl bg-surface-container-lowest border border-outline-variant/25 flex flex-col gap-2">
+          <div class="text-xs font-mono text-primary font-bold uppercase">Rechenverlauf</div>
+          <div id="calcHist" class="flex flex-col gap-1.5 text-xs font-mono text-outline max-h-[260px] overflow-y-auto">Noch keine Berechnungen.</div>
         </div>
       </div>
     `;
     const screen = root.querySelector('#calcScreen');
+    const histEl = root.querySelector('#calcHist');
+    function evalExpr() {
+      try {
+        const raw = expr;
+        const safe = expr
+          .replace(/\^/g, '**')
+          .replace(/sin\(/g, 'Math.sin(')
+          .replace(/cos\(/g, 'Math.cos(')
+          .replace(/sqrt\(/g, 'Math.sqrt(')
+          .replace(/\bpi\b/g, 'Math.PI');
+        const val = Function(`"use strict"; return (${safe});`)();
+        const out = Number.isFinite(val) ? String(Number(val.toFixed(8))) : 'Fehler';
+        if (out !== 'Fehler') {
+          history.unshift(`${raw} = ${out}`);
+          histEl.innerHTML = history.slice(0, 12).map((h) => `<div class="p-1.5 rounded bg-surface-container-high/50 text-on-surface">${escHtml(h)}</div>`).join('');
+        }
+        expr = out === 'Fehler' ? '' : out;
+        screen.textContent = out;
+      } catch {
+        screen.textContent = 'Fehler';
+        expr = '';
+      }
+    }
     root.querySelectorAll('[data-k]').forEach((btn) => {
       btn.onclick = () => {
         const k = btn.dataset.k;
         if (k === 'C') { expr = ''; screen.textContent = '0'; return; }
-        if (k === '=') {
-          try {
-            const safe = expr
-              .replace(/\^/g, '**')
-              .replace(/sin\(/g, 'Math.sin(')
-              .replace(/cos\(/g, 'Math.cos(')
-              .replace(/sqrt\(/g, 'Math.sqrt(')
-              .replace(/\bpi\b/g, 'Math.PI');
-            const val = Function(`"use strict"; return (${safe});`)();
-            expr = String(Number.isFinite(val) ? Number(val.toFixed(8)) : 'Fehler');
-            screen.textContent = expr;
-          } catch {
-            screen.textContent = 'Fehler';
-            expr = '';
-          }
-          return;
-        }
+        if (k === '=') return evalExpr();
         expr += k;
         screen.textContent = expr;
       };
     });
+    const onKey = (e) => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (/^[0-9+\-*/().^]$/.test(e.key)) { expr += e.key; screen.textContent = expr; }
+      else if (e.key === 'Enter') { e.preventDefault(); evalExpr(); }
+      else if (e.key === 'Backspace') { expr = expr.slice(0, -1); screen.textContent = expr || '0'; }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }
 
   // ── 8. SITES STUDIO ───────────────────────────────────────────────────────
@@ -565,11 +732,18 @@
             <div class="text-xs text-outline truncate">/site/${escHtml(s.slug)}</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
+            <button data-copy-site="/site/${escHtml(s.slug)}" class="px-2.5 py-1 rounded-lg bg-surface-container-high text-outline hover:text-primary text-xs">Link</button>
             <a href="/site/${escHtml(s.slug)}" target="_blank" class="px-3 py-1 rounded-lg bg-surface-container-high text-primary text-xs font-semibold">Öffnen</a>
             <button data-del-site="${escHtml(s.id)}" class="text-error text-xs">✕</button>
           </div>
         </div>
-      `).join('');
+      `).join('') || '<div class="text-sm text-outline">Noch keine Microsites veröffentlicht.</div>';
+      root.querySelectorAll('[data-copy-site]').forEach((b) => {
+        b.onclick = () => {
+          navigator.clipboard?.writeText(window.location.origin + b.dataset.copySite);
+          showToast('Seiten-URL kopiert!');
+        };
+      });
       root.querySelectorAll('[data-del-site]').forEach((b) => {
         b.onclick = async () => {
           await apiFetch(`/api/apps/sites/${encodeURIComponent(b.dataset.delSite)}`, { method: 'DELETE' });
@@ -601,10 +775,13 @@
     root.innerHTML = `
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant/25 flex flex-col gap-3">
-          <h4 class="font-bold text-sm text-primary">Crypto Passwort-Generator</h4>
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm text-primary">Crypto Passwort-Generator</h4>
+            <span id="pwdEntropyBadge" class="text-[10px] font-mono text-emerald-400"></span>
+          </div>
           <div class="flex items-center gap-3">
-            <label class="text-xs text-outline">Länge: <b id="pwdLenVal">18</b></label>
-            <input id="pwdLen" type="range" min="10" max="40" value="18" class="flex-1 accent-primary" />
+            <label class="text-xs text-outline">Länge: <b id="pwdLenVal">20</b></label>
+            <input id="pwdLen" type="range" min="10" max="48" value="20" class="flex-1 accent-primary" />
           </div>
           <div id="pwdOut" class="p-3 rounded-lg bg-surface-container-high font-mono text-sm text-secondary break-all">–</div>
           <div class="flex gap-2">
@@ -613,9 +790,10 @@
           </div>
         </div>
         <div class="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant/25 flex flex-col gap-3">
-          <h4 class="font-bold text-sm text-primary">SHA-256 Hash Generator</h4>
+          <h4 class="font-bold text-sm text-primary">SHA-256 &amp; Base64 Werkzeug</h4>
           <input id="hashInput" placeholder="Text eingeben..." class="px-3 py-2 rounded-lg bg-surface-container-high text-sm focus:outline-none" />
-          <div id="hashOut" class="p-3 rounded-lg bg-surface-container-high font-mono text-[11px] text-tertiary break-all min-h-[56px]">Hash erscheint live...</div>
+          <div id="hashOut" class="p-2.5 rounded-lg bg-surface-container-high font-mono text-[11px] text-tertiary break-all">SHA-256 erscheint live...</div>
+          <div id="b64Out" class="p-2.5 rounded-lg bg-surface-container-high font-mono text-[11px] text-on-surface-variant break-all">Base64 erscheint live...</div>
         </div>
       </div>
     `;
@@ -626,6 +804,8 @@
       const arr = new Uint32Array(len);
       crypto.getRandomValues(arr);
       root.querySelector('#pwdOut').textContent = Array.from(arr, (n) => chars[n % chars.length]).join('');
+      const bits = Math.round(len * Math.log2(chars.length));
+      root.querySelector('#pwdEntropyBadge').textContent = `${bits} Bit Entropie`;
     }
     root.querySelector('#pwdLen').oninput = genPwd;
     root.querySelector('#genPwdBtn').onclick = genPwd;
@@ -634,29 +814,37 @@
       showToast('Passwort kopiert!');
     };
     root.querySelector('#hashInput').oninput = async (e) => {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(e.target.value));
-      root.querySelector('#hashOut').textContent = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      const val = e.target.value;
+      const bytes = new TextEncoder().encode(val);
+      const buf = await crypto.subtle.digest('SHA-256', bytes);
+      root.querySelector('#hashOut').textContent = 'SHA-256: ' + Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      root.querySelector('#b64Out').textContent = 'Base64: ' + btoa(String.fromCharCode(...bytes));
     };
     genPwd();
   }
 
   // ── 10. QR-CODE STUDIO ────────────────────────────────────────────────────
   function buildQRApp(root) {
+    let fg = '#17130a', bg = '#ffffff';
     root.innerHTML = `
       <div class="flex flex-col items-center gap-4 max-w-md mx-auto">
         <div class="w-full flex gap-2">
-          <input id="qrText" value="https://ehoser.plus" placeholder="Link oder Text eingeben..." class="flex-1 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+          <input id="qrText" value="https://ehoser.de" placeholder="Link oder Text eingeben..." class="flex-1 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
           <button id="qrMakeBtn" class="px-4 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-xs">Erzeugen</button>
         </div>
-        <canvas id="qrCanvas" width="240" height="240" class="rounded-xl bg-white p-3 shadow-xl"></canvas>
-        <button id="qrDlBtn" class="px-4 py-2 rounded-lg bg-surface-container-high text-primary text-xs font-semibold">Als PNG herunterladen</button>
+        <div class="flex gap-2">
+          <button id="qrPresetClassic" class="px-3 py-1 rounded-lg bg-surface-container-high text-xs">Classic</button>
+          <button id="qrPresetGold" class="px-3 py-1 rounded-lg bg-primary/20 text-primary border border-primary/40 text-xs font-bold">Ultra Golden</button>
+        </div>
+        <canvas id="qrCanvas" width="240" height="240" class="rounded-2xl p-2 shadow-2xl border border-primary/30"></canvas>
+        <button id="qrDlBtn" class="px-5 py-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold">Als PNG herunterladen</button>
       </div>
     `;
     function drawQR() {
       const text = root.querySelector('#qrText').value || 'ehoser+';
       const canvas = root.querySelector('#qrCanvas');
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (typeof qrcode === 'function') {
         const qr = qrcode(0, 'M');
@@ -665,7 +853,7 @@
         const count = qr.getModuleCount();
         const cell = Math.floor(216 / count);
         const offset = Math.floor((240 - cell * count) / 2);
-        ctx.fillStyle = '#17130a';
+        ctx.fillStyle = fg;
         for (let r = 0; r < count; r++) {
           for (let c = 0; c < count; c++) {
             if (qr.isDark(r, c)) ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
@@ -673,6 +861,8 @@
         }
       }
     }
+    root.querySelector('#qrPresetClassic').onclick = () => { fg = '#17130a'; bg = '#ffffff'; drawQR(); };
+    root.querySelector('#qrPresetGold').onclick = () => { fg = '#f59e0b'; bg = '#110e06'; drawQR(); };
     root.querySelector('#qrMakeBtn').onclick = drawQR;
     root.querySelector('#qrText').oninput = drawQR;
     root.querySelector('#qrDlBtn').onclick = () => {
@@ -689,18 +879,21 @@
     root.innerHTML = `
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="flex flex-col gap-2">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-mono text-primary font-bold">JSON Formatter</span>
-            <button id="fmtJsonBtn" class="px-3 py-1 rounded bg-primary-container text-on-primary-container text-xs font-bold">Formatieren</button>
+            <div class="flex gap-1.5">
+              <button id="minJsonBtn" class="px-2.5 py-1 rounded bg-surface-container-high text-xs">Minify</button>
+              <button id="fmtJsonBtn" class="px-3 py-1 rounded bg-primary-container text-on-primary-container text-xs font-bold">Formatieren</button>
+            </div>
           </div>
           <textarea id="jsonIn" rows="10" class="p-3 rounded-xl bg-surface-container-lowest font-mono text-xs border border-outline-variant/30">{"platform":"ehoser+","edition":"Golden","active":true}</textarea>
         </div>
         <div class="flex flex-col gap-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-mono text-primary font-bold">JS Sandbox</span>
+            <span class="text-xs font-mono text-primary font-bold">JS Sandbox (inkl. console.log)</span>
             <button id="runJsBtn" class="px-3 py-1 rounded bg-primary-container text-on-primary-container text-xs font-bold">Ausführen</button>
           </div>
-          <textarea id="jsIn" rows="5" class="p-3 rounded-xl bg-surface-container-lowest font-mono text-xs border border-outline-variant/30">const sum = [1, 2, 3, 4].reduce((a, b) => a + b, 0);\nreturn "Ergebnis: " + sum;</textarea>
+          <textarea id="jsIn" rows="5" class="p-3 rounded-xl bg-surface-container-lowest font-mono text-xs border border-outline-variant/30">const sum = [1, 2, 3, 4].reduce((a, b) => a + b, 0);\nconsole.log("Summe:", sum);\nreturn "Ergebnis: " + sum;</textarea>
           <pre id="jsOut" class="p-3 rounded-xl bg-surface-dim font-mono text-xs text-emerald-400 min-h-[100px] overflow-auto">Output...</pre>
         </div>
       </div>
@@ -710,14 +903,22 @@
         const parsed = JSON.parse(root.querySelector('#jsonIn').value);
         root.querySelector('#jsonIn').value = JSON.stringify(parsed, null, 2);
         showToast('Valides JSON formatiert');
-      } catch (e) {
-        showToast('JSON Fehler: ' + e.message, 'error');
-      }
+      } catch (e) { showToast('JSON Fehler: ' + e.message, 'error'); }
+    };
+    root.querySelector('#minJsonBtn').onclick = () => {
+      try {
+        const parsed = JSON.parse(root.querySelector('#jsonIn').value);
+        root.querySelector('#jsonIn').value = JSON.stringify(parsed);
+        showToast('JSON komprimiert');
+      } catch (e) { showToast('JSON Fehler: ' + e.message, 'error'); }
     };
     root.querySelector('#runJsBtn').onclick = () => {
+      const logs = [];
+      const fakeConsole = { log: (...args) => logs.push(args.map((a) => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ')) };
       try {
-        const res = Function(root.querySelector('#jsIn').value)();
-        root.querySelector('#jsOut').textContent = typeof res === 'object' ? JSON.stringify(res, null, 2) : String(res ?? 'OK');
+        const res = Function('console', root.querySelector('#jsIn').value)(fakeConsole);
+        const resStr = typeof res === 'object' ? JSON.stringify(res, null, 2) : String(res ?? 'OK');
+        root.querySelector('#jsOut').textContent = (logs.length ? logs.join('\n') + '\n→ ' : '') + resStr;
       } catch (e) {
         root.querySelector('#jsOut').textContent = 'Fehler: ' + e.message;
       }
@@ -729,10 +930,10 @@
     let cleanupGame = null;
     root.innerHTML = `
       <div class="flex flex-col gap-4">
-        <div class="flex gap-2">
-          <button data-g="snake" class="g-tab px-4 py-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold">🐍 Snake</button>
-          <button data-g="ttt" class="g-tab px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold">⭕ Tic-Tac-Toe</button>
-          <button data-g="2048" class="g-tab px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold">🧩 2048</button>
+        <div class="flex flex-wrap gap-2">
+          <button data-g="snake" class="g-tab px-4 py-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">gesture</span> Snake</button>
+          <button data-g="ttt" class="g-tab px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">grid_3x3</span> Tic-Tac-Toe</button>
+          <button data-g="2048" class="g-tab px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">apps</span> 2048</button>
         </div>
         <div id="gameStage" class="flex justify-center"></div>
       </div>
@@ -741,10 +942,21 @@
       if (cleanupGame) { cleanupGame(); cleanupGame = null; }
       const stage = root.querySelector('#gameStage');
       if (g === 'snake') {
+        let best = Number(localStorage.getItem('ehoser_snake_best') || 0);
         stage.innerHTML = `
           <div class="flex flex-col items-center gap-3">
-            <div class="flex items-center gap-4 text-xs font-mono"><span>Score: <b id="snScore" class="text-primary">0</b></span><button id="snRestart" class="px-3 py-1 rounded bg-surface-container-high text-primary">Neu</button></div>
+            <div class="flex items-center gap-4 text-xs font-mono">
+              <span>Score: <b id="snScore" class="text-primary">0</b></span>
+              <span>Best: <b id="snBest" class="text-emerald-400">${best}</b></span>
+              <button id="snRestart" class="px-3 py-1 rounded bg-surface-container-high text-primary">Neu</button>
+            </div>
             <canvas id="snCanvas" width="320" height="320" class="rounded-xl bg-surface-container-lowest border border-primary/30"></canvas>
+            <div class="grid grid-cols-3 gap-1.5 sm:hidden">
+              <div></div><button data-sd="0,-1" class="w-11 h-10 rounded-lg bg-surface-container-high flex items-center justify-center">▲</button><div></div>
+              <button data-sd="-1,0" class="w-11 h-10 rounded-lg bg-surface-container-high flex items-center justify-center">◀</button>
+              <button data-sd="0,1" class="w-11 h-10 rounded-lg bg-surface-container-high flex items-center justify-center">▼</button>
+              <button data-sd="1,0" class="w-11 h-10 rounded-lg bg-surface-container-high flex items-center justify-center">▶</button>
+            </div>
             <div class="text-[11px] text-outline">Steuerung: Pfeiltasten oder WASD</div>
           </div>
         `;
@@ -752,18 +964,28 @@
         const ctx = cvs.getContext('2d');
         let snake = [{ x: 8, y: 8 }], dir = { x: 1, y: 0 }, food = { x: 12, y: 8 }, score = 0;
         function reset() { snake = [{ x: 8, y: 8 }]; dir = { x: 1, y: 0 }; food = { x: 12, y: 8 }; score = 0; stage.querySelector('#snScore').textContent = '0'; }
+        const setDir = (dx, dy) => { if (dx !== -dir.x || dy !== -dir.y) dir = { x: dx, y: dy }; };
         const onKey = (e) => {
           const m = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] }[e.key];
-          if (m && (m[0] !== -dir.x || m[1] !== -dir.y)) { e.preventDefault(); dir = { x: m[0], y: m[1] }; }
+          if (m) { e.preventDefault(); setDir(m[0], m[1]); }
         };
         window.addEventListener('keydown', onKey);
+        stage.querySelectorAll('[data-sd]').forEach((b) => {
+          b.onclick = () => { const [dx, dy] = b.dataset.sd.split(',').map(Number); setDir(dx, dy); };
+        });
         stage.querySelector('#snRestart').onclick = reset;
         const timer = setInterval(() => {
           const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
           if (head.x < 0 || head.y < 0 || head.x >= 16 || head.y >= 16 || snake.some((s) => s.x === head.x && s.y === head.y)) { reset(); return; }
           snake.unshift(head);
           if (head.x === food.x && head.y === food.y) {
-            score++; stage.querySelector('#snScore').textContent = String(score);
+            score++;
+            stage.querySelector('#snScore').textContent = String(score);
+            if (score > best) {
+              best = score;
+              localStorage.setItem('ehoser_snake_best', String(best));
+              stage.querySelector('#snBest').textContent = String(best);
+            }
             food = { x: Math.floor(Math.random() * 16), y: Math.floor(Math.random() * 16) };
           } else snake.pop();
           ctx.fillStyle = '#110e06'; ctx.fillRect(0, 0, 320, 320);
@@ -840,7 +1062,7 @@
     root.querySelectorAll('.g-tab').forEach((b) => {
       b.onclick = () => {
         root.querySelectorAll('.g-tab').forEach((x) => {
-          x.className = x === b ? 'g-tab px-4 py-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold' : 'g-tab px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold';
+          x.className = x === b ? 'g-tab px-4 py-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold flex items-center gap-1.5' : 'g-tab px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold flex items-center gap-1.5';
         });
         startGame(b.dataset.g);
       };
@@ -859,8 +1081,8 @@
         activeCat = btn.dataset.appCat;
         document.querySelectorAll('.app-cat-btn').forEach((b) => {
           b.className = b === btn
-            ? 'app-cat-btn px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container text-xs font-bold whitespace-nowrap'
-            : 'app-cat-btn px-3 py-1.5 rounded-lg text-on-surface-variant text-xs whitespace-nowrap';
+            ? 'app-cat-btn px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary-container text-xs font-bold whitespace-nowrap'
+            : 'app-cat-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-xs whitespace-nowrap';
         });
         renderAppsGrid();
       };

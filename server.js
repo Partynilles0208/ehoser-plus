@@ -270,38 +270,89 @@ function generateLocalAIReply(messages, mode = 'ki') {
   return `Aura AI (ehoser+):\n\nAnalyse deiner Anfrage: "${prompt.slice(0, 180)}"\n\nHinweis: Hinterlege optional einen GROQ_API_KEY oder OPENAI_API_KEY in den Vercel Environment Variables, um Cloud-LLMs für noch ausführlichere Antworten zu aktivieren.`;
 }
 
-async function callUpstreamAI(messages, mode = 'ki') {
-  const apiKey = process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    return { reply: generateLocalAIReply(messages, mode), provider: 'ehoser+ Local Core' };
+const AI_MODEL_TIERS = {
+  standard: {
+    id: 'standard',
+    label: 'ehoser AI Standard',
+    groqModels: ['llama-3.1-8b-instant', 'openai/gpt-oss-20b'],
+    systemPrompt: 'Du bist ehoser AI Standard, der schnelle, präzise Alltags-Assistent von ehoser+. Antworte klar, hilfreich und meist auf Deutsch.'
+  },
+  thinking: {
+    id: 'thinking',
+    label: 'ehoser AI Thinking',
+    groqModels: ['qwen/qwen3.8-27b', 'openai/gpt-oss-20b'],
+    reasoningEffort: 'medium',
+    systemPrompt: 'Du bist ehoser AI Thinking, das logisch denkende Reasoning-Modell von ehoser+. Analysiere komplexe Aufgaben Schritt für Schritt und liefere durchdachte, strukturierte Lösungen auf Deutsch.'
+  },
+  pro: {
+    id: 'pro',
+    label: 'ehoser AI Pro',
+    groqModels: ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile'],
+    reasoningEffort: 'high',
+    systemPrompt: 'Du bist ehoser AI Pro, das Flaggschiff-Expertenmodell von ehoser+. Liefere erstklassige Architektur-, Code-, Strategie- und Analyse-Antworten auf höchstem Niveau, bevorzugt auf Deutsch.'
   }
-  const isGroq = Boolean(process.env.GROQ_API_KEY);
-  const url = isGroq ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
-  const model = isGroq ? 'llama-3.3-70b-versatile' : (process.env.PREMIUM_OPENAI_MODEL || 'gpt-4o-mini');
+};
+
+async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard') {
+  const tier = AI_MODEL_TIERS[modelTier] || AI_MODEL_TIERS.standard;
+  const groqKey = process.env.GROQ_API_KEY;
+  const openAiKey = process.env.OPENAI_API_KEY;
+  if (!groqKey && !openAiKey) {
+    return { reply: generateLocalAIReply(messages, mode), provider: `${tier.label} (Local Core – GROQ_API_KEY in Vercel setzen)`, modelTier: tier.id };
+  }
+
   const systemMsg = {
     role: 'system',
     content: mode === 'learning'
       ? 'Du bist ehoser Learning, ein präziser Sprach- und Lernassistent auf Deutsch.'
-      : 'Du bist Aura AI, der intelligente Assistent von ehoser+. Antworte präzise, hilfreich und meist auf Deutsch.'
+      : tier.systemPrompt
   };
-  try {
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model,
-        messages: [systemMsg, ...messages.slice(-12).map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '') }))],
-        max_tokens: 700
-      })
-    });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data = await resp.json();
-    const content = data?.choices?.[0]?.message?.content;
-    if (content) return { reply: content, provider: isGroq ? 'Groq Cloud' : 'OpenAI' };
-  } catch {
-    // Fallback cleanly
+  const payloadMsgs = [
+    systemMsg,
+    ...messages.slice(-14).map((m) => ({
+      role: m.role === 'assistant' ? 'assistant' : 'user',
+      content: String(m.content || '')
+    }))
+  ];
+
+  if (groqKey) {
+    for (const model of tier.groqModels) {
+      try {
+        const bodyObj = { model, messages: payloadMsgs, max_tokens: tier.id === 'pro' ? 1400 : 900 };
+        if (tier.reasoningEffort && (model.startsWith('qwen/') || model.startsWith('openai/gpt-oss'))) {
+          bodyObj.reasoning_effort = tier.reasoningEffort;
+        }
+        const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${groqKey}` },
+          body: JSON.stringify(bodyObj)
+        });
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        const content = data?.choices?.[0]?.message?.content;
+        if (content) {
+          return { reply: content, provider: `${tier.label} • Groq (${model})`, modelTier: tier.id, modelId: model };
+        }
+      } catch {}
+    }
   }
-  return { reply: generateLocalAIReply(messages, mode), provider: 'ehoser+ Local Core' };
+
+  if (openAiKey) {
+    try {
+      const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${openAiKey}` },
+        body: JSON.stringify({ model: process.env.PREMIUM_OPENAI_MODEL || 'gpt-4o-mini', messages: payloadMsgs, max_tokens: 900 })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        const content = data?.choices?.[0]?.message?.content;
+        if (content) return { reply: content, provider: `${tier.label} • OpenAI`, modelTier: tier.id };
+      }
+    } catch {}
+  }
+
+  return { reply: generateLocalAIReply(messages, mode), provider: `${tier.label} (Fallback)`, modelTier: tier.id };
 }
 
 async function requestHandler(req, res) {
@@ -1191,7 +1242,8 @@ async function requestHandler(req, res) {
       const body = await readJsonBody(req);
       const messages = Array.isArray(body.messages) ? body.messages : [];
       if (!messages.length) return sendJson(res, 400, { error: 'Nachricht erforderlich' });
-      const result = await callUpstreamAI(messages, body.mode || 'ki');
+      const modelTier = ['standard', 'thinking', 'pro'].includes(body.modelTier) ? body.modelTier : 'standard';
+      const result = await callUpstreamAI(messages, body.mode || 'ki', modelTier);
       return sendJson(res, 200, result);
     }
 

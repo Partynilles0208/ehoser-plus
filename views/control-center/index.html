@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ehoser+ Control Center – Workspace &amp; Apps</title>
+  <title>ehoser+ Control Center – App Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -16,246 +16,74 @@
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
-  <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(245,158,11,0.12),transparent_70%)] z-0"></div>
+  <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.14),transparent_65%)] z-0"></div>
   <div id="ehoser-header"></div>
 
   <main class="w-full pt-20 relative z-10 flex-1">
     <div class="w-full max-w-[1440px] mx-auto px-4 md:px-10 py-6 flex flex-col gap-6">
-      <!-- Top Control Banner -->
-      <div class="relative w-full rounded-2xl p-6 bg-surface-container-low/75 backdrop-blur-xl border border-primary/20 shadow-[0_8px_32px_rgba(0,0,0,0.85)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 overflow-hidden">
-        <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-primary/10 blur-[70px] pointer-events-none"></div>
+      <!-- Top Control Hub Banner -->
+      <div class="relative w-full rounded-3xl p-6 sm:p-7 bg-gradient-to-r from-[#241c0d]/90 via-[#18130a]/90 to-[#110d06]/90 backdrop-blur-2xl border border-primary/30 shadow-[0_10px_45px_rgba(0,0,0,0.85)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 overflow-hidden">
+        <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-primary/15 blur-[80px] pointer-events-none"></div>
         <div class="flex items-center gap-4 z-10">
-          <div class="w-14 h-14 rounded-xl bg-surface-container-high flex items-center justify-center shadow-[0_0_25px_rgba(245,158,11,0.35)] shrink-0">
-            <span class="material-symbols-outlined text-primary text-[32px]">apps</span>
+          <div class="p-0.5 rounded-2xl bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-700 shadow-[0_0_25px_rgba(245,158,11,0.35)] shrink-0">
+            <img src="/shared/assets/app-ki.jpg" alt="ehoser Control Center" class="w-14 h-14 rounded-2xl object-cover bg-[#141008]" />
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-label-xs text-[10px] uppercase tracking-widest text-primary">ehoser+ Workspace &amp; Governance</span>
+              <span class="font-label-xs text-[10px] uppercase tracking-widest text-primary font-bold">ehoser+ App Hub</span>
               <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-              <span class="font-label-xs text-[10px] text-outline">Control Center v2.0</span>
+              <span class="font-label-xs text-[10px] text-outline">3D Golden Suite</span>
             </div>
             <h1 class="font-headline-lg text-2xl sm:text-3xl font-bold text-on-surface">Ehoser Control Center</h1>
-            <p class="text-sm text-on-surface-variant">Alle wichtigen Apps aus ehoser-store-co im goldenen Design – plus Sicherheit, Nutzer &amp; System-Status.</p>
+            <p class="text-sm text-on-surface-variant">Alle 12 aufgewerteten Premium-Apps inkl. ehoser AI (Standard, Thinking &amp; Pro) an einem Ort.</p>
           </div>
         </div>
-        <div class="flex items-center gap-3 z-10">
-          <div class="px-4 py-1.5 rounded-full bg-surface-container-highest/70 flex items-center gap-2">
+        <div class="flex items-center gap-3 z-10 flex-wrap">
+          <div class="px-4 py-2 rounded-full bg-surface-container-highest/75 border border-primary/20 flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="ccIntegrityBadge" class="font-label-sm text-xs text-on-surface">12 Kuratierte Apps Bereit</span>
+            <span class="font-label-sm text-xs text-on-surface">12 Kuratierte Apps Bereit</span>
           </div>
         </div>
       </div>
 
-      <!-- Main Sidebar + Content -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Sidebar -->
-        <aside class="lg:col-span-3 flex flex-col gap-4 lg:sticky lg:top-24">
-          <div class="rounded-2xl bg-surface-container-low/85 backdrop-blur-xl border border-primary/15 p-4 shadow-xl flex flex-col gap-1.5">
-            <span class="font-label-xs text-[10px] uppercase tracking-widest text-outline px-2 mb-1">Control Center</span>
-            <button data-cc-tab="apps" class="cc-nav-btn w-full text-left px-3 py-2.5 rounded-xl font-label-md text-xs bg-primary-container text-on-primary-container font-semibold shadow-[0_0_15px_rgba(245,158,11,0.35)] flex items-center justify-between">
-              <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">apps</span> Wichtige Apps</span>
-              <span class="font-mono text-[10px]">12</span>
-            </button>
-            <button data-cc-tab="general" class="cc-nav-btn w-full text-left px-3 py-2.5 rounded-xl font-label-md text-xs text-on-surface-variant hover:bg-surface-container-high flex items-center justify-between">
-              <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">dashboard</span> Allgemein &amp; Profil</span>
-              <span class="font-mono text-[10px] text-outline">02</span>
-            </button>
-            <button data-cc-tab="security" class="cc-nav-btn w-full text-left px-3 py-2.5 rounded-xl font-label-md text-xs text-on-surface-variant hover:bg-surface-container-high flex items-center justify-between">
-              <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">encrypted</span> Sicherheit &amp; 2FA</span>
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            </button>
-            <button data-cc-tab="users" class="cc-nav-btn w-full text-left px-3 py-2.5 rounded-xl font-label-md text-xs text-on-surface-variant hover:bg-surface-container-high flex items-center justify-between">
-              <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">group</span> Benutzerverwaltung</span>
-              <span class="font-mono text-[10px] text-outline">VIP</span>
-            </button>
-            <button data-cc-tab="system" class="cc-nav-btn w-full text-left px-3 py-2.5 rounded-xl font-label-md text-xs text-on-surface-variant hover:bg-surface-container-high flex items-center justify-between">
-              <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">dns</span> System-Status</span>
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            </button>
-          </div>
-
-          <!-- Identity Card -->
-          <div class="rounded-2xl p-4 bg-surface-container-low/75 border border-primary/15 shadow-xl flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-              <span class="font-label-xs text-[10px] uppercase tracking-widest text-primary">Identitätsnachweis</span>
-              <span class="material-symbols-outlined text-primary text-[16px]">verified</span>
+      <!-- Full-Width Apps Hub + Active App Workspace -->
+      <section class="w-full flex flex-col gap-6">
+        <div id="appsHubView" class="flex flex-col gap-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+              <input id="appSearchInput" type="text" placeholder="App suchen (z.B. KI, Weltkarte, Wetter, Notizen, Spiele)..." class="w-full bg-surface-container-low border border-primary/25 rounded-xl pl-11 pr-4 py-3 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary" />
             </div>
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-full bg-surface-container-highest flex items-center justify-center text-primary">
-                <span class="material-symbols-outlined text-[22px]">crown</span>
-              </div>
-              <div class="min-w-0">
-                <div id="ccSideName" class="font-bold text-sm text-on-surface truncate">Gast</div>
-                <div id="ccSideRole" class="font-mono text-[10px] text-primary">Nicht angemeldet</div>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        <!-- Main View Area -->
-        <section class="lg:col-span-9 flex flex-col gap-6">
-          <!-- TAB 1: WICHTIGE APPS (APP HUB + ACTIVE APP WORKSPACE) -->
-          <div id="ccTab-apps" class="cc-tab-panel flex flex-col gap-5">
-            <!-- Hub Grid View -->
-            <div id="appsHubView" class="flex flex-col gap-5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="relative flex-1">
-                  <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
-                  <input id="appSearchInput" type="text" placeholder="Wichtige App suchen (z.B. KI, Karte, Wetter, Notizen, Spiele)..." class="w-full bg-surface-container-low border border-primary/20 rounded-xl pl-11 pr-4 py-2.5 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary" />
-                </div>
-                <div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-xl overflow-x-auto">
-                  <button data-app-cat="all" class="app-cat-btn px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container text-xs font-bold whitespace-nowrap">Alle</button>
-                  <button data-app-cat="ki" class="app-cat-btn px-3 py-1.5 rounded-lg text-on-surface-variant text-xs whitespace-nowrap">KI &amp; Welt</button>
-                  <button data-app-cat="prod" class="app-cat-btn px-3 py-1.5 rounded-lg text-on-surface-variant text-xs whitespace-nowrap">Produktivität</button>
-                  <button data-app-cat="dev" class="app-cat-btn px-3 py-1.5 rounded-lg text-on-surface-variant text-xs whitespace-nowrap">Dev &amp; Security</button>
-                  <button data-app-cat="games" class="app-cat-btn px-3 py-1.5 rounded-lg text-on-surface-variant text-xs whitespace-nowrap">Spiele</button>
-                </div>
-              </div>
-
-              <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-            </div>
-
-            <!-- Active App Runner View -->
-            <div id="appRunnerView" class="hidden flex-col gap-4 rounded-2xl bg-surface-container-low/90 border border-primary/25 p-5 sm:p-6 shadow-2xl">
-              <div class="flex items-center justify-between pb-3 border-b border-outline-variant/25">
-                <div class="flex items-center gap-3">
-                  <button id="backToAppsBtn" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-bright text-primary text-xs font-semibold flex items-center gap-1">
-                    <span class="material-symbols-outlined text-[16px]">arrow_back</span> Alle Apps
-                  </button>
-                  <div>
-                    <h2 id="runnerTitle" class="font-headline-sm text-lg font-bold text-on-surface">App</h2>
-                    <p id="runnerDesc" class="text-xs text-outline"></p>
-                  </div>
-                </div>
-                <span id="runnerBadge" class="px-2.5 py-1 rounded-full bg-primary/15 text-primary font-mono text-[10px] font-bold uppercase"></span>
-              </div>
-              <div id="runnerContent" class="min-h-[380px]"></div>
+            <div class="flex items-center gap-1.5 bg-surface-container-low p-1.5 rounded-xl border border-primary/15 overflow-x-auto">
+              <button data-app-cat="all" class="app-cat-btn px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary-container text-xs font-bold whitespace-nowrap">Alle (12)</button>
+              <button data-app-cat="ki" class="app-cat-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-xs whitespace-nowrap">KI &amp; Welt</button>
+              <button data-app-cat="prod" class="app-cat-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-xs whitespace-nowrap">Produktivität</button>
+              <button data-app-cat="dev" class="app-cat-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-xs whitespace-nowrap">Dev &amp; Security</button>
+              <button data-app-cat="games" class="app-cat-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-xs whitespace-nowrap">Spiele</button>
             </div>
           </div>
 
-          <!-- TAB 2: ALLGEMEIN & PROFIL -->
-          <div id="ccTab-general" class="cc-tab-panel hidden flex-col gap-5">
-            <div class="rounded-2xl p-6 bg-surface-container-low/85 border border-primary/15 shadow-xl flex flex-col gap-4">
-              <h2 class="font-headline-sm text-xl font-bold">Konto &amp; Plattform-Einstellungen</h2>
-              <form id="ccProfileForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="md:col-span-2 flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-surface-container-lowest/70 border border-primary/20">
-                  <div id="ccAvatarPreview"></div>
-                  <div class="flex flex-col gap-1.5">
-                    <div class="text-xs font-semibold text-on-surface">Dein Golden-Profilbild</div>
-                    <div class="flex items-center gap-2">
-                      <label class="px-3.5 py-1.5 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 hover:brightness-110 transition">
-                        <span class="material-symbols-outlined text-[16px]">upload</span> Bild hochladen
-                        <input id="ccAvatarFile" type="file" accept="image/*" class="hidden" />
-                      </label>
-                      <button id="ccAvatarClear" type="button" class="px-3 py-1.5 rounded-xl bg-surface-container-high text-outline hover:text-error text-xs">Entfernen</button>
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
-                  <input id="ccDispName" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
-                </div>
-                <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">E-Mail</label>
-                  <input id="ccEmail" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
-                </div>
-                <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geburtstag</label>
-                  <input id="ccBirthday" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
-                </div>
-                <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Stadt / Region</label>
-                  <input id="ccCity" placeholder="z.B. München" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
-                </div>
-                <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Golden Tagline / Motto</label>
-                  <input id="ccTagline" placeholder="z.B. Building in Gold" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
-                </div>
-                <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Status</label>
-                  <select id="ccStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
-                    <option value="Online">Online</option>
-                    <option value="Fokus">Fokus</option>
-                    <option value="Beschäftigt">Beschäftigt</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Mitgliedschaft</label>
-                  <input id="ccTier" disabled class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest/60 border border-outline-variant/20 text-sm text-primary font-semibold" />
-                </div>
-                <div class="md:col-span-2">
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Bio</label>
-                  <textarea id="ccBio" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm"></textarea>
-                </div>
-                <div class="md:col-span-2 flex justify-end">
-                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Änderungen speichern</button>
-                </div>
-              </form>
+          <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+        </div>
+
+        <!-- Active App Runner View -->
+        <div id="appRunnerView" class="hidden flex-col gap-5 rounded-3xl bg-gradient-to-b from-[#211a0c]/95 via-[#161209]/95 to-[#0f0c06]/95 border border-primary/30 p-5 sm:p-7 shadow-[0_12px_50px_rgba(0,0,0,0.85)]">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-primary/20">
+            <div class="flex items-center gap-3.5">
+              <button id="backToAppsBtn" class="px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/25 text-primary text-xs font-bold flex items-center gap-1.5 transition">
+                <span class="material-symbols-outlined text-[16px]">arrow_back</span> Alle Apps
+              </button>
+              <img id="runnerAssetImg" src="/shared/assets/app-ki.jpg" alt="" class="w-11 h-11 rounded-xl object-cover border border-primary/40 shadow" />
+              <div>
+                <h2 id="runnerTitle" class="font-headline-sm text-lg font-bold text-on-surface">App</h2>
+                <p id="runnerDesc" class="text-xs text-outline"></p>
+              </div>
             </div>
+            <span id="runnerBadge" class="px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary font-mono text-[10px] font-bold uppercase"></span>
           </div>
-
-          <!-- TAB 3: SICHERHEIT & 2FA -->
-          <div id="ccTab-security" class="cc-tab-panel hidden flex-col gap-5">
-            <div class="rounded-2xl p-6 bg-surface-container-low/85 border border-primary/15 shadow-xl flex flex-col gap-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h3 class="font-headline-sm text-lg font-bold">Zwei-Faktor-Authentifizierung (2FA)</h3>
-                  <p class="text-xs text-on-surface-variant">Schütze dein Golden-Konto mit TOTP-Token &amp; Backup-Codes.</p>
-                </div>
-                <div class="flex items-center gap-3 bg-surface-container-high p-1.5 rounded-full self-start">
-                  <span id="twoFaLabel" class="font-label-xs text-xs uppercase px-2 text-primary font-bold">2FA Aktiv</span>
-                  <button id="toggle2FABtn" class="w-12 h-6 rounded-full bg-primary-container p-0.5 transition-colors relative">
-                    <span class="block w-5 h-5 rounded-full bg-on-primary shadow transform translate-x-6 transition-transform"></span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="bg-surface-container-high/50 rounded-xl p-4 flex flex-col gap-3">
-                <div class="flex items-center justify-between">
-                  <span class="font-semibold text-sm flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">key</span> Notfall Backup-Codes</span>
-                  <button id="regenBackupBtn" class="px-3 py-1 rounded-lg bg-surface-container-highest hover:bg-surface-bright text-primary text-xs font-semibold">Neu generieren</button>
-                </div>
-                <div id="backupCodesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs"></div>
-              </div>
-            </div>
-
-            <div class="rounded-2xl p-6 bg-surface-container-low/85 border border-primary/15 shadow-xl flex flex-col gap-4">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h3 class="font-headline-sm text-lg font-bold">Aktive Sitzungen</h3>
-                  <p class="text-xs text-on-surface-variant">Geräte mit aktivem Zugriff auf dein ehoser+ Konto.</p>
-                </div>
-                <button id="logoutOtherSessionsBtn" class="px-3.5 py-1.5 rounded-full bg-surface-container-high hover:bg-error/20 text-error text-xs font-semibold">Andere abmelden</button>
-              </div>
-              <div id="sessionsList" class="flex flex-col gap-2.5"></div>
-            </div>
-          </div>
-
-          <!-- TAB 4: BENUTZERVERWALTUNG -->
-          <div id="ccTab-users" class="cc-tab-panel hidden flex-col gap-5">
-            <div class="rounded-2xl p-6 bg-surface-container-low/85 border border-primary/15 shadow-xl flex flex-col gap-4">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h3 class="font-headline-sm text-lg font-bold">Benutzer &amp; VIP-Rollen</h3>
-                  <p class="text-xs text-on-surface-variant">Verwalte registrierte Mitglieder und Upgrade-Stufen.</p>
-                </div>
-              </div>
-              <div id="usersTable" class="flex flex-col gap-2.5"></div>
-            </div>
-          </div>
-
-          <!-- TAB 5: SYSTEM-STATUS -->
-          <div id="ccTab-system" class="cc-tab-panel hidden flex-col gap-5">
-            <div class="rounded-2xl p-6 bg-surface-container-low/85 border border-primary/15 shadow-xl flex flex-col gap-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-headline-sm text-lg font-bold">Plattform-Telemetrie (Live)</h3>
-                <button id="refreshSysBtn" class="px-3 py-1.5 rounded-lg bg-surface-container-high text-primary text-xs font-semibold">Aktualisieren</button>
-              </div>
-              <div id="sysMetricsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
-            </div>
-          </div>
-        </section>
-      </div>
+          <div id="runnerContent" class="min-h-[420px]"></div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -264,225 +92,10 @@
   <script src="/control-center/apps.js"></script>
   <script>
     (function () {
-      const { apiFetch, showToast, escHtml, initShell } = window.EhoserUI;
-
-      // Tab Switching
-      function switchCcTab(tabName) {
-        document.querySelectorAll('.cc-nav-btn').forEach((b) => {
-          const active = b.dataset.ccTab === tabName;
-          b.className = active
-            ? 'cc-nav-btn w-full text-left px-3 py-2.5 rounded-xl font-label-md text-xs bg-primary-container text-on-primary-container font-semibold shadow-[0_0_15px_rgba(245,158,11,0.35)] flex items-center justify-between'
-            : 'cc-nav-btn w-full text-left px-3 py-2.5 rounded-xl font-label-md text-xs text-on-surface-variant hover:bg-surface-container-high flex items-center justify-between';
-        });
-        document.querySelectorAll('.cc-tab-panel').forEach((p) => p.classList.add('hidden'));
-        const panel = document.getElementById('ccTab-' + tabName);
-        if (panel) {
-          panel.classList.remove('hidden');
-          panel.classList.add('flex');
+      window.EhoserUI.initShell('control-center').then((user) => {
+        if (user && window.ControlCenterApps) {
+          window.ControlCenterApps.init();
         }
-        if (tabName === 'security') loadSecurity();
-        if (tabName === 'users') loadUsers();
-        if (tabName === 'system') loadSystemStatus();
-      }
-
-      document.querySelectorAll('.cc-nav-btn').forEach((btn) => {
-        btn.onclick = () => switchCcTab(btn.dataset.ccTab);
-      });
-
-      // Security & 2FA
-      let twoFaState = true;
-      function update2FAVisual() {
-        const btn = document.getElementById('toggle2FABtn');
-        const knob = btn.querySelector('span');
-        const lbl = document.getElementById('twoFaLabel');
-        if (twoFaState) {
-          btn.classList.replace('bg-surface-container-highest', 'bg-primary-container');
-          knob.classList.add('translate-x-6');
-          lbl.textContent = '2FA Aktiv';
-          lbl.className = 'font-label-xs text-xs uppercase px-2 text-primary font-bold';
-        } else {
-          btn.classList.replace('bg-primary-container', 'bg-surface-container-highest');
-          knob.classList.remove('translate-x-6');
-          lbl.textContent = '2FA Aus';
-          lbl.className = 'font-label-xs text-xs uppercase px-2 text-outline font-bold';
-        }
-      }
-
-      async function loadSecurity() {
-        if (!window.__EHOSER_USER__) {
-          EhoserUI.renderAuthGate(document.getElementById('ccTab-security'), 'Sicherheit & 2FA – Anmeldung erforderlich', 'Melde dich an, um 2FA, Backup-Codes und aktive Sitzungen zu verwalten.');
-          return;
-        }
-        const data = await apiFetch('/api/control/security');
-        twoFaState = Boolean(data.two_fa_enabled);
-        update2FAVisual();
-        document.getElementById('backupCodesGrid').innerHTML = (data.backupCodes || []).map((c) => `
-          <div class="p-2 rounded-lg bg-surface-container-lowest border border-outline-variant/30 text-center text-primary">${escHtml(c.code)}</div>
-        `).join('');
-        document.getElementById('sessionsList').innerHTML = (data.sessions || []).map((s) => `
-          <div class="p-3.5 rounded-xl bg-surface-container-high/45 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary">
-                <span class="material-symbols-outlined">${s.is_current ? 'laptop_mac' : 'devices'}</span>
-              </div>
-              <div>
-                <div class="text-xs font-semibold text-on-surface flex items-center gap-2">
-                  <span>${escHtml(s.device)}</span>
-                  ${s.is_current ? '<span class="px-2 py-0.5 rounded-full bg-primary text-on-primary text-[9px] font-bold">AKTUELL</span>' : ''}
-                </div>
-                <div class="text-[11px] text-outline">${escHtml(s.location)} • IP: ${escHtml(s.ip)}</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="text-[11px] font-mono ${s.is_current ? 'text-emerald-400' : 'text-outline'}">${escHtml(s.last_active)}</span>
-              ${s.is_current ? '' : `<button onclick="window.__killSession('${escHtml(s.id)}')" class="text-xs text-error hover:underline">Beenden</button>`}
-            </div>
-          </div>
-        `).join('');
-      }
-
-      window.__killSession = async (id) => {
-        await apiFetch(`/api/control/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
-        showToast('Sitzung beendet');
-        loadSecurity();
-      };
-
-      document.getElementById('toggle2FABtn').onclick = async () => {
-        twoFaState = !twoFaState;
-        await apiFetch('/api/control/2fa', { method: 'PUT', body: JSON.stringify({ enabled: twoFaState }) });
-        update2FAVisual();
-        showToast(twoFaState ? '2FA aktiviert' : '2FA deaktiviert');
-      };
-
-      document.getElementById('regenBackupBtn').onclick = async () => {
-        await apiFetch('/api/control/backup-codes/regenerate', { method: 'POST' });
-        showToast('Neue Backup-Codes generiert');
-        loadSecurity();
-      };
-
-      document.getElementById('logoutOtherSessionsBtn').onclick = async () => {
-        await apiFetch('/api/control/sessions/all-other', { method: 'DELETE' });
-        showToast('Alle anderen Sitzungen abgemeldet');
-        loadSecurity();
-      };
-
-      // Users
-      async function loadUsers() {
-        if (!window.__EHOSER_USER__) {
-          EhoserUI.renderAuthGate(document.getElementById('ccTab-users'), 'Benutzerverwaltung – Anmeldung erforderlich', 'Melde dich mit deinem Konto an, um Rollen und Mitglieder einzusehen.');
-          return;
-        }
-        const data = await apiFetch('/api/control/users');
-        document.getElementById('usersTable').innerHTML = (data.users || []).map((u) => `
-          <div class="p-3.5 rounded-xl bg-surface-container-high/50 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-primary font-bold">${escHtml(u.display_name.slice(0, 2).toUpperCase())}</div>
-              <div>
-                <div class="text-sm font-semibold text-on-surface">${escHtml(u.display_name)} <span class="text-xs text-outline">(@${escHtml(u.username)})</span></div>
-                <div class="text-xs text-outline">${escHtml(u.email || '')} • ${escHtml(u.role)}</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <select onchange="window.__updateUserTier(${u.id}, this.value)" class="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-xs text-primary">
-                <option ${u.tier === 'Golden Founder' ? 'selected' : ''} value="Golden Founder">Golden Founder</option>
-                <option ${u.tier === 'Council VIP' ? 'selected' : ''} value="Council VIP">Council VIP</option>
-                <option ${u.tier === 'Golden Pro' ? 'selected' : ''} value="Golden Pro">Golden Pro</option>
-                <option ${u.tier === 'Golden Member' ? 'selected' : ''} value="Golden Member">Golden Member</option>
-              </select>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      window.__updateUserTier = async (id, tier) => {
-        await apiFetch(`/api/control/users/${id}/tier`, { method: 'PUT', body: JSON.stringify({ tier, role: tier === 'Golden Founder' ? 'Master Admin' : 'VIP Member' }) });
-        showToast(`Tier aktualisiert auf ${tier}`);
-      };
-
-      // System Status
-      async function loadSystemStatus() {
-        const s = await apiFetch('/api/system/status');
-        document.getElementById('sysMetricsGrid').innerHTML = `
-          <div class="p-4 rounded-xl bg-surface-container-high/60"><span class="text-[10px] font-mono text-outline uppercase">Server Status</span><div class="text-xl font-bold text-emerald-400 mt-1">Operativ</div></div>
-          <div class="p-4 rounded-xl bg-surface-container-high/60"><span class="text-[10px] font-mono text-outline uppercase">Uptime</span><div class="text-xl font-bold text-on-surface mt-1">${s.uptimeSeconds}s</div></div>
-          <div class="p-4 rounded-xl bg-surface-container-high/60"><span class="text-[10px] font-mono text-outline uppercase">RAM Verbrauch</span><div class="text-xl font-bold text-primary mt-1">${s.memoryMb} MB</div></div>
-          <div class="p-4 rounded-xl bg-surface-container-high/60"><span class="text-[10px] font-mono text-outline uppercase">API Requests</span><div class="text-xl font-bold text-on-surface mt-1">${s.apiRequestsTotal}</div></div>
-          <div class="p-4 rounded-xl bg-surface-container-high/60"><span class="text-[10px] font-mono text-outline uppercase">Nachrichten</span><div class="text-xl font-bold text-on-surface mt-1">${s.messagesCount}</div></div>
-          <div class="p-4 rounded-xl bg-surface-container-high/60"><span class="text-[10px] font-mono text-outline uppercase">Projekte</span><div class="text-xl font-bold text-on-surface mt-1">${s.projectsCount}</div></div>
-          <div class="p-4 rounded-xl bg-surface-container-high/60"><span class="text-[10px] font-mono text-outline uppercase">Benutzer</span><div class="text-xl font-bold text-on-surface mt-1">${s.usersCount}</div></div>
-          <div class="p-4 rounded-xl bg-surface-container-high/60"><span class="text-[10px] font-mono text-outline uppercase">Node Runtime</span><div class="text-xl font-bold text-primary mt-1">${escHtml(s.nodeVersion)}</div></div>
-        `;
-      }
-      document.getElementById('refreshSysBtn').onclick = loadSystemStatus;
-
-      document.addEventListener('ehoser:ready', (e) => {
-        const u = e.detail.user;
-        if (!u) {
-          document.getElementById('ccSideName').textContent = 'Gast';
-          document.getElementById('ccSideRole').textContent = 'Nicht angemeldet';
-          EhoserUI.renderAuthGate(document.getElementById('ccTab-general'), 'Profil – Anmeldung erforderlich', 'Melde dich an oder registriere ein Konto, um dein persönliches ehoser+ Profil zu bearbeiten.');
-          if (window.location.hash === '#security') switchCcTab('security');
-          return;
-        }
-        document.getElementById('ccSideName').textContent = u.display_name;
-        document.getElementById('ccSideRole').textContent = `${u.role} • ${u.tier}`;
-        const sideIconBox = document.getElementById('ccSideName').parentElement.previousElementSibling;
-        if (sideIconBox) sideIconBox.outerHTML = EhoserUI.renderAvatarHtml(u.display_name, u.avatar_url, 'w-11 h-11 text-sm shrink-0');
-
-        let pendingAvatar = u.avatar_url || '';
-        const renderCcPreview = () => {
-          document.getElementById('ccAvatarPreview').innerHTML = EhoserUI.renderAvatarHtml(u.display_name, pendingAvatar, 'w-16 h-16 text-xl');
-        };
-        renderCcPreview();
-        document.getElementById('ccAvatarFile').onchange = async (ev) => {
-          const f = ev.target.files?.[0];
-          if (!f) return;
-          try {
-            pendingAvatar = await EhoserUI.compressAvatarFile(f);
-            renderCcPreview();
-            showToast('Profilbild geladen – jetzt "Änderungen speichern" klicken!');
-          } catch (err) {
-            showToast(err.message, 'error');
-          }
-        };
-        document.getElementById('ccAvatarClear').onclick = () => {
-          pendingAvatar = '';
-          renderCcPreview();
-        };
-
-        document.getElementById('ccDispName').value = u.display_name || '';
-        document.getElementById('ccEmail').value = u.email || '';
-        document.getElementById('ccBirthday').value = u.birthday || '';
-        document.getElementById('ccCity').value = u.city || '';
-        document.getElementById('ccTagline').value = u.tagline || '';
-        document.getElementById('ccStatus').value = u.status_text || 'Online';
-        document.getElementById('ccTier').value = u.tier || 'ehoser+ Standard';
-        document.getElementById('ccBio').value = u.bio || '';
-
-        document.getElementById('ccProfileForm').onsubmit = async (ev) => {
-          ev.preventDefault();
-          const res = await apiFetch('/api/auth/profile', {
-            method: 'PUT',
-            body: JSON.stringify({
-              display_name: document.getElementById('ccDispName').value,
-              email: document.getElementById('ccEmail').value,
-              birthday: document.getElementById('ccBirthday').value,
-              city: document.getElementById('ccCity').value,
-              tagline: document.getElementById('ccTagline').value,
-              status_text: document.getElementById('ccStatus').value,
-              bio: document.getElementById('ccBio').value,
-              avatar_url: pendingAvatar
-            })
-          });
-          document.getElementById('ccSideName').textContent = res.user.display_name;
-          showToast('Profil im Control Center aktualisiert!');
-        };
-
-        if (window.location.hash === '#security') switchCcTab('security');
-      });
-
-      initShell('control-center').then(() => {
-        if (window.ControlCenterApps) window.ControlCenterApps.init();
       });
     })();
   </script>
