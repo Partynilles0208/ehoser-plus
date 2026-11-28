@@ -734,17 +734,20 @@
                 <span class="text-[11px]">Suche</span>
                 <kbd class="px-1.5 py-0.5 rounded bg-black/50 text-[9px] text-primary border border-primary/25">⌘K</kbd>
               </button>
-              <button id="ehHeaderUserBtn" class="flex items-center gap-3 pl-3 pr-2 py-1.5 rounded-full bg-[#151109]/90 hover:bg-primary/15 border border-primary/30 hover:border-primary/60 transition-all shadow-[0_4px_18px_rgba(0,0,0,0.65)]">
+              <button id="ehHeaderUserBtn" title="Account &amp; Sicherheitseinstellungen öffnen" class="flex items-center gap-3 pl-3.5 pr-2 py-1.5 rounded-full legend-halo-border hover:scale-[1.02] transition-all shadow-[0_6px_26px_rgba(0,0,0,0.75),0_0_24px_rgba(245,158,11,0.22)] group">
                 <div class="hidden sm:flex flex-col text-right">
-                  <span class="font-label-md text-xs font-semibold text-on-surface">${escHtml(displayName)}</span>
                   <div class="flex items-center justify-end gap-1.5">
+                    ${user ? `<span class="px-1.5 py-0.5 rounded bg-primary/20 border border-primary/35 text-primary font-mono text-[9px] uppercase font-bold">${escHtml((user.tier || 'STD').replace('ehoser+ ', ''))}</span>` : ''}
+                    <span class="font-label-md text-xs font-bold text-secondary group-hover:text-primary transition truncate max-w-[130px]">${escHtml(displayName)}</span>
+                  </div>
+                  <div class="flex items-center justify-end gap-1.5 mt-0.5">
                     <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
                     <span class="font-label-xs text-[10px] text-on-surface-variant">${escHtml(statusText)}</span>
+                    <span class="material-symbols-outlined text-[12px] text-primary/75 group-hover:translate-x-0.5 transition-transform">settings</span>
                   </div>
                 </div>
-                <div class="relative">
-                  ${user ? renderAvatarHtml(user.display_name, user.avatar_url, 'w-8 h-8 text-xs') : '<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(245,158,11,0.3)]"><span class="material-symbols-outlined text-on-primary text-[18px]">login</span></div>'}
-                  ${user ? '<div class="absolute -top-1.5 -right-1 w-4 h-4 rounded-full bg-[#161108] border border-primary/50 flex items-center justify-center"><span class="material-symbols-outlined text-primary text-[10px]">crown</span></div>' : ''}
+                <div class="relative p-0.5 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-700 shadow-[0_0_16px_rgba(245,158,11,0.4)]">
+                  ${user ? renderAvatarHtml(user.display_name, user.avatar_url, 'w-8 h-8 text-xs', 'border-0') : '<div class="w-8 h-8 rounded-full bg-[#141008] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[18px]">login</span></div>'}
                 </div>
               </button>
               <button id="ehMobileMenuBtn" class="xl:hidden w-10 h-10 rounded-xl bg-[#151109] border border-primary/30 flex items-center justify-center text-primary">
@@ -759,7 +762,10 @@
         </header>
       `;
 
-      document.getElementById('ehHeaderUserBtn').onclick = () => openAuthModal(user);
+      document.getElementById('ehHeaderUserBtn').onclick = () => {
+        if (user) navigateTo('/account/');
+        else navigateTo('/login/');
+      };
       const cmdBtn = document.getElementById('ehCmdBtn');
       if (cmdBtn) cmdBtn.onclick = openCommandPalette;
       document.getElementById('ehMobileMenuBtn').onclick = () => {

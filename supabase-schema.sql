@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS public.users (
   birthday TEXT NOT NULL DEFAULT '',
   city TEXT NOT NULL DEFAULT '',
   tagline TEXT NOT NULL DEFAULT '',
+  email_alerts_security BOOLEAN NOT NULL DEFAULT TRUE,
+  email_alerts_messages BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

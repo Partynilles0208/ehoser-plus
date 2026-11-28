@@ -33,6 +33,83 @@ const START_TIME = Date.now();
 const TOKEN_SECRET = process.env.JWT_SECRET || crypto.createHash('sha256').update(__dirname + '-ehoser-plus-prod-secret').digest('hex');
 const ACCESS_GATE_CODE = String(process.env.ACCESS_GATE_CODE || '020818');
 const IS_PROD = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+const RESEND_FROM = process.env.RESEND_FROM || 'ehoser+ Golden Edition <ehoser-golden-edition@ehoser.de>';
+const APP_PUBLIC_URL = (process.env.APP_PUBLIC_URL || 'https://ehoser.de').replace(/\/+$/, '');
+const emailCooldownStore = new Map();
+
+function canSendCooldownEmail(key, cooldownMs) {
+  const now = Date.now();
+  const until = emailCooldownStore.get(key) || 0;
+  if (until > now) return false;
+  emailCooldownStore.set(key, now + cooldownMs);
+  return true;
+}
+
+async function sendGoldenEmail({ to, subject, badge = 'SICHERHEIT & HINWEIS', heading, intro, code = '', details = [], ctaLabel = '', ctaPath = '/' }) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const recipient = String(to || '').trim();
+  if (!apiKey || !recipient || !recipient.includes('@') || recipient.endsWith('@ehoser.de') && !recipient.includes('andreas')) {
+    // Skip placeholder local-only addresses when user didn't set a real email, unless RESEND_API_KEY is present and valid external email
+    if (!apiKey) return { sent: false, reason: 'RESEND_API_KEY nicht konfiguriert' };
+  }
+  if (!recipient || !recipient.includes('@')) return { sent: false, reason: 'Keine gültige E-Mail-Adresse' };
+
+  const detailsHtml = details.length
+    ? `<div style="margin:18px 0;padding:14px 16px;background:#0d0a05;border:1px solid rgba(245,184,46,0.28);border-radius:12px;font-size:13px;color:#e5d9c3;">
+        ${details.map(([k, v]) => `<div style="margin:5px 0;"><span style="color:#a08e7a;">${escapeHtmlServer(k)}:</span> <strong style="color:#fff4c2;">${escapeHtmlServer(v)}</strong></div>`).join('')}
+      </div>`
+    : '';
+
+  const codeHtml = code
+    ? `<div style="margin:20px 0;padding:18px;text-align:center;background:#120d05;border:1.5px solid #f5b82e;border-radius:14px;">
+        <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#f5b82e;margin-bottom:6px;">Dein Verifizierungscode</div>
+        <div style="font-family:monospace;font-size:30px;font-weight:800;letter-spacing:0.35em;color:#fff7d6;">${escapeHtmlServer(code)}</div>
+      </div>`
+    : '';
+
+  const ctaHtml = ctaLabel
+    ? `<div style="margin-top:22px;text-align:center;">
+        <a href="${escapeHtmlServer(APP_PUBLIC_URL + ctaPath)}" style="display:inline-block;padding:12px 26px;border-radius:12px;background:linear-gradient(135deg,#f5b82e,#ffd666);color:#1f1100;font-weight:800;font-size:13px;text-decoration:none;">${escapeHtmlServer(ctaLabel)}</a>
+      </div>`
+    : '';
+
+  const html = `<!DOCTYPE html><html lang="de"><body style="margin:0;padding:24px;background:#070503;font-family:Arial,Helvetica,sans-serif;color:#f3eadb;">
+    <div style="max-width:560px;margin:0 auto;background:linear-gradient(160deg,#1c160b,#0d0a05);border:1px solid rgba(245,184,46,0.42);border-radius:20px;padding:30px;box-shadow:0 20px 60px rgba(0,0,0,0.85);">
+      <div style="font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:#f5b82e;font-weight:700;margin-bottom:8px;">ehoser+ Golden Edition • ${escapeHtmlServer(badge)}</div>
+      <h1 style="margin:0 0 12px 0;font-size:22px;color:#fff7d6;">${escapeHtmlServer(heading)}</h1>
+      <p style="margin:0 0 14px 0;font-size:14px;line-height:1.6;color:#d8c3ad;">${escapeHtmlServer(intro)}</p>
+      ${codeHtml}
+      ${detailsHtml}
+      ${ctaHtml}
+      <div style="margin-top:26px;padding-top:16px;border-top:1px solid rgba(245,184,46,0.18);font-size:11px;color:#8c7a66;">
+        Automatische Benachrichtigung von ehoser-golden-edition@ehoser.de • Einstellungen jederzeit unter /account/ anpassen.
+      </div>
+    </div>
+  </body></html>`;
+
+  try {
+    const resp = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        from: RESEND_FROM,
+        to: [recipient],
+        subject,
+        html
+      })
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      return { sent: false, reason: data.message || `Resend HTTP ${resp.status}` };
+    }
+    return { sent: true, id: data.id || null };
+  } catch (err) {
+    return { sent: false, reason: err.message };
+  }
+}
 
 const rateLimitStore = new Map();
 function checkRateLimit(bucket, ip, maxAttempts, windowMs) {
@@ -449,14 +526,33 @@ async function requestHandler(req, res) {
       const password = String(body.password || '');
       const userRow = await db.users.findAuthByIdentifier(identifier);
       if (!userRow || !verifyPassword(password, userRow.password_hash)) {
+        if (userRow && userRow.email && userRow.email_alerts_security !== false && userRow.email_alerts_security !== 0) {
+          if (canSendCooldownEmail(`fail:${userRow.id}`, 10 * 60 * 1000)) {
+            sendGoldenEmail({
+              to: userRow.email,
+              subject: '⚠️ Sicherheitswarnung: Fehlgeschlagener Login auf ehoser+',
+              badge: 'SICHERHEITSWARNUNG',
+              heading: 'Fehlgeschlagener Anmeldeversuch erkannt',
+              intro: `Jemand hat versucht, sich mit einem falschen Passwort bei deinem Konto (@${userRow.username}) anzumelden.`,
+              details: [
+                ['IP-Adresse', ip || 'Unbekannt'],
+                ['Gerät', String(req.headers['user-agent'] || 'Unbekannt').slice(0, 60)],
+                ['Zeitpunkt', new Date().toLocaleString('de-DE')]
+              ],
+              ctaLabel: 'Sicherheit & Sitzungen prüfen',
+              ctaPath: '/account/'
+            }).catch(() => {});
+          }
+        }
         return sendJson(res, 401, { error: 'Benutzername/E-Mail oder Passwort ungültig.' });
       }
       rateLimitStore.delete(`login:${ip || 'unknown'}`);
       const sessId = 'sess_' + crypto.randomBytes(6).toString('hex');
+      const deviceStr = String(req.headers['user-agent'] || 'Web Browser').slice(0, 60);
       await db.sessions.create({
         id: sessId,
         user_id: userRow.id,
-        device: String(req.headers['user-agent'] || 'Web Browser').slice(0, 60),
+        device: deviceStr,
         location: 'Web-Login',
         ip,
         last_active: 'Gerade aktiv'
@@ -464,6 +560,23 @@ async function requestHandler(req, res) {
       const token = signToken({ id: userRow.id, username: userRow.username, sessionId: sessId });
       setAuthCookie(res, req, 'ehoser_auth_token', token, 30 * 86400);
       await logDevEvent(userRow.id, '200 OK', 'POST', '/api/auth/login', `user.authenticated:${userRow.username}`, Date.now() - startMs);
+      if (userRow.email && userRow.email_alerts_security !== false && userRow.email_alerts_security !== 0) {
+        sendGoldenEmail({
+          to: userRow.email,
+          subject: '🔐 Neuer Login bei deinem ehoser+ Konto',
+          badge: 'LOGIN-HINWEIS',
+          heading: `Willkommen zurück, ${userRow.display_name}!`,
+          intro: 'Es wurde soeben eine neue Anmeldung bei deinem ehoser+ Konto registriert.',
+          details: [
+            ['Konto', `@${userRow.username}`],
+            ['IP-Adresse', ip || 'Web'],
+            ['Gerät', deviceStr],
+            ['Zeitpunkt', new Date().toLocaleString('de-DE')]
+          ],
+          ctaLabel: 'Konto & Sicherheit öffnen',
+          ctaPath: '/account/'
+        }).catch(() => {});
+      }
       const { password_hash, ...safeUser } = userRow;
       return sendJson(res, 200, { token, user: safeUser });
     }
@@ -532,6 +645,22 @@ async function requestHandler(req, res) {
       const token = signToken({ id: user.id, username: user.username, sessionId: sessId });
       setAuthCookie(res, req, 'ehoser_auth_token', token, 30 * 86400);
       await logDevEvent(user.id, '201 CREATED', 'POST', '/api/auth/register', `user.created:${user.username}`, Date.now() - startMs);
+      if (user.email) {
+        sendGoldenEmail({
+          to: user.email,
+          subject: '👑 Willkommen bei ehoser+ Golden Edition!',
+          badge: 'KONTO AKTIVIERT',
+          heading: `Hallo ${user.display_name}, dein Konto ist bereit!`,
+          intro: 'Du erhältst ab sofort automatische Sicherheitswarnungen, Verifizierungscodes und Nachrichten-Hinweise an diese E-Mail-Adresse.',
+          details: [
+            ['Benutzername', `@${user.username}`],
+            ['Tarif', user.tier],
+            ['Absender', 'ehoser-golden-edition@ehoser.de']
+          ],
+          ctaLabel: 'Account & Einstellungen ansehen',
+          ctaPath: '/account/'
+        }).catch(() => {});
+      }
       return sendJson(res, 201, { token, user });
     }
 
@@ -558,9 +687,24 @@ async function requestHandler(req, res) {
       const expiresAt = Date.now() + 15 * 60 * 1000;
       await db.passwordResets.invalidateOpen(userRow.id);
       await db.passwordResets.create({ user_id: userRow.id, code, method: methodType, expires_at: expiresAt });
+      let mailResult = { sent: false };
+      if (userRow.email) {
+        mailResult = await sendGoldenEmail({
+          to: userRow.email,
+          subject: `🔑 Dein ehoser+ Sicherheitscode: ${code}`,
+          badge: 'PASSWORT-RESET',
+          heading: 'Verifizierungscode angefordert',
+          intro: 'Nutze diesen 6-stelligen Einmal-Code innerhalb von 15 Minuten, um dein Passwort zurückzusetzen. Falls du das nicht warst, ignoriere diese E-Mail.',
+          code,
+          details: [['Konto', `@${userRow.username}`], ['Gültig', '15 Minuten']],
+          ctaLabel: 'Code jetzt eingeben',
+          ctaPath: '/forgot-password/'
+        });
+      }
       return sendJson(res, 200, {
         success: true,
         method: methodType,
+        emailSent: mailResult.sent,
         maskedTarget: methodType === 'sms' ? 'Hinterlegte Nummer' : (userRow.email || userRow.username),
         demoCode: IS_PROD ? undefined : code
       });
@@ -596,7 +740,42 @@ async function requestHandler(req, res) {
       }
       await db.users.updatePassword(userRow.id, hashPassword(newPassword));
       await db.passwordResets.markUsed(reset.id);
+      if (userRow.email && userRow.email_alerts_security !== false && userRow.email_alerts_security !== 0) {
+        sendGoldenEmail({
+          to: userRow.email,
+          subject: '⚠️ Sicherheitswarnung: Passwort wurde geändert',
+          badge: 'SICHERHEITSWARNUNG',
+          heading: 'Dein ehoser+ Passwort wurde geändert',
+          intro: 'Dein Passwort wurde soeben erfolgreich zurückgesetzt. Wenn du diese Änderung nicht selbst vorgenommen hast, kontaktiere sofort den Support oder melde alle Sitzungen ab.',
+          ctaLabel: 'Sitzungen prüfen',
+          ctaPath: '/account/'
+        }).catch(() => {});
+      }
       return sendJson(res, 200, { success: true });
+    }
+
+    if (pathname === '/api/auth/test-email' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!user.email || !user.email.includes('@')) {
+        return sendJson(res, 400, { error: 'Bitte zuerst eine gültige E-Mail-Adresse im Profil speichern.' });
+      }
+      const mail = await sendGoldenEmail({
+        to: user.email,
+        subject: '✨ ehoser+ Test-Benachrichtigung (Resend Live)',
+        badge: 'SYSTEM-TEST',
+        heading: `Hallo ${user.display_name}!`,
+        intro: 'Deine E-Mail-Benachrichtigungen über ehoser-golden-edition@ehoser.de funktionieren einwandfrei. Du erhältst hierüber Codes, Sicherheitswarnungen und Nachrichten-Hinweise.',
+        details: [
+          ['Empfänger', user.email],
+          ['Sicherheitswarnungen', user.email_alerts_security ? 'Aktiv' : 'Deaktiviert'],
+          ['Nachrichten-Hinweise', user.email_alerts_messages ? 'Aktiv' : 'Deaktiviert']
+        ],
+        ctaLabel: 'Zu deinen Account-Einstellungen',
+        ctaPath: '/account/'
+      });
+      if (!mail.sent) return sendJson(res, 502, { error: `E-Mail konnte nicht gesendet werden: ${mail.reason}` });
+      return sendJson(res, 200, { success: true, id: mail.id });
     }
 
     if (pathname === '/api/auth/profile' && method === 'PUT') {
@@ -612,6 +791,8 @@ async function requestHandler(req, res) {
       const birthday = /^\d{4}-\d{2}-\d{2}$/.test(rawBday) ? rawBday : '';
       const city = String(body.city ?? user.city ?? '').trim().slice(0, 48);
       const tagline = String(body.tagline ?? user.tagline ?? '').trim().slice(0, 80);
+      const emailAlertsSecurity = body.email_alerts_security !== undefined ? Boolean(body.email_alerts_security) : Boolean(user.email_alerts_security);
+      const emailAlertsMessages = body.email_alerts_messages !== undefined ? Boolean(body.email_alerts_messages) : Boolean(user.email_alerts_messages);
       const updated = await db.users.updateProfile(user.id, {
         display_name: String(body.display_name || user.display_name).trim().slice(0, 40),
         email: String(body.email ?? user.email ?? '').trim().slice(0, 80),
@@ -620,7 +801,9 @@ async function requestHandler(req, res) {
         avatar_url: avatarUrl,
         birthday,
         city,
-        tagline
+        tagline,
+        email_alerts_security: emailAlertsSecurity,
+        email_alerts_messages: emailAlertsMessages
       });
       return sendJson(res, 200, { user: updated });
     }
@@ -843,6 +1026,30 @@ async function requestHandler(req, res) {
       msg.is_own = true;
       broadcastSSE(chatClients, 'message', msg);
       await logDevEvent(user.id, '201 CREATED', 'POST', `/api/chat/threads/${threadId}/messages`, 'chat.message_sent', Date.now() - startMs);
+
+      // Automated Resend E-Mail notification for recipients (non-bot threads)
+      if (!thread.is_bot) {
+        try {
+          const memberIds = await db.chat.getThreadMemberIds(threadId);
+          for (const uid of memberIds) {
+            if (uid === Number(user.id)) continue;
+            if (!canSendCooldownEmail(`msg:${user.id}->${uid}`, 2 * 60 * 1000)) continue;
+            const rec = await db.users.findById(uid);
+            if (rec && rec.email && rec.email_alerts_messages !== false && rec.email_alerts_messages !== 0) {
+              sendGoldenEmail({
+                to: rec.email,
+                subject: `💬 Neue Nachricht von ${user.display_name} auf ehoser+`,
+                badge: 'NEUE NACHRICHT',
+                heading: `${user.display_name} hat dir geschrieben`,
+                intro: text ? `"${text.slice(0, 180)}"` : 'Du hast eine neue verschlüsselte Nachricht erhalten.',
+                details: [['Kanal / Chat', thread.name], ['Absender', `@${user.username}`]],
+                ctaLabel: 'Nachricht im Chat öffnen',
+                ctaPath: `/chat/?thread=${encodeURIComponent(threadId)}`
+              }).catch(() => {});
+            }
+          }
+        } catch {}
+      }
 
       let botReply = null;
       if (thread.is_bot || text.toLowerCase().includes('@aura')) {
@@ -1411,7 +1618,7 @@ async function requestHandler(req, res) {
       res.writeHead(302, { Location: '/api-portal/' });
       return res.end();
     }
-    const cleanRoutes = ['/gate', '/login', '/register', '/forgot-password', '/chat', '/anrufe', '/video', '/api-portal', '/developer', '/control-center'];
+    const cleanRoutes = ['/account', '/gate', '/login', '/register', '/forgot-password', '/chat', '/anrufe', '/video', '/api-portal', '/developer', '/control-center'];
     if (cleanRoutes.includes(relPath)) {
       res.writeHead(302, { Location: relPath + '/' });
       return res.end();

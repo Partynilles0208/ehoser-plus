@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html class="dark" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ehoser+ – Account &amp; Sicherheitseinstellungen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/shared/ehoser-ui.js"></script>
+  <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
+  <div id="ehoser-header"></div>
+
+  <main class="w-full pt-24 pb-12 relative z-10 flex-1">
+    <div class="w-full max-w-[1200px] mx-auto px-4 sm:px-8 flex flex-col gap-6">
+      <!-- Identity Hero Banner -->
+      <div class="legend-halo-border legend-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="flex items-center gap-5">
+          <div id="accHeroAvatar" class="p-1 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-700 shadow-[0_0_32px_rgba(245,158,11,0.45)] shrink-0"></div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary font-mono text-[10px] uppercase font-bold" id="accHeroTier">ehoser+</span>
+              <span class="text-xs font-mono text-outline" id="accHeroUsername">@...</span>
+            </div>
+            <h1 id="accHeroName" class="font-headline-lg text-2xl sm:text-3xl font-extrabold gold-text-gradient mt-1">Account Einstellungen</h1>
+            <p class="text-xs text-on-surface-variant mt-1">Verwalte Profilbild, E-Mail-Benachrichtigungen, 2FA, Backup-Codes und aktive Sitzungen.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button id="accLockGateBtn" type="button" class="px-4 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-bright border border-primary/25 text-primary text-xs font-semibold flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">shield_lock</span> Gate sperren
+          </button>
+          <button id="accLogoutBtn" type="button" class="px-4 py-2.5 rounded-xl bg-error/15 hover:bg-error/30 border border-error/40 text-error text-xs font-bold flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">logout</span> Abmelden
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Profile & Email Alerts -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+          <form id="accProfileForm" class="legend-card rounded-3xl p-6 sm:p-7 flex flex-col gap-5">
+            <div class="flex items-center justify-between pb-3 border-b border-primary/15">
+              <h2 class="font-headline-sm text-lg font-bold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">badge</span> Profil &amp; E-Mail-Adresse
+              </h2>
+              <span class="text-[10px] font-mono text-primary uppercase">Cloud Sync</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-black/40 border border-primary/20">
+              <div id="accAvatarPreview"></div>
+              <div class="flex flex-col gap-2">
+                <div class="text-xs font-semibold text-on-surface">Dein Golden-Profilbild</div>
+                <div class="flex items-center gap-2">
+                  <label class="px-3.5 py-2 rounded-xl btn-legend-gold text-xs cursor-pointer inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">photo_camera</span> Bild hochladen
+                    <input id="accAvatarFile" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="accAvatarClear" type="button" class="px-3 py-2 rounded-xl bg-surface-container-high text-outline hover:text-error text-xs">Entfernen</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
+                <input id="accDispName" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label class="font-label-xs text-[10px] uppercase text-primary block mb-1">E-Mail (für Warnungen &amp; Codes)</label>
+                <input id="accEmail" type="email" placeholder="deine@email.de" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-primary/35 text-sm focus:outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geburtstag</label>
+                <input id="accBirthday" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Stadt / Region</label>
+                <input id="accCity" placeholder="z.B. Berlin" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Golden Tagline</label>
+                <input id="accTagline" placeholder="z.B. Building in Gold" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Online-Status</label>
+                <select id="accStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary">
+                  <option value="Online">Online</option>
+                  <option value="Fokus">Fokus</option>
+                  <option value="Beschäftigt">Beschäftigt</option>
+                  <option value="Unsichtbar">Unsichtbar</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Über mich (Bio)</label>
+                <textarea id="accBio" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary"></textarea>
+              </div>
+            </div>
+
+            <!-- Automated Email Alerts (Resend) -->
+            <div class="p-4 rounded-2xl bg-black/40 border border-primary/25 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary text-[20px]">mark_email_read</span>
+                  <div>
+                    <div class="text-xs font-bold text-on-surface">Automatische E-Mail-Benachrichtigungen</div>
+                    <div class="text-[10px] font-mono text-primary/80">Absender: ehoser-golden-edition@ehoser.de</div>
+                  </div>
+                </div>
+                <button id="accTestEmailBtn" type="button" class="px-3 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 border border-primary/35 text-primary text-xs font-semibold flex items-center gap-1 transition">
+                  <span class="material-symbols-outlined text-[15px]">send</span> Test-E-Mail senden
+                </button>
+              </div>
+
+              <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-surface-container-lowest/70 cursor-pointer">
+                <div>
+                  <div class="text-xs font-semibold text-on-surface">Sicherheitswarnungen &amp; Login-Hinweise</div>
+                  <div class="text-[11px] text-outline">Bei neuem Login, Passwortänderung, Fehlversuchen &amp; Reset-Codes</div>
+                </div>
+                <input id="accAlertSec" type="checkbox" class="w-4 h-4 accent-primary cursor-pointer" />
+              </label>
+
+              <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-surface-container-lowest/70 cursor-pointer">
+                <div>
+                  <div class="text-xs font-semibold text-on-surface">Neue Chat-Nachrichten per E-Mail</div>
+                  <div class="text-[11px] text-outline">Benachrichtigung erhalten, wenn dir jemand eine Nachricht schreibt</div>
+                </div>
+                <input id="accAlertMsg" type="checkbox" class="w-4 h-4 accent-primary cursor-pointer" />
+              </label>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="px-6 py-3 rounded-xl btn-legend-gold text-sm flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">save</span> Änderungen speichern
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Security, 2FA, Backup Codes & Sessions -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+          <div class="legend-card rounded-3xl p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h2 class="font-headline-sm text-base font-bold text-on-surface flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary">encrypted</span> Zwei-Faktor-Schutz (2FA)
+                </h2>
+                <p class="text-xs text-outline mt-0.5">Notfall-Codes &amp; Kontoschutz verwalten</p>
+              </div>
+              <button id="accToggle2FABtn" type="button" class="px-3.5 py-1.5 rounded-full bg-primary/20 border border-primary/40 text-primary text-xs font-bold">2FA Aktiv</button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-black/40 border border-outline-variant/25 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-on-surface">Notfall Backup-Codes</span>
+                <button id="accRegenBackupBtn" type="button" class="text-xs text-primary hover:underline font-semibold">Neu generieren</button>
+              </div>
+              <div id="accBackupCodes" class="grid grid-cols-2 gap-2 font-mono text-xs"></div>
+            </div>
+          </div>
+
+          <div class="legend-card rounded-3xl p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline-sm text-base font-bold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">devices</span> Aktive Sitzungen
+              </h2>
+              <button id="accKillOtherBtn" type="button" class="text-xs text-error hover:underline font-semibold">Andere abmelden</button>
+            </div>
+            <div id="accSessionsList" class="flex flex-col gap-2.5 max-h-[320px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="ehoser-footer"></div>
+
+  <script>
+    (function () {
+      const { apiFetch, showToast, escHtml, initShell, renderAvatarHtml, compressAvatarFile, setToken, navigateTo } = window.EhoserUI;
+      let pendingAvatar = '';
+      let twoFaEnabled = true;
+
+      async function loadSecurity() {
+        try {
+          const sec = await apiFetch('/api/control/security');
+          twoFaEnabled = Boolean(sec.two_fa_enabled);
+          const btn = document.getElementById('accToggle2FABtn');
+          btn.textContent = twoFaEnabled ? '2FA Aktiv' : '2FA Aus';
+          btn.className = twoFaEnabled
+            ? 'px-3.5 py-1.5 rounded-full bg-primary/20 border border-primary/50 text-primary text-xs font-bold'
+            : 'px-3.5 py-1.5 rounded-full bg-surface-container-high border border-outline-variant/30 text-outline text-xs font-bold';
+
+          document.getElementById('accBackupCodes').innerHTML = (sec.backupCodes || []).map((c) => `
+            <div class="p-2 rounded-lg bg-surface-container-lowest border border-primary/20 text-center text-primary">${escHtml(c.code)}</div>
+          `).join('');
+
+          document.getElementById('accSessionsList').innerHTML = (sec.sessions || []).map((s) => `
+            <div class="p-3 rounded-xl bg-black/40 border border-outline-variant/25 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-on-surface truncate flex items-center gap-1.5">
+                  <span>${escHtml(s.device)}</span>
+                  ${s.is_current ? '<span class="px-1.5 py-0.5 rounded bg-primary text-on-primary text-[9px] font-bold">AKTUELL</span>' : ''}
+                </div>
+                <div class="text-[10px] text-outline truncate">${escHtml(s.location)} • ${escHtml(s.ip || 'Web')}</div>
+              </div>
+              ${s.is_current ? '' : `<button type="button" data-kill-sess="${escHtml(s.id)}" class="text-xs text-error hover:underline shrink-0">Beenden</button>`}
+            </div>
+          `).join('');
+          document.querySelectorAll('[data-kill-sess]').forEach((b) => {
+            b.onclick = async () => {
+              await apiFetch(`/api/control/sessions/${encodeURIComponent(b.dataset.killSess)}`, { method: 'DELETE' });
+              showToast('Sitzung beendet');
+              loadSecurity();
+            };
+          });
+        } catch {}
+      }
+
+      initShell('account').then((user) => {
+        if (!user) return;
+        pendingAvatar = user.avatar_url || '';
+
+        const renderAv = () => {
+          document.getElementById('accHeroAvatar').innerHTML = renderAvatarHtml(user.display_name, pendingAvatar, 'w-16 h-16 text-xl', 'border-0');
+          document.getElementById('accAvatarPreview').innerHTML = renderAvatarHtml(user.display_name, pendingAvatar, 'w-14 h-14 text-lg');
+        };
+        renderAv();
+
+        document.getElementById('accHeroName').textContent = user.display_name;
+        document.getElementById('accHeroUsername').textContent = '@' + user.username;
+        document.getElementById('accHeroTier').textContent = user.tier || 'ehoser+ Standard';
+
+        document.getElementById('accDispName').value = user.display_name || '';
+        document.getElementById('accEmail').value = user.email || '';
+        document.getElementById('accBirthday').value = user.birthday || '';
+        document.getElementById('accCity').value = user.city || '';
+        document.getElementById('accTagline').value = user.tagline || '';
+        document.getElementById('accStatus').value = user.status_text || 'Online';
+        document.getElementById('accBio').value = user.bio || '';
+        document.getElementById('accAlertSec').checked = user.email_alerts_security !== false && user.email_alerts_security !== 0;
+        document.getElementById('accAlertMsg').checked = user.email_alerts_messages !== false && user.email_alerts_messages !== 0;
+
+        document.getElementById('accAvatarFile').onchange = async (ev) => {
+          const f = ev.target.files?.[0];
+          if (!f) return;
+          try {
+            pendingAvatar = await compressAvatarFile(f);
+            renderAv();
+            showToast('Profilbild geladen – Speichern klicken!');
+          } catch (err) { showToast(err.message, 'error'); }
+        };
+        document.getElementById('accAvatarClear').onclick = () => { pendingAvatar = ''; renderAv(); };
+
+        document.getElementById('accProfileForm').onsubmit = async (ev) => {
+          ev.preventDefault();
+          try {
+            const res = await apiFetch('/api/auth/profile', {
+              method: 'PUT',
+              body: JSON.stringify({
+                display_name: document.getElementById('accDispName').value,
+                email: document.getElementById('accEmail').value,
+                birthday: document.getElementById('accBirthday').value,
+                city: document.getElementById('accCity').value,
+                tagline: document.getElementById('accTagline').value,
+                status_text: document.getElementById('accStatus').value,
+                bio: document.getElementById('accBio').value,
+                avatar_url: pendingAvatar,
+                email_alerts_security: document.getElementById('accAlertSec').checked,
+                email_alerts_messages: document.getElementById('accAlertMsg').checked
+              })
+            });
+            document.getElementById('accHeroName').textContent = res.user.display_name;
+            showToast('Account & E-Mail-Einstellungen gespeichert!');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        };
+
+        document.getElementById('accTestEmailBtn').onclick = async () => {
+          try {
+            await apiFetch('/api/auth/test-email', { method: 'POST' });
+            showToast('Test-E-Mail über Resend gesendet!');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        };
+
+        document.getElementById('accToggle2FABtn').onclick = async () => {
+          await apiFetch('/api/control/2fa', { method: 'PUT', body: JSON.stringify({ enabled: !twoFaEnabled }) });
+          showToast(!twoFaEnabled ? '2FA aktiviert' : '2FA deaktiviert');
+          loadSecurity();
+        };
+
+        document.getElementById('accRegenBackupBtn').onclick = async () => {
+          await apiFetch('/api/control/backup-codes/regenerate', { method: 'POST' });
+          showToast('Neue Backup-Codes erstellt');
+          loadSecurity();
+        };
+
+        document.getElementById('accKillOtherBtn').onclick = async () => {
+          await apiFetch('/api/control/sessions/all-other', { method: 'DELETE' });
+          showToast('Alle anderen Sitzungen abgemeldet');
+          loadSecurity();
+        };
+
+        document.getElementById('accLogoutBtn').onclick = async () => {
+          try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch {}
+          setToken('');
+          navigateTo('/login/');
+        };
+
+        document.getElementById('accLockGateBtn').onclick = async () => {
+          try { await apiFetch('/api/gate/lock', { method: 'POST' }); } catch {}
+          setToken('');
+          navigateTo('/gate/');
+        };
+
+        loadSecurity();
+      });
+    })();
+  </script>
+</body>
+</html>
