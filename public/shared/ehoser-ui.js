@@ -133,7 +133,142 @@
     }
   }
 
-  // Smooth transition on all internal navigation links + bfcache restore
+  // Global Specular Spotlight on all .gold-glass-card & .legend-card surfaces
+  document.addEventListener('pointermove', (e) => {
+    const card = e.target && e.target.closest ? e.target.closest('.gold-glass-card, .legend-card') : null;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
+    card.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
+  }, { passive: true });
+
+  // Global Ambient 24K Gold Motes (only on pages without custom #cosmic-canvas)
+  function mountAmbientGoldDust() {
+    if (document.getElementById('cosmic-canvas') || document.getElementById('ehoser-ambient-dust')) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cvs = document.createElement('canvas');
+    cvs.id = 'ehoser-ambient-dust';
+    cvs.className = 'fixed inset-0 w-full h-full pointer-events-none z-0 opacity-70';
+    document.body.prepend(cvs);
+    const ctx = cvs.getContext('2d');
+    let w = 0, h = 0;
+    const resize = () => { w = cvs.width = window.innerWidth; h = cvs.height = window.innerHeight; };
+    window.addEventListener('resize', resize, { passive: true });
+    resize();
+    const motes = Array.from({ length: 34 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.6 + 0.4,
+      vy: -(Math.random() * 0.22 + 0.06),
+      vx: (Math.random() - 0.5) * 0.14,
+      a: Math.random() * 0.55 + 0.18
+    }));
+    const tick = () => {
+      if (document.visibilityState === 'visible') {
+        ctx.clearRect(0, 0, w, h);
+        for (const m of motes) {
+          m.x += m.vx;
+          m.y += m.vy;
+          if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
+          if (m.x < -10) m.x = w + 10;
+          if (m.x > w + 10) m.x = -10;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 214, 102, ${m.a})`;
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function openCommandPalette() {
+    const old = document.getElementById('ehoser-cmd-palette');
+    if (old) { old.remove(); return; }
+    const COMMANDS = [
+      { title: 'Startseite (Golden Cockpit)', sub: 'Dashboard & Übersicht', href: '/', icon: 'home', tag: 'Seite' },
+      { title: 'Aureus Messenger (Chat)', sub: 'E2EE-Chats, Mitglieder & Aura AI', href: '/chat/', icon: 'forum', tag: 'Seite' },
+      { title: 'Voice-HQ (Audio-Anrufe)', sub: 'Echte WebRTC Sprachanrufe', href: '/anrufe/', icon: 'call', tag: 'WebRTC' },
+      { title: 'Live Video Studio', sub: 'WebRTC Video-Calls & Screen-Share', href: '/video/', icon: 'videocam', tag: 'WebRTC' },
+      { title: 'Control Center (12 Apps)', sub: 'Alle 3D Golden Apps', href: '/control-center/', icon: 'apps', tag: 'Hub' },
+      { title: 'ehoser AI Studio (Standard / Thinking / Pro)', sub: 'Groq Multi-Model KI', href: '/control-center/?app=ki', icon: 'smart_toy', tag: 'KI' },
+      { title: 'Weltkarte (Satellit & Suche)', sub: 'Interaktive Weltkarte', href: '/control-center/?app=map', icon: 'map', tag: 'App' },
+      { title: 'Live-Wetter', sub: 'Wetterdaten weltweit', href: '/control-center/?app=weather', icon: 'partly_cloudy_day', tag: 'App' },
+      { title: 'Notizen-Tresor', sub: 'Persönliche Cloud-Notizen', href: '/control-center/?app=notes', icon: 'edit_note', tag: 'App' },
+      { title: 'To-Do & Kanban Board', sub: 'Aufgaben & Prioritäten', href: '/control-center/?app=todos', icon: 'check_circle', tag: 'App' },
+      { title: 'Spiele-Ecke (Snake, 2048, TTT)', sub: 'Arcade Klassiker', href: '/control-center/?app=games', icon: 'sports_esports', tag: 'Spiel' },
+      { title: 'Aureate API Portal', sub: 'API-Keys & Live Sandbox', href: '/api-portal/', icon: 'terminal', tag: 'Dev' },
+      { title: 'Developer Console', sub: 'Projekte, Webhooks & Events', href: '/developer/', icon: 'rocket_launch', tag: 'Dev' }
+    ];
+
+    const modal = document.createElement('div');
+    modal.id = 'ehoser-cmd-palette';
+    modal.className = 'fixed inset-0 z-[9998] flex items-start justify-center pt-[12vh] p-4 bg-black/80 backdrop-blur-xl animate-fade-in';
+    modal.innerHTML = `
+      <div class="w-full max-w-xl rounded-3xl legend-halo-border shadow-[0_30px_90px_rgba(0,0,0,0.95),0_0_60px_rgba(245,158,11,0.28)] overflow-hidden">
+        <div class="flex items-center gap-3 px-5 py-4 border-b border-primary/20 bg-black/40">
+          <span class="material-symbols-outlined text-primary text-[22px]">search</span>
+          <input id="ehCmdInput" type="text" placeholder="Wohin möchtest du? (z.B. Chat, KI Pro, Video, Wetter, Snake...)" class="flex-1 bg-transparent text-on-surface placeholder:text-outline text-sm focus:outline-none" autofocus />
+          <kbd class="px-2 py-0.5 rounded bg-surface-container-highest text-[10px] font-mono text-outline border border-primary/20">ESC</kbd>
+        </div>
+        <div id="ehCmdList" class="max-h-[380px] overflow-y-auto p-2.5 flex flex-col gap-1"></div>
+        <div class="px-5 py-2.5 border-t border-primary/15 bg-black/40 flex items-center justify-between text-[10px] font-mono text-outline">
+          <span>ehoser+ Schnell-Navigation</span>
+          <span>Strg + K zum Öffnen</span>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    const inp = modal.querySelector('#ehCmdInput');
+    const list = modal.querySelector('#ehCmdList');
+    const render = (q = '') => {
+      const term = q.trim().toLowerCase();
+      const hits = COMMANDS.filter((c) => !term || c.title.toLowerCase().includes(term) || c.sub.toLowerCase().includes(term) || c.tag.toLowerCase().includes(term));
+      list.innerHTML = hits.map((c) => `
+        <button type="button" data-href="${c.href}" class="eh-cmd-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-primary/15 border border-transparent hover:border-primary/35 text-left transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-surface-container-high border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <span class="material-symbols-outlined text-[19px]">${c.icon}</span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-on-surface truncate">${escHtml(c.title)}</div>
+              <div class="text-[11px] text-outline truncate">${escHtml(c.sub)}</div>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-mono text-[10px] shrink-0">${escHtml(c.tag)}</span>
+        </button>
+      `).join('') || '<div class="p-6 text-center text-xs text-outline">Kein passendes Ziel gefunden.</div>';
+      list.querySelectorAll('.eh-cmd-item').forEach((b) => {
+        b.onclick = () => { modal.remove(); navigateTo(b.dataset.href); };
+      });
+    };
+    inp.oninput = () => render(inp.value);
+    inp.onkeydown = (e) => {
+      if (e.key === 'Escape') modal.remove();
+      if (e.key === 'Enter') {
+        const first = list.querySelector('.eh-cmd-item');
+        if (first) first.click();
+      }
+    };
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    render();
+    setTimeout(() => inp.focus(), 20);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openCommandPalette();
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountAmbientGoldDust);
+  } else {
+    mountAmbientGoldDust();
+  }
+
   window.addEventListener('pageshow', () => {
     if (document.body) document.body.classList.remove('ehoser-leaving');
   });
@@ -555,16 +690,16 @@
       const navHtml = NAV_ITEMS.map((item) => {
         const isActive = item.key === activeKey;
         const cls = isActive
-          ? 'px-3.5 py-1.5 rounded-full font-label-md text-xs font-semibold transition-all duration-200 bg-primary-container text-on-primary-container shadow-[0_0_15px_rgba(245,158,11,0.35)] flex items-center gap-1.5'
-          : 'px-3.5 py-1.5 rounded-full font-label-md text-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all duration-200 flex items-center gap-1.5';
+          ? 'px-3.5 py-1.5 rounded-full font-label-md text-xs nav-active-pill transition-all duration-200 flex items-center gap-1.5'
+          : 'px-3.5 py-1.5 rounded-full font-label-md text-xs text-on-surface-variant hover:text-primary hover:bg-primary/10 transition-all duration-200 flex items-center gap-1.5';
         return `<a href="${item.href}" class="${cls}" ${isActive ? 'aria-current="page"' : ''}><span class="material-symbols-outlined text-[16px]">${item.icon}</span><span>${item.label}</span></a>`;
       }).join('');
 
       const mobileNavHtml = NAV_ITEMS.map((item) => {
         const isActive = item.key === activeKey;
         const cls = isActive
-          ? 'px-3 py-2 rounded-xl bg-primary-container text-on-primary-container font-semibold text-sm flex items-center gap-2'
-          : 'px-3 py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high text-sm flex items-center gap-2';
+          ? 'px-3 py-2 rounded-xl nav-active-pill text-sm flex items-center gap-2'
+          : 'px-3 py-2 rounded-xl text-on-surface-variant hover:bg-primary/10 hover:text-primary text-sm flex items-center gap-2';
         return `<a href="${item.href}" class="${cls}"><span class="material-symbols-outlined text-[18px]">${item.icon}</span><span>${item.label}</span></a>`;
       }).join('');
 
@@ -573,31 +708,33 @@
       const dotClass = user ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-amber-400/70';
 
       headerTarget.innerHTML = `
-        <header class="fixed top-0 w-full z-50 bg-surface-container-lowest/85 backdrop-blur-xl border-b border-primary/20 shadow-[0_8px_32px_rgba(0,0,0,0.8)]">
-          <div class="h-20 w-full max-w-[1600px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-3">
-            <a href="/" class="flex items-center gap-2.5 group shrink-0">
-              <div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.25)] group-hover:scale-105 transition-transform">
-                <span class="material-symbols-outlined text-primary text-[24px]">crown</span>
+        <header class="fixed top-0 w-full z-50 bg-[#0b0804]/80 backdrop-blur-2xl border-b border-primary/25 shadow-[0_10px_40px_rgba(0,0,0,0.85)]">
+          <div class="h-[1.5px] w-full bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"></div>
+          <div class="h-[78px] w-full max-w-[1600px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-3">
+            <a href="/" class="flex items-center gap-3 group shrink-0">
+              <div class="w-10 h-10 rounded-xl legend-halo-border flex items-center justify-center shadow-[0_0_24px_rgba(245,158,11,0.3)] group-hover:scale-105 transition-transform">
+                <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings:'FILL' 1;">crown</span>
               </div>
               <div class="flex flex-col">
                 <div class="flex items-center gap-0.5">
-                  <span class="font-headline-md text-xl font-bold tracking-tight text-primary">ehoser</span>
-                  <span class="font-headline-md text-xl font-bold text-secondary">+</span>
+                  <span class="font-headline-md text-xl font-extrabold tracking-tight gold-text-gradient">ehoser</span>
+                  <span class="font-headline-md text-xl font-extrabold text-secondary">+</span>
                 </div>
-                <span class="font-label-xs text-[9px] uppercase tracking-widest text-outline -mt-1">Golden Platform</span>
+                <span class="font-label-xs text-[9px] uppercase tracking-[0.24em] text-primary/75 -mt-1">24K Sovereign OS</span>
               </div>
             </a>
 
-            <nav class="hidden xl:flex items-center gap-1 px-1.5 py-1 rounded-full bg-surface-container-low shadow-[0_4px_20px_rgba(0,0,0,0.4)] border border-outline-variant/20">
+            <nav class="hidden xl:flex items-center gap-1 px-2 py-1.5 rounded-full bg-[#141008]/90 shadow-[0_6px_26px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,232,160,0.14)] border border-primary/20 backdrop-blur-xl">
               ${navHtml}
             </nav>
 
             <div class="flex items-center gap-2">
-              <a href="/login/" title="Anmelden / Sprache" class="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/30 text-xs font-mono text-primary transition">
-                <span class="material-symbols-outlined text-[15px]">language</span>
-                <span id="ehHeaderLangCode">${escHtml(getLang())}</span>
-              </a>
-              <button id="ehHeaderUserBtn" class="flex items-center gap-3 pl-3 pr-2 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high border border-primary/20 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
+              <button id="ehCmdBtn" type="button" title="Schnellsuche (Strg+K)" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#151109]/90 hover:bg-primary/15 border border-primary/25 hover:border-primary/55 text-xs font-mono text-on-surface-variant hover:text-primary transition shadow-inner">
+                <span class="material-symbols-outlined text-[15px] text-primary">search</span>
+                <span class="text-[11px]">Suche</span>
+                <kbd class="px-1.5 py-0.5 rounded bg-black/50 text-[9px] text-primary border border-primary/25">⌘K</kbd>
+              </button>
+              <button id="ehHeaderUserBtn" class="flex items-center gap-3 pl-3 pr-2 py-1.5 rounded-full bg-[#151109]/90 hover:bg-primary/15 border border-primary/30 hover:border-primary/60 transition-all shadow-[0_4px_18px_rgba(0,0,0,0.65)]">
                 <div class="hidden sm:flex flex-col text-right">
                   <span class="font-label-md text-xs font-semibold text-on-surface">${escHtml(displayName)}</span>
                   <div class="flex items-center justify-end gap-1.5">
@@ -607,23 +744,24 @@
                 </div>
                 <div class="relative">
                   ${user ? renderAvatarHtml(user.display_name, user.avatar_url, 'w-8 h-8 text-xs') : '<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(245,158,11,0.3)]"><span class="material-symbols-outlined text-on-primary text-[18px]">login</span></div>'}
-                  ${user ? '<div class="absolute -top-1.5 -right-1 w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center"><span class="material-symbols-outlined text-primary text-[11px]">crown</span></div>' : ''}
+                  ${user ? '<div class="absolute -top-1.5 -right-1 w-4 h-4 rounded-full bg-[#161108] border border-primary/50 flex items-center justify-center"><span class="material-symbols-outlined text-primary text-[10px]">crown</span></div>' : ''}
                 </div>
               </button>
-              <button id="ehMobileMenuBtn" class="xl:hidden w-10 h-10 rounded-xl bg-surface-container-low border border-primary/20 flex items-center justify-center text-primary">
+              <button id="ehMobileMenuBtn" class="xl:hidden w-10 h-10 rounded-xl bg-[#151109] border border-primary/30 flex items-center justify-center text-primary">
                 <span class="material-symbols-outlined">menu</span>
               </button>
             </div>
           </div>
-          <div id="ehMobileNav" class="hidden xl:hidden px-4 pb-4 pt-1 bg-surface-container-lowest/95 border-t border-primary/15 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div id="ehMobileNav" class="hidden xl:hidden px-4 pb-4 pt-2 bg-[#0b0804]/95 border-t border-primary/20 grid grid-cols-2 sm:grid-cols-4 gap-2">
             ${mobileNavHtml}
-            <a href="/login/" class="px-3 py-2 rounded-xl text-primary hover:bg-surface-container-high text-sm flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">login</span><span>Login</span></a>
-            <a href="/register/" class="px-3 py-2 rounded-xl text-primary hover:bg-surface-container-high text-sm flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">person_add</span><span>Registrieren</span></a>
+            <button type="button" onclick="window.EhoserUI.openCommandPalette()" class="px-3 py-2 rounded-xl text-primary hover:bg-primary/10 text-sm flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">search</span><span>Suche</span></button>
           </div>
         </header>
       `;
 
       document.getElementById('ehHeaderUserBtn').onclick = () => openAuthModal(user);
+      const cmdBtn = document.getElementById('ehCmdBtn');
+      if (cmdBtn) cmdBtn.onclick = openCommandPalette;
       document.getElementById('ehMobileMenuBtn').onclick = () => {
         document.getElementById('ehMobileNav').classList.toggle('hidden');
       };
@@ -631,13 +769,13 @@
 
     if (footerTarget) {
       footerTarget.innerHTML = `
-        <footer class="w-full bg-surface-container-lowest/90 backdrop-blur-xl relative z-10 border-t border-primary/15 shadow-[0_-8px_32px_rgba(0,0,0,0.8)]">
+        <footer class="w-full bg-[#090704]/90 backdrop-blur-2xl relative z-10 border-t border-primary/20 shadow-[0_-10px_40px_rgba(0,0,0,0.85)]">
           <div class="w-full max-w-[1600px] mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
-              <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">verified_user</span><span class="font-label-sm text-[11px] uppercase text-on-surface-variant">Sicher &amp; Verschlüsselt</span></div>
-              <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">bolt</span><span class="font-label-sm text-[11px] uppercase text-on-surface-variant">Blitzschnell</span></div>
-              <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">public</span><span class="font-label-sm text-[11px] uppercase text-on-surface-variant">Weltweit verfügbar</span></div>
-              <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">workspace_premium</span><span class="font-label-sm text-[11px] uppercase text-on-surface-variant">Premium Qualität</span></div>
+              <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">verified_user</span><span class="font-label-sm text-[11px] uppercase text-on-surface-variant">E2EE &amp; Gate</span></div>
+              <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">bolt</span><span class="font-label-sm text-[11px] uppercase text-on-surface-variant">Groq Ultra-Speed</span></div>
+              <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">public</span><span class="font-label-sm text-[11px] uppercase text-on-surface-variant">WebRTC Global</span></div>
+              <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">workspace_premium</span><span class="font-label-sm text-[11px] uppercase text-on-surface-variant">24K Sovereign OS</span></div>
             </div>
             <div class="flex items-center gap-4 text-xs text-outline">
               <button type="button" onclick="window.EhoserUI.openLegalModal('datenschutz')" class="hover:text-primary transition">Datenschutz</button>
@@ -738,6 +876,7 @@
     openUserProfile,
     openLegalModal,
     openAuthModal,
+    openCommandPalette,
     renderAuthGate,
     initShell
   };

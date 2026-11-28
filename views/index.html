@@ -18,12 +18,17 @@
 
   <div class="pt-20 relative z-10 flex-1 flex flex-col justify-between">
     <!-- Hero Section -->
-    <section class="flex flex-col items-center justify-center pt-10 pb-8 px-4 select-none">
+    <section class="flex flex-col items-center justify-center pt-10 pb-7 px-4 select-none">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/50 border border-primary/35 shadow-[0_0_24px_rgba(245,158,11,0.2)] mb-4 animate-fade-in">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-label-xs text-[10px] uppercase tracking-[0.25em] text-primary font-bold">24K Sovereign Platform • Live Supabase &amp; Groq AI</span>
+      </div>
+
       <div class="relative inline-flex items-center justify-center">
-        <svg class="w-20 h-20 md:w-24 md:h-24 absolute -top-9 -left-7 -rotate-12 drop-shadow-[0_4px_14px_rgba(245,184,46,0.75)] z-20" fill="none" viewBox="0 0 64 64">
+        <svg class="w-20 h-20 md:w-24 md:h-24 absolute -top-9 -left-7 -rotate-12 drop-shadow-[0_6px_22px_rgba(245,184,46,0.85)] z-20 legend-float" fill="none" viewBox="0 0 64 64">
           <defs>
             <linearGradient id="heroCrownGrad" x1="0" x2="1" y1="0" y2="1">
-              <stop offset="0%" stop-color="#FFF8D6" />
+              <stop offset="0%" stop-color="#FFFDF0" />
               <stop offset="45%" stop-color="#FFD25A" />
               <stop offset="100%" stop-color="#9C5E05" />
             </linearGradient>
@@ -34,16 +39,34 @@
           <circle cx="6" cy="18" fill="#FFF8D6" r="2.3" />
           <circle cx="58" cy="18" fill="#FFF8D6" r="2.3" />
         </svg>
-        <h1 class="text-[64px] sm:text-[84px] md:text-[108px] font-black italic tracking-tight leading-none hero-logo-3d">
+        <h1 class="text-[64px] sm:text-[88px] md:text-[116px] font-black italic tracking-tight leading-none hero-logo-3d">
           ehoser+@
         </h1>
       </div>
-      <div class="flex items-center gap-5 mt-3 w-full max-w-[660px] justify-center">
-        <div class="h-[1.5px] flex-1 bg-gradient-to-r from-transparent via-amber-400/80 to-amber-300"></div>
-        <p class="text-xs md:text-sm font-medium tracking-[0.42em] text-amber-100/95 uppercase whitespace-nowrap">
+
+      <div class="flex items-center gap-5 mt-3 w-full max-w-[680px] justify-center">
+        <div class="h-[1.5px] flex-1 bg-gradient-to-r from-transparent via-amber-400/90 to-amber-200"></div>
+        <p class="text-xs md:text-sm font-semibold tracking-[0.42em] text-amber-100 uppercase whitespace-nowrap">
           MEHR ALS EINE PLATTFORM
         </p>
-        <div class="h-[1.5px] flex-1 bg-gradient-to-l from-transparent via-amber-400/80 to-amber-300"></div>
+        <div class="h-[1.5px] flex-1 bg-gradient-to-l from-transparent via-amber-400/90 to-amber-200"></div>
+      </div>
+
+      <!-- Quick Command Bar -->
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+        <button type="button" onclick="window.EhoserUI.openCommandPalette()" class="px-4 py-2 rounded-full bg-black/55 hover:bg-primary/15 border border-primary/35 hover:border-primary text-xs font-mono text-on-surface-variant hover:text-primary flex items-center gap-2 transition shadow-[0_6px_24px_rgba(0,0,0,0.65)]">
+          <span class="material-symbols-outlined text-[16px] text-primary">search</span>
+          <span>Schnellsuche öffnen</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-primary/15 text-primary text-[10px]">Strg + K</kbd>
+        </button>
+        <a href="/control-center/?app=ki" class="px-4 py-2 rounded-full btn-legend-gold text-xs flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+          <span>ehoser AI Pro starten</span>
+        </a>
+        <a href="/chat/" class="px-4 py-2 rounded-full bg-black/55 hover:bg-primary/15 border border-primary/30 text-xs font-semibold text-primary flex items-center gap-1.5 transition">
+          <span class="material-symbols-outlined text-[16px]">forum</span>
+          <span>Direkt zum Chat</span>
+        </a>
       </div>
     </section>
 
@@ -53,176 +76,179 @@
         <!-- Left 3x2 Feature Cards Grid -->
         <div class="lg:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-5">
           <!-- Card 1: Chat -->
-          <a href="/chat/" class="gold-glass-card rounded-2xl p-6 flex items-center justify-between min-h-[152px] group">
-            <div class="flex items-center gap-5">
-              <div class="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-primary text-[34px]">forum</span>
+          <a href="/chat/" class="gold-glass-card stagger-1 rounded-3xl p-6 flex items-center justify-between min-h-[164px] group">
+            <div class="flex items-center gap-4">
+              <div class="p-0.5 rounded-2xl bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-700 shadow-[0_0_24px_rgba(245,158,11,0.35)] shrink-0 group-hover:scale-105 transition-transform">
+                <img src="/shared/assets/app-notes.jpg" alt="Chat" class="w-14 h-14 rounded-[14px] object-cover bg-[#141008]" />
               </div>
               <div>
                 <div class="flex items-center gap-2">
-                  <h2 class="text-xl font-bold text-white tracking-wide">Chat</h2>
-                  <span id="badgeChatCount" class="px-2 py-0.5 rounded-full bg-primary/20 text-primary font-label-xs text-[10px] font-bold">Live</span>
+                  <h2 class="text-xl font-extrabold text-white tracking-wide group-hover:text-primary transition">Chat</h2>
+                  <span id="badgeChatCount" class="px-2 py-0.5 rounded-full bg-primary/20 border border-primary/35 text-primary font-label-xs text-[10px] font-bold">Live</span>
                 </div>
-                <p class="text-xs text-gray-300 mt-1 leading-relaxed">Aureus Messenger &amp;<br />Aura AI Echtzeit-Chat</p>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">Aureus Messenger,<br />Mitglieder &amp; Datenspar-Cache</p>
               </div>
             </div>
-            <span class="self-end w-8 h-8 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-amber-400/20 transition">
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <span class="self-end w-9 h-9 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-primary group-hover:text-black transition">
+              <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
             </span>
           </a>
 
           <!-- Card 2: Anrufe -->
-          <a href="/anrufe/" class="gold-glass-card rounded-2xl p-6 flex items-center justify-between min-h-[152px] group">
-            <div class="flex items-center gap-5">
-              <div class="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-primary text-[34px]">call</span>
+          <a href="/anrufe/" class="gold-glass-card stagger-2 rounded-3xl p-6 flex items-center justify-between min-h-[164px] group">
+            <div class="flex items-center gap-4">
+              <div class="p-0.5 rounded-2xl bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-700 shadow-[0_0_24px_rgba(245,158,11,0.35)] shrink-0 group-hover:scale-105 transition-transform">
+                <img src="/shared/assets/app-news.jpg" alt="Anrufe" class="w-14 h-14 rounded-[14px] object-cover bg-[#141008]" />
               </div>
               <div>
-                <h2 class="text-xl font-bold text-white tracking-wide">Anrufe</h2>
-                <p class="text-xs text-gray-300 mt-1 leading-relaxed">Voice-HQ, Direktwahl<br />&amp; Audio-Räume</p>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-xl font-extrabold text-white tracking-wide group-hover:text-primary transition">Anrufe</h2>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-400 font-label-xs text-[9px] font-bold">WebRTC</span>
+                </div>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">Voice-HQ, Direktwahl<br />&amp; Opus HD Audio-Calls</p>
               </div>
             </div>
-            <span class="self-end w-8 h-8 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-amber-400/20 transition">
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <span class="self-end w-9 h-9 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-primary group-hover:text-black transition">
+              <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
             </span>
           </a>
 
           <!-- Card 3: Video -->
-          <a href="/video/" class="gold-glass-card rounded-2xl p-6 flex items-center justify-between min-h-[152px] group">
-            <div class="flex items-center gap-5">
-              <div class="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-primary text-[34px]">videocam</span>
+          <a href="/video/" class="gold-glass-card stagger-3 rounded-3xl p-6 flex items-center justify-between min-h-[164px] group">
+            <div class="flex items-center gap-4">
+              <div class="p-0.5 rounded-2xl bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-700 shadow-[0_0_24px_rgba(245,158,11,0.35)] shrink-0 group-hover:scale-105 transition-transform">
+                <img src="/shared/assets/app-sites.jpg" alt="Video" class="w-14 h-14 rounded-[14px] object-cover bg-[#141008]" />
               </div>
               <div>
-                <h2 class="text-xl font-bold text-white tracking-wide">Video</h2>
-                <p class="text-xs text-gray-300 mt-1 leading-relaxed">4K Video-Konferenz,<br />Kamera &amp; Screen-Share</p>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-xl font-extrabold text-white tracking-wide group-hover:text-primary transition">Video</h2>
+                  <span class="px-2 py-0.5 rounded-full bg-primary/20 border border-primary/35 text-primary font-label-xs text-[9px] font-bold">4K</span>
+                </div>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">Echte Video-Calls,<br />Kamera &amp; Screen-Share</p>
               </div>
             </div>
-            <span class="self-end w-8 h-8 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-amber-400/20 transition">
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <span class="self-end w-9 h-9 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-primary group-hover:text-black transition">
+              <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
             </span>
           </a>
 
           <!-- Card 4: API -->
-          <a href="/api-portal/" class="gold-glass-card rounded-2xl p-6 flex items-center justify-between min-h-[152px] group">
-            <div class="flex items-center gap-5">
-              <div class="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-primary text-[34px]">code</span>
+          <a href="/api-portal/" class="gold-glass-card stagger-4 rounded-3xl p-6 flex items-center justify-between min-h-[164px] group">
+            <div class="flex items-center gap-4">
+              <div class="p-0.5 rounded-2xl bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-700 shadow-[0_0_24px_rgba(245,158,11,0.35)] shrink-0 group-hover:scale-105 transition-transform">
+                <img src="/shared/assets/app-sandbox.jpg" alt="API" class="w-14 h-14 rounded-[14px] object-cover bg-[#141008]" />
               </div>
               <div>
-                <h2 class="text-xl font-bold text-white tracking-wide">API</h2>
+                <h2 class="text-xl font-extrabold text-white tracking-wide group-hover:text-primary transition">API</h2>
                 <p class="text-xs text-gray-300 mt-1 leading-relaxed">Aureate API Docs,<br />Keys &amp; Live Sandbox</p>
               </div>
             </div>
-            <span class="self-end w-8 h-8 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-amber-400/20 transition">
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <span class="self-end w-9 h-9 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-primary group-hover:text-black transition">
+              <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
             </span>
           </a>
 
           <!-- Card 5: Developer -->
-          <a href="/developer/" class="gold-glass-card rounded-2xl p-6 flex items-center justify-between min-h-[152px] group">
-            <div class="flex items-center gap-5">
-              <div class="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-primary text-[34px]">rocket_launch</span>
+          <a href="/developer/" class="gold-glass-card stagger-5 rounded-3xl p-6 flex items-center justify-between min-h-[164px] group">
+            <div class="flex items-center gap-4">
+              <div class="p-0.5 rounded-2xl bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-700 shadow-[0_0_24px_rgba(245,158,11,0.35)] shrink-0 group-hover:scale-105 transition-transform">
+                <img src="/shared/assets/app-qr.jpg" alt="Developer" class="w-14 h-14 rounded-[14px] object-cover bg-[#141008]" />
               </div>
               <div>
                 <div class="flex items-center gap-2">
-                  <h2 class="text-xl font-bold text-white tracking-wide">Developer</h2>
-                  <span id="badgeProjectCount" class="px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-xs text-[10px]">3 Apps</span>
+                  <h2 class="text-xl font-extrabold text-white tracking-wide group-hover:text-primary transition">Developer</h2>
+                  <span id="badgeProjectCount" class="px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-xs text-[10px]">Studio</span>
                 </div>
                 <p class="text-xs text-gray-300 mt-1 leading-relaxed">Projekte, Webhooks<br />&amp; Live Event Stream</p>
               </div>
             </div>
-            <span class="self-end w-8 h-8 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-amber-400/20 transition">
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <span class="self-end w-9 h-9 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-primary group-hover:text-black transition">
+              <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
             </span>
           </a>
 
           <!-- Card 6: Control Center -->
-          <a href="/control-center/" class="gold-glass-card rounded-2xl p-6 flex items-center justify-between min-h-[152px] group border-amber-400/60">
-            <div class="flex items-center gap-5">
-              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-container/30 to-primary/10 border border-primary/40 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(245,158,11,0.25)]">
-                <span class="material-symbols-outlined text-primary text-[34px]">apps</span>
+          <a href="/control-center/" class="legend-halo-border legend-card stagger-6 rounded-3xl p-6 flex items-center justify-between min-h-[164px] group">
+            <div class="flex items-center gap-4">
+              <div class="p-0.5 rounded-2xl bg-gradient-to-tr from-amber-400 via-yellow-200 to-amber-600 shadow-[0_0_28px_rgba(245,158,11,0.5)] shrink-0 group-hover:scale-105 transition-transform">
+                <img src="/shared/assets/app-ki.jpg" alt="Control Center" class="w-14 h-14 rounded-[14px] object-cover bg-[#141008]" />
               </div>
               <div>
                 <div class="flex items-center gap-2">
-                  <h2 class="text-xl font-bold text-white tracking-wide">Control Center</h2>
-                  <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-xs text-[10px] font-bold">HUB</span>
+                  <h2 class="text-xl font-extrabold gold-text-gradient tracking-wide">Control Center</h2>
+                  <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-xs text-[10px] font-extrabold">12 APPS</span>
                 </div>
-                <p class="text-xs text-gray-300 mt-1 leading-relaxed">Wichtige Apps, KI, Karte,<br />Wetter, Sicherheit &amp; Admin</p>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">ehoser AI (Standard/Thinking/Pro),<br />Weltkarte, Wetter, Spiele &amp; mehr</p>
               </div>
             </div>
-            <span class="self-end w-8 h-8 rounded-full border border-amber-400/70 flex items-center justify-center text-amber-300 group-hover:bg-amber-400/20 transition">
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <span class="self-end w-9 h-9 rounded-full bg-primary text-black flex items-center justify-center shadow-[0_0_16px_rgba(245,158,11,0.5)] group-hover:scale-110 transition">
+              <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
             </span>
           </a>
         </div>
 
-        <!-- Right Vertical User Panel -->
-        <aside class="lg:col-span-3 gold-glass-card rounded-2xl p-6 flex flex-col justify-between">
+        <!-- Right Vertical User Vault Panel -->
+        <aside class="lg:col-span-3 legend-halo-border legend-card rounded-3xl p-6 flex flex-col justify-between stagger-3">
           <div>
-            <div class="flex items-center gap-2 text-amber-200 font-semibold text-base">
-              <span class="material-symbols-outlined text-amber-400 text-[20px]">star</span>
-              <span>Willkommen zurück!</span>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 text-amber-200 font-semibold text-sm">
+                <span class="material-symbols-outlined text-amber-400 text-[18px]" style="font-variation-settings:'FILL' 1;">crown</span>
+                <span>Golden Identity</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-primary font-mono text-[9px] uppercase font-bold">Verified</span>
             </div>
-            <div class="mt-5 flex items-center gap-3">
-              <div id="homeUserAvatarWrap" class="w-11 h-11 rounded-full bg-surface-container-highest border border-primary/40 flex items-center justify-center text-primary shrink-0 overflow-hidden">
+            <div class="mt-5 flex items-center gap-3.5">
+              <div id="homeUserAvatarWrap" class="w-12 h-12 rounded-full bg-surface-container-highest border-2 border-primary/60 flex items-center justify-center text-primary shrink-0 overflow-hidden shadow-[0_0_24px_rgba(245,158,11,0.35)]">
                 <span class="material-symbols-outlined text-[22px]">crown</span>
               </div>
               <div class="min-w-0">
-                <div id="homeUserName" class="text-base font-bold text-white truncate">Gast</div>
+                <div id="homeUserName" class="text-base font-extrabold text-white truncate">Gast</div>
                 <div id="homeUserTier" class="font-label-xs text-[10px] text-primary uppercase tracking-wider">Nicht angemeldet</div>
               </div>
             </div>
-            <div class="mt-3 flex items-center gap-2.5 pl-1 text-sm text-gray-200">
+            <div class="mt-3 flex items-center gap-2.5 pl-1 text-xs text-gray-200">
               <span id="homeUserDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
               <span id="homeUserStatus">Konto anmelden oder erstellen</span>
             </div>
-            <div class="my-5 h-px bg-gradient-to-r from-amber-500/40 via-amber-400/20 to-transparent"></div>
+            <div class="my-5 h-px bg-gradient-to-r from-amber-400/50 via-amber-400/20 to-transparent"></div>
             <ul class="space-y-3 text-sm text-gray-200">
               <li>
                 <button id="btnEditProfile" class="w-full flex items-center gap-3 hover:text-amber-300 transition text-left">
-                  <span class="material-symbols-outlined text-amber-400 text-[18px]">person</span>
-                  <span>Profil bearbeiten</span>
+                  <span class="material-symbols-outlined text-amber-400 text-[18px]">photo_camera</span>
+                  <span>Profil &amp; Foto bearbeiten</span>
                 </button>
               </li>
               <li>
-                <a href="/control-center/#security" class="flex items-center gap-3 hover:text-amber-300 transition">
-                  <span class="material-symbols-outlined text-amber-400 text-[18px]">settings</span>
-                  <span>Einstellungen &amp; 2FA</span>
+                <a href="/control-center/?app=ki" class="flex items-center gap-3 hover:text-amber-300 transition">
+                  <span class="material-symbols-outlined text-amber-400 text-[18px]">auto_awesome</span>
+                  <span>ehoser AI Studio</span>
                 </a>
               </li>
               <li>
                 <button id="btnShowNotifs" class="w-full flex items-center justify-between hover:text-amber-300 transition text-left">
                   <span class="flex items-center gap-3">
                     <span class="material-symbols-outlined text-amber-400 text-[18px]">notifications</span>
-                    <span>Benachrichtigungen</span>
+                    <span>System-Status</span>
                   </span>
-                  <span class="px-1.5 py-0.5 rounded-full bg-primary/20 text-primary font-label-xs text-[10px]">Live</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-label-xs text-[10px]">Live</span>
                 </button>
               </li>
               <li>
-                <a href="/login/" class="flex items-center gap-3 hover:text-amber-300 transition">
-                  <span class="material-symbols-outlined text-amber-400 text-[18px]">login</span>
-                  <span>Anmelden / Sprache</span>
-                </a>
-              </li>
-              <li>
-                <a href="/register/" class="flex items-center gap-3 hover:text-amber-300 transition">
-                  <span class="material-symbols-outlined text-amber-400 text-[18px]">person_add</span>
-                  <span>Neues Konto registrieren</span>
+                <a href="/control-center/" class="flex items-center gap-3 hover:text-amber-300 transition">
+                  <span class="material-symbols-outlined text-amber-400 text-[18px]">apps</span>
+                  <span>Alle 12 Control Center Apps</span>
                 </a>
               </li>
               <li>
                 <button id="btnSwitchAccount" class="w-full flex items-center gap-3 hover:text-amber-300 transition text-left">
                   <span class="material-symbols-outlined text-amber-400 text-[18px]">swap_horiz</span>
-                  <span>Schnell-Wechsel / Abmelden</span>
+                  <span>Konto wechseln / Abmelden</span>
                 </button>
               </li>
             </ul>
           </div>
-          <div class="mt-6 pt-4 border-t border-amber-500/20 flex items-center justify-between text-xs text-outline font-label-xs">
-            <span>Server Status</span>
+          <div class="mt-6 pt-4 border-t border-amber-500/25 flex items-center justify-between text-xs text-outline font-label-xs">
+            <span>Server Node</span>
             <span id="homeSysPill" class="text-emerald-400 font-semibold">100% Operativ</span>
           </div>
         </aside>
@@ -311,47 +337,71 @@
             speed: Math.random() * 0.15 + 0.03
           });
         }
+        let rot = 0;
         function draw() {
+          rot += 0.0028;
           ctx.clearRect(0, 0, width, height);
-          const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.28, 40, width * 0.5, height * 0.4, width * 0.85);
-          bgGrad.addColorStop(0, '#2a1a05');
-          bgGrad.addColorStop(0.45, '#0d0802');
-          bgGrad.addColorStop(1, '#020201');
+          const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.24, 30, width * 0.5, height * 0.42, width * 0.88);
+          bgGrad.addColorStop(0, '#2e1d06');
+          bgGrad.addColorStop(0.42, '#0e0903');
+          bgGrad.addColorStop(1, '#040302');
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, width, height);
 
           const globeX = width * 0.5;
-          const globeY = height * 0.36;
-          const globeR = Math.min(width, height) * 0.34;
+          const globeY = height * 0.34;
+          const globeR = Math.min(width, height) * 0.35;
+
+          // Golden Core Aura
           ctx.save();
-          const globeGlow = ctx.createRadialGradient(globeX, globeY - globeR * 0.35, globeR * 0.2, globeX, globeY, globeR * 1.15);
-          globeGlow.addColorStop(0, 'rgba(255, 215, 100, 0.30)');
-          globeGlow.addColorStop(0.55, 'rgba(217, 147, 17, 0.12)');
+          const globeGlow = ctx.createRadialGradient(globeX, globeY - globeR * 0.28, globeR * 0.12, globeX, globeY, globeR * 1.25);
+          globeGlow.addColorStop(0, 'rgba(255, 226, 128, 0.32)');
+          globeGlow.addColorStop(0.5, 'rgba(245, 158, 11, 0.13)');
           globeGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
           ctx.fillStyle = globeGlow;
           ctx.beginPath();
-          ctx.arc(globeX, globeY, globeR * 1.15, 0, Math.PI * 2);
+          ctx.arc(globeX, globeY, globeR * 1.25, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 214, 102, 0.32)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(globeX, globeY, globeR, Math.PI * 1.05, Math.PI * 1.95);
-          ctx.stroke();
+
+          // 3D Rotating Golden Geodesic Rings
+          ctx.strokeStyle = 'rgba(255, 214, 102, 0.16)';
+          ctx.lineWidth = 1.2;
+          for (let i = 0; i < 6; i++) {
+            const a = rot + (i * Math.PI) / 6;
+            const rx = Math.abs(Math.cos(a)) * globeR;
+            ctx.beginPath();
+            ctx.ellipse(globeX, globeY, Math.max(4, rx), globeR, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          for (let lat = -2; lat <= 2; lat++) {
+            const yOff = (lat / 3) * globeR;
+            const rLat = Math.sqrt(Math.max(0, globeR * globeR - yOff * yOff));
+            ctx.beginPath();
+            ctx.ellipse(globeX, globeY + yOff, rLat, rLat * 0.22, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
           ctx.restore();
 
+          // Dual Cinematic Orbital Rings
           ctx.save();
-          ctx.translate(width * 0.5, height * 0.27);
-          ctx.rotate(-0.08);
-          const swooshGrad = ctx.createLinearGradient(-width * 0.4, 0, width * 0.4, 0);
+          ctx.translate(width * 0.5, height * 0.28);
+          ctx.rotate(-0.09);
+          const swooshGrad = ctx.createLinearGradient(-width * 0.42, 0, width * 0.42, 0);
           swooshGrad.addColorStop(0, 'rgba(255, 214, 102, 0)');
-          swooshGrad.addColorStop(0.2, 'rgba(255, 214, 102, 0.65)');
-          swooshGrad.addColorStop(0.5, 'rgba(255, 240, 180, 0.25)');
-          swooshGrad.addColorStop(0.85, 'rgba(255, 214, 102, 0.7)');
+          swooshGrad.addColorStop(0.22, 'rgba(255, 214, 102, 0.65)');
+          swooshGrad.addColorStop(0.5, 'rgba(255, 246, 200, 0.28)');
+          swooshGrad.addColorStop(0.82, 'rgba(255, 214, 102, 0.72)');
           swooshGrad.addColorStop(1, 'rgba(255, 214, 102, 0)');
           ctx.strokeStyle = swooshGrad;
-          ctx.lineWidth = 2.5;
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.ellipse(0, 0, width * 0.38, height * 0.11, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, width * 0.4, height * 0.11, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.rotate(0.16);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(255, 214, 102, 0.22)';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, width * 0.34, height * 0.08, 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
 
@@ -361,7 +411,8 @@
               p.y = height;
               p.x = Math.random() * width;
             }
-            ctx.fillStyle = `rgba(255, 218, 120, ${p.alpha})`;
+            const twinkle = 0.7 + 0.3 * Math.sin(rot * 18 + p.x);
+            ctx.fillStyle = `rgba(255, 222, 130, ${p.alpha * twinkle})`;
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
             ctx.fill();

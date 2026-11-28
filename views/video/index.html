@@ -20,7 +20,7 @@
   <main class="w-full pt-20 relative z-10 flex-1">
     <div class="w-full max-w-[1560px] mx-auto px-4 lg:px-8 py-6 flex flex-col gap-6">
       <!-- Top Ribbon -->
-      <div class="w-full flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-container-low/75 backdrop-blur-xl p-4 rounded-xl border border-primary/15 shadow-xl">
+      <div class="w-full flex flex-col md:flex-row md:items-center justify-between gap-4 legend-halo-border legend-card p-4 rounded-2xl shadow-2xl">
         <div class="flex items-center gap-3 flex-wrap">
           <div class="flex items-center gap-2 px-3 py-1 bg-surface-container-highest rounded-full">
             <span id="recDot" class="w-2.5 h-2.5 rounded-full bg-error animate-pulse"></span>
@@ -49,7 +49,7 @@
         <div class="xl:col-span-8 flex flex-col gap-4">
           <div id="videoContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
             <!-- Tile 1: Host (Local Camera / Screen Share) -->
-            <div class="relative group rounded-2xl overflow-hidden bg-surface-container-lowest shadow-[0_0_45px_rgba(245,158,11,0.3)] aspect-[16/10] border-2 border-primary/70">
+            <div class="relative group rounded-2xl overflow-hidden bg-surface-container-lowest shadow-[0_0_55px_rgba(245,158,11,0.34)] aspect-[16/10] legend-halo-border">
               <video id="localVideo" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
               <div id="localAvatarFallback" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#2a1f0d] via-[#171208] to-[#0b0904]">
                 <div id="hostAvatarHalo" class="p-1 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-700 shadow-[0_0_30px_rgba(245,158,11,0.4)] mb-2">

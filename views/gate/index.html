@@ -16,21 +16,18 @@
   <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.16),transparent_62%)] z-0"></div>
 
   <main class="flex-1 flex items-center justify-center px-4 py-12 relative z-10">
-    <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-[#251d0e]/95 via-[#171208]/95 to-[#0c0904]/95 backdrop-blur-2xl border border-primary/40 p-8 shadow-[0_0_80px_rgba(245,158,11,0.28)] flex flex-col items-center text-center gap-6 animate-fade-in">
-      <div class="p-1.5 rounded-2xl bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-700 shadow-[0_0_30px_rgba(245,158,11,0.4)]">
-        <div class="w-16 h-16 rounded-xl bg-[#130e06] flex items-center justify-center text-primary">
-          <span class="material-symbols-outlined text-[34px]">shield_lock</span>
-        </div>
+    <div class="w-full max-w-md rounded-3xl legend-halo-border legend-card p-8 sm:p-9 shadow-[0_25px_100px_rgba(0,0,0,0.95),0_0_85px_rgba(245,158,11,0.3)] flex flex-col items-center text-center gap-6 animate-fade-in">
+      <div class="p-1 rounded-3xl bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-700 shadow-[0_0_45px_rgba(245,158,11,0.5)] legend-float">
+        <img src="/shared/assets/app-security.jpg" alt="Vault Security" class="w-20 h-20 rounded-[20px] object-cover bg-[#130e06]" />
       </div>
 
       <div>
         <div class="flex items-center justify-center gap-1 mb-1">
-          <span class="font-headline-lg text-3xl font-extrabold text-primary">ehoser</span>
-          <span class="font-headline-lg text-3xl font-extrabold text-secondary">+</span>
+          <span class="font-headline-lg text-4xl font-black italic hero-logo-3d">ehoser+@</span>
         </div>
-        <h1 class="font-headline-sm text-lg font-bold text-on-surface">Privater Plattform-Zugang</h1>
+        <h1 class="font-headline-sm text-lg font-bold text-on-surface mt-1">24K Sovereign Vault Gate</h1>
         <p class="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
-          Bitte gib zuerst den serverseitig geprüften Zugangscode ein, um zum Login zu gelangen.
+          Bitte gib den serverseitig geprüften Zugangscode ein, um den geschützten Login-Bereich freizuschalten.
         </p>
       </div>
 
@@ -46,21 +43,21 @@
             minlength="4"
             maxlength="24"
             placeholder="Zugangscode eingeben"
-            class="w-full pl-12 pr-4 py-3.5 rounded-xl bg-surface-container-lowest/90 text-center font-mono text-lg tracking-[0.35em] text-primary placeholder:tracking-normal placeholder:font-sans placeholder:text-sm placeholder:text-outline border border-primary/30 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all"
+            class="w-full pl-12 pr-4 py-3.5 rounded-xl bg-black/60 text-center font-mono text-xl tracking-[0.42em] text-primary placeholder:tracking-normal placeholder:font-sans placeholder:text-sm placeholder:text-outline border border-primary/35 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all shadow-inner"
           />
         </div>
 
         <div id="gateError" class="hidden p-2.5 rounded-xl bg-error-container/50 border border-error/40 text-error text-xs text-center"></div>
 
-        <button id="gateSubmitBtn" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-primary-container via-primary to-primary-fixed-dim text-on-primary font-bold text-sm tracking-wide flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(245,158,11,0.4)] hover:brightness-110 active:scale-[0.99] transition-all">
+        <button id="gateSubmitBtn" type="submit" class="w-full py-3.5 rounded-xl btn-legend-gold text-sm tracking-wide flex items-center justify-center gap-2">
           <span class="material-symbols-outlined text-[20px]">lock_open</span>
-          <span>Zugang freischalten</span>
+          <span>Vault freischalten</span>
         </button>
       </form>
 
-      <div class="w-full pt-3 border-t border-outline-variant/25 flex items-center justify-between text-[10px] font-mono text-outline">
-        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary">verified_user</span> Serverseitig geschützt</span>
-        <span>HMAC-SHA256</span>
+      <div class="w-full pt-3 border-t border-primary/20 flex items-center justify-between text-[10px] font-mono text-outline">
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary">verified_user</span> Zero-Trust Server Gate</span>
+        <span class="text-primary/80">HMAC-SHA256</span>
       </div>
     </div>
   </main>

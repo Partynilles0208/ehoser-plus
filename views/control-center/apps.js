@@ -1089,6 +1089,10 @@
     });
     document.getElementById('backToAppsBtn').onclick = closeRunner;
     renderAppsGrid();
+    const initialApp = new URLSearchParams(window.location.search).get('app');
+    if (initialApp && IMPORTANT_APPS.some((a) => a.id === initialApp)) {
+      openApp(initialApp);
+    }
   }
 
   window.ControlCenterApps = { init, openApp };
