@@ -840,12 +840,24 @@
       const dotClass = user ? 'bg-emerald-400' : 'bg-amber-400/70';
 
       headerTarget.innerHTML = `
-        <header class="fixed top-0 w-full z-50 bg-[#090704]/85 backdrop-blur-xl border-b border-primary/15">
+        <svg id="ehPullCordSvg" class="fixed top-0 left-0 w-36 h-48 pointer-events-none z-[59]" aria-hidden="true">
+          <defs>
+            <linearGradient id="ehCordGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f5b82e" stop-opacity="0.25" />
+              <stop offset="55%" stop-color="#ffe08a" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.95" />
+            </linearGradient>
+          </defs>
+          <path id="ehPullCordPath" d="M 38 0 Q 38 7 38 14" stroke="url(#ehCordGrad)" stroke-width="2" stroke-linecap="round" fill="none" />
+        </svg>
+
+        <button id="ehCrownHandle" type="button" title="Nach unten ziehen oder klicken, um Leiste zu öffnen" aria-expanded="false" class="fixed top-0 left-4 sm:left-8 z-[60] w-10 h-10 rounded-xl bg-[#151109]/95 border border-primary/40 shadow-[0_6px_22px_rgba(0,0,0,0.65)] hover:border-primary/80 flex items-center justify-center cursor-grab active:cursor-grabbing select-none touch-none will-change-transform group">
+          <span class="material-symbols-outlined text-primary text-[21px] group-hover:scale-110 transition-transform" style="font-variation-settings:'FILL' 1;">crown</span>
+        </button>
+
+        <header id="ehPullHeader" class="fixed top-0 w-full z-50 bg-[#090704]/90 backdrop-blur-xl border-b border-primary/15 will-change-transform" style="transform: translate3d(0, -100%, 0); opacity: 0; pointer-events: none;">
           <div class="h-[70px] w-full max-w-[1520px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-4">
-            <a href="/" class="flex items-center gap-2.5 group shrink-0">
-              <div class="w-9 h-9 rounded-xl bg-[#151109] border border-primary/30 flex items-center justify-center group-hover:border-primary/60 transition">
-                <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings:'FILL' 1;">crown</span>
-              </div>
+            <a href="/" class="flex items-center gap-2.5 group shrink-0 pl-12">
               <div class="flex flex-col">
                 <div class="flex items-center gap-0.5">
                   <span id="ehHeaderBrandWord" class="font-headline-md text-lg font-extrabold tracking-tight gold-text-gradient">ehoser</span>
@@ -885,6 +897,195 @@
           </div>
         </header>
       `;
+
+      // Real Spring + Pendulum Physics for the Pull-Down Crown Topbar
+      (() => {
+        const crown = document.getElementById('ehCrownHandle');
+        const header = document.getElementById('ehPullHeader');
+        const cordPath = document.getElementById('ehPullCordPath');
+        const BAR_H = 72;
+        const REST_CLOSED_Y = 14;
+        const REST_OPEN_Y = 15;
+        let isOpen = false;
+        let dragging = false;
+        let dragMoved = false;
+        let startClientX = 0, startClientY = 0;
+        let lastClientX = 0, lastClientY = 0, lastMoveTs = 0;
+
+        // Spring state: barP (0=closed .. 1=open+overscroll), crownY, crownX (pendulum sway), angle
+        let barY = -BAR_H;
+        let barVy = 0;
+        let crownX = 0, crownVx = 0;
+        let crownY = REST_CLOSED_Y, crownVy = 0;
+        let crownAngle = 0, crownVa = 0;
+        let animId = 0;
+        let lastTs = performance.now();
+
+        function renderVisuals() {
+          const rect = crown.getBoundingClientRect();
+          const anchorX = (crown.offsetLeft || 20) + 20;
+          crown.style.transform = `translate3d(${crownX.toFixed(2)}px, ${crownY.toFixed(2)}px, 0) rotate(${crownAngle.toFixed(2)}deg)`;
+          header.style.transform = `translate3d(0, ${barY.toFixed(2)}px, 0)`;
+          const vis = Math.max(0, Math.min(1, 1 + barY / BAR_H));
+          header.style.opacity = vis.toFixed(3);
+          header.style.pointerEvents = (isOpen || vis > 0.35) ? 'auto' : 'none';
+
+          const tipX = anchorX + crownX;
+          const tipY = Math.max(2, crownY + 2);
+          const ctrlX = anchorX + crownX * 0.45;
+          const ctrlY = tipY * 0.5;
+          cordPath.setAttribute('d', `M ${anchorX} 0 Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)}`);
+          crown.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          crown.title = isOpen ? 'Hochziehen oder klicken, um Leiste zu schließen' : 'Nach unten ziehen oder klicken, um Leiste zu öffnen';
+          void rect;
+        }
+
+        function setOpenState(nextOpen) {
+          isOpen = Boolean(nextOpen);
+          if (!isOpen) {
+            const mob = document.getElementById('ehMobileNav');
+            if (mob) mob.classList.add('hidden');
+          }
+          startPhysicsLoop();
+        }
+
+        function stepPhysics(now) {
+          const dt = Math.min(0.032, Math.max(0.004, (now - lastTs) / 1000));
+          lastTs = now;
+          if (!dragging) {
+            const targetBarY = isOpen ? 0 : -BAR_H;
+            const targetCrownY = isOpen ? REST_OPEN_Y : REST_CLOSED_Y;
+            const kBar = 260, dBar = 20;
+            const kPos = 240, dPos = 15;
+            const kRot = 190, dRot = 12;
+
+            barVy += ((targetBarY - barY) * kBar - barVy * dBar) * dt;
+            barY += barVy * dt;
+
+            crownVy += ((targetCrownY - crownY) * kPos - crownVy * dPos) * dt;
+            crownY += crownVy * dt;
+
+            crownVx += ((0 - crownX) * kPos - crownVx * dPos) * dt;
+            crownX += crownVx * dt;
+
+            crownVa += (((-crownX * 0.45) - crownAngle) * kRot - crownVa * dRot) * dt;
+            crownAngle += crownVa * dt;
+
+            const settled =
+              Math.abs(targetBarY - barY) < 0.25 && Math.abs(barVy) < 1 &&
+              Math.abs(targetCrownY - crownY) < 0.25 && Math.abs(crownVy) < 1 &&
+              Math.abs(crownX) < 0.25 && Math.abs(crownVx) < 1 &&
+              Math.abs(crownAngle) < 0.25 && Math.abs(crownVa) < 1;
+
+            if (settled) {
+              barY = targetBarY; barVy = 0;
+              crownY = targetCrownY; crownVy = 0;
+              crownX = 0; crownVx = 0;
+              crownAngle = 0; crownVa = 0;
+              renderVisuals();
+              animId = 0;
+              return;
+            }
+          }
+          renderVisuals();
+          animId = requestAnimationFrame(stepPhysics);
+        }
+
+        function startPhysicsLoop() {
+          if (!animId) {
+            lastTs = performance.now();
+            animId = requestAnimationFrame(stepPhysics);
+          }
+        }
+
+        crown.addEventListener('pointerdown', (ev) => {
+          dragging = true;
+          dragMoved = false;
+          startClientX = lastClientX = ev.clientX;
+          startClientY = lastClientY = ev.clientY;
+          lastMoveTs = performance.now();
+          crown.setPointerCapture(ev.pointerId);
+          startPhysicsLoop();
+        });
+
+        crown.addEventListener('pointermove', (ev) => {
+          if (!dragging) return;
+          const now = performance.now();
+          const dx = ev.clientX - startClientX;
+          const dy = ev.clientY - startClientY;
+          if (Math.hypot(dx, dy) > 5) dragMoved = true;
+
+          const stepDt = Math.max(8, now - lastMoveTs) / 1000;
+          const vx = (ev.clientX - lastClientX) / stepDt;
+          const vy = (ev.clientY - lastClientY) / stepDt;
+          lastClientX = ev.clientX;
+          lastClientY = ev.clientY;
+          lastMoveTs = now;
+
+          // Rubber-band horizontal sway + vertical stretch
+          crownX = Math.max(-28, Math.min(28, dx * 0.38));
+          crownAngle = Math.max(-18, Math.min(18, -crownX * 0.55 - (vx * 0.008)));
+          crownVx = vx * 0.12;
+          crownVy = vy * 0.25;
+
+          if (!isOpen) {
+            const rawPull = Math.max(-6, dy);
+            const elastic = rawPull <= 78 ? rawPull : 78 + (rawPull - 78) * 0.32;
+            crownY = Math.max(6, REST_CLOSED_Y + elastic);
+            const p = Math.max(0, Math.min(1.06, elastic / 66));
+            barY = -BAR_H + BAR_H * Math.min(1, p);
+          } else {
+            // While open: either drag UP (dy < 0) or tug DOWN cleanly (dy > 0)
+            if (dy < 0) {
+              const up = Math.min(0, dy);
+              crownY = Math.max(6, REST_OPEN_Y + up * 0.45);
+              barY = Math.max(-BAR_H, up * 1.15);
+            } else {
+              const tug = dy <= 55 ? dy : 55 + (dy - 55) * 0.3;
+              crownY = REST_OPEN_Y + tug;
+              barY = Math.min(8, tug * 0.14);
+            }
+          }
+          renderVisuals();
+        });
+
+        const endDrag = (ev) => {
+          if (!dragging) return;
+          dragging = false;
+          try { crown.releasePointerCapture(ev.pointerId); } catch {}
+          if (!dragMoved) {
+            setOpenState(!isOpen);
+            return;
+          }
+          const dy = ev.clientY - startClientY;
+          if (!isOpen) {
+            if (dy > 38 || crownVy > 220) {
+              barVy = Math.max(barVy, 120);
+              setOpenState(true);
+            } else {
+              setOpenState(false);
+            }
+          } else {
+            if (dy < -24 || dy > 44 || crownVy < -220) {
+              setOpenState(false);
+            } else {
+              setOpenState(true);
+            }
+          }
+        };
+
+        crown.addEventListener('pointerup', endDrag);
+        crown.addEventListener('pointercancel', endDrag);
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && isOpen && !document.getElementById('ehoser-cmd-palette')) {
+            setOpenState(false);
+          }
+        });
+
+        window.addEventListener('resize', renderVisuals, { passive: true });
+        renderVisuals();
+      })();
 
       document.getElementById('ehHeaderUserBtn').onclick = () => {
         if (user) navigateTo('/account/');
