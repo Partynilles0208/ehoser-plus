@@ -949,18 +949,21 @@
         </div>
 
         <div id="arcadeWrap" class="flex flex-col gap-4">
-          <div id="gmPlayerWrap" class="hidden rounded-2xl overflow-hidden border-2 border-primary/40 bg-black flex flex-col">
-            <div class="px-4 py-2.5 bg-surface-container flex items-center justify-between gap-2 flex-wrap">
+          <div id="gmPlayerWrap" class="hidden fixed inset-0 z-[200] bg-black flex flex-col">
+            <div class="px-4 py-2.5 bg-slate-950/95 border-b border-white/10 flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="gmPlayerTitle" class="text-xs font-bold text-secondary truncate">Spiel lädt...</span>
+                <span id="gmPlayerTitle" class="text-xs font-bold truncate" style="color:#ffffff !important;">Spiel lädt...</span>
               </div>
-              <div class="flex items-center gap-3">
-                <span id="gmEarnTimer" class="text-[11px] font-mono text-primary font-bold">+1 Coin in 60s</span>
-                <button id="gmClosePlayer" type="button" class="px-3 py-1 rounded-lg bg-error/20 text-error text-xs font-bold">Beenden</button>
+              <div class="flex items-center gap-2.5">
+                <span id="gmEarnTimer" class="text-[11px] font-mono text-amber-300 font-bold" style="color:#fcd34d !important;">+1 Coin in 60s</span>
+                <button id="gmFullscreenBtn" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-xs font-bold flex items-center gap-1" style="color:#7dd3fc !important;">
+                  <span class="material-symbols-outlined text-[15px]">fullscreen</span> Vollbild
+                </button>
+                <button id="gmClosePlayer" type="button" class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-bold" style="color:#ffffff !important;">Beenden</button>
               </div>
             </div>
-            <iframe id="gmIframe" class="w-full h-[460px] sm:h-[540px] bg-black" allowfullscreen allow="autoplay; fullscreen"></iframe>
+            <iframe id="gmIframe" class="w-full flex-1 bg-black border-0" allowfullscreen allow="autoplay; fullscreen"></iframe>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
@@ -1004,6 +1007,9 @@
 
     function stopPlayer() {
       if (coinTimer) { clearInterval(coinTimer); coinTimer = null; }
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
       const wrap = root.querySelector('#gmPlayerWrap');
       const ifr = root.querySelector('#gmIframe');
       if (ifr) ifr.src = 'about:blank';
@@ -1017,7 +1023,9 @@
       root.querySelector('#gmPlayerTitle').textContent = `${game.title} (Ab ${game.ageRating} • KI ★ ${game.aiScore}/10)`;
       ifr.src = game.url;
       wrap.classList.remove('hidden');
-      wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (wrap.requestFullscreen) {
+        wrap.requestFullscreen().catch(() => {});
+      }
       playSec = 0;
       coinTimer = setInterval(async () => {
         playSec++;
@@ -1121,6 +1129,11 @@
     }
 
     root.querySelector('#gmClosePlayer').onclick = stopPlayer;
+    root.querySelector('#gmFullscreenBtn').onclick = () => {
+      const wrap = root.querySelector('#gmPlayerWrap');
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (wrap && wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
+    };
     root.querySelector('#gmCat').onchange = () => { curPage = 1; loadArcadeGames(); };
     root.querySelector('#gmPrice').onchange = () => { curPage = 1; loadArcadeGames(); };
     root.querySelector('#gmHideBlocked').onchange = () => { curPage = 1; loadArcadeGames(); };
