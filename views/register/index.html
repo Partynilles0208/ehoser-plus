@@ -125,17 +125,36 @@
               </div>
             </div>
 
-            <div class="flex flex-col gap-1">
-              <label class="font-label-xs text-[10px] uppercase tracking-wider text-on-surface-variant">Geschlecht</label>
-              <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3 text-[18px] text-primary/70">wc</span>
-                <select id="regGender" required class="w-full pl-10 pr-3 py-2.5 bg-surface-container-lowest/90 rounded-lg text-secondary text-sm border border-outline-variant/40 focus:outline-none focus:border-primary transition">
-                  <option value="" disabled selected>Bitte Geschlecht wählen</option>
-                  <option value="male">Männlich</option>
-                  <option value="female">Weiblich</option>
-                </select>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="flex flex-col gap-1">
+                <label class="font-label-xs text-[10px] uppercase tracking-wider text-on-surface-variant">Geburtsdatum (Pflicht)</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-[18px] text-primary/70">cake</span>
+                  <input id="regBirthday" required type="date" class="w-full pl-10 pr-3 py-2.5 bg-surface-container-lowest/90 rounded-lg text-secondary text-sm border border-outline-variant/40 focus:outline-none focus:border-primary transition" />
+                </div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <label class="font-label-xs text-[10px] uppercase tracking-wider text-on-surface-variant">Geschlecht</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-[18px] text-primary/70">wc</span>
+                  <select id="regGender" required class="w-full pl-10 pr-3 py-2.5 bg-surface-container-lowest/90 rounded-lg text-secondary text-sm border border-outline-variant/40 focus:outline-none focus:border-primary transition">
+                    <option value="" disabled selected>Bitte Geschlecht wählen</option>
+                    <option value="male">Männlich</option>
+                    <option value="female">Weiblich</option>
+                  </select>
+                </div>
               </div>
             </div>
+
+            <div id="regKindlyNotice" class="hidden p-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-200 text-xs flex items-center gap-2">
+              <span class="material-symbols-outlined text-sky-300 text-[18px]">child_care</span>
+              <span>Für 13–17 Jahre wird automatisch ein kinder- &amp; jugendfreundliches <strong>ehoser Kindly Friendly</strong> Konto erstellt.</span>
+            </div>
+
+            <label id="regKindlyOptWrap" class="hidden flex items-center gap-2.5 px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-400/30 cursor-pointer text-xs text-sky-200">
+              <input id="regKindlyOpt" type="checkbox" class="w-4 h-4 accent-sky-400 cursor-pointer" />
+              <span>Als <strong>ehoser Kindly Friendly</strong> Konto (Kinderfreundlich) erstellen</span>
+            </label>
 
             <div class="flex flex-col gap-1">
               <div class="flex items-center justify-between">
@@ -217,8 +236,49 @@
 
   <script>
     (function () {
-      const { getLang, setToken, navigateTo, apiFetch, showToast } = window.EhoserUI;
+      const { getLang, setToken, navigateTo, apiFetch, showToast, calculateAgeClient, checkUnderageLock } = window.EhoserUI;
       document.getElementById('regLangLabel').textContent = getLang();
+
+      const formEl = document.getElementById('registerForm');
+      const dobInput = document.getElementById('regBirthday');
+      const kindlyNotice = document.getElementById('regKindlyNotice');
+      const kindlyOptWrap = document.getElementById('regKindlyOptWrap');
+      const kindlyOpt = document.getElementById('regKindlyOpt');
+
+      function showUnderageBlockedView(ageVal) {
+        const card = formEl.parentElement;
+        card.innerHTML = `
+          <div class="text-center py-6 flex flex-col items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-error-container/60 border border-error/40 flex items-center justify-center text-error">
+              <span class="material-symbols-outlined text-[36px]">block</span>
+            </div>
+            <h2 class="font-headline-sm text-2xl font-extrabold text-error">Du bist noch zu jung</h2>
+            <p class="text-sm text-on-surface-variant leading-relaxed max-w-sm">
+              Du bist unter 13 Jahre alt (${ageVal !== null ? ageVal + ' Jahre' : 'zu jung'}). Dein Alter wurde gespeichert – du kannst es nicht korrigieren, bis du 13 Jahre alt bist.
+            </p>
+          </div>
+        `;
+      }
+
+      const existingLock = checkUnderageLock();
+      if (existingLock && existingLock.locked) {
+        showUnderageBlockedView(existingLock.age);
+        return;
+      }
+
+      dobInput.addEventListener('change', () => {
+        const age = calculateAgeClient(dobInput.value);
+        if (age !== null && age >= 13 && age < 18) {
+          kindlyNotice.classList.remove('hidden');
+          kindlyOptWrap.classList.add('hidden');
+        } else if (age !== null && age >= 18) {
+          kindlyNotice.classList.add('hidden');
+          kindlyOptWrap.classList.remove('hidden');
+        } else {
+          kindlyNotice.classList.add('hidden');
+          kindlyOptWrap.classList.add('hidden');
+        }
+      });
 
       const pwdInput = document.getElementById('regPassword');
       const strengthLabel = document.getElementById('strengthLabel');
@@ -251,6 +311,18 @@
         e.preventDefault();
         const errEl = document.getElementById('regError');
         errEl.classList.add('hidden');
+        const birthday = dobInput.value.trim();
+        const age = calculateAgeClient(birthday);
+        if (age === null) {
+          errEl.textContent = 'Bitte gib ein gültiges Geburtsdatum an.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (age < 13) {
+          try { localStorage.setItem('ehoser_underage_lock', JSON.stringify({ birthday, blockedAt: Date.now() })); } catch {}
+          showUnderageBlockedView(age);
+          return;
+        }
         const password = pwdInput.value;
         const confirm = document.getElementById('regConfirm').value;
         if (password !== confirm) {
@@ -267,14 +339,26 @@
               displayName: document.getElementById('regDisplayName').value.trim(),
               username: document.getElementById('regUsername').value.trim(),
               email: document.getElementById('regEmail').value.trim(),
+              birthday,
               gender: document.getElementById('regGender').value,
+              kindlyAccount: age < 18 || kindlyOpt.checked,
               password
             })
           });
           setToken(data.token);
-          showToast(`Golden-Konto erstellt! Willkommen, ${data.user.display_name}`);
+          if (data.user?.account_type === 'kindly') {
+            window.EhoserUI.applyTheme('kindly');
+            showToast(`ehoser Kindly Konto erstellt! Willkommen, ${data.user.display_name}`);
+          } else {
+            showToast(`Golden-Konto erstellt! Willkommen, ${data.user.display_name}`);
+          }
           setTimeout(() => navigateTo('/'), 300);
         } catch (err) {
+          if (String(err.message || '').includes('unter 13')) {
+            try { localStorage.setItem('ehoser_underage_lock', JSON.stringify({ birthday, blockedAt: Date.now() })); } catch {}
+            showUnderageBlockedView(age);
+            return;
+          }
           errEl.textContent = err.message;
           errEl.classList.remove('hidden');
           btn.disabled = false;

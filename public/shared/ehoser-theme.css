@@ -400,6 +400,16 @@ html[data-ehoser-theme]:not([data-ehoser-theme="golden"]):not([data-ehoser-theme
   background: linear-gradient(180deg, rgba(var(--t-rgb), 0.72), var(--t-c));
 }
 
+/* Kindly Friendly Kid-Safe Aesthetic */
+html[data-ehoser-theme="kindly"] .legend-card,
+html[data-ehoser-theme="kindly"] .gold-glass-card {
+  border-radius: 1.75rem !important;
+  border-width: 2px !important;
+}
+html[data-ehoser-theme="kindly"] .btn-legend-gold {
+  border-radius: 1rem !important;
+}
+
 /* LGBTQIA+ Pride Edition (Exact Rainbow Order: Red -> Orange -> Yellow -> Green -> Blue -> Violet) */
 html[data-ehoser-theme="lgbtqia"] body {
   background-image:

@@ -217,6 +217,24 @@
       const shellPromise = initShell('labs').then((user) => {
         currentUser = user;
         shellReady = true;
+        if (user && (user.isKindly || user.account_type === 'kindly')) {
+          const mainEl = document.querySelector('main');
+          if (mainEl) {
+            mainEl.innerHTML = `
+              <div class="w-full max-w-lg mx-auto my-12 p-8 rounded-3xl legend-halo-border legend-card text-center flex flex-col items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-sky-400/20 border border-sky-300/40 flex items-center justify-center text-sky-300">
+                  <span class="material-symbols-outlined text-[36px]">block</span>
+                </div>
+                <h2 class="font-headline-sm text-2xl font-extrabold text-secondary">ehoser Labs gesperrt</h2>
+                <p class="text-sm text-on-surface-variant leading-relaxed">
+                  Für Kinder- und Jugendkonten (<strong>ehoser Kindly Friendly</strong>) ist ehoser Labs komplett gesperrt.
+                </p>
+                <a href="/" class="px-6 py-2.5 rounded-xl btn-legend-gold text-sm font-bold">Zurück zur Startseite</a>
+              </div>
+            `;
+          }
+          return user;
+        }
         updateWaitlistBadge();
         return user;
       }).catch(() => {

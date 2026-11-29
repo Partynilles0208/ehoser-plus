@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS public.users (
   lgbtqia_perks BOOLEAN NOT NULL DEFAULT FALSE,
   attraction_note TEXT NOT NULL DEFAULT '',
   active_theme TEXT NOT NULL DEFAULT 'golden',
+  account_type TEXT NOT NULL DEFAULT 'standard',
+  unlocked_themes TEXT NOT NULL DEFAULT '[]',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

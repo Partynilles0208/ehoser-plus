@@ -4,6 +4,7 @@
   const THEME_KEY = 'ehoser_theme';
   const THEMES = [
     { id: 'golden', name: 'ehoser+ Golden', sub: '24K Standard', a: '#fff4c2', b: '#f5b82e', c: '#b8730b', rgb: '245,184,46', bg1: '#2e1d06', bg2: '#0e0903', card1: 'rgba(28,22,12,0.92)', card2: 'rgba(13,10,5,0.95)', btnText: '#1f1100' },
+    { id: 'kindly', name: 'ehoser Kindly', sub: 'Kinder & Jugendfreundlich', a: '#fef08a', b: '#38bdf8', c: '#34d399', rgb: '56,189,248', bg1: '#0a2e3d', bg2: '#071b26', card1: 'rgba(12,42,56,0.92)', card2: 'rgba(7,24,36,0.95)', btnText: '#031926', kindly: true },
     { id: 'lgbtqia', name: 'LGBTQIA+', sub: 'Pride Edition', a: '#E40303', b: '#FFED00', c: '#732982', rgb: '255,140,0', bg1: '#2a0f33', bg2: '#0d0612', card1: 'rgba(28,16,34,0.92)', card2: 'rgba(12,9,18,0.95)', btnText: '#ffffff', pride: true },
     { id: 'obsidian', name: 'Midnight Obsidian', sub: 'Platin & Silber', a: '#ffffff', b: '#cbd5e1', c: '#64748b', rgb: '226,232,240', bg1: '#1e293b', bg2: '#090c12', card1: 'rgba(20,24,33,0.92)', card2: 'rgba(10,12,18,0.95)', btnText: '#090b10' },
     { id: 'emerald', name: 'Royal Emerald', sub: 'Smaragd & Mint', a: '#d1fae5', b: '#34d399', c: '#059669', rgb: '52,211,153', bg1: '#063222', bg2: '#04120c', card1: 'rgba(8,28,19,0.92)', card2: 'rgba(4,14,10,0.95)', btnText: '#02140c' },
@@ -61,11 +62,41 @@
     return THEMES.find((t) => t.id === id) || THEMES[0];
   }
 
+  function calculateAgeClient(birthdayStr) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(birthdayStr || ''))) return null;
+    const [y, m, d] = birthdayStr.split('-').map(Number);
+    const dob = new Date(Date.UTC(y, m - 1, d));
+    if (Number.isNaN(dob.getTime())) return null;
+    const now = new Date();
+    let age = now.getFullYear() - y;
+    const cm = now.getMonth() + 1;
+    const cd = now.getDate();
+    if (cm < m || (cm === m && cd < d)) age--;
+    return age;
+  }
+
+  function checkUnderageLock() {
+    try {
+      const raw = localStorage.getItem('ehoser_underage_lock');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const age = calculateAgeClient(parsed.birthday);
+      if (age !== null && age >= 13) {
+        localStorage.removeItem('ehoser_underage_lock');
+        return null;
+      }
+      return { locked: true, birthday: parsed.birthday, age };
+    } catch {
+      return null;
+    }
+  }
+
   function applyTheme(theme) {
     const meta = getThemeMeta(theme);
     const valid = meta.id;
     const root = document.documentElement;
     root.setAttribute('data-ehoser-theme', valid);
+    root.setAttribute('data-ehoser-kindly', valid === 'kindly' ? 'true' : 'false');
     root.style.setProperty('--t-a', meta.a);
     root.style.setProperty('--t-b', meta.b);
     root.style.setProperty('--t-c', meta.c);
@@ -77,13 +108,14 @@
     root.style.setProperty('--t-btn-text', meta.btnText);
     try { localStorage.setItem(THEME_KEY, valid); } catch {}
     const isPride = valid === 'lgbtqia';
+    const isKindly = valid === 'kindly';
     const headerBrand = document.getElementById('ehHeaderBrandWord');
     const headerSub = document.getElementById('ehHeaderBrandSub');
-    if (headerBrand) headerBrand.textContent = isPride ? 'LGBTQIA' : 'ehoser';
-    if (headerSub) headerSub.textContent = isPride ? 'Pride Edition' : meta.name.replace('ehoser+ ', '');
+    if (headerBrand) headerBrand.textContent = isPride ? 'LGBTQIA' : (isKindly ? 'ehoser Kindly' : 'ehoser');
+    if (headerSub) headerSub.textContent = isPride ? 'Pride Edition' : (isKindly ? 'Kinder & Jugendfreundlich' : meta.name.replace('ehoser+ ', ''));
     const heroLogo = document.querySelector('.hero-logo-3d');
-    if (heroLogo && (heroLogo.textContent.includes('ehoser+@') || heroLogo.textContent.includes('LGBTQIA+@'))) {
-      heroLogo.textContent = isPride ? 'LGBTQIA+@' : 'ehoser+@';
+    if (heroLogo && (heroLogo.textContent.includes('ehoser+@') || heroLogo.textContent.includes('LGBTQIA+@') || heroLogo.textContent.includes('Kindly'))) {
+      heroLogo.textContent = isPride ? 'LGBTQIA+@' : (isKindly ? 'ehoser Kindly' : 'ehoser+@');
     }
     if (document.title.includes('ehoser+') || document.title.includes('LGBTQIA+')) {
       document.title = isPride
@@ -769,6 +801,24 @@
     const headerTarget = document.getElementById('ehoser-header');
     const footerTarget = document.getElementById('ehoser-footer');
 
+    const lock = checkUnderageLock();
+    if (lock && lock.locked) {
+      document.body.innerHTML = `
+        <div class="min-h-screen flex items-center justify-center p-4 bg-background text-on-surface">
+          <div class="w-full max-w-md rounded-3xl legend-halo-border legend-card p-8 text-center flex flex-col items-center gap-4 shadow-2xl">
+            <div class="w-16 h-16 rounded-2xl bg-error-container/60 border border-error/40 flex items-center justify-center text-error">
+              <span class="material-symbols-outlined text-[36px]">block</span>
+            </div>
+            <h1 class="font-headline-sm text-2xl font-extrabold text-error">Du bist noch zu jung</h1>
+            <p class="text-sm text-on-surface-variant leading-relaxed">
+              ehoser+ ist erst ab <strong>13 Jahren</strong> nutzbar. Dein gespeichertes Alter (${lock.age} Jahre) bleibt gesperrt und kann nicht korrigiert werden, bis du 13 Jahre alt bist.
+            </p>
+          </div>
+        </div>
+      `;
+      return null;
+    }
+
     let user = null;
     try {
       const me = await apiFetch('/api/auth/me');
@@ -786,12 +836,18 @@
       return null;
     }
     window.__EHOSER_USER__ = user;
-    if (user && user.active_theme) {
+    const isKindlyMode = Boolean(user && (user.isKindly || user.account_type === 'kindly'));
+    if (isKindlyMode) {
+      applyTheme('kindly');
+    } else if (user && user.active_theme) {
       applyTheme(user.active_theme);
     }
 
     if (headerTarget) {
-      const navHtml = NAV_ITEMS.map((item) => {
+      const visibleNav = isKindlyMode
+        ? NAV_ITEMS.filter((it) => !['api', 'developer'].includes(it.key))
+        : NAV_ITEMS;
+      const navHtml = visibleNav.map((item) => {
         const isActive = item.key === activeKey;
         const cls = isActive
           ? 'px-3.5 py-1.5 rounded-full font-label-md text-xs nav-active-pill transition-all duration-200 flex items-center gap-1.5'
@@ -799,7 +855,7 @@
         return `<a href="${item.href}" class="${cls}" ${isActive ? 'aria-current="page"' : ''}><span class="material-symbols-outlined text-[16px]">${item.icon}</span><span>${item.label}</span></a>`;
       }).join('');
 
-      const mobileNavHtml = NAV_ITEMS.map((item) => {
+      const mobileNavHtml = visibleNav.map((item) => {
         const isActive = item.key === activeKey;
         const cls = isActive
           ? 'px-3 py-2 rounded-xl nav-active-pill text-sm flex items-center gap-2'
@@ -875,7 +931,25 @@
       document.getElementById('ehMobileMenuBtn').onclick = () => {
         document.getElementById('ehMobileNav').classList.toggle('hidden');
       };
-      applyTheme((user && user.active_theme) || localStorage.getItem(THEME_KEY) || 'golden');
+      applyTheme(isKindlyMode ? 'kindly' : ((user && user.active_theme) || localStorage.getItem(THEME_KEY) || 'golden'));
+
+      if (isKindlyMode && ['api', 'developer', 'labs'].includes(activeKey)) {
+        const mainEl = document.querySelector('main');
+        if (mainEl) {
+          mainEl.innerHTML = `
+            <div class="w-full max-w-lg mx-auto my-12 p-8 rounded-3xl legend-halo-border legend-card text-center flex flex-col items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-sky-400/20 border border-sky-300/40 flex items-center justify-center text-sky-300">
+                <span class="material-symbols-outlined text-[36px]">child_care</span>
+              </div>
+              <h2 class="font-headline-sm text-2xl font-extrabold text-secondary">Geschützter Kinder- &amp; Jugendbereich</h2>
+              <p class="text-sm text-on-surface-variant leading-relaxed">
+                Dieser Bereich ist im <strong>ehoser Kindly Friendly</strong> Konto gesperrt. Nutze gerne Chat, Anrufe, Video und die freundliche Lern-KI im Control Center!
+              </p>
+              <a href="/" class="px-6 py-2.5 rounded-xl btn-legend-gold text-sm font-bold">Zurück zur Startseite</a>
+            </div>
+          `;
+        }
+      }
 
       if (user && user.email && user.email.includes('@') && !user.email_verified && activeKey !== 'account' && !document.getElementById('ehVerifyBanner')) {
         const banner = document.createElement('div');
@@ -990,6 +1064,8 @@
     LANGUAGES,
     THEMES,
     getThemeMeta,
+    calculateAgeClient,
+    checkUnderageLock,
     getLang,
     setLang,
     applyTheme,

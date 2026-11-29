@@ -220,8 +220,83 @@
           </div>
         </div>
       </div>
+
+      <!-- Admin Console (nur für @nils & Admins sichtbar) -->
+      <div id="accAdminSection" class="hidden legend-halo-border legend-card rounded-3xl p-6 sm:p-8 flex flex-col gap-5 mt-2">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-primary/20">
+          <div>
+            <h2 class="font-headline-sm text-xl font-extrabold gold-text-gradient flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary">admin_panel_settings</span> Admin-Konsole (@nils)
+            </h2>
+            <p class="text-xs text-outline mt-0.5">Nutzer verwalten, löschen, Alter/Geburtsdatum korrigieren, Namen ändern &amp; Themes/Vorteile freischalten</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="adminUserSearch" type="search" placeholder="Nutzer suchen..." class="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs focus:outline-none focus:border-primary" />
+            <button id="adminRefreshBtn" type="button" class="px-3.5 py-2 rounded-xl btn-legend-gold text-xs font-bold">Aktualisieren</button>
+          </div>
+        </div>
+
+        <div id="adminUsersList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto pr-1"></div>
+      </div>
     </div>
   </main>
+
+  <!-- Admin Edit Modal -->
+  <div id="adminEditModal" class="hidden fixed inset-0 z-[150] bg-black/80 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-3xl legend-halo-border legend-card p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline-sm text-lg font-bold gold-text-gradient">Nutzer bearbeiten: <span id="admEditHandle"></span></h3>
+        <button id="closeAdminEdit" type="button" class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-primary"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      </div>
+      <form id="adminEditForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="admEditId" type="hidden" />
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
+          <input id="admEditName" required class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geburtsdatum (Alter korrigieren)</label>
+          <input id="admEditBirthday" type="date" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Konto-Typ</label>
+          <select id="admEditType" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
+            <option value="standard">Standard (Erwachsene)</option>
+            <option value="kindly">ehoser Kindly Friendly (Jugend)</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Rolle</label>
+          <select id="admEditRole" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
+            <option value="Mitglied">Mitglied</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Tarif / Tier</label>
+          <input id="admEditTier" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Aktives Theme</label>
+          <select id="admEditTheme" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm"></select>
+        </div>
+        <div class="sm:col-span-2 flex flex-col gap-2 p-3 rounded-xl bg-black/40 border border-primary/20">
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+            <input id="admEditLgbtqia" type="checkbox" class="w-4 h-4 accent-primary" />
+            <span>LGBTQIA+ Vorteile &amp; LGBTQIA+ Theme freischalten</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+            <input id="admEditUnlockAll" type="checkbox" class="w-4 h-4 accent-primary" />
+            <span>Alle Themes &amp; Spezial-Vorteile freischalten</span>
+          </label>
+        </div>
+        <div class="sm:col-span-2 flex items-center justify-between gap-2 pt-2">
+          <button id="admDeleteBtn" type="button" class="px-4 py-2.5 rounded-xl bg-error/15 hover:bg-error/30 border border-error/40 text-error text-xs font-bold">Nutzer löschen</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl btn-legend-gold text-xs font-bold">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div id="ehoser-footer"></div>
 
@@ -319,11 +394,13 @@
 
         const renderThemePicker = (u, filterTerm = '') => {
           const cur = u.active_theme || 'golden';
-          const hasPride = Boolean(u.lgbtqia_perks) || String(u.username || '').toLowerCase() === 'nils' || u.role === 'Admin';
+          const unlockedArr = (() => { try { return JSON.parse(u.unlocked_themes || '[]'); } catch { return []; } })();
+          const isKindly = Boolean(u.isKindly) || u.account_type === 'kindly';
+          const hasPride = !isKindly && (Boolean(u.lgbtqia_perks) || Boolean(u.isAdmin) || unlockedArr.includes('all') || unlockedArr.includes('lgbtqia') || String(u.username || '').toLowerCase() === 'nils' || u.role === 'Admin');
           const curMeta = window.EhoserUI.getThemeMeta(cur);
           document.getElementById('accActiveThemePill').textContent = curMeta.name;
           const q = filterTerm.trim().toLowerCase();
-          const list = window.EhoserUI.THEMES.filter((t) => !q || t.name.toLowerCase().includes(q) || t.sub.toLowerCase().includes(q) || t.id.includes(q));
+          const list = window.EhoserUI.THEMES.filter((t) => (!isKindly || t.id !== 'lgbtqia') && (!q || t.name.toLowerCase().includes(q) || t.sub.toLowerCase().includes(q) || t.id.includes(q)));
           const grid = document.getElementById('accThemeGrid');
           grid.innerHTML = list.map((t) => {
             const locked = t.id === 'lgbtqia' && !hasPride;
@@ -464,6 +541,103 @@
         };
 
         loadSecurity();
+
+        if (user.isAdmin || String(user.username || '').toLowerCase() === 'nils' || user.role === 'Admin') {
+          const admSec = document.getElementById('accAdminSection');
+          admSec.classList.remove('hidden');
+          const admThemeSel = document.getElementById('admEditTheme');
+          admThemeSel.innerHTML = window.EhoserUI.THEMES.map((t) => `<option value="${escHtml(t.id)}">${escHtml(t.name)}</option>`).join('');
+          let adminUsers = [];
+
+          const renderAdminUsers = () => {
+            const q = document.getElementById('adminUserSearch').value.trim().toLowerCase();
+            const filtered = adminUsers.filter((u) => !q || u.username.toLowerCase().includes(q) || u.display_name.toLowerCase().includes(q));
+            document.getElementById('adminUsersList').innerHTML = filtered.map((u) => `
+              <div class="p-4 rounded-2xl bg-black/45 border border-primary/20 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-sm font-bold text-secondary truncate">${escHtml(u.display_name)}</span>
+                    <span class="text-[11px] font-mono text-primary">@${escHtml(u.username)}</span>
+                    ${u.account_type === 'kindly' ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[9px] font-mono">KINDLY</span>' : ''}
+                    ${u.role === 'Admin' ? '<span class="px-1.5 py-0.5 rounded bg-primary/20 text-primary text-[9px] font-mono">ADMIN</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-outline mt-0.5">
+                    Geburtstag: ${escHtml(u.birthday || '—')} ${u.age !== null ? `(${u.age} J.)` : ''} • Theme: ${escHtml(u.active_theme || 'golden')}
+                  </div>
+                </div>
+                <button type="button" data-adm-edit="${u.id}" class="px-3 py-1.5 rounded-xl bg-primary/15 hover:bg-primary/25 border border-primary/35 text-primary text-xs font-bold shrink-0">Bearbeiten</button>
+              </div>
+            `).join('');
+            document.querySelectorAll('[data-adm-edit]').forEach((btn) => {
+              btn.onclick = () => {
+                const target = adminUsers.find((x) => Number(x.id) === Number(btn.dataset.admEdit));
+                if (!target) return;
+                document.getElementById('admEditId').value = target.id;
+                document.getElementById('admEditHandle').textContent = '@' + target.username;
+                document.getElementById('admEditName').value = target.display_name || '';
+                document.getElementById('admEditBirthday').value = target.birthday || '';
+                document.getElementById('admEditType').value = target.account_type || 'standard';
+                document.getElementById('admEditRole').value = target.role || 'Mitglied';
+                document.getElementById('admEditTier').value = target.tier || 'ehoser+ Standard';
+                admThemeSel.value = target.active_theme || 'golden';
+                const uList = target.unlockedThemesList || [];
+                document.getElementById('admEditLgbtqia').checked = Boolean(target.lgbtqia_perks) || uList.includes('lgbtqia') || uList.includes('all');
+                document.getElementById('admEditUnlockAll').checked = uList.includes('all');
+                document.getElementById('adminEditModal').classList.remove('hidden');
+              };
+            });
+          };
+
+          const loadAdminUsers = async () => {
+            try {
+              const res = await apiFetch('/api/admin/users');
+              adminUsers = res.users || [];
+              renderAdminUsers();
+            } catch (err) { showToast(err.message, 'error'); }
+          };
+          loadAdminUsers();
+          document.getElementById('adminRefreshBtn').onclick = loadAdminUsers;
+          document.getElementById('adminUserSearch').oninput = renderAdminUsers;
+          document.getElementById('closeAdminEdit').onclick = () => document.getElementById('adminEditModal').classList.add('hidden');
+
+          document.getElementById('adminEditForm').onsubmit = async (ev) => {
+            ev.preventDefault();
+            const id = document.getElementById('admEditId').value;
+            const unlocked = [];
+            if (document.getElementById('admEditLgbtqia').checked) unlocked.push('lgbtqia');
+            if (document.getElementById('admEditUnlockAll').checked) unlocked.push('all');
+            try {
+              await apiFetch(`/api/admin/users/${id}`, {
+                method: 'PATCH',
+                body: JSON.stringify({
+                  display_name: document.getElementById('admEditName').value.trim(),
+                  birthday: document.getElementById('admEditBirthday').value.trim(),
+                  account_type: document.getElementById('admEditType').value,
+                  role: document.getElementById('admEditRole').value,
+                  tier: document.getElementById('admEditTier').value.trim(),
+                  active_theme: admThemeSel.value,
+                  lgbtqia_perks: document.getElementById('admEditLgbtqia').checked,
+                  unlocked_themes: unlocked
+                })
+              });
+              document.getElementById('adminEditModal').classList.add('hidden');
+              showToast('Nutzer aktualisiert!');
+              loadAdminUsers();
+            } catch (err) { showToast(err.message, 'error'); }
+          };
+
+          document.getElementById('admDeleteBtn').onclick = async () => {
+            const id = document.getElementById('admEditId').value;
+            const handle = document.getElementById('admEditHandle').textContent;
+            if (!confirm(`Nutzer ${handle} wirklich unwiderruflich löschen?`)) return;
+            try {
+              await apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+              document.getElementById('adminEditModal').classList.add('hidden');
+              showToast(`Nutzer ${handle} gelöscht!`);
+              loadAdminUsers();
+            } catch (err) { showToast(err.message, 'error'); }
+          };
+        }
       });
     })();
   </script>

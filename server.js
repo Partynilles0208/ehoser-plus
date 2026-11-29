@@ -305,6 +305,59 @@ function readJsonBody(req) {
   });
 }
 
+function calculateAge(birthdayStr) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(birthdayStr || ''))) return null;
+  const [y, m, d] = birthdayStr.split('-').map(Number);
+  const dob = new Date(Date.UTC(y, m - 1, d));
+  if (Number.isNaN(dob.getTime())) return null;
+  const now = new Date();
+  let age = now.getUTCFullYear() - y;
+  const curMonth = now.getUTCMonth() + 1;
+  const curDay = now.getUTCDate();
+  if (curMonth < m || (curMonth === m && curDay < d)) age--;
+  return age;
+}
+
+function isAdminUser(user) {
+  return Boolean(user && (user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils'));
+}
+
+function isKindlyUser(user) {
+  if (!user) return false;
+  if (user.account_type === 'kindly') return true;
+  const age = calculateAge(user.birthday);
+  return age !== null && age < 18;
+}
+
+function parseUnlockedThemes(val) {
+  if (Array.isArray(val)) return val.map(String);
+  try {
+    const parsed = JSON.parse(String(val || '[]'));
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+const KINDLY_BAD_WORDS = [
+  'fick', 'ficken', 'scheiß', 'scheiss', 'arschloch', 'arsch', 'hurensohn', 'hure', 'fotze', 'schlampe',
+  'wichser', 'bastard', 'missgeburt', 'porno', 'porn', 'sex', 'nackt', 'titten', 'schwanz', 'muschi',
+  'fuck', 'fucking', 'shit', 'bitch', 'asshole', 'dick', 'pussy', 'cock', 'nsfw', 'nude', 'kokain', 'heroin'
+];
+
+function filterKindlyMessage(text) {
+  let out = String(text || '');
+  let filtered = false;
+  for (const w of KINDLY_BAD_WORDS) {
+    const re = new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[a-zäöüß]*`, 'gi');
+    if (re.test(out)) {
+      filtered = true;
+      out = out.replace(re, '***');
+    }
+  }
+  return { text: out, filtered };
+}
+
 async function getCurrentUser(req) {
   const auth = req.headers.authorization || '';
   const cookies = parseCookies(req);
@@ -318,7 +371,7 @@ async function getCurrentUser(req) {
     const activeSessions = await db.sessions.listByUser(decoded.id);
     if (!activeSessions.some((s) => s.id === decoded.sessionId)) return null;
   }
-  return { ...user, sessionId: decoded.sessionId || null };
+  return { ...user, isAdmin: isAdminUser(user), isKindly: isKindlyUser(user), sessionId: decoded.sessionId || null };
 }
 
 function requireAuth(user, res) {
@@ -329,10 +382,22 @@ function requireAuth(user, res) {
   return true;
 }
 
-function generateLocalAIReply(messages, mode = 'ki') {
+function generateLocalAIReply(messages, mode = 'ki', isKindly = false) {
   const last = [...(messages || [])].reverse().find((m) => m && m.content);
   const prompt = String(last?.content || '').trim();
   const lower = prompt.toLowerCase();
+
+  if (isKindly) {
+    const safe = filterKindlyMessage(prompt);
+    if (safe.filtered) {
+      return 'Hallo! Im ehoser Kindly Bereich achten wir auf eine freundliche Sprache. Stell mir gerne eine liebe oder spannende Frage zu Schule, Hobbys oder Technik!';
+    }
+    if (!prompt) return 'Hallo! Ich bin dein ehoser Kindly Freund. Wie kann ich dir heute beim Lernen, Basteln oder bei deinen Ideen helfen?';
+    if (lower.includes('hallo') || lower.includes('hi') || lower.includes('hey')) {
+      return 'Hey! Schön, dass du da bist! Frag mich alles über Schule, Spiele, Natur oder Programmieren – ich erkläre es dir ganz einfach!';
+    }
+    return `ehoser Kindly Assistent:\n\nDas ist eine tolle Frage zu "${prompt.slice(0, 140)}"! Ich helfe dir im geschützten Kinder- & Jugendmodus immer freundlich und verständlich weiter.`;
+  }
 
   if (mode === 'learning') {
     return `Ehoser Learning Assistent:\n\nDeine Anfrage: "${prompt}"\n\nTipp: Nutze klare Beispielsätze und achte auf Zeitform & Artikel.`;
@@ -370,19 +435,23 @@ const AI_MODEL_TIERS = {
   }
 };
 
-async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard') {
+async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isKindly = false) {
   const tier = AI_MODEL_TIERS[modelTier] || AI_MODEL_TIERS.standard;
   const groqKey = process.env.GROQ_API_KEY;
   const openAiKey = process.env.OPENAI_API_KEY;
   if (!groqKey && !openAiKey) {
-    return { reply: generateLocalAIReply(messages, mode), provider: `${tier.label} (Local Core – GROQ_API_KEY in Vercel setzen)`, modelTier: tier.id };
+    return { reply: generateLocalAIReply(messages, mode, isKindly), provider: `${tier.label} (Local Core${isKindly ? ' · Kindly' : ''})`, modelTier: tier.id };
   }
 
+  const baseSys = mode === 'learning'
+    ? 'Du bist ehoser Learning, ein präziser Sprach- und Lernassistent auf Deutsch.'
+    : tier.systemPrompt;
+  const kindlyAddition = isKindly
+    ? '\n\nSTRIKTER KINDER- & JUGENDMODUS (ehoser Kindly): Der Nutzer ist minderjährig oder im geschützten Kindly-Modus. Antworte immer besonders freundlich, positiv, altersgerecht und leicht verständlich auf Deutsch. Verwende NIEMALS Schimpfwörter, gewalttätige, sexuelle, erotische, drogenbezogene oder gefährliche Inhalte und verweigere nicht jugendfreie Anfragen höflich.'
+    : '';
   const systemMsg = {
     role: 'system',
-    content: mode === 'learning'
-      ? 'Du bist ehoser Learning, ein präziser Sprach- und Lernassistent auf Deutsch.'
-      : tier.systemPrompt
+    content: baseSys + kindlyAddition
   };
   const payloadMsgs = [
     systemMsg,
@@ -589,6 +658,16 @@ async function requestHandler(req, res) {
       const email = String(body.email || '').trim();
       const genderRaw = String(body.gender || '').trim().toLowerCase();
       const gender = (genderRaw === 'male' || genderRaw === 'female') ? genderRaw : '';
+      const birthday = String(body.birthday || '').trim();
+      const age = calculateAge(birthday);
+      if (age === null) return sendJson(res, 400, { error: 'Bitte gib ein gültiges Geburtsdatum an.' });
+      if (age < 13) {
+        return sendJson(res, 403, {
+          error: 'Du bist leider noch zu jung (unter 13 Jahre). ehoser+ ist erst ab 13 Jahren zugänglich.',
+          code: 'UNDERAGE_BLOCKED',
+          age
+        });
+      }
       if (rawUsername.length < 3) return sendJson(res, 400, { error: 'Benutzername muss mindestens 3 Zeichen haben.' });
       if (password.length < 6) return sendJson(res, 400, { error: 'Passwort muss mindestens 6 Zeichen haben.' });
 
@@ -598,6 +677,7 @@ async function requestHandler(req, res) {
 
       const existingCount = await db.users.count();
       const isFirstUser = existingCount === 0;
+      const isKindly = age < 18 || Boolean(body.kindlyAccount || body.account_type === 'kindly');
 
       const user = await db.users.create({
         username: rawUsername,
@@ -605,10 +685,14 @@ async function requestHandler(req, res) {
         email: email || `${rawUsername}@ehoser.de`,
         password_hash: hashPassword(password),
         role: isFirstUser ? 'Admin' : 'Mitglied',
-        tier: isFirstUser ? 'ehoser+ Founder' : 'ehoser+ Standard',
+        tier: isFirstUser ? 'ehoser+ Founder' : (isKindly ? 'ehoser Kindly Friendly' : 'ehoser+ Standard'),
         status_text: 'Online',
         bio: '',
-        gender
+        birthday,
+        gender,
+        account_type: isKindly ? 'kindly' : 'standard',
+        active_theme: isKindly ? 'kindly' : 'golden',
+        unlocked_themes: isFirstUser ? '["all"]' : '[]'
       });
 
       const sessId = 'sess_' + crypto.randomBytes(6).toString('hex');
@@ -842,7 +926,7 @@ async function requestHandler(req, res) {
       const genderRaw = body.gender !== undefined ? String(body.gender || '').trim().toLowerCase() : String(user.gender || '');
       const gender = (genderRaw === 'male' || genderRaw === 'female') ? genderRaw : '';
       const allowedThemes = [
-        'golden', 'lgbtqia', 'obsidian', 'emerald', 'hacker', 'matrix', 'vice-city', 'love', 'cyberpunk',
+        'golden', 'kindly', 'lgbtqia', 'obsidian', 'emerald', 'hacker', 'matrix', 'vice-city', 'love', 'cyberpunk',
         'vaporwave', 'synthwave', 'blood-moon', 'aurora', 'galaxy', 'tokyo-drift', 'sakura', 'arctic', 'lava',
         'ocean', 'toxic', 'royal-purple', 'rose-gold', 'dracula', 'tron', 'stealth', 'diamond', 'copper',
         'midnight-blue', 'solar-flare', 'forest', 'neon-lime', 'sunset', 'amethyst', 'cherry', 'mint',
@@ -850,10 +934,14 @@ async function requestHandler(req, res) {
         'samurai', 'candy', 'coffee', 'jade', 'crimson-gold', 'ghost', 'peach', 'starlight'
       ];
       let activeTheme = body.active_theme !== undefined ? String(body.active_theme || 'golden').trim().toLowerCase() : (user.active_theme || 'golden');
-      if (!allowedThemes.includes(activeTheme)) activeTheme = 'golden';
-      const hasAllPerks = Boolean(user.lgbtqia_perks) || String(user.username || '').toLowerCase() === 'nils' || user.role === 'Admin';
+      if (!allowedThemes.includes(activeTheme)) activeTheme = isKindlyUser(user) ? 'kindly' : 'golden';
+      const unlockedList = parseUnlockedThemes(user.unlocked_themes);
+      const hasAllPerks = isAdminUser(user) || Boolean(user.lgbtqia_perks) || unlockedList.includes('all') || unlockedList.includes('lgbtqia');
       if (activeTheme === 'lgbtqia' && !hasAllPerks) {
         return sendJson(res, 403, { error: 'Das LGBTQIA+ Theme ist noch nicht freigeschaltet.' });
+      }
+      if (isKindlyUser(user) && activeTheme === 'lgbtqia') {
+        return sendJson(res, 403, { error: 'Im Kindly-Modus nicht verfügbar.' });
       }
       const updated = await db.users.updateProfile(user.id, {
         display_name: String(body.display_name || user.display_name).trim().slice(0, 40),
@@ -891,9 +979,68 @@ async function requestHandler(req, res) {
       return sendJson(res, 200, { user: updated, verificationSent });
     }
 
+    if (pathname === '/api/admin/users' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const users = (await db.users.listSafe()).map((u) => ({
+        ...u,
+        age: calculateAge(u.birthday),
+        unlockedThemesList: parseUnlockedThemes(u.unlocked_themes)
+      }));
+      return sendJson(res, 200, { users });
+    }
+
+    const adminUserMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
+    if (adminUserMatch && method === 'PATCH') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins dürfen Nutzer bearbeiten.' });
+      const targetId = Number(adminUserMatch[1]);
+      const target = await db.users.findById(targetId);
+      if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      const body = await readJsonBody(req);
+      const nextBirthday = body.birthday !== undefined ? String(body.birthday || '').trim() : (target.birthday || '');
+      const validBirthday = /^\d{4}-\d{2}-\d{2}$/.test(nextBirthday) ? nextBirthday : '';
+      const computedAge = validBirthday ? calculateAge(validBirthday) : null;
+      let nextAccountType = body.account_type !== undefined ? (body.account_type === 'kindly' ? 'kindly' : 'standard') : (target.account_type || 'standard');
+      if (body.birthday !== undefined && computedAge !== null) {
+        nextAccountType = computedAge < 18 ? 'kindly' : 'standard';
+      }
+      const unlockedArr = body.unlocked_themes !== undefined
+        ? (Array.isArray(body.unlocked_themes) ? body.unlocked_themes : parseUnlockedThemes(body.unlocked_themes))
+        : parseUnlockedThemes(target.unlocked_themes);
+      const nextLgbtqia = body.lgbtqia_perks !== undefined ? Boolean(body.lgbtqia_perks) : (Boolean(target.lgbtqia_perks) || unlockedArr.includes('lgbtqia') || unlockedArr.includes('all'));
+      const updated = await db.users.adminUpdate(targetId, {
+        display_name: String(body.display_name || target.display_name).trim().slice(0, 50),
+        birthday: validBirthday,
+        role: body.role === 'Admin' ? 'Admin' : (body.role === 'Mitglied' ? 'Mitglied' : target.role),
+        tier: String(body.tier || (nextAccountType === 'kindly' ? 'ehoser Kindly Friendly' : target.tier)).trim().slice(0, 40),
+        active_theme: String(body.active_theme || target.active_theme || (nextAccountType === 'kindly' ? 'kindly' : 'golden')),
+        account_type: nextAccountType,
+        lgbtqia_perks: nextLgbtqia,
+        unlocked_themes: JSON.stringify([...new Set(unlockedArr)]),
+        gender: body.gender !== undefined ? String(body.gender || '') : (target.gender || '')
+      });
+      return sendJson(res, 200, { user: updated });
+    }
+
+    if (adminUserMatch && method === 'DELETE') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins dürfen Nutzer löschen.' });
+      const targetId = Number(adminUserMatch[1]);
+      if (targetId === Number(user.id)) return sendJson(res, 400, { error: 'Du kannst dein eigenes Admin-Konto hier nicht löschen.' });
+      await db.users.deleteById(targetId);
+      return sendJson(res, 200, { success: true });
+    }
+
     if (pathname === '/api/labs/bots/waitlist' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
+      if (isKindlyUser(user)) {
+        return sendJson(res, 403, { error: 'ehoser Labs ist für Kinder- & Jugendkonten komplett gesperrt.' });
+      }
       const body = await readJsonBody(req);
       const gRaw = String(body.gender || user.gender || '').trim().toLowerCase();
       if (gRaw !== 'male' && gRaw !== 'female') {
@@ -1122,10 +1269,27 @@ async function requestHandler(req, res) {
       const thread = await db.chat.getThreadForUser(threadId, user.id);
       if (!thread) return sendJson(res, 404, { error: 'Chat nicht gefunden' });
       const body = await readJsonBody(req);
-      const text = String(body.body || '').trim();
+      const rawText = String(body.body || '').trim();
       const codeSnippet = String(body.code_snippet || '').trim();
       const codeFilename = String(body.code_filename || '').trim();
-      if (!text && !codeSnippet) return sendJson(res, 400, { error: 'Nachricht darf nicht leer sein.' });
+      if (!rawText && !codeSnippet) return sendJson(res, 400, { error: 'Nachricht darf nicht leer sein.' });
+
+      let needsFilter = isKindlyUser(user);
+      if (!needsFilter && !thread.is_bot) {
+        try {
+          const memberIds = await db.chat.getThreadMemberIds(threadId);
+          for (const uid of memberIds) {
+            if (uid === Number(user.id)) continue;
+            const mUser = await db.users.findById(uid);
+            if (isKindlyUser(mUser)) {
+              needsFilter = true;
+              break;
+            }
+          }
+        } catch {}
+      }
+      const filteredRes = needsFilter ? filterKindlyMessage(rawText) : { text: rawText, filtered: false };
+      const text = filteredRes.text;
 
       const msg = await db.chat.addMessage({
         thread_id: threadId,
@@ -1133,10 +1297,11 @@ async function requestHandler(req, res) {
         sender: user.display_name,
         sender_role: user.role.toUpperCase(),
         body: text,
-        code_snippet: codeSnippet,
-        code_filename: codeFilename
+        code_snippet: needsFilter ? '' : codeSnippet,
+        code_filename: needsFilter ? '' : codeFilename
       });
       msg.is_own = true;
+      msg.filtered = filteredRes.filtered;
       broadcastSSE(chatClients, 'message', msg);
       await logDevEvent(user.id, '201 CREATED', 'POST', `/api/chat/threads/${threadId}/messages`, 'chat.message_sent', Date.now() - startMs);
 
@@ -1167,7 +1332,7 @@ async function requestHandler(req, res) {
       let botReply = null;
       if (thread.is_bot || text.toLowerCase().includes('@aura')) {
         const recent = (await db.chat.listMessages(threadId)).slice(-8);
-        const ai = await callUpstreamAI(recent.map((m) => ({ role: Number(m.sender_user_id) === Number(user.id) ? 'user' : 'assistant', content: m.body })), 'ki');
+        const ai = await callUpstreamAI(recent.map((m) => ({ role: Number(m.sender_user_id) === Number(user.id) ? 'user' : 'assistant', content: m.body })), 'ki', 'standard', isKindlyUser(user));
         botReply = await db.chat.addMessage({
           thread_id: threadId,
           sender_user_id: null,
@@ -1394,6 +1559,7 @@ async function requestHandler(req, res) {
     if (pathname === '/api/dev/projects' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
+      if (isKindlyUser(user)) return sendJson(res, 403, { error: 'Developer Studio ist im ehoser Kindly Modus gesperrt.' });
       const body = await readJsonBody(req);
       const name = String(body.name || '').trim();
       if (!name) return sendJson(res, 400, { error: 'Projektname erforderlich' });
@@ -1421,6 +1587,7 @@ async function requestHandler(req, res) {
     if (pathname === '/api/dev/keys' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
+      if (isKindlyUser(user)) return sendJson(res, 403, { error: 'API Keys sind im ehoser Kindly Modus gesperrt.' });
       const body = await readJsonBody(req);
       const name = String(body.name || 'API Key').trim();
       const secret = 'eh_live_' + crypto.randomBytes(12).toString('hex');
@@ -1563,7 +1730,7 @@ async function requestHandler(req, res) {
       const messages = Array.isArray(body.messages) ? body.messages : [];
       if (!messages.length) return sendJson(res, 400, { error: 'Nachricht erforderlich' });
       const modelTier = ['standard', 'thinking', 'pro'].includes(body.modelTier) ? body.modelTier : 'standard';
-      const result = await callUpstreamAI(messages, body.mode || 'ki', modelTier);
+      const result = await callUpstreamAI(messages, body.mode || 'ki', modelTier, isKindlyUser(user));
       return sendJson(res, 200, result);
     }
 

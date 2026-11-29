@@ -117,10 +117,17 @@
 
           <div class="bg-surface-container-low/90 backdrop-blur-xl rounded-xl p-4 border border-primary/15 shadow-[0_8px_32px_rgba(0,0,0,0.7)] flex flex-col gap-3">
             <div class="flex items-center justify-between">
-              <span class="font-label-xs text-[11px] uppercase tracking-wider text-outline">Mitglieder &amp; Favoriten (WebRTC)</span>
-              <span class="text-[10px] font-mono text-primary">Direktruf</span>
+              <span class="font-label-xs text-[11px] uppercase tracking-wider text-outline">Nutzername auswählen &amp; anrufen</span>
+              <span class="text-[10px] font-mono text-primary">Audio &amp; Video</span>
             </div>
-            <div id="favoritesRow" class="flex items-center gap-4 overflow-x-auto py-1"></div>
+            <input id="callUserSearch" type="search" placeholder="@benutzername oder Name suchen..." class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs focus:outline-none focus:border-primary" />
+            <div id="callDirectoryList" class="flex flex-col gap-2 max-h-[210px] overflow-y-auto pr-1"></div>
+            <div class="pt-2 border-t border-primary/15">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-label-xs text-[10px] uppercase tracking-wider text-outline">Schnellwahl &amp; Favoriten</span>
+              </div>
+              <div id="favoritesRow" class="flex items-center gap-4 overflow-x-auto py-1"></div>
+            </div>
           </div>
         </div>
 
@@ -139,6 +146,11 @@
               </div>
             </div>
 
+            <div id="callVideoBox" class="hidden relative w-full h-44 rounded-2xl overflow-hidden bg-black/70 border border-primary/30 my-2">
+              <video id="remoteVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+              <video id="localVideo" autoplay playsinline muted class="absolute bottom-2 right-2 w-24 h-16 rounded-xl object-cover border border-primary/60 bg-black shadow-lg"></video>
+            </div>
+
             <div class="flex flex-col items-center text-center py-3">
               <div class="relative mb-3 p-1 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-700 shadow-[0_0_38px_rgba(245,158,11,0.4)]">
                 <div id="activeCallAvatarRing" class="w-24 h-24 rounded-full bg-[#151008] flex items-center justify-center overflow-hidden">
@@ -147,7 +159,7 @@
                 <div class="absolute -bottom-1 -right-1 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-xs text-[10px] font-bold">HD</div>
               </div>
               <h3 id="activeCallName" class="font-headline-md text-xl font-bold text-secondary">Kein aktiver Anruf</h3>
-              <span id="activeCallRoom" class="font-label-sm text-xs text-primary mt-0.5">Wähle ein Mitglied oder eine Nummer</span>
+              <span id="activeCallRoom" class="font-label-sm text-xs text-primary mt-0.5">Wähle einen Benutzernamen oder Favoriten</span>
               <span id="callTimer" class="font-mono text-base text-outline mt-1 font-bold">00:00 Min</span>
             </div>
 
@@ -160,9 +172,12 @@
               <div id="waveBars" class="flex items-end justify-between h-12 px-2 gap-1"></div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2 mt-3">
-              <button id="toggleMicBtn" class="h-12 rounded-xl bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface transition" title="Mikrofon">
+            <div class="grid grid-cols-4 gap-2 mt-3">
+              <button id="toggleMicBtn" class="h-12 rounded-xl bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface transition" title="Mikrofon an/aus">
                 <span class="material-symbols-outlined text-[22px]">mic</span>
+              </button>
+              <button id="toggleCamBtn" class="h-12 rounded-xl bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface transition" title="Kamera freischalten / an/aus">
+                <span class="material-symbols-outlined text-[22px]">videocam_off</span>
               </button>
               <button id="toggleSpeakerBtn" class="h-12 rounded-xl bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-primary transition" title="Lautsprecher">
                 <span class="material-symbols-outlined text-[22px]">volume_up</span>
@@ -263,8 +278,47 @@
         favorites = ov.favorites || [];
         directory = dir.users || [];
         renderHistory();
+        renderDirectoryList();
         renderFavorites();
       }
+
+      function renderDirectoryList(filterStr = '') {
+        const box = document.getElementById('callDirectoryList');
+        if (!box) return;
+        const q = filterStr.trim().replace(/^@+/, '').toLowerCase();
+        const items = directory.filter((u) => !q || u.username.toLowerCase().includes(q) || u.display_name.toLowerCase().includes(q));
+        if (!items.length) {
+          box.innerHTML = '<div class="text-xs text-outline text-center py-4">Keine passenden Nutzer gefunden.</div>';
+          return;
+        }
+        box.innerHTML = items.map((u) => `
+          <div class="p-2.5 rounded-xl bg-surface-container flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${renderAvatarHtml(u.display_name, u.avatar_url, 'w-9 h-9 text-xs')}
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-secondary truncate">${escHtml(u.display_name)}</div>
+                <div class="text-[10px] font-mono text-primary truncate">@${escHtml(u.username)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-dir-audio="${u.id}" data-dir-name="${escHtml(u.display_name)}" class="px-2.5 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 text-primary text-xs font-semibold flex items-center gap-1" title="Normal telefonieren (Audio)">
+                <span class="material-symbols-outlined text-[15px]">call</span>
+              </button>
+              <button type="button" data-dir-video="${u.id}" data-dir-name="${escHtml(u.display_name)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold flex items-center gap-1" title="Videoanruf (Kamera + Mikrofon)">
+                <span class="material-symbols-outlined text-[15px]">videocam</span>
+              </button>
+            </div>
+          </div>
+        `).join('');
+        box.querySelectorAll('[data-dir-audio]').forEach((b) => {
+          b.onclick = () => startDirectRtcCall({ id: Number(b.dataset.dirAudio), display_name: b.dataset.dirName }, 'audio');
+        });
+        box.querySelectorAll('[data-dir-video]').forEach((b) => {
+          b.onclick = () => startDirectRtcCall({ id: Number(b.dataset.dirVideo), display_name: b.dataset.dirName }, 'video');
+        });
+      }
+      const userSearchInp = document.getElementById('callUserSearch');
+      if (userSearchInp) userSearchInp.oninput = (e) => renderDirectoryList(e.target.value);
 
       function renderHistory() {
         const list = document.getElementById('callHistoryList');
@@ -330,10 +384,18 @@
         };
       }
 
-      async function setupLocalMic() {
+      let camActive = false;
+      async function setupLocalMic(withVideo = false) {
         try {
           if (localAudioStream) localAudioStream.getTracks().forEach((t) => t.stop());
-          localAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          localAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+          camActive = Boolean(withVideo && localAudioStream.getVideoTracks().length);
+          const lv = document.getElementById('localVideo');
+          const vbox = document.getElementById('callVideoBox');
+          if (camActive && lv && vbox) {
+            lv.srcObject = localAudioStream;
+            vbox.classList.remove('hidden');
+          }
           try {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             const src = audioCtx.createMediaStreamSource(localAudioStream);
@@ -343,7 +405,7 @@
           } catch {}
           return localAudioStream;
         } catch {
-          showToast('Mikrofon-Zugriff erforderlich für Sprachanrufe', 'error');
+          showToast('Mikrofon-/Kamera-Zugriff erforderlich', 'error');
           return null;
         }
       }
@@ -390,6 +452,12 @@
           onRemoteStream: (rStream) => {
             remoteAudio.srcObject = rStream;
             remoteAudio.play().catch(() => {});
+            const rv = document.getElementById('remoteVideo');
+            const vbox = document.getElementById('callVideoBox');
+            if (rStream.getVideoTracks().length && rv && vbox) {
+              rv.srcObject = rStream;
+              vbox.classList.remove('hidden');
+            }
             document.getElementById('callStatusBadge').textContent = 'WebRTC Verbunden';
             document.getElementById('callStatusBadge').className = 'font-label-xs text-[11px] uppercase tracking-widest text-emerald-400 font-bold';
             document.getElementById('callStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
@@ -468,12 +536,45 @@
         renderHistory();
       };
 
-      document.getElementById('toggleMicBtn').onclick = () => {
+      document.getElementById('toggleMicBtn').onclick = async () => {
+        if (!localAudioStream) {
+          await setupLocalMic(camActive);
+          if (rtcSession && localAudioStream) await rtcSession.replaceStream(localAudioStream);
+        }
         micMuted = !micMuted;
         if (localAudioStream) localAudioStream.getAudioTracks().forEach((t) => { t.enabled = !micMuted; });
         const btn = document.getElementById('toggleMicBtn');
         btn.innerHTML = `<span class="material-symbols-outlined text-[22px] ${micMuted ? 'text-error' : ''}">${micMuted ? 'mic_off' : 'mic'}</span>`;
         showToast(micMuted ? 'Mikrofon stummgeschaltet' : 'Mikrofon aktiv');
+      };
+
+      document.getElementById('toggleCamBtn').onclick = async () => {
+        const camBtn = document.getElementById('toggleCamBtn');
+        const vbox = document.getElementById('callVideoBox');
+        const lv = document.getElementById('localVideo');
+        if (!camActive) {
+          try {
+            const vidStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+            if (localAudioStream) localAudioStream.getTracks().forEach((t) => t.stop());
+            localAudioStream = vidStream;
+            localAudioStream.getAudioTracks().forEach((t) => { t.enabled = !micMuted; });
+            camActive = true;
+            if (lv && vbox) { lv.srcObject = localAudioStream; vbox.classList.remove('hidden'); }
+            if (rtcSession) await rtcSession.replaceStream(localAudioStream);
+            camBtn.innerHTML = '<span class="material-symbols-outlined text-[22px] text-emerald-400">videocam</span>';
+            showToast('Kamera freigeschaltet!');
+          } catch {
+            showToast('Kamera-Berechtigung verweigert oder keine Kamera gefunden', 'error');
+          }
+        } else {
+          camActive = false;
+          if (localAudioStream) {
+            localAudioStream.getVideoTracks().forEach((t) => { t.enabled = false; t.stop(); });
+          }
+          if (vbox && (!document.getElementById('remoteVideo')?.srcObject)) vbox.classList.add('hidden');
+          camBtn.innerHTML = '<span class="material-symbols-outlined text-[22px]">videocam_off</span>';
+          showToast('Kamera deaktiviert');
+        }
       };
 
       document.getElementById('toggleSpeakerBtn').onclick = () => {

@@ -437,6 +437,9 @@
           document.getElementById('homeUserStatus').textContent = user.status_text || 'Online';
           if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_#22c55e]';
           if (avatarWrap) avatarWrap.innerHTML = EhoserUI.renderAvatarHtml(user.display_name, user.avatar_url, 'w-11 h-11 text-sm');
+          if (user.isKindly || user.account_type === 'kindly') {
+            document.querySelectorAll('a[href="/api-portal/"], a[href="/developer/"]').forEach((el) => el.classList.add('hidden'));
+          }
         } else {
           document.getElementById('homeUserName').textContent = 'Gast';
           document.getElementById('homeUserTier').textContent = 'Nicht angemeldet';
