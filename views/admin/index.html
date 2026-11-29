@@ -193,6 +193,23 @@
           <button id="admReloadSystemBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface-container-high border border-primary/30 text-primary text-xs font-bold">Logs aktualisieren</button>
         </div>
         <div id="admSystemInfoGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+        <!-- IP Bans Management -->
+        <div class="p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-on-surface">Gesperrte IP-Adressen</h3>
+              <p class="text-[11px] text-outline">Sperrt Login, Registrierung und API-Zugriffe für diese IPs sofort.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="admManualBanIp" type="text" placeholder="IPv4 / IPv6..." class="w-40 px-3 py-1.5 rounded-xl bg-black/40 border border-outline-variant/35 text-xs font-mono" />
+              <input id="admManualBanReason" type="text" placeholder="Grund..." class="w-40 px-3 py-1.5 rounded-xl bg-black/40 border border-outline-variant/35 text-xs" />
+              <button id="admManualBanBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-error/20 hover:bg-error/30 text-error text-xs font-bold">IP sperren</button>
+            </div>
+          </div>
+          <div id="admBansList" class="flex flex-col gap-2 text-xs"></div>
+        </div>
+
         <div class="overflow-x-auto rounded-2xl border border-outline-variant/30 bg-surface-container-lowest">
           <table class="w-full text-left text-xs">
             <thead class="bg-surface-container-high/80 font-mono text-[10px] uppercase text-outline border-b border-outline-variant/30">
@@ -327,6 +344,8 @@
           <button id="admMQuickCoinsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 text-primary text-xs font-semibold">+50 Coins</button>
           <button id="admMQuickMailBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/15 text-xs font-semibold">Direkt-Mail senden</button>
           <button id="admMRevokeSessBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-error text-xs font-semibold">Sitzungen kicken</button>
+          <button id="admMBanBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold">Konto sperren</button>
+          <button id="admMBanIpBtn" type="button" class="px-3 py-1.5 rounded-lg bg-error/15 hover:bg-error/25 text-error text-xs font-bold">IP sperren</button>
           <button id="admMDeleteBtn" type="button" class="ml-auto px-3 py-1.5 rounded-lg bg-error/15 hover:bg-error/25 text-error text-xs font-bold">Nutzer löschen</button>
         </div>
         <div class="flex items-end gap-2">
@@ -465,7 +484,7 @@
           if (currentFilter === 'verified' && !u.email_verified) return false;
           if (currentFilter === 'waitlist' && !u.labs_bots_waitlist) return false;
           if (!q) return true;
-          return [u.username, u.display_name, u.email, u.city, u.active_theme].some((v) => String(v || '').toLowerCase().includes(q));
+          return [u.username, u.display_name, u.email, u.city, u.active_theme, u.last_ip, u.last_country].some((v) => String(v || '').toLowerCase().includes(q));
         });
 
         list.sort((a, b) => {
@@ -486,9 +505,12 @@
         grid.innerHTML = list.map((u) => {
           const ageTxt = u.age !== null && u.age !== undefined ? `${u.age} J.` : '—';
           const isKindly = u.account_type === 'kindly' || (u.age !== null && u.age < 18);
-          const roleTag = u.role === 'Admin'
-            ? '<span class="px-1.5 py-0.5 rounded bg-primary/15 text-primary text-[10px] font-mono font-semibold">Admin</span>'
-            : (isKindly ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-mono">Kindly</span>' : '');
+          const roleTag = u.banned
+            ? '<span class="px-1.5 py-0.5 rounded bg-error/20 text-error text-[10px] font-mono font-bold">Gesperrt</span>'
+            : (u.role === 'Admin'
+              ? '<span class="px-1.5 py-0.5 rounded bg-primary/15 text-primary text-[10px] font-mono font-semibold">Admin</span>'
+              : (isKindly ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-mono">Kindly</span>' : ''));
+          const ipLabel = u.last_ip ? `${u.last_ip}${u.last_country ? ' (' + u.last_country + ')' : ''}` : 'keine IP';
           return `
             <div class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-primary/5 transition">
               <div class="flex items-center gap-3 min-w-0">
@@ -500,7 +522,7 @@
                     ${roleTag}
                   </div>
                   <div class="text-[11px] text-outline truncate mt-0.5">
-                    ${esc(ageTxt)} · ${esc(u.email || 'Keine E-Mail')} · Theme: ${esc(u.active_theme || 'golden')}
+                    ${esc(ageTxt)} · <span class="font-mono text-on-surface-variant">IP: ${esc(ipLabel)}</span> · ${esc(u.email || 'Keine E-Mail')}
                   </div>
                 </div>
               </div>
@@ -564,7 +586,8 @@
       function openEditModal(u) {
         document.getElementById('admMId').value = u.id;
         document.getElementById('admMHandle').textContent = `@${u.username}`;
-        document.getElementById('admMAgeHint').textContent = `ID #${u.id} · Aktuelles Alter: ${u.age ?? 'k.A.'} · Gekaufte Spiele: ${u.ownedGamesCount ?? 0}`;
+        const ipPart = u.last_ip ? `${u.last_ip}${u.last_country ? ' (' + u.last_country + ')' : ''}` : 'keine';
+        document.getElementById('admMAgeHint').textContent = `ID #${u.id} · Alter: ${u.age ?? 'k.A.'} · IP: ${ipPart}${u.banned ? ' · GESPERRT' : ''}`;
         document.getElementById('admMName').value = u.display_name || '';
         document.getElementById('admMEmail').value = u.email || '';
         document.getElementById('admMBirthday').value = u.birthday || '';
@@ -584,6 +607,11 @@
         document.getElementById('admMNewPass').value = '';
         const isSelf = Number(u.id) === Number(user.id);
         document.getElementById('admMDeleteBtn').classList.toggle('hidden', isSelf);
+        document.getElementById('admMBanBtn').classList.toggle('hidden', isSelf);
+        document.getElementById('admMBanBtn').textContent = u.banned ? 'Konto entsperren' : 'Konto sperren';
+        document.getElementById('admMBanBtn').dataset.banned = u.banned ? '1' : '0';
+        document.getElementById('admMBanIpBtn').classList.toggle('hidden', isSelf || !u.last_ip);
+        document.getElementById('admMBanIpBtn').dataset.ip = u.last_ip || '';
         document.getElementById('admMQuickMailBtn').classList.toggle('hidden', !(u.email && u.email.includes('@')));
         document.getElementById('admEditModal').classList.remove('hidden');
       }
@@ -653,6 +681,37 @@
         document.getElementById('admEmailRecipientWrap').classList.remove('hidden');
         document.getElementById('admEmailTo').value = em;
         switchTab('email');
+      };
+
+      document.getElementById('admMBanBtn').onclick = async () => {
+        const id = document.getElementById('admMId').value;
+        const currentlyBanned = document.getElementById('admMBanBtn').dataset.banned === '1';
+        const reason = currentlyBanned ? '' : (prompt('Grund für die Kontosperre (optional):', 'Verstoß gegen Nutzungsbedingungen') ?? '');
+        if (!currentlyBanned && reason === null) return;
+        try {
+          await ui.apiFetch(`/api/admin/users/${id}/ban`, { method: 'POST', body: { banned: !currentlyBanned, reason } });
+          document.getElementById('admEditModal').classList.add('hidden');
+          ui.showToast(!currentlyBanned ? 'Konto gesperrt' : 'Konto entsperrt', 'success');
+          await Promise.all([loadUsers(), loadOverview()]);
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      };
+
+      document.getElementById('admMBanIpBtn').onclick = async () => {
+        const id = document.getElementById('admMId').value;
+        const ip = document.getElementById('admMBanIpBtn').dataset.ip;
+        if (!ip) return;
+        const reason = prompt(`IP ${ip} inkl. Konto sperren? Grund:`, 'IP-Bann durch Admin');
+        if (reason === null) return;
+        try {
+          await ui.apiFetch(`/api/admin/users/${id}/ban`, { method: 'POST', body: { banned: true, banIp: true, reason } });
+          document.getElementById('admEditModal').classList.add('hidden');
+          ui.showToast(`Konto & IP ${ip} gesperrt`, 'success');
+          await Promise.all([loadUsers(), loadOverview(), loadEvents()]);
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
       };
 
       document.getElementById('admMDeleteBtn').onclick = async () => {
@@ -742,7 +801,57 @@
         }
       });
 
+      async function loadBans() {
+        try {
+          const data = await ui.apiFetch('/api/admin/bans');
+          const ips = data.ips || [];
+          const box = document.getElementById('admBansList');
+          box.innerHTML = ips.length
+            ? ips.map((b) => `
+              <div class="px-3 py-2 rounded-xl bg-black/35 border border-outline-variant/25 flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono font-bold text-error">${esc(b.ip)}</span>
+                  <span class="text-outline ml-2">${esc(b.reason || 'Kein Grund')} · von @${esc(b.banned_by || 'admin')}</span>
+                </div>
+                <button type="button" data-unban-ip="${esc(b.ip)}" class="px-2.5 py-1 rounded-lg bg-surface-container-high hover:bg-primary/20 text-primary text-[11px] font-bold">Entsperren</button>
+              </div>
+            `).join('')
+            : '<div class="text-outline">Aktuell keine IP-Adressen gesperrt.</div>';
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      }
+
+      document.getElementById('admBansList').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-unban-ip]');
+        if (!btn) return;
+        const ip = btn.dataset.unbanIp;
+        try {
+          await ui.apiFetch(`/api/admin/bans?ip=${encodeURIComponent(ip)}`, { method: 'DELETE' });
+          ui.showToast(`IP ${ip} entsperrt`, 'success');
+          await loadBans();
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('admManualBanBtn').onclick = async () => {
+        const ip = document.getElementById('admManualBanIp').value.trim();
+        const reason = document.getElementById('admManualBanReason').value.trim();
+        if (!ip) return;
+        try {
+          await ui.apiFetch('/api/admin/bans', { method: 'POST', body: { ip, reason } });
+          document.getElementById('admManualBanIp').value = '';
+          document.getElementById('admManualBanReason').value = '';
+          ui.showToast(`IP ${ip} gesperrt`, 'success');
+          await loadBans();
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      };
+
       async function loadEvents() {
+        await loadBans();
         try {
           const data = await ui.apiFetch('/api/admin/events');
           allEvents = data.events || [];
@@ -820,7 +929,7 @@
       };
 
       document.getElementById('admExportCsvBtn').onclick = () => {
-        const cols = ['id', 'username', 'display_name', 'email', 'email_verified', 'birthday', 'age', 'role', 'account_type', 'tier', 'coins', 'active_theme', 'parent_max_usk', 'labs_bots_waitlist'];
+        const cols = ['id', 'username', 'display_name', 'email', 'email_verified', 'last_ip', 'last_country', 'banned', 'birthday', 'age', 'role', 'account_type', 'tier', 'coins', 'active_theme', 'parent_max_usk', 'labs_bots_waitlist'];
         const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
         const rows = [cols.join(','), ...allUsers.map((u) => cols.map((c) => csvCell(u[c])).join(','))];
         triggerDownload(`ehoser-users-${new Date().toISOString().slice(0, 10)}.csv`, rows.join('\n'), 'text/csv;charset=utf-8');

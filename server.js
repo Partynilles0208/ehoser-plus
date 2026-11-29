@@ -128,7 +128,78 @@ function checkRateLimit(bucket, ip, maxAttempts, windowMs) {
 }
 
 function getClientIp(req) {
-  return String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
+  return String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || req.socket?.remoteAddress || '').split(',')[0].trim();
+}
+
+const geoCountryCache = new Map();
+const COUNTRY_TO_LANG = {
+  DE: 'DE', AT: 'DE', CH: 'DE', LI: 'DE', LU: 'DE',
+  TR: 'TR',
+  SY: 'AR', IQ: 'AR', JO: 'AR', LB: 'AR', PS: 'AR', SA: 'AR', EG: 'AR', AE: 'AR', MA: 'AR', DZ: 'AR', TN: 'AR', YE: 'AR', KW: 'AR', QA: 'AR', BH: 'AR', OM: 'AR', LY: 'AR', SD: 'AR',
+  IR: 'FA', AF: 'FA', TJ: 'FA',
+  RU: 'RU', BY: 'RU', KZ: 'RU', KG: 'RU',
+  UA: 'UK',
+  PL: 'PL',
+  RO: 'RO', MD: 'RO',
+  BG: 'BG',
+  HR: 'HR', BA: 'HR',
+  RS: 'SR', ME: 'SR',
+  GR: 'EL', CY: 'EL',
+  IT: 'IT',
+  FR: 'FR', BE: 'FR', MC: 'FR',
+  ES: 'ES', MX: 'ES', AR: 'ES', CO: 'ES', CL: 'ES', PE: 'ES',
+  PT: 'PT', BR: 'PT', AO: 'PT', MZ: 'PT',
+  NL: 'NL',
+  CN: 'ZH', TW: 'ZH', HK: 'ZH', SG: 'ZH',
+  JP: 'JA',
+  KR: 'KO',
+  IN: 'HI',
+  VN: 'VI'
+};
+
+function isPrivateOrLocalIp(ip) {
+  if (!ip) return true;
+  const clean = ip.replace(/^::ffff:/, '');
+  return clean === '127.0.0.1' || clean === '::1' || clean.startsWith('10.') || clean.startsWith('192.168.') || /^172\.(1[6-9]|2\d|3[01])\./.test(clean);
+}
+
+function countryToLanguage(countryCode, acceptLanguageHeader = '') {
+  const cc = String(countryCode || '').trim().toUpperCase();
+  if (cc && COUNTRY_TO_LANG[cc]) return COUNTRY_TO_LANG[cc];
+  if (cc) return 'EN';
+  const al = String(acceptLanguageHeader || '').toLowerCase();
+  const known = ['de', 'tr', 'ar', 'ku', 'fa', 'ru', 'uk', 'pl', 'ro', 'bg', 'hr', 'sr', 'el', 'it', 'fr', 'es', 'pt', 'nl', 'zh', 'ja', 'ko', 'hi', 'vi', 'en'];
+  for (const tag of al.split(',')) {
+    const code = tag.trim().split(';')[0].split('-')[0];
+    if (known.includes(code)) return code.toUpperCase();
+  }
+  return 'DE';
+}
+
+async function resolveCountryAndLanguage(req) {
+  const ip = getClientIp(req);
+  const vercelCountry = String(req.headers['x-vercel-ip-country'] || '').trim().toUpperCase();
+  if (vercelCountry && vercelCountry !== 'XX') {
+    return { ip, country: vercelCountry, language: countryToLanguage(vercelCountry, req.headers['accept-language']) };
+  }
+  if (!isPrivateOrLocalIp(ip)) {
+    const cached = geoCountryCache.get(ip);
+    if (cached && (Date.now() - cached.ts) < 24 * 60 * 60 * 1000) {
+      return { ip, country: cached.country, language: countryToLanguage(cached.country, req.headers['accept-language']) };
+    }
+    try {
+      const r = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}?fields=success,country_code`, { signal: AbortSignal.timeout(1200) });
+      if (r.ok) {
+        const j = await r.json();
+        if (j?.success && j?.country_code) {
+          const country = String(j.country_code).toUpperCase();
+          geoCountryCache.set(ip, { ts: Date.now(), country });
+          return { ip, country, language: countryToLanguage(country, req.headers['accept-language']) };
+        }
+      }
+    } catch {}
+  }
+  return { ip, country: '', language: countryToLanguage('', req.headers['accept-language']) };
 }
 
 function parseCookies(req) {
@@ -488,9 +559,16 @@ async function getCurrentUser(req) {
   if (!decoded || !decoded.id) return null;
   const user = await db.users.findById(decoded.id);
   if (!user) return null;
+  if (user.banned && !isAdminUser(user)) return null;
+  const ip = getClientIp(req);
+  if (!isAdminUser(user) && ip && await db.bans.isIpBanned(ip)) return null;
   if (decoded.sessionId) {
     const activeSessions = await db.sessions.listByUser(decoded.id);
     if (!activeSessions.some((s) => s.id === decoded.sessionId)) return null;
+  }
+  if (ip && ip !== String(user.last_ip || '')) {
+    const country = String(req.headers['x-vercel-ip-country'] || '').trim().toUpperCase();
+    db.users.updateLastIp(user.id, ip, country || user.last_country || '').catch(() => {});
   }
   return { ...user, isAdmin: isAdminUser(user), isKindly: isKindlyUser(user), sessionId: decoded.sessionId || null };
 }
@@ -736,6 +814,7 @@ async function requestHandler(req, res) {
       pathname === '/gate' ||
       pathname === '/gate/' ||
       pathname.startsWith('/api/gate/') ||
+      pathname === '/api/geo/language' ||
       pathname === '/favicon.ico';
 
     if (!isGateExempt && !hasValidGateCookie(req)) {
@@ -747,14 +826,29 @@ async function requestHandler(req, res) {
       return res.end();
     }
 
-    // ── AUTH & ACCOUNT ───────────────────────────────────────────────────────
+    // ── GEO LANGUAGE & AUTH ───────────────────────────────────────────────────
+    if (pathname === '/api/geo/language' && method === 'GET') {
+      const geo = await resolveCountryAndLanguage(req);
+      return sendJson(res, 200, geo);
+    }
+
     if (pathname === '/api/auth/me' && method === 'GET') {
-      const user = await getCurrentUser(req);
-      return sendJson(res, 200, { user, authenticated: Boolean(user), gateUnlocked: true, dbDriver: db.driver });
+      const [user, geo] = await Promise.all([getCurrentUser(req), resolveCountryAndLanguage(req)]);
+      return sendJson(res, 200, {
+        user,
+        authenticated: Boolean(user),
+        gateUnlocked: true,
+        dbDriver: db.driver,
+        detectedLanguage: geo.language,
+        detectedCountry: geo.country
+      });
     }
 
     if (pathname === '/api/auth/login' && method === 'POST') {
       const ip = getClientIp(req);
+      if (ip && await db.bans.isIpBanned(ip)) {
+        return sendJson(res, 403, { error: 'Deine IP-Adresse wurde von einem Administrator gesperrt.' });
+      }
       const rl = checkRateLimit('login', ip, 12, 10 * 60 * 1000);
       if (!rl.allowed) {
         return sendJson(res, 429, { error: `Zu viele Login-Versuche. Bitte warte ${rl.retryAfterSec}s.` });
@@ -784,7 +878,12 @@ async function requestHandler(req, res) {
         }
         return sendJson(res, 401, { error: 'Benutzername/E-Mail oder Passwort ungültig.' });
       }
+      if (userRow.banned && !isAdminUser(userRow)) {
+        return sendJson(res, 403, { error: `Dieses Konto wurde gesperrt${userRow.ban_reason ? ': ' + userRow.ban_reason : '.'}` });
+      }
       rateLimitStore.delete(`login:${ip || 'unknown'}`);
+      const geo = await resolveCountryAndLanguage(req);
+      await db.users.updateLastIp(userRow.id, ip, geo.country || userRow.last_country || '');
       const sessId = 'sess_' + crypto.randomBytes(6).toString('hex');
       const deviceStr = String(req.headers['user-agent'] || 'Web Browser').slice(0, 60);
       await db.sessions.create({
@@ -1005,6 +1104,10 @@ async function requestHandler(req, res) {
       }
       if (rawUsername.length < 3) return sendJson(res, 400, { error: 'Benutzername muss mindestens 3 Zeichen haben.' });
       if (password.length < 6) return sendJson(res, 400, { error: 'Passwort muss mindestens 6 Zeichen haben.' });
+      const regIp = getClientIp(req);
+      if (regIp && await db.bans.isIpBanned(regIp)) {
+        return sendJson(res, 403, { error: 'Registrierung von dieser IP-Adresse ist gesperrt.' });
+      }
 
       const conflict = await db.users.findByUsernameOrEmail(rawUsername, email);
       if (conflict?.conflict === 'username') return sendJson(res, 409, { error: 'Benutzername ist bereits vergeben.' });
@@ -1031,12 +1134,14 @@ async function requestHandler(req, res) {
       });
 
       const sessId = 'sess_' + crypto.randomBytes(6).toString('hex');
+      const regGeo = await resolveCountryAndLanguage(req);
+      await db.users.updateLastIp(user.id, regIp || regGeo.ip, regGeo.country || '');
       await db.sessions.create({
         id: sessId,
         user_id: user.id,
         device: String(req.headers['user-agent'] || 'Web Browser').slice(0, 60),
-        location: 'Registrierung',
-        ip: String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim(),
+        location: regGeo.country ? `Registrierung (${regGeo.country})` : 'Registrierung',
+        ip: regIp || regGeo.ip,
         last_active: 'Gerade aktiv'
       });
 
@@ -1583,7 +1688,7 @@ async function requestHandler(req, res) {
       return sendJson(res, 200, { users });
     }
 
-    const adminUserActionMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/(reset-password|revoke-sessions)$/);
+    const adminUserActionMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/(reset-password|revoke-sessions|ban)$/);
     if (adminUserActionMatch && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
@@ -1603,6 +1708,55 @@ async function requestHandler(req, res) {
         await db.sessions.deleteAllForUser(targetId);
         return sendJson(res, 200, { success: true, message: `Alle Sitzungen von @${target.username} beendet.` });
       }
+      if (action === 'ban') {
+        if (targetId === Number(user.id)) return sendJson(res, 400, { error: 'Du kannst dich nicht selbst bannen.' });
+        const body = await readJsonBody(req);
+        const shouldBan = body.banned !== false;
+        const reason = String(body.reason || '').trim().slice(0, 160);
+        const updatedBan = await db.users.setBan(targetId, shouldBan, shouldBan ? reason : '');
+        if (shouldBan) {
+          await db.sessions.deleteAllForUser(targetId);
+          if (body.banIp && target.last_ip) {
+            await db.bans.banIp(target.last_ip, reason || `User @${target.username}`, user.username);
+          }
+        }
+        return sendJson(res, 200, { success: true, user: updatedBan, ipBanned: Boolean(shouldBan && body.banIp && target.last_ip) });
+      }
+    }
+
+    if (pathname === '/api/admin/bans' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const ips = await db.bans.listIps();
+      return sendJson(res, 200, { ips });
+    }
+
+    if (pathname === '/api/admin/bans' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const body = await readJsonBody(req);
+      const ip = String(body.ip || '').trim();
+      const reason = String(body.reason || '').trim().slice(0, 160);
+      if (!ip) return sendJson(res, 400, { error: 'IP-Adresse erforderlich.' });
+      const entry = await db.bans.banIp(ip, reason, user.username);
+      return sendJson(res, 200, { success: true, entry });
+    }
+
+    if (pathname === '/api/admin/bans' && method === 'DELETE') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const qIp = String(parsedUrl.searchParams.get('ip') || '').trim();
+      let ip = qIp;
+      if (!ip) {
+        const body = await readJsonBody(req);
+        ip = String(body.ip || '').trim();
+      }
+      if (!ip) return sendJson(res, 400, { error: 'IP-Adresse erforderlich.' });
+      await db.bans.unbanIp(ip);
+      return sendJson(res, 200, { success: true });
     }
 
     const adminUserMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);

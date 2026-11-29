@@ -226,22 +226,322 @@
   ];
 
   const LANGUAGES = [
-    { code: 'DE', name: 'Deutsch', sub: 'German (Standard)', flag: '🇩🇪' },
-    { code: 'EN', name: 'English', sub: 'US / International', flag: '🇬🇧' },
-    { code: 'FR', name: 'Français', sub: 'French', flag: '🇫🇷' },
-    { code: 'ES', name: 'Español', sub: 'Castellano', flag: '🇪🇸' },
-    { code: 'IT', name: 'Italiano', sub: 'Italian', flag: '🇮🇹' },
-    { code: 'AR', name: 'العربية', sub: 'Arabic (Gulf)', flag: '🇦🇪' },
-    { code: 'JA', name: '日本語', sub: 'Japanese', flag: '🇯🇵' }
+    { code: 'DE', name: 'Deutsch', sub: 'Deutschland / AT / CH', flag: '🇩🇪' },
+    { code: 'EN', name: 'English', sub: 'International', flag: '🇬🇧' },
+    { code: 'TR', name: 'Türkçe', sub: 'Türkiye', flag: '🇹🇷' },
+    { code: 'AR', name: 'العربية', sub: 'سوريا / الشرق الأوسط', flag: '🇸🇾', rtl: true },
+    { code: 'KU', name: 'Kurdî', sub: 'Kurdistan', flag: '☀️' },
+    { code: 'FA', name: 'فارسی', sub: 'ایران / افغانستان', flag: '🇮🇷', rtl: true },
+    { code: 'RU', name: 'Русский', sub: 'Россия', flag: '🇷🇺' },
+    { code: 'UK', name: 'Українська', sub: 'Україна', flag: '🇺🇦' },
+    { code: 'PL', name: 'Polski', sub: 'Polska', flag: '🇵🇱' },
+    { code: 'RO', name: 'Română', sub: 'România', flag: '🇷🇴' },
+    { code: 'BG', name: 'Български', sub: 'България', flag: '🇧🇬' },
+    { code: 'HR', name: 'Hrvatski', sub: 'Hrvatska', flag: '🇭🇷' },
+    { code: 'SR', name: 'Српски', sub: 'Србија', flag: '🇷🇸' },
+    { code: 'EL', name: 'Ελληνικά', sub: 'Ελλάδα', flag: '🇬🇷' },
+    { code: 'IT', name: 'Italiano', sub: 'Italia', flag: '🇮🇹' },
+    { code: 'FR', name: 'Français', sub: 'France', flag: '🇫🇷' },
+    { code: 'ES', name: 'Español', sub: 'España / LATAM', flag: '🇪🇸' },
+    { code: 'PT', name: 'Português', sub: 'Portugal / Brasil', flag: '🇵🇹' },
+    { code: 'NL', name: 'Nederlands', sub: 'Nederland', flag: '🇳🇱' },
+    { code: 'ZH', name: '中文', sub: '中国 / 简体', flag: '🇨🇳' },
+    { code: 'JA', name: '日本語', sub: '日本', flag: '🇯🇵' },
+    { code: 'KO', name: '한국어', sub: '대한민국', flag: '🇰🇷' },
+    { code: 'HI', name: 'हिन्दी', sub: 'भारत', flag: '🇮🇳' },
+    { code: 'VI', name: 'Tiếng Việt', sub: 'Việt Nam', flag: '🇻🇳' }
   ];
+
+  const I18N_MAP = {
+    EN: {
+      'Home': 'Home', 'Chat': 'Chat', 'Anrufe': 'Calls', 'Video': 'Video', 'API': 'API', 'Developer': 'Developer',
+      'Control Center': 'Control Center', 'Admin': 'Admin', 'Suche': 'Search',
+      'MEHR ALS EINE PLATTFORM': 'MORE THAN A PLATFORM',
+      'Aureus Messenger & Mitglieder': 'Aureus Messenger & Members',
+      'Voice-HQ & Audio-Calls': 'Voice-HQ & Audio Calls',
+      'Video-Calls & Screen-Share': 'Video Calls & Screen Share',
+      'Aureate Docs, Keys & Sandbox': 'Aureate Docs, Keys & Sandbox',
+      'Projekte, Webhooks & Events': 'Projects, Webhooks & Events',
+      'ehoser AI, Weltkarte, Spiele & mehr': 'ehoser AI, World Map, Games & more',
+      'Einstellungen': 'Settings', 'Konto & Profil': 'Account & Profile', 'Sicherheit & Anmeldung': 'Security & Login',
+      'Datenschutz & Schutz': 'Privacy & Safety', 'Sprache & Darstellung': 'Language & Appearance',
+      'System & Rechtliches': 'System & Legal', 'Alle anzeigen': 'Show all', 'Plattform-Sprache': 'Platform Language',
+      'Konto wechseln': 'Switch account', 'Abmelden': 'Sign out', 'Anmelden': 'Sign in',
+      'Profildaten speichern': 'Save profile', 'Passwort ändern': 'Change password', 'Zwei-Faktor-Schutz (2FA)': 'Two-Factor Auth (2FA)',
+      'Aktive Sitzungen & Geräte': 'Active Sessions & Devices', 'Rechtliches': 'Legal', 'Datenschutz': 'Privacy Policy',
+      'Nutzungsbedingungen': 'Terms of Service', 'Impressum': 'Imprint', 'Verwalten': 'Manage', 'Nutzer': 'Users',
+      'Chat-Moderation': 'Chat Moderation', 'E-Mail & Broadcast': 'Email & Broadcast', 'System & Logs': 'System & Logs',
+      'Automatisch (IP)': 'Auto (IP)', 'Wähle eine Kategorie oder durchsuche alle Einstellungen direkt.': 'Choose a category or search all settings directly.'
+    },
+    TR: {
+      'Home': 'Ana Sayfa', 'Chat': 'Sohbet', 'Anrufe': 'Aramalar', 'Video': 'Video', 'API': 'API', 'Developer': 'Geliştirici',
+      'Control Center': 'Kontrol Merkezi', 'Admin': 'Yönetici', 'Suche': 'Ara',
+      'MEHR ALS EINE PLATTFORM': 'BİR PLATFORMDAN DAHA FAZLASI',
+      'Aureus Messenger & Mitglieder': 'Aureus Mesajlaşma ve Üyeler',
+      'Voice-HQ & Audio-Calls': 'Voice-HQ ve Sesli Aramalar',
+      'Video-Calls & Screen-Share': 'Görüntülü Görüşme ve Ekran',
+      'Aureate Docs, Keys & Sandbox': 'API Belgeleri, Anahtarlar ve Sandbox',
+      'Projekte, Webhooks & Events': 'Projeler, Webhooklar ve Olaylar',
+      'ehoser AI, Weltkarte, Spiele & mehr': 'ehoser AI, Dünya Haritası ve Oyunlar',
+      'Einstellungen': 'Ayarlar', 'Konto & Profil': 'Hesap ve Profil', 'Sicherheit & Anmeldung': 'Güvenlik ve Giriş',
+      'Datenschutz & Schutz': 'Gizlilik ve Koruma', 'Sprache & Darstellung': 'Dil ve Görünüm',
+      'System & Rechtliches': 'Sistem ve Yasal', 'Alle anzeigen': 'Tümünü Göster', 'Plattform-Sprache': 'Platform Dili',
+      'Konto wechseln': 'Hesap Değiştir', 'Abmelden': 'Çıkış Yap', 'Anmelden': 'Giriş Yap',
+      'Profildaten speichern': 'Profili Kaydet', 'Passwort ändern': 'Şifreyi Değiştir', 'Zwei-Faktor-Schutz (2FA)': 'İki Faktörlü Koruma (2FA)',
+      'Aktive Sitzungen & Geräte': 'Aktif Oturumlar ve Cihazlar', 'Rechtliches': 'Yasal Bilgiler', 'Datenschutz': 'Gizlilik',
+      'Nutzungsbedingungen': 'Kullanım Koşulları', 'Impressum': 'Künye', 'Verwalten': 'Yönet', 'Nutzer': 'Kullanıcılar',
+      'Chat-Moderation': 'Sohbet Moderasyonu', 'E-Mail & Broadcast': 'E-posta ve Duyuru', 'System & Logs': 'Sistem ve Kayıtlar',
+      'Automatisch (IP)': 'Otomatik (IP)', 'Wähle eine Kategorie oder durchsuche alle Einstellungen direkt.': 'Bir kategori seçin veya tüm ayarlarda arama yapın.'
+    },
+    AR: {
+      'Home': 'الرئيسية', 'Chat': 'الدردشة', 'Anrufe': 'المكالمات', 'Video': 'فيديو', 'API': 'API', 'Developer': 'المطور',
+      'Control Center': 'مركز التحكم', 'Admin': 'المشرف', 'Suche': 'بحث',
+      'MEHR ALS EINE PLATTFORM': 'أكثر من مجرد منصة',
+      'Aureus Messenger & Mitglieder': 'الرسائل والأعضاء',
+      'Voice-HQ & Audio-Calls': 'مكالمات صوتية عالية الجودة',
+      'Video-Calls & Screen-Share': 'مكالمات فيديو ومشاركة الشاشة',
+      'Aureate Docs, Keys & Sandbox': 'الوثائق والمفاتيح والاختبار',
+      'Projekte, Webhooks & Events': 'المشاريع والأحداث المباشرة',
+      'ehoser AI, Weltkarte, Spiele & mehr': 'الذكاء الاصطناعي والخريطة والألعاب',
+      'Einstellungen': 'الإعدادات', 'Konto & Profil': 'الحساب والملف الشخصي', 'Sicherheit & Anmeldung': 'الأمان وتسجيل الدخول',
+      'Datenschutz & Schutz': 'الخصوصية والحماية', 'Sprache & Darstellung': 'اللغة والمظهر',
+      'System & Rechtliches': 'النظام والقانونية', 'Alle anzeigen': 'عرض الكل', 'Plattform-Sprache': 'لغة المنصة',
+      'Konto wechseln': 'تبديل الحساب', 'Abmelden': 'تسجيل الخروج', 'Anmelden': 'تسجيل الدخول',
+      'Profildaten speichern': 'حفظ الملف الشخصي', 'Passwort ändern': 'تغيير كلمة المرور', 'Zwei-Faktor-Schutz (2FA)': 'التحقق بخطوتين (2FA)',
+      'Aktive Sitzungen & Geräte': 'الجلسات والأجهزة النشطة', 'Rechtliches': 'معلومات قانونية', 'Datenschutz': 'الخصوصية',
+      'Nutzungsbedingungen': 'شروط الاستخدام', 'Impressum': 'بيانات النشر', 'Verwalten': 'إدارة', 'Nutzer': 'المستخدمون',
+      'Chat-Moderation': 'إشراف الدردشة', 'E-Mail & Broadcast': 'البريد والبث', 'System & Logs': 'النظام والسجلات',
+      'Automatisch (IP)': 'تلقائي (IP)', 'Wähle eine Kategorie oder durchsuche alle Einstellungen direkt.': 'اختر فئة أو ابحث في جميع الإعدادات مباشرة.'
+    },
+    KU: {
+      'Home': 'Sereke', 'Chat': 'Sohbet', 'Anrufe': 'Lêdan', 'Video': 'Vîdyo', 'Control Center': 'Navenda Kontrolê', 'Admin': 'Rêvebir',
+      'Suche': 'Lêgerîn', 'MEHR ALS EINE PLATTFORM': 'JI PLATFORMEKÊ ZÊDETIR',
+      'Einstellungen': 'Sazkarî', 'Konto & Profil': 'Hesab & Profîl', 'Sicherheit & Anmeldung': 'Ewlehî & Têketin',
+      'Datenschutz & Schutz': 'Nepenî & Parastin', 'Sprache & Darstellung': 'Ziman & Xuyang',
+      'System & Rechtliches': 'Pergal & Yasayî', 'Alle anzeigen': 'Hemûyan nîşan bide', 'Plattform-Sprache': 'Zimanê Platformê',
+      'Konto wechseln': 'Hesab biguhere', 'Abmelden': 'Derkeve', 'Anmelden': 'Têkeve',
+      'Profildaten speichern': 'Profîlê tomar bike', 'Passwort ändern': 'Şîfreyê biguhere', 'Datenschutz': 'Nepenî', 'Verwalten': 'Rêvebirin', 'Nutzer': 'Bikarhêner'
+    },
+    FA: {
+      'Home': 'خانه', 'Chat': 'گفتگو', 'Anrufe': 'تماس‌ها', 'Video': 'ویدئو', 'Control Center': 'مرکز کنترل', 'Admin': 'مدیر',
+      'Suche': 'جستجو', 'MEHR ALS EINE PLATTFORM': 'فراتر از یک پلتفرم',
+      'Einstellungen': 'تنظیمات', 'Konto & Profil': 'حساب و پروفایل', 'Sicherheit & Anmeldung': 'امنیت و ورود',
+      'Datenschutz & Schutz': 'حریم خصوصی', 'Sprache & Darstellung': 'زبان و ظاهر', 'System & Rechtliches': 'سیستم و حقوقی',
+      'Alle anzeigen': 'نمایش همه', 'Plattform-Sprache': 'زبان سیستم', 'Konto wechseln': 'تغییر حساب', 'Abmelden': 'خروج',
+      'Anmelden': 'ورود', 'Profildaten speichern': 'ذخیره پروفایل', 'Passwort ändern': 'تغییر رمز عبور', 'Datenschutz': 'حریم خصوصی', 'Verwalten': 'مدیریت', 'Nutzer': 'کاربران'
+    },
+    RU: {
+      'Home': 'Главная', 'Chat': 'Чат', 'Anrufe': 'Звонки', 'Video': 'Видео', 'API': 'API', 'Developer': 'Разработка',
+      'Control Center': 'Центр управления', 'Admin': 'Админ', 'Suche': 'Поиск',
+      'MEHR ALS EINE PLATTFORM': 'БОЛЬШЕ ЧЕМ ПЛАТФОРМА',
+      'Aureus Messenger & Mitglieder': 'Мессенджер и участники', 'Voice-HQ & Audio-Calls': 'Голосовые HD-звонки',
+      'Video-Calls & Screen-Share': 'Видеозвонки и показ экрана', 'Aureate Docs, Keys & Sandbox': 'Документация API и песочница',
+      'Projekte, Webhooks & Events': 'Проекты, вебхуки и события', 'ehoser AI, Weltkarte, Spiele & mehr': 'ehoser AI, карта мира и игры',
+      'Einstellungen': 'Настройки', 'Konto & Profil': 'Аккаунт и профиль', 'Sicherheit & Anmeldung': 'Безопасность и вход',
+      'Datenschutz & Schutz': 'Конфиденциальность', 'Sprache & Darstellung': 'Язык и оформление', 'System & Rechtliches': 'Система и право',
+      'Alle anzeigen': 'Показать все', 'Plattform-Sprache': 'Язык платформы', 'Konto wechseln': 'Сменить аккаунт',
+      'Abmelden': 'Выйти', 'Anmelden': 'Войти', 'Profildaten speichern': 'Сохранить профиль', 'Passwort ändern': 'Сменить пароль',
+      'Zwei-Faktor-Schutz (2FA)': 'Двухфакторная защита (2FA)', 'Aktive Sitzungen & Geräte': 'Активные сеансы', 'Rechtliches': 'Правовая информация',
+      'Datenschutz': 'Конфиденциальность', 'Nutzungsbedingungen': 'Условия использования', 'Impressum': 'Выходные данные', 'Verwalten': 'Управление', 'Nutzer': 'Пользователи',
+      'Chat-Moderation': 'Модерация чата', 'E-Mail & Broadcast': 'Почта и рассылка', 'System & Logs': 'Система и логи', 'Automatisch (IP)': 'Авто (IP)'
+    },
+    UK: {
+      'Home': 'Головна', 'Chat': 'Чат', 'Anrufe': 'Дзвінки', 'Video': 'Відео', 'API': 'API', 'Developer': 'Розробка',
+      'Control Center': 'Центр керування', 'Admin': 'Адмін', 'Suche': 'Пошук',
+      'MEHR ALS EINE PLATTFORM': 'БІЛЬШЕ НІЖ ПЛАТФОРМА',
+      'Aureus Messenger & Mitglieder': 'Месенджер та учасники', 'Voice-HQ & Audio-Calls': 'Голосові HD-дзвінки',
+      'Video-Calls & Screen-Share': 'Відеодзвінки та екран', 'ehoser AI, Weltkarte, Spiele & mehr': 'ehoser AI, карта світу та ігри',
+      'Einstellungen': 'Налаштування', 'Konto & Profil': 'Акаунт і профіль', 'Sicherheit & Anmeldung': 'Безпека та вхід',
+      'Datenschutz & Schutz': 'Конфіденційність', 'Sprache & Darstellung': 'Мова та вигляд', 'System & Rechtliches': 'Система та право',
+      'Alle anzeigen': 'Показати все', 'Plattform-Sprache': 'Мова платформи', 'Konto wechseln': 'Змінити акаунт',
+      'Abmelden': 'Вийти', 'Anmelden': 'Увійти', 'Profildaten speichern': 'Зберегти профіль', 'Passwort ändern': 'Змінити пароль',
+      'Zwei-Faktor-Schutz (2FA)': 'Двофакторний захист (2FA)', 'Aktive Sitzungen & Geräte': 'Активні сеанси', 'Datenschutz': 'Конфіденційність',
+      'Verwalten': 'Керувати', 'Nutzer': 'Користувачі', 'Automatisch (IP)': 'Авто (IP)'
+    },
+    PL: {
+      'Home': 'Start', 'Chat': 'Czat', 'Anrufe': 'Połączenia', 'Video': 'Wideo', 'Control Center': 'Centrum kontroli', 'Admin': 'Admin',
+      'Suche': 'Szukaj', 'MEHR ALS EINE PLATTFORM': 'WIĘCEJ NIŻ PLATFORMA',
+      'Einstellungen': 'Ustawienia', 'Konto & Profil': 'Konto i profil', 'Sicherheit & Anmeldung': 'Bezpieczeństwo i logowanie',
+      'Datenschutz & Schutz': 'Prywatność i ochrona', 'Sprache & Darstellung': 'Język i wygląd', 'System & Rechtliches': 'System i prawo',
+      'Alle anzeigen': 'Pokaż wszystko', 'Plattform-Sprache': 'Język platformy', 'Konto wechseln': 'Zmień konto', 'Abmelden': 'Wyloguj',
+      'Anmelden': 'Zaloguj', 'Profildaten speichern': 'Zapisz profil', 'Passwort ändern': 'Zmień hasło', 'Datenschutz': 'Prywatność', 'Verwalten': 'Zarządzaj', 'Nutzer': 'Użytkownicy'
+    },
+    RO: {
+      'Home': 'Acasă', 'Chat': 'Chat', 'Anrufe': 'Apeluri', 'Video': 'Video', 'Control Center': 'Centru Control', 'Admin': 'Admin',
+      'Suche': 'Căutare', 'MEHR ALS EINE PLATTFORM': 'MAI MULT DECÂT O PLATFORMĂ',
+      'Einstellungen': 'Setări', 'Konto & Profil': 'Cont și Profil', 'Sicherheit & Anmeldung': 'Securitate și Autentificare',
+      'Datenschutz & Schutz': 'Confidențialitate', 'Sprache & Darstellung': 'Limbă și Aspect', 'System & Rechtliches': 'Sistem și Legal',
+      'Alle anzeigen': 'Arată tot', 'Plattform-Sprache': 'Limba platformei', 'Konto wechseln': 'Schimbă contul', 'Abmelden': 'Deconectare',
+      'Anmelden': 'Autentificare', 'Profildaten speichern': 'Salvează profilul', 'Passwort ändern': 'Schimbă parola', 'Datenschutz': 'Confidențialitate', 'Verwalten': 'Administrează', 'Nutzer': 'Utilizatori'
+    },
+    BG: {
+      'Home': 'Начало', 'Chat': 'Чат', 'Anrufe': 'Обаждания', 'Video': 'Видео', 'Control Center': 'Контролен център', 'Admin': 'Админ',
+      'Suche': 'Търсене', 'MEHR ALS EINE PLATTFORM': 'ПОВЕЧЕ ОТ ПЛАТФОРМА',
+      'Einstellungen': 'Настройки', 'Konto & Profil': 'Акаунт и профил', 'Sicherheit & Anmeldung': 'Сигурност и вход',
+      'Datenschutz & Schutz': 'Поверителност', 'Sprache & Darstellung': 'Език и облик', 'System & Rechtliches': 'Система и правни',
+      'Alle anzeigen': 'Покажи всички', 'Plattform-Sprache': 'Език на платформата', 'Abmelden': 'Изход', 'Anmelden': 'Вход', 'Verwalten': 'Управление', 'Nutzer': 'Потребители'
+    },
+    HR: {
+      'Home': 'Početna', 'Chat': 'Chat', 'Anrufe': 'Pozivi', 'Video': 'Video', 'Control Center': 'Kontrolni centar', 'Admin': 'Admin',
+      'Suche': 'Pretraga', 'Einstellungen': 'Postavke', 'Konto & Profil': 'Račun i profil', 'Sicherheit & Anmeldung': 'Sigurnost i prijava',
+      'Datenschutz & Schutz': 'Privatnost', 'Sprache & Darstellung': 'Jezik i izgled', 'System & Rechtliches': 'Sustav i pravno', 'Abmelden': 'Odjava', 'Anmelden': 'Prijava', 'Verwalten': 'Uredi', 'Nutzer': 'Korisnici'
+    },
+    SR: {
+      'Home': 'Почетна', 'Chat': 'Ћаскање', 'Anrufe': 'Позиви', 'Video': 'Видео', 'Control Center': 'Контролни центар', 'Admin': 'Админ',
+      'Suche': 'Претрага', 'Einstellungen': 'Подешавања', 'Konto & Profil': 'Налог и профил', 'Sicherheit & Anmeldung': 'Безбедност и пријава',
+      'Datenschutz & Schutz': 'Приватност', 'Sprache & Darstellung': 'Језик и изглед', 'System & Rechtliches': 'Систем и правно', 'Abmelden': 'Одјава', 'Anmelden': 'Пријава', 'Verwalten': 'Управљај', 'Nutzer': 'Корисници'
+    },
+    EL: {
+      'Home': 'Αρχική', 'Chat': 'Συνομιλία', 'Anrufe': 'Κλήσεις', 'Video': 'Βίντεο', 'Control Center': 'Κέντρο Ελέγχου', 'Admin': 'Διαχειριστής',
+      'Suche': 'Αναζήτηση', 'Einstellungen': 'Ρυθμίσεις', 'Konto & Profil': 'Λογαριασμός & Προφίλ', 'Sicherheit & Anmeldung': 'Ασφάλεια & Είσοδος',
+      'Datenschutz & Schutz': 'Απόρρητο', 'Sprache & Darstellung': 'Γλώσσα & Εμφάνιση', 'System & Rechtliches': 'Σύστημα & Νομικά', 'Abmelden': 'Αποσύνδεση', 'Anmelden': 'Σύνδεση', 'Verwalten': 'Διαχείριση', 'Nutzer': 'Χρήστες'
+    },
+    IT: {
+      'Home': 'Home', 'Chat': 'Chat', 'Anrufe': 'Chiamate', 'Video': 'Video', 'Control Center': 'Centro di controllo', 'Admin': 'Admin',
+      'Suche': 'Cerca', 'MEHR ALS EINE PLATTFORM': 'PIÙ DI UNA PIATTAFORMA',
+      'Einstellungen': 'Impostazioni', 'Konto & Profil': 'Account e Profilo', 'Sicherheit & Anmeldung': 'Sicurezza e Accesso',
+      'Datenschutz & Schutz': 'Privacy e Protezione', 'Sprache & Darstellung': 'Lingua e Aspetto', 'System & Rechtliches': 'Sistema e Note Legali',
+      'Alle anzeigen': 'Mostra tutto', 'Plattform-Sprache': 'Lingua della piattaforma', 'Konto wechseln': 'Cambia account', 'Abmelden': 'Esci',
+      'Anmelden': 'Accedi', 'Profildaten speichern': 'Salva profilo', 'Passwort ändern': 'Cambia password', 'Datenschutz': 'Privacy', 'Verwalten': 'Gestisci', 'Nutzer': 'Utenti'
+    },
+    FR: {
+      'Home': 'Accueil', 'Chat': 'Discussion', 'Anrufe': 'Appels', 'Video': 'Vidéo', 'API': 'API', 'Developer': 'Développeur',
+      'Control Center': 'Centre de contrôle', 'Admin': 'Admin', 'Suche': 'Rechercher',
+      'MEHR ALS EINE PLATTFORM': 'BIEN PLUS QU’UNE PLATEFORME',
+      'Aureus Messenger & Mitglieder': 'Messagerie Aureus & Membres', 'Voice-HQ & Audio-Calls': 'Appels audio HD Voice-HQ',
+      'Video-Calls & Screen-Share': 'Appels vidéo & partage d’écran', 'ehoser AI, Weltkarte, Spiele & mehr': 'ehoser AI, Carte du monde & Jeux',
+      'Einstellungen': 'Paramètres', 'Konto & Profil': 'Compte & Profil', 'Sicherheit & Anmeldung': 'Sécurité & Connexion',
+      'Datenschutz & Schutz': 'Confidentialité & Protection', 'Sprache & Darstellung': 'Langue & Apparence',
+      'System & Rechtliches': 'Système & Mentions légales', 'Alle anzeigen': 'Tout afficher', 'Plattform-Sprache': 'Langue de la plateforme',
+      'Konto wechseln': 'Changer de compte', 'Abmelden': 'Se déconnecter', 'Anmelden': 'Se connecter',
+      'Profildaten speichern': 'Enregistrer le profil', 'Passwort ändern': 'Changer le mot de passe', 'Datenschutz': 'Confidentialité',
+      'Nutzungsbedingungen': 'Conditions d’utilisation', 'Impressum': 'Mentions légales', 'Verwalten': 'Gérer', 'Nutzer': 'Utilisateurs', 'Automatisch (IP)': 'Auto (IP)'
+    },
+    ES: {
+      'Home': 'Inicio', 'Chat': 'Chat', 'Anrufe': 'Llamadas', 'Video': 'Vídeo', 'Control Center': 'Centro de Control', 'Admin': 'Admin',
+      'Suche': 'Buscar', 'MEHR ALS EINE PLATTFORM': 'MÁS QUE UNA PLATAFORMA',
+      'Einstellungen': 'Configuración', 'Konto & Profil': 'Cuenta y Perfil', 'Sicherheit & Anmeldung': 'Seguridad e Inicio',
+      'Datenschutz & Schutz': 'Privacidad y Seguridad', 'Sprache & Darstellung': 'Idioma y Apariencia', 'System & Rechtliches': 'Sistema y Legal',
+      'Alle anzeigen': 'Mostrar todo', 'Plattform-Sprache': 'Idioma de la plataforma', 'Konto wechseln': 'Cambiar cuenta', 'Abmelden': 'Cerrar sesión',
+      'Anmelden': 'Iniciar sesión', 'Profildaten speichern': 'Guardar perfil', 'Passwort ändern': 'Cambiar contraseña', 'Datenschutz': 'Privacidad', 'Verwalten': 'Gestionar', 'Nutzer': 'Usuarios'
+    },
+    PT: {
+      'Home': 'Início', 'Chat': 'Chat', 'Anrufe': 'Chamadas', 'Video': 'Vídeo', 'Control Center': 'Central de Controle', 'Admin': 'Admin',
+      'Suche': 'Pesquisar', 'MEHR ALS EINE PLATTFORM': 'MAIS DO QUE UMA PLATAFORMA',
+      'Einstellungen': 'Configurações', 'Konto & Profil': 'Conta e Perfil', 'Sicherheit & Anmeldung': 'Segurança e Login',
+      'Datenschutz & Schutz': 'Privacidade e Proteção', 'Sprache & Darstellung': 'Idioma e Aparência', 'System & Rechtliches': 'Sistema e Legal',
+      'Alle anzeigen': 'Mostrar tudo', 'Abmelden': 'Sair', 'Anmelden': 'Entrar', 'Profildaten speichern': 'Salvar perfil', 'Datenschutz': 'Privacidade', 'Verwalten': 'Gerenciar', 'Nutzer': 'Usuários'
+    },
+    NL: {
+      'Home': 'Home', 'Chat': 'Chat', 'Anrufe': 'Bellen', 'Video': 'Video', 'Control Center': 'Control Center', 'Admin': 'Beheer',
+      'Suche': 'Zoeken', 'Einstellungen': 'Instellingen', 'Konto & Profil': 'Account & Profiel', 'Sicherheit & Anmeldung': 'Beveiliging & Login',
+      'Datenschutz & Schutz': 'Privacy & Veiligheid', 'Sprache & Darstellung': 'Taal & Weergave', 'System & Rechtliches': 'Systeem & Juridisch',
+      'Alle anzeigen': 'Alles tonen', 'Abmelden': 'Uitloggen', 'Anmelden': 'Inloggen', 'Profildaten speichern': 'Profiel opslaan', 'Datenschutz': 'Privacy', 'Verwalten': 'Beheren', 'Nutzer': 'Gebruikers'
+    },
+    ZH: {
+      'Home': '首页', 'Chat': '聊天', 'Anrufe': '通话', 'Video': '视频', 'API': 'API', 'Developer': '开发者',
+      'Control Center': '控制中心', 'Admin': '管理后台', 'Suche': '搜索',
+      'MEHR ALS EINE PLATTFORM': '不止是一个平台',
+      'Aureus Messenger & Mitglieder': 'Aureus 即时通讯与成员', 'Voice-HQ & Audio-Calls': '高清语音通话',
+      'Video-Calls & Screen-Share': '视频通话与屏幕共享', 'Aureate Docs, Keys & Sandbox': 'API 文档、密钥与沙盒',
+      'Projekte, Webhooks & Events': '项目、Webhook 与事件流', 'ehoser AI, Weltkarte, Spiele & mehr': 'ehoser AI、世界地图与游戏',
+      'Einstellungen': '设置', 'Konto & Profil': '账号与个人资料', 'Sicherheit & Anmeldung': '安全与登录',
+      'Datenschutz & Schutz': '隐私与保护', 'Sprache & Darstellung': '语言与外观', 'System & Rechtliches': '系统与法律',
+      'Alle anzeigen': '显示全部', 'Plattform-Sprache': '平台语言', 'Konto wechseln': '切换账号', 'Abmelden': '退出登录',
+      'Anmelden': '登录', 'Profildaten speichern': '保存资料', 'Passwort ändern': '修改密码', 'Zwei-Faktor-Schutz (2FA)': '双重验证 (2FA)',
+      'Aktive Sitzungen & Geräte': '活跃会话与设备', 'Datenschutz': '隐私政策', 'Nutzungsbedingungen': '使用条款', 'Impressum': '版权信息',
+      'Verwalten': '管理', 'Nutzer': '用户', 'Chat-Moderation': '聊天审核', 'E-Mail & Broadcast': '邮件与群发', 'System & Logs': '系统与日志', 'Automatisch (IP)': '自动 (IP)'
+    },
+    JA: {
+      'Home': 'ホーム', 'Chat': 'チャット', 'Anrufe': '通話', 'Video': 'ビデオ', 'API': 'API', 'Developer': '開発者',
+      'Control Center': 'コントロールセンター', 'Admin': '管理者', 'Suche': '検索',
+      'MEHR ALS EINE PLATTFORM': 'プラットフォームを超えた体験',
+      'Aureus Messenger & Mitglieder': 'Aureus メッセンジャー・メンバー', 'Voice-HQ & Audio-Calls': '高音質音声通話',
+      'Video-Calls & Screen-Share': 'ビデオ通話・画面共有', 'Aureate Docs, Keys & Sandbox': 'API ドキュメント・キー・サンドボックス',
+      'Projekte, Webhooks & Events': 'プロジェクト・Webhook・イベント', 'ehoser AI, Weltkarte, Spiele & mehr': 'ehoser AI・世界地図・ゲーム',
+      'Einstellungen': '設定', 'Konto & Profil': 'アカウント・プロフィール', 'Sicherheit & Anmeldung': 'セキュリティとログイン',
+      'Datenschutz & Schutz': 'プライバシーと保護', 'Sprache & Darstellung': '言語と外観', 'System & Rechtliches': 'システムと法的情報',
+      'Alle anzeigen': 'すべて表示', 'Plattform-Sprache': 'プラットフォーム言語', 'Konto wechseln': 'アカウント切替', 'Abmelden': 'ログアウト',
+      'Anmelden': 'ログイン', 'Profildaten speichern': 'プロフィール保存', 'Passwort ändern': 'パスワード変更', 'Zwei-Faktor-Schutz (2FA)': '二段階認証 (2FA)',
+      'Aktive Sitzungen & Geräte': '有効なセッションと端末', 'Datenschutz': 'プライバシー', 'Nutzungsbedingungen': '利用規約', 'Impressum': '運営情報',
+      'Verwalten': '管理', 'Nutzer': 'ユーザー', 'Automatisch (IP)': '自動 (IP)'
+    },
+    KO: {
+      'Home': '홈', 'Chat': '채팅', 'Anrufe': '통화', 'Video': '비디오', 'Control Center': '제어 센터', 'Admin': '관리자',
+      'Suche': '검색', 'MEHR ALS EINE PLATTFORM': '플랫폼 그 이상',
+      'Einstellungen': '설정', 'Konto & Profil': '계정 및 프로필', 'Sicherheit & Anmeldung': '보안 및 로그인',
+      'Datenschutz & Schutz': '개인정보 및 보호', 'Sprache & Darstellung': '언어 및 테마', 'System & Rechtliches': '시스템 및 법적 정보',
+      'Alle anzeigen': '모두 보기', 'Plattform-Sprache': '플랫폼 언어', 'Abmelden': '로그아웃', 'Anmelden': '로그인', 'Verwalten': '관리', 'Nutzer': '사용자'
+    },
+    HI: {
+      'Home': 'होम', 'Chat': 'चैट', 'Anrufe': 'कॉल', 'Video': 'वीडियो', 'Control Center': 'कंट्रोल सेंटर', 'Admin': 'एडमिन',
+      'Suche': 'खोजें', 'Einstellungen': 'सेटिंग्स', 'Konto & Profil': 'खाता और प्रोफ़ाइल', 'Sicherheit & Anmeldung': 'सुरक्षा और लॉगिन',
+      'Datenschutz & Schutz': 'गोपनीयता', 'Sprache & Darstellung': 'भाषा और रूप', 'System & Rechtliches': 'सिस्टम और कानूनी',
+      'Abmelden': 'लॉग आउट', 'Anmelden': 'लॉग इन', 'Verwalten': 'प्रबंधित करें', 'Nutzer': 'उपयोगकर्ता'
+    },
+    VI: {
+      'Home': 'Trang chủ', 'Chat': 'Trò chuyện', 'Anrufe': 'Cuộc gọi', 'Video': 'Video', 'Control Center': 'Trung tâm điều khiển', 'Admin': 'Quản trị',
+      'Suche': 'Tìm kiếm', 'Einstellungen': 'Cài đặt', 'Konto & Profil': 'Tài khoản & Hồ sơ', 'Sicherheit & Anmeldung': 'Bảo mật & Đăng nhập',
+      'Datenschutz & Schutz': 'Quyền riêng tư', 'Sprache & Darstellung': 'Ngôn ngữ & Giao diện', 'System & Rechtliches': 'Hệ thống & Pháp lý',
+      'Abmelden': 'Đăng xuất', 'Anmelden': 'Đăng nhập', 'Verwalten': 'Quản lý', 'Nutzer': 'Người dùng'
+    }
+  };
+
+  const _origTextNodes = new WeakMap();
 
   function getLang() {
     return localStorage.getItem('ehoser_lang') || 'DE';
   }
 
-  function setLang(code) {
-    localStorage.setItem('ehoser_lang', code || 'DE');
-    document.dispatchEvent(new CustomEvent('ehoser:lang-changed', { detail: { lang: code || 'DE' } }));
+  function translatePageDom(code) {
+    const langCode = String(code || 'DE').toUpperCase();
+    const meta = LANGUAGES.find((l) => l.code === langCode) || LANGUAGES[0];
+    document.documentElement.lang = langCode.toLowerCase();
+    document.documentElement.dir = meta.rtl ? 'rtl' : 'ltr';
+
+    if (!document.body) return;
+    const dict = I18N_MAP[langCode] || {};
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent) continue;
+      if (parent.closest('script, style, code, pre, textarea, .material-symbols-outlined')) continue;
+      let orig = _origTextNodes.get(node);
+      if (orig === undefined) {
+        orig = node.nodeValue;
+        _origTextNodes.set(node, orig);
+      }
+      if (!orig || !orig.trim()) continue;
+      if (langCode === 'DE') {
+        if (node.nodeValue !== orig) node.nodeValue = orig;
+        continue;
+      }
+      const trimmed = orig.trim();
+      const translated = dict[trimmed];
+      if (translated) {
+        const leading = orig.match(/^\s*/)?.[0] || '';
+        const trailing = orig.match(/\s*$/)?.[0] || '';
+        const nextVal = leading + translated + trailing;
+        if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
+      }
+    }
+  }
+
+  function setLang(code, isManual = true) {
+    const norm = String(code || 'DE').toUpperCase();
+    localStorage.setItem('ehoser_lang', norm);
+    if (isManual) localStorage.setItem('ehoser_lang_manual', '1');
+    translatePageDom(norm);
+    document.dispatchEvent(new CustomEvent('ehoser:lang-changed', { detail: { lang: norm } }));
+  }
+
+  async function detectIpLanguage() {
+    localStorage.removeItem('ehoser_lang_manual');
+    const geo = await apiFetch('/api/geo/language');
+    const lang = (geo && geo.language) ? geo.language : 'DE';
+    setLang(lang, false);
+    return geo;
   }
 
   function getToken() {
@@ -787,8 +1087,10 @@
     }
 
     let user = null;
+    let detectedLang = null;
     try {
       const me = await apiFetch('/api/auth/me');
+      if (me && me.detectedLanguage) detectedLang = me.detectedLanguage;
       if (me && me.user) {
         user = me.user;
       } else if (getToken()) {
@@ -796,6 +1098,16 @@
       }
     } catch {
       user = null;
+    }
+    if (localStorage.getItem('ehoser_lang_manual') !== '1') {
+      if (detectedLang) {
+        localStorage.setItem('ehoser_lang', detectedLang);
+      } else {
+        try {
+          const geo = await apiFetch('/api/geo/language');
+          if (geo && geo.language) localStorage.setItem('ehoser_lang', geo.language);
+        } catch {}
+      }
     }
     const publicPages = ['/gate/', '/login/', '/register/', '/forgot-password/'];
     if (!user && !publicPages.some((p) => window.location.pathname.startsWith(p))) {
@@ -1219,6 +1531,7 @@
       setInterval(pollInbox, 4000);
     }
 
+    translatePageDom(getLang());
     document.dispatchEvent(new CustomEvent('ehoser:ready', { detail: { user } }));
     return user;
   }
@@ -1279,6 +1592,8 @@
     checkUnderageLock,
     getLang,
     setLang,
+    detectIpLanguage,
+    translatePageDom,
     applyTheme,
     getToken,
     setToken,

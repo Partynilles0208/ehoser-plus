@@ -375,16 +375,20 @@
           <section data-setting-cat="darstellung" data-keywords="sprache language deutsch englisch themes design farben matrix hacker vice city golden love kindly darstellung" class="setting-section flex flex-col gap-6">
             <!-- Sprache -->
             <div class="legend-card rounded-3xl p-6 flex flex-col gap-4">
-              <div class="flex items-center justify-between gap-2 pb-2 border-b border-primary/15">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-primary/15">
                 <div>
                   <h2 class="font-headline-sm text-lg font-bold text-on-surface flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary">translate</span> Plattform-Sprache
+                    <span class="material-symbols-outlined text-primary">translate</span> Plattform-Sprache (24 Sprachen)
                   </h2>
-                  <p class="text-xs text-outline mt-0.5">Wähle deine bevorzugte Sprache für Navigation und Oberfläche.</p>
+                  <p class="text-xs text-outline mt-0.5">Standardmäßig automatisch über deinen IP-Standort erkannt – jederzeit manuell änderbar.</p>
                 </div>
-                <span id="accActiveLangPill" class="px-2.5 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-primary font-mono text-[10px] font-bold">DE</span>
+                <div class="flex items-center gap-2">
+                  <button id="accAutoIpLangBtn" type="button" class="px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-primary/15 border border-outline-variant/35 text-[11px] font-semibold text-primary transition">Automatisch (IP)</button>
+                  <span id="accActiveLangPill" class="px-2.5 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-primary font-mono text-[10px] font-bold">DE</span>
+                </div>
               </div>
-              <div id="accLanguageGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+              <input id="accLangSearch" type="search" placeholder="Sprache suchen (z.B. Türkçe, العربية, Русский, Українська, 中文, 日本語)..." class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs focus:outline-none focus:border-primary" />
+              <div id="accLanguageGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
             </div>
 
             <!-- 52+ Themes -->
@@ -505,11 +509,13 @@
       document.getElementById('settingsSearch').oninput = applySettingsFilter;
       applySettingsFilter();
 
-      function renderLanguagePicker() {
+      function renderLanguagePicker(filterTerm = '') {
         const curLang = getLang();
         document.getElementById('accActiveLangPill').textContent = curLang;
         const grid = document.getElementById('accLanguageGrid');
-        grid.innerHTML = (LANGUAGES || []).map((l) => {
+        const q = filterTerm.trim().toLowerCase();
+        const langs = (LANGUAGES || []).filter((l) => !q || l.name.toLowerCase().includes(q) || l.sub.toLowerCase().includes(q) || l.code.toLowerCase().includes(q));
+        grid.innerHTML = langs.map((l) => {
           const act = l.code === curLang;
           return `
             <button type="button" data-lang-pick="${escHtml(l.code)}" class="p-3 rounded-2xl bg-black/35 border ${act ? 'border-primary ring-1 ring-primary/50' : 'border-outline-variant/25 hover:border-primary/50'} text-left flex items-center gap-2.5 transition">
@@ -523,13 +529,23 @@
         }).join('');
         grid.querySelectorAll('[data-lang-pick]').forEach((b) => {
           b.onclick = () => {
-            setLang(b.dataset.langPick);
-            renderLanguagePicker();
+            setLang(b.dataset.langPick, true);
+            renderLanguagePicker(document.getElementById('accLangSearch').value);
             showToast(`Sprache geändert: ${b.dataset.langPick}`);
           };
         });
       }
       renderLanguagePicker();
+      document.getElementById('accLangSearch').oninput = (ev) => renderLanguagePicker(ev.target.value);
+      document.getElementById('accAutoIpLangBtn').onclick = async () => {
+        try {
+          const geo = await ui.detectIpLanguage();
+          renderLanguagePicker(document.getElementById('accLangSearch').value);
+          showToast(`IP-Sprache erkannt: ${geo?.language || getLang()}${geo?.country ? ' (' + geo.country + ')' : ''}`);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      };
 
       async function loadSecurity() {
         try {
@@ -569,6 +585,7 @@
 
       initShell('account').then((user) => {
         if (!user) return;
+        renderLanguagePicker(document.getElementById('accLangSearch').value);
         pendingAvatar = user.avatar_url || '';
 
         const renderAv = () => {
