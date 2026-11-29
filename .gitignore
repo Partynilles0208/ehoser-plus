@@ -7,3 +7,5 @@ node_modules/
 .vercel/
 ehoser-store-co/
 stitch_ehoser_golden_edition/
+android/build/
+android/*.keystore
