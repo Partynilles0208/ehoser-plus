@@ -713,17 +713,43 @@
     if (token && !headers.Authorization) {
       headers.Authorization = 'Bearer ' + token;
     }
-    const res = await fetch(url, Object.assign({}, options, { headers }));
+    let res;
+    try {
+      res = await fetch(url, Object.assign({}, options, { headers }));
+    } catch (netErr) {
+      const err = new Error('Keine Internetverbindung.');
+      err.offline = true;
+      err.cause = netErr;
+      throw err;
+    }
     const data = await res.json().catch(() => ({}));
     if (res.status === 403 && data.code === 'ACCESS_GATE_REQUIRED') {
       window.location.href = '/gate/?next=' + encodeURIComponent(window.location.pathname + window.location.search);
-      throw new Error(data.error || 'Zugangscode erforderlich.');
+      const err = new Error(data.error || 'Zugangscode erforderlich.');
+      err.status = res.status;
+      throw err;
     }
     if (!res.ok) {
-      throw new Error(data.error || `HTTP ${res.status}`);
+      const err = new Error(data.error || `HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
     }
     return data;
   }
+
+  function isOfflineError(err) {
+    return Boolean(!navigator.onLine || (err && (err.offline || (!err.status && /network|fetch|offline|internet/i.test(err.message || '')))));
+  }
+
+  function isOffline() {
+    return Boolean(window.__EHOSER_OFFLINE__ || !navigator.onLine);
+  }
+
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+    }
+  } catch {}
 
   function showToast(message, type = 'gold') {
     let toast = document.getElementById('ehoser-global-toast');
@@ -1118,18 +1144,30 @@
 
     let user = null;
     let detectedLang = null;
+    window.__EHOSER_OFFLINE__ = !navigator.onLine;
     try {
       const me = await apiFetch('/api/auth/me');
+      window.__EHOSER_OFFLINE__ = false;
       if (me && me.detectedLanguage) detectedLang = me.detectedLanguage;
       if (me && me.user) {
         user = me.user;
+        try { localStorage.setItem('ehoser_cached_user', JSON.stringify(me.user)); } catch {}
       } else if (getToken()) {
         setToken('');
+        try { localStorage.removeItem('ehoser_cached_user'); } catch {}
       }
-    } catch {
-      user = null;
+    } catch (err) {
+      if (isOfflineError(err)) {
+        window.__EHOSER_OFFLINE__ = true;
+        try {
+          const cached = localStorage.getItem('ehoser_cached_user');
+          if (cached) user = JSON.parse(cached);
+        } catch {}
+      } else {
+        user = null;
+      }
     }
-    if (localStorage.getItem('ehoser_lang_manual') !== '1') {
+    if (!window.__EHOSER_OFFLINE__ && localStorage.getItem('ehoser_lang_manual') !== '1') {
       if (detectedLang) {
         localStorage.setItem('ehoser_lang', detectedLang);
       } else {
@@ -1553,7 +1591,7 @@
       if (urlCallId) seenInvites.add(urlCallId);
 
       const pollInbox = async () => {
-        if (document.visibilityState !== 'visible') return;
+        if (document.visibilityState !== 'visible' || isOffline()) return;
         try {
           const data = await apiFetch('/api/rtc/inbox');
           const inv = (data.invites || [])[0];
@@ -1627,6 +1665,8 @@
     LANGUAGES,
     THEMES,
     isAppMode,
+    isOffline,
+    isOfflineError,
     getThemeMeta,
     calculateAgeClient,
     checkUnderageLock,

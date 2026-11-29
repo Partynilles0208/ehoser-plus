@@ -70,6 +70,13 @@
           </div>
 
           <div class="flex flex-col gap-3 mb-3">
+            <div id="offlineSidebarBanner" class="hidden px-3.5 py-2.5 rounded-2xl bg-amber-500/15 border border-primary/45 text-amber-200 text-xs flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="material-symbols-outlined text-primary text-[18px] shrink-0">cloud_off</span>
+                <span class="truncate font-semibold">Offline · Nur gespeicherte Chats</span>
+              </div>
+              <button type="button" class="offline-retry-btn px-2.5 py-1 rounded-lg bg-primary/20 text-primary text-[11px] font-bold shrink-0">Prüfen</button>
+            </div>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined absolute left-3.5 text-outline text-[21px] pointer-events-none">search</span>
               <input id="threadSearch" class="w-full bg-surface-container-low text-on-surface placeholder:text-outline text-base pl-11 pr-4 py-3 rounded-2xl border border-outline-variant/25 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all" placeholder="Chats, Gruppen &amp; Kontakte..." type="text" />
@@ -159,6 +166,15 @@
                 <span class="material-symbols-outlined text-[16px]">call_end</span>
               </button>
             </div>
+          </div>
+
+          <!-- Offline Read-Only Banner inside Chat Room -->
+          <div id="offlineRoomBanner" class="hidden px-4 py-2 bg-amber-500/15 border-b border-primary/35 text-amber-200 text-xs flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-primary text-[17px] shrink-0">cloud_off</span>
+              <span class="truncate">Offline-Modus: Gespeicherte Nachrichten lesbar (keine neuen)</span>
+            </div>
+            <button type="button" class="offline-retry-btn px-2.5 py-1 rounded-lg bg-primary/20 text-primary text-[11px] font-bold shrink-0">Verbinden</button>
           </div>
 
           <!-- Messages Stream -->
@@ -287,7 +303,8 @@
   <script>
     (function () {
       const ui = window.EhoserUI;
-      const { apiFetch, showToast, escHtml, initShell, renderAuthGate, renderAvatarHtml, openUserProfile, navigateTo, isAppMode } = ui;
+      const { apiFetch, showToast, escHtml, initShell, renderAuthGate, renderAvatarHtml, openUserProfile, navigateTo, isAppMode, isOffline, isOfflineError } = ui;
+      let isOfflineReadOnly = isOffline();
       let currentUser = null;
       let threads = [];
       let directory = [];
@@ -373,7 +390,40 @@
           }
           try { localStorage.setItem(getCacheKey(), JSON.stringify(cache)); } catch {}
         }
+        try {
+          if (window.EhoserAndroid && typeof window.EhoserAndroid.saveOfflineSnapshot === 'function') {
+            window.EhoserAndroid.saveOfflineSnapshot(JSON.stringify({ user: currentUser, cache }));
+          }
+        } catch {}
         updateCacheBadge();
+      }
+
+      function setOfflineReadOnly(offline) {
+        isOfflineReadOnly = Boolean(offline);
+        window.__EHOSER_OFFLINE__ = isOfflineReadOnly;
+        const sbBanner = document.getElementById('offlineSidebarBanner');
+        const rmBanner = document.getElementById('offlineRoomBanner');
+        if (sbBanner) sbBanner.classList.toggle('hidden', !isOfflineReadOnly);
+        if (rmBanner) rmBanner.classList.toggle('hidden', !isOfflineReadOnly);
+        const inp = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const newBtn = document.getElementById('newThreadBtn');
+        const audioBtn = document.getElementById('chatAudioCallBtn');
+        const videoBtn = document.getElementById('chatVideoCallBtn');
+        const sub = document.getElementById('appTopUserSub');
+        if (inp) {
+          inp.disabled = isOfflineReadOnly;
+          inp.placeholder = isOfflineReadOnly ? 'Offline – nur gespeicherte Chats lesbar' : 'Nachricht schreiben...';
+        }
+        [sendBtn, newBtn, audioBtn, videoBtn].forEach((b) => {
+          if (!b) return;
+          b.classList.toggle('opacity-45', isOfflineReadOnly);
+        });
+        if (currentUser && sub) {
+          sub.textContent = isOfflineReadOnly
+            ? `${currentUser.display_name} · Offline (Nur Lesen)`
+            : `${currentUser.display_name} (@${currentUser.username})`;
+        }
       }
       function updateCacheBadge() {
         const badge = document.getElementById('chatCacheBadge');
@@ -401,21 +451,45 @@
       }
 
       async function syncDirectoryAndThreads(forceRender = true) {
-        const [threadsRes, dirRes] = await Promise.all([
-          apiFetch('/api/chat/threads'),
-          apiFetch('/api/users/directory')
-        ]);
-        threads = threadsRes.threads || [];
-        directory = dirRes.users || [];
-        if (!activeThreadId || !threads.some((t) => t.id === activeThreadId)) {
-          activeThreadId = threads[0]?.id || null;
+        if (!navigator.onLine) {
+          setOfflineReadOnly(true);
+          if (forceRender) renderSidebarList();
+          return threads;
         }
-        saveLocalCache();
-        if (forceRender) renderSidebarList();
-        return threads;
+        try {
+          const [threadsRes, dirRes] = await Promise.all([
+            apiFetch('/api/chat/threads'),
+            apiFetch('/api/users/directory')
+          ]);
+          setOfflineReadOnly(false);
+          threads = threadsRes.threads || [];
+          directory = dirRes.users || [];
+          if (!activeThreadId || !threads.some((t) => t.id === activeThreadId)) {
+            activeThreadId = threads[0]?.id || null;
+          }
+          saveLocalCache();
+          if (forceRender) renderSidebarList();
+          return threads;
+        } catch (err) {
+          if (isOfflineError(err)) {
+            setOfflineReadOnly(true);
+            if (forceRender) renderSidebarList();
+            return threads;
+          }
+          throw err;
+        }
       }
 
       async function openChatWithMember(u, callModeAfter = null) {
+        if (isOfflineReadOnly || !navigator.onLine) {
+          const existingThread = threads.find((t) => Number(t.peer_id) === Number(u.id) && cache.messagesByThread[t.id]);
+          if (existingThread && !callModeAfter) {
+            await selectThread(existingThread.id, { silent: true });
+            setMobilePane(true);
+            return;
+          }
+          return showToast('Offline – nur gespeicherte Chats lesbar.', 'error');
+        }
         try {
           const res = await apiFetch('/api/chat/threads', {
             method: 'POST',
@@ -699,6 +773,9 @@
       }
 
       async function startInChatCall({ toUserId = null, threadId = null, title = 'Anruf', mode = 'audio' }) {
+        if (isOfflineReadOnly || !navigator.onLine) {
+          return showToast('Offline – Anrufe sind nur mit Internet möglich.', 'error');
+        }
         try {
           if (rtcState.active) await endInChatCall(true);
           rtcState.mode = mode === 'video' ? 'video' : 'audio';
@@ -991,9 +1068,15 @@
           renderMessages(cachedMsgs, threadObj);
         }
 
+        if (isOfflineReadOnly || !navigator.onLine) {
+          setOfflineReadOnly(true);
+          return;
+        }
+
         const afterId = opts.full ? 0 : (cache.lastIdByThread[threadId] || 0);
         try {
           const data = await apiFetch(`/api/chat/threads/${encodeURIComponent(threadId)}/messages?after=${afterId}`);
+          setOfflineReadOnly(false);
           const t = data.thread;
           const idx = threads.findIndex((x) => x.id === t.id);
           if (idx >= 0) threads[idx] = { ...threads[idx], ...t };
@@ -1024,6 +1107,10 @@
             renderSidebarList();
           }
         } catch (err) {
+          if (isOfflineError(err)) {
+            setOfflineReadOnly(true);
+            return;
+          }
           if (!opts.silent) showToast(err.message, 'error');
         }
       }
@@ -1151,6 +1238,9 @@
       }
 
       async function sendMessage() {
+        if (isOfflineReadOnly || !navigator.onLine) {
+          return showToast('Offline – nur auf diesem Handy gespeicherte Chats lesbar.', 'error');
+        }
         if (!activeThreadId) return showToast('Bitte zuerst einen Chat wählen', 'error');
         const input = document.getElementById('messageInput');
         const codeInput = document.getElementById('codeSnippetInput');
@@ -1283,6 +1373,9 @@
       }
 
       document.getElementById('newThreadBtn').onclick = () => {
+        if (isOfflineReadOnly || !navigator.onLine) {
+          return showToast('Offline – neue Chats oder Gruppen erfordern Internet.', 'error');
+        }
         selectedMemberIds = new Set();
         userSearchInp.value = '';
         renderNewThreadChecklist('');
@@ -1326,6 +1419,24 @@
         currentUser = user;
         document.getElementById('appTopUserSub').textContent = `${user.display_name} (@${user.username})`;
         loadLocalCache();
+        setOfflineReadOnly(isOffline());
+        document.querySelectorAll('.offline-retry-btn').forEach((btn) => {
+          btn.onclick = async () => {
+            await syncDirectoryAndThreads(true);
+            if (activeThreadId) await selectThread(activeThreadId, { silent: true });
+            if (!isOfflineReadOnly) showToast('Wieder online & synchronisiert!');
+            else showToast('Weiterhin keine Internetverbindung.', 'error');
+          };
+        });
+        window.addEventListener('offline', () => setOfflineReadOnly(true));
+        window.addEventListener('online', async () => {
+          setOfflineReadOnly(false);
+          try {
+            await syncDirectoryAndThreads(true);
+            if (activeThreadId) await selectThread(activeThreadId, { silent: true });
+            showToast('Verbindung wiederhergestellt!');
+          } catch {}
+        });
         if (threads.length) {
           if (!activeThreadId || !threads.some((t) => t.id === activeThreadId)) activeThreadId = threads[0].id;
           renderSidebarList();
@@ -1336,8 +1447,10 @@
         }
 
         try {
-          await syncDirectoryAndThreads(true);
-          if (activeThreadId) await selectThread(activeThreadId);
+          if (!isOffline()) {
+            await syncDirectoryAndThreads(true);
+            if (activeThreadId) await selectThread(activeThreadId);
+          }
 
           // Check URL call parameters (incoming call accepted or direct link)
           const qs = new URLSearchParams(window.location.search);
@@ -1346,20 +1459,23 @@
           const urlRole = qs.get('role');
           const urlMode = qs.get('mode') || 'audio';
           const urlRoom = qs.get('room') || urlCallId;
-          if (urlCallId && urlPeer && urlRole === 'callee') {
+          if (urlCallId && urlPeer && urlRole === 'callee' && !isOffline()) {
             acceptIncomingCall({ callId: urlCallId, peerId: Number(urlPeer), roomId: urlRoom, mode: urlMode });
           }
 
           setInterval(() => {
-            if (document.visibilityState === 'visible' && activeThreadId) {
+            if (document.visibilityState === 'visible' && activeThreadId && !isOfflineReadOnly && navigator.onLine) {
               selectThread(activeThreadId, { silent: true });
             }
           }, 5000);
           setInterval(() => {
-            if (document.visibilityState === 'visible') syncDirectoryAndThreads(true).catch(() => {});
+            if (document.visibilityState === 'visible' && navigator.onLine) {
+              syncDirectoryAndThreads(true).catch(() => {});
+            }
           }, 20000);
         } catch (err) {
-          showToast(err.message, 'error');
+          if (isOfflineError(err)) setOfflineReadOnly(true);
+          else showToast(err.message, 'error');
         }
       });
     })();

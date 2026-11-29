@@ -830,6 +830,7 @@ async function requestHandler(req, res) {
 
     const isGateExempt =
       pathname.startsWith('/shared/') ||
+      pathname === '/sw.js' ||
       pathname === '/gate' ||
       pathname === '/gate/' ||
       pathname.startsWith('/api/gate/') ||
@@ -2798,6 +2799,20 @@ async function requestHandler(req, res) {
 
     // ── STATIC & PROTECTED VIEW SERVING ──────────────────────────────────────
     let relPath = decodeURIComponent(pathname);
+    if (pathname === '/sw.js' && method === 'GET') {
+      const swPath = path.join(PUBLIC_DIR, 'sw.js');
+      if (!fs.existsSync(swPath)) {
+        res.writeHead(404);
+        return res.end('Not found');
+      }
+      res.writeHead(200, {
+        'Content-Type': 'application/javascript; charset=utf-8',
+        'Service-Worker-Allowed': '/',
+        'Cache-Control': 'no-cache'
+      });
+      return fs.createReadStream(swPath).pipe(res);
+    }
+
     if (relPath === '/mobile' || relPath === '/mobile/') {
       const user = await getCurrentUser(req);
       res.writeHead(302, { Location: user ? '/chat/?app=1' : '/login/?app=1', 'Cache-Control': 'no-store' });
