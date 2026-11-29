@@ -305,6 +305,7 @@
           const meta = getThemeMeta(theme);
           let rgb = meta.rgb;
           if (theme === 'lgbtqia') rgb = pridePalette[m.pIdx];
+          if (theme === 'kindly') rgb = ['56,189,248', '251,191,36', '52,211,153', '244,114,182'][m.pIdx % 4];
           ctx.beginPath();
           ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(${rgb}, ${m.a})`;

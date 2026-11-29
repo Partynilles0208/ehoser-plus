@@ -16,7 +16,84 @@
   <canvas id="cosmic-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
   <div id="ehoser-header"></div>
 
-  <div class="pt-20 relative z-10 flex-1 flex flex-col justify-between">
+  <div id="homeShell" class="pt-20 relative z-10 flex-1 flex flex-col justify-between">
+    <!-- Kindly Friendly Bright Home Experience (shown for kids/teen accounts instead of dark adult cockpit) -->
+    <div id="kindlyHomeView" class="hidden w-full max-w-[1320px] mx-auto px-4 sm:px-8 py-8 flex-1 flex flex-col gap-8">
+      <section class="rounded-[32px] p-6 sm:p-9 bg-gradient-to-r from-sky-500 via-cyan-500 to-emerald-400 text-white shadow-[0_18px_45px_rgba(14,165,233,0.28)] flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex flex-col gap-2 text-center md:text-left">
+          <div class="inline-flex items-center gap-2 self-center md:self-start px-3.5 py-1 rounded-full bg-white/25 backdrop-blur-md text-xs font-extrabold tracking-wide uppercase">
+            <span class="material-symbols-outlined text-[16px]">child_care</span>
+            ehoser Kindly Friendly Welt
+          </div>
+          <h1 class="font-headline-xl text-3xl sm:text-5xl font-black tracking-tight" style="color:#ffffff !important;">Hey <span id="kindlyGreetName">Entdecker</span>! 👋</h1>
+          <p class="text-sm sm:text-base text-white/95 max-w-xl font-medium" style="color:rgba(255,255,255,0.95) !important;">
+            Dein bunter, sicherer Ort zum Chatten, Telefonieren, Lernen und Spielen – komplett kinder- &amp; jugendfreundlich geschützt.
+          </p>
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mt-2">
+            <a href="/control-center/?app=ki" class="px-5 py-2.5 rounded-full bg-amber-300 hover:bg-amber-200 text-slate-900 font-extrabold text-xs shadow-[0_4px_0_#d97706] flex items-center gap-1.5 transition" style="color:#0f172a !important;">
+              <span class="material-symbols-outlined text-[18px]" style="color:#0f172a !important;">auto_awesome</span> Lern-KI fragen
+            </a>
+            <a href="/chat/" class="px-5 py-2.5 rounded-full bg-white hover:bg-sky-50 text-sky-700 font-extrabold text-xs shadow-[0_4px_0_#bae6fd] flex items-center gap-1.5 transition" style="color:#0369a1 !important;">
+              <span class="material-symbols-outlined text-[18px]" style="color:#0369a1 !important;">forum</span> Freunde-Chat
+            </a>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 bg-white/95 rounded-3xl p-4 sm:p-5 text-slate-900 shadow-xl shrink-0">
+          <div id="kindlyAvatarWrap"></div>
+          <div>
+            <div id="kindlyUserName" class="text-base font-extrabold text-slate-900">Mitglied</div>
+            <div class="text-[11px] font-bold text-emerald-600 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Kindly Schutz Aktiv</div>
+            <a href="/account/" class="inline-block mt-1.5 text-xs font-extrabold text-sky-600 hover:underline">Mein Profil &amp; Foto →</a>
+          </div>
+        </div>
+      </section>
+
+      <div>
+        <h2 class="font-headline-sm text-xl font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+          <span class="material-symbols-outlined text-sky-500 text-[24px]">explore</span> Entdecke deine Lieblings-Bereiche
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <a href="/chat/" class="rounded-[28px] p-6 bg-white border-[3px] border-sky-300 shadow-[0_10px_28px_rgba(14,165,233,0.15),0_5px_0_#7dd3fc] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center"><span class="material-symbols-outlined text-[32px]">forum</span></div>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Freunde-Chat</h3>
+              <p class="text-xs text-slate-600 mt-1">Chatten mit automatischem Schimpfwort-Filter &amp; sicherem Schutz.</p>
+            </div>
+            <span class="text-xs font-extrabold text-sky-600 flex items-center gap-1">Loslegen <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
+          </a>
+
+          <a href="/anrufe/" class="rounded-[28px] p-6 bg-white border-[3px] border-emerald-300 shadow-[0_10px_28px_rgba(16,185,129,0.15),0_5px_0_#6ee7b7] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><span class="material-symbols-outlined text-[32px]">call</span></div>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Anrufe &amp; Kamera</h3>
+              <p class="text-xs text-slate-600 mt-1">Nutzername auswählen, telefonieren oder Kamera &amp; Mikro starten.</p>
+            </div>
+            <span class="text-xs font-extrabold text-emerald-600 flex items-center gap-1">Anrufen <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
+          </a>
+
+          <a href="/video/" class="rounded-[28px] p-6 bg-white border-[3px] border-amber-300 shadow-[0_10px_28px_rgba(245,158,11,0.15),0_5px_0_#fcd34d] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center"><span class="material-symbols-outlined text-[32px]">videocam</span></div>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Video-Treff</h3>
+              <p class="text-xs text-slate-600 mt-1">Live-Video mit Freunden &amp; Familie in bunter Video-Ansicht.</p>
+            </div>
+            <span class="text-xs font-extrabold text-amber-600 flex items-center gap-1">Öffnen <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
+          </a>
+
+          <a href="/control-center/" class="rounded-[28px] p-6 bg-white border-[3px] border-pink-300 shadow-[0_10px_28px_rgba(244,114,182,0.15),0_5px_0_#f9a8d4] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center"><span class="material-symbols-outlined text-[32px]">toys</span></div>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Lernwelt &amp; Spiele</h3>
+              <p class="text-xs text-slate-600 mt-1">Kinder-KI, Lernhelfer, Spiele, Weltkarte, Notizen &amp; Wetter.</p>
+            </div>
+            <span class="text-xs font-extrabold text-pink-600 flex items-center gap-1">Entdecken <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Adult 24K Home View -->
+    <div id="adultHomeView" class="flex-1 flex flex-col justify-between">
     <!-- Hero Section -->
     <section class="flex flex-col items-center justify-center pt-10 pb-7 px-4 select-none">
       <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/50 border border-primary/35 shadow-[0_0_24px_rgba(245,158,11,0.2)] mb-4 animate-fade-in">
@@ -254,6 +331,7 @@
         </aside>
       </div>
     </main>
+    </div>
   </div>
 
   <div id="ehoser-footer"></div>
@@ -345,7 +423,27 @@
           const theme = document.documentElement.getAttribute('data-ehoser-theme') || 'golden';
           const meta = (window.EhoserUI && window.EhoserUI.getThemeMeta) ? window.EhoserUI.getThemeMeta(theme) : { rgb: '245,184,46', bg1: '#2e1d06', bg2: '#0e0903', a: '#fff4c2', b: '#f5b82e' };
           const isPride = theme === 'lgbtqia';
+          const isKindly = theme === 'kindly';
           ctx.clearRect(0, 0, width, height);
+          if (isKindly) {
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+            skyGrad.addColorStop(0, '#e0f2fe');
+            skyGrad.addColorStop(0.55, '#fffbeb');
+            skyGrad.addColorStop(1, '#ecfdf5');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, width, height);
+            const bubbleRgba = ['56,189,248', '52,211,153', '251,191,36', '244,114,182'];
+            particles.forEach((p, idx) => {
+              p.y -= p.speed * 1.4;
+              if (p.y < -15) { p.y = height + 15; p.x = Math.random() * width; }
+              ctx.fillStyle = `rgba(${bubbleRgba[idx % bubbleRgba.length]}, ${Math.min(0.45, p.alpha)})`;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            requestAnimationFrame(draw);
+            return;
+          }
           const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.24, 30, width * 0.5, height * 0.42, width * 0.88);
           bgGrad.addColorStop(0, meta.bg1);
           bgGrad.addColorStop(0.42, meta.bg2);
@@ -438,7 +536,12 @@
           if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_#22c55e]';
           if (avatarWrap) avatarWrap.innerHTML = EhoserUI.renderAvatarHtml(user.display_name, user.avatar_url, 'w-11 h-11 text-sm');
           if (user.isKindly || user.account_type === 'kindly') {
-            document.querySelectorAll('a[href="/api-portal/"], a[href="/developer/"]').forEach((el) => el.classList.add('hidden'));
+            document.getElementById('adultHomeView').classList.add('hidden');
+            document.getElementById('kindlyHomeView').classList.remove('hidden');
+            document.getElementById('kindlyGreetName').textContent = user.display_name.split(' ')[0] || user.display_name;
+            document.getElementById('kindlyUserName').textContent = user.display_name;
+            document.getElementById('kindlyAvatarWrap').innerHTML = EhoserUI.renderAvatarHtml(user.display_name, user.avatar_url, 'w-14 h-14 text-base');
+            return;
           }
         } else {
           document.getElementById('homeUserName').textContent = 'Gast';
