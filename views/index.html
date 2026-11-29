@@ -80,13 +80,13 @@
             <span class="text-xs font-extrabold text-amber-600 flex items-center gap-1">Öffnen <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
           </a>
 
-          <a href="/control-center/" class="rounded-[28px] p-6 bg-white border-[3px] border-pink-300 shadow-[0_10px_28px_rgba(244,114,182,0.15),0_5px_0_#f9a8d4] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
+          <a href="/control-center/?app=games" class="rounded-[28px] p-6 bg-white border-[3px] border-pink-300 shadow-[0_10px_28px_rgba(244,114,182,0.15),0_5px_0_#f9a8d4] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
             <div class="w-14 h-14 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center"><span class="material-symbols-outlined text-[32px]">toys</span></div>
             <div>
-              <h3 class="text-lg font-extrabold text-slate-900">Lernwelt &amp; Spiele</h3>
-              <p class="text-xs text-slate-600 mt-1">Kinder-KI, Lernhelfer, Spiele, Weltkarte, Notizen &amp; Wetter.</p>
+              <h3 class="text-lg font-extrabold text-slate-900">Spiele-Welt &amp; Coins</h3>
+              <p class="text-xs text-slate-600 mt-1">KI-geprüfte Spiele mit Coins, USK-Filter &amp; +1 Coin pro Spielminute.</p>
             </div>
-            <span class="text-xs font-extrabold text-pink-600 flex items-center gap-1">Entdecken <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
+            <span class="text-xs font-extrabold text-pink-600 flex items-center gap-1">Spielen &amp; Coins <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
           </a>
         </div>
       </div>
@@ -423,13 +423,13 @@
           const theme = document.documentElement.getAttribute('data-ehoser-theme') || 'golden';
           const meta = (window.EhoserUI && window.EhoserUI.getThemeMeta) ? window.EhoserUI.getThemeMeta(theme) : { rgb: '245,184,46', bg1: '#2e1d06', bg2: '#0e0903', a: '#fff4c2', b: '#f5b82e' };
           const isPride = theme === 'lgbtqia';
-          const isKindly = theme === 'kindly';
+          const isKindly = theme.startsWith('kindly');
           ctx.clearRect(0, 0, width, height);
           if (isKindly) {
             const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
-            skyGrad.addColorStop(0, '#e0f2fe');
+            skyGrad.addColorStop(0, meta.bg1 || '#e0f2fe');
             skyGrad.addColorStop(0.55, '#fffbeb');
-            skyGrad.addColorStop(1, '#ecfdf5');
+            skyGrad.addColorStop(1, meta.bg2 || '#ecfdf5');
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, width, height);
             const bubbleRgba = ['56,189,248', '52,211,153', '251,191,36', '244,114,182'];

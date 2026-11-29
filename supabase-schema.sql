@@ -28,6 +28,14 @@ CREATE TABLE IF NOT EXISTS public.users (
   active_theme TEXT NOT NULL DEFAULT 'golden',
   account_type TEXT NOT NULL DEFAULT 'standard',
   unlocked_themes TEXT NOT NULL DEFAULT '[]',
+  coins INTEGER NOT NULL DEFAULT 15,
+  owned_games TEXT NOT NULL DEFAULT '[]',
+  parent_pin_hash TEXT NOT NULL DEFAULT '',
+  parent_max_usk INTEGER NOT NULL DEFAULT 12,
+  parent_daily_limit_min INTEGER NOT NULL DEFAULT 120,
+  parent_block_shooters BOOLEAN NOT NULL DEFAULT TRUE,
+  parent_chat_strict BOOLEAN NOT NULL DEFAULT TRUE,
+  parent_email TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

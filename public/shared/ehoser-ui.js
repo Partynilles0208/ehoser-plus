@@ -4,7 +4,12 @@
   const THEME_KEY = 'ehoser_theme';
   const THEMES = [
     { id: 'golden', name: 'ehoser+ Golden', sub: '24K Standard', a: '#fff4c2', b: '#f5b82e', c: '#b8730b', rgb: '245,184,46', bg1: '#2e1d06', bg2: '#0e0903', card1: 'rgba(28,22,12,0.92)', card2: 'rgba(13,10,5,0.95)', btnText: '#1f1100' },
-    { id: 'kindly', name: 'ehoser Kindly', sub: 'Kinder & Jugendfreundlich', a: '#fef08a', b: '#38bdf8', c: '#34d399', rgb: '56,189,248', bg1: '#0a2e3d', bg2: '#071b26', card1: 'rgba(12,42,56,0.92)', card2: 'rgba(7,24,36,0.95)', btnText: '#031926', kindly: true },
+    { id: 'kindly', name: 'Kindly Himmelblau', sub: 'Kinder & Jugendfreundlich', a: '#fef08a', b: '#0ea5e9', c: '#10b981', rgb: '14,165,233', bg1: '#e0f2fe', bg2: '#ecfdf5', card1: '#ffffff', card2: '#f0f9ff', btnText: '#ffffff', kindly: true },
+    { id: 'kindly-candy', name: 'Kindly Zuckerwatte', sub: 'Pastell Pink & Lavendel', a: '#fbcfe8', b: '#ec4899', c: '#a855f7', rgb: '236,72,153', bg1: '#fce7f3', bg2: '#f3e8ff', card1: '#ffffff', card2: '#fdf2f8', btnText: '#ffffff', kindly: true },
+    { id: 'kindly-jungle', name: 'Kindly Dschungel', sub: 'Kiwi & Abenteuer-Grün', a: '#bef264', b: '#16a34a', c: '#10b981', rgb: '22,163,74', bg1: '#dcfce7', bg2: '#f0fdf4', card1: '#ffffff', card2: '#f0fdf4', btnText: '#ffffff', kindly: true },
+    { id: 'kindly-sunny', name: 'Kindly Sonnenschein', sub: 'Honiggelb & Pfirsich', a: '#fde047', b: '#f59e0b', c: '#fb7185', rgb: '245,158,11', bg1: '#fef3c7', bg2: '#fff1f2', card1: '#ffffff', card2: '#fffbeb', btnText: '#ffffff', kindly: true },
+    { id: 'kindly-ocean', name: 'Kindly Korallenriff', sub: 'Aqua & Türkis', a: '#99f6e4', b: '#06b6d4', c: '#0d9488', rgb: '6,182,212', bg1: '#cffafe', bg2: '#f0fdfa', card1: '#ffffff', card2: '#ecfeff', btnText: '#ffffff', kindly: true },
+    { id: 'kindly-space', name: 'Kindly Sternenreise', sub: 'Pastell Galaxie', a: '#ddd6fe', b: '#6366f1', c: '#38bdf8', rgb: '99,102,241', bg1: '#e0e7ff', bg2: '#e0f2fe', card1: '#ffffff', card2: '#eef2ff', btnText: '#ffffff', kindly: true },
     { id: 'lgbtqia', name: 'LGBTQIA+', sub: 'Pride Edition', a: '#E40303', b: '#FFED00', c: '#732982', rgb: '255,140,0', bg1: '#2a0f33', bg2: '#0d0612', card1: 'rgba(28,16,34,0.92)', card2: 'rgba(12,9,18,0.95)', btnText: '#ffffff', pride: true },
     { id: 'obsidian', name: 'Midnight Obsidian', sub: 'Platin & Silber', a: '#ffffff', b: '#cbd5e1', c: '#64748b', rgb: '226,232,240', bg1: '#1e293b', bg2: '#090c12', card1: 'rgba(20,24,33,0.92)', card2: 'rgba(10,12,18,0.95)', btnText: '#090b10' },
     { id: 'emerald', name: 'Royal Emerald', sub: 'Smaragd & Mint', a: '#d1fae5', b: '#34d399', c: '#059669', rgb: '52,211,153', bg1: '#063222', bg2: '#04120c', card1: 'rgba(8,28,19,0.92)', card2: 'rgba(4,14,10,0.95)', btnText: '#02140c' },
@@ -94,9 +99,10 @@
   function applyTheme(theme) {
     const meta = getThemeMeta(theme);
     const valid = meta.id;
+    const isKindly = Boolean(meta.kindly);
     const root = document.documentElement;
     root.setAttribute('data-ehoser-theme', valid);
-    root.setAttribute('data-ehoser-kindly', valid === 'kindly' ? 'true' : 'false');
+    root.setAttribute('data-ehoser-kindly', isKindly ? 'true' : 'false');
     root.style.setProperty('--t-a', meta.a);
     root.style.setProperty('--t-b', meta.b);
     root.style.setProperty('--t-c', meta.c);
@@ -108,11 +114,10 @@
     root.style.setProperty('--t-btn-text', meta.btnText);
     try { localStorage.setItem(THEME_KEY, valid); } catch {}
     const isPride = valid === 'lgbtqia';
-    const isKindly = valid === 'kindly';
     const headerBrand = document.getElementById('ehHeaderBrandWord');
     const headerSub = document.getElementById('ehHeaderBrandSub');
     if (headerBrand) headerBrand.textContent = isPride ? 'LGBTQIA' : (isKindly ? 'ehoser Kindly' : 'ehoser');
-    if (headerSub) headerSub.textContent = isPride ? 'Pride Edition' : (isKindly ? 'Kinder & Jugendfreundlich' : meta.name.replace('ehoser+ ', ''));
+    if (headerSub) headerSub.textContent = isPride ? 'Pride Edition' : (isKindly ? meta.name.replace('Kindly ', 'Kindly · ') : meta.name.replace('ehoser+ ', ''));
     const heroLogo = document.querySelector('.hero-logo-3d');
     if (heroLogo && (heroLogo.textContent.includes('ehoser+@') || heroLogo.textContent.includes('LGBTQIA+@') || heroLogo.textContent.includes('Kindly'))) {
       heroLogo.textContent = isPride ? 'LGBTQIA+@' : (isKindly ? 'ehoser Kindly' : 'ehoser+@');
@@ -838,8 +843,9 @@
     }
     window.__EHOSER_USER__ = user;
     const isKindlyMode = Boolean(user && (user.isKindly || user.account_type === 'kindly'));
+    const userThemeMeta = user && user.active_theme ? getThemeMeta(user.active_theme) : THEMES[0];
     if (isKindlyMode) {
-      applyTheme('kindly');
+      applyTheme(userThemeMeta.kindly ? userThemeMeta.id : 'kindly');
     } else if (user && user.active_theme) {
       applyTheme(user.active_theme);
     }
@@ -932,7 +938,7 @@
       document.getElementById('ehMobileMenuBtn').onclick = () => {
         document.getElementById('ehMobileNav').classList.toggle('hidden');
       };
-      applyTheme(isKindlyMode ? 'kindly' : ((user && user.active_theme) || localStorage.getItem(THEME_KEY) || 'golden'));
+      applyTheme(isKindlyMode ? (userThemeMeta.kindly ? userThemeMeta.id : 'kindly') : ((user && user.active_theme) || localStorage.getItem(THEME_KEY) || 'golden'));
 
       if (isKindlyMode && ['api', 'developer', 'labs'].includes(activeKey)) {
         const mainEl = document.querySelector('main');

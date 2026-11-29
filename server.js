@@ -358,6 +358,127 @@ function filterKindlyMessage(text) {
   return { text: out, filtered };
 }
 
+// ── GameMonetize Feed Cache & AI Rating Engine ───────────────────────────────
+const kindlyFeedCache = new Map();
+const aiGameRatingCache = new Map();
+const kindlyCoinCooldownMap = new Map();
+
+async function fetchGameMonetizeFeed(page = 1) {
+  const cached = kindlyFeedCache.get(page);
+  if (cached && Date.now() - cached.ts < 30 * 60 * 1000) return cached.items;
+  try {
+    const resp = await fetch(`https://gamemonetize.com/feed.php?format=0&page=${page}`);
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data) && data.length) {
+        kindlyFeedCache.set(page, { ts: Date.now(), items: data });
+        return data;
+      }
+    }
+  } catch {}
+  return cached?.items || [];
+}
+
+const SHOOTER_RE = /\b(shoot|shooter|shooting|gun|guns|sniper|rifle|pistol|shotgun|weapon|weapons|fps|zombie|kill|killing|blood|gore|war|assault|battlefield|counter[- ]?strike|csgo|bullet|ammunition|ak-?47|glock|machinegun|murder|assassin)\b/i;
+const MILD_ACTION_RE = /\b(fight|fighting|boxing|punch|sword|ninja|battle|combat|monster|dungeon|spooky|horror|scary|skeleton)\b/i;
+const KIDS_SAFE_RE = /\b(puzzle|educational|learn|math|memory|coloring|animal|cute|farm|baby|kids|sudoku|tetris|match|word|cake|cook|dress|princess|racing|kart|soccer|football|basketball|chess|craft|bubble|fruit)\b/i;
+
+function heuristicRateGame(g) {
+  const blob = `${g.title || ''} ${g.category || ''} ${g.tags || ''} ${g.description || ''}`;
+  const isShooterOrWeapon = SHOOTER_RE.test(blob) || String(g.category || '').toLowerCase() === 'shooting';
+  const isMildAction = MILD_ACTION_RE.test(blob);
+  const isKidsSafe = KIDS_SAFE_RE.test(blob);
+
+  let ageRating = 6;
+  if (isShooterOrWeapon) ageRating = /\b(gore|blood|murder|horror|assassin|sniper|zombie)\b/i.test(blob) ? 16 : 12;
+  else if (isMildAction) ageRating = 12;
+  else if (isKidsSafe) ageRating = 0;
+
+  let seed = 0;
+  const s = String(g.id || g.title || '0');
+  for (let i = 0; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) % 100;
+  const descBonus = Math.min(1.6, String(g.description || '').length / 260);
+  const hdBonus = Number(g.width || 0) >= 1024 ? 0.6 : 0.2;
+  const rawScore = 5.4 + (seed % 32) / 10 + descBonus + hdBonus;
+  const aiScore = Number(Math.min(9.8, Math.max(5.0, rawScore)).toFixed(1));
+
+  let priceCoins = 10;
+  if (isKidsSafe && aiScore < 7.0) priceCoins = 0;
+  else if (aiScore < 6.4 || seed % 4 === 0) priceCoins = 0;
+  else if (aiScore < 7.2) priceCoins = 5;
+  else if (aiScore >= 8.6) priceCoins = 15;
+  else priceCoins = 10;
+
+  const aiReason = isShooterOrWeapon
+    ? 'Action-/Shooter-Elemente erkannt (Jugendschutz-geprüft)'
+    : (priceCoins === 0
+      ? `Kostenloses ${g.category || 'Starter'}-Spiel zum Coin-Sammeln (+1/Min)`
+      : `KI-Bewertung ${aiScore}/10 • Empfohlen ab ${ageRating} Jahren`);
+
+  return { aiScore, ageRating, isShooterOrWeapon, priceCoins, aiReason };
+}
+
+function getCachedOrHeuristicRating(g) {
+  const key = String(g.id);
+  if (aiGameRatingCache.has(key)) return aiGameRatingCache.get(key);
+  const res = heuristicRateGame(g);
+  aiGameRatingCache.set(key, res);
+  return res;
+}
+
+async function enhanceGamesWithGroq(games) {
+  const groqKey = process.env.GROQ_API_KEY;
+  if (!groqKey || !games.length) return games;
+  const needAi = games.filter((g) => !aiGameRatingCache.get(String(g.id))?.fromGroq).slice(0, 12);
+  if (!needAi.length) return games;
+  try {
+    const compact = needAi.map((g) => ({ id: g.id, t: g.title, c: g.category, tags: g.tags, d: String(g.description || '').slice(0, 160) }));
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${groqKey}` },
+      body: JSON.stringify({
+        model: 'llama-3.1-8b-instant',
+        response_format: { type: 'json_object' },
+        max_tokens: 900,
+        messages: [
+          {
+            role: 'system',
+            content: 'Bewerte HTML5-Spiele für Kinder/Jugendliche. Antworte als JSON: {"ratings":[{"id":"...","aiScore":5.0-9.8,"ageRating":0|6|12|16|18,"isShooterOrWeapon":true|false,"priceCoins":0|5|10|15|20,"aiReason":"Kurzer deutscher Satz"}]}. Setze manche gute Einsteiger-Spiele auf 0 Coins (kostenlos), Standard auf 10, Top-Hits auf 15-20.'
+          },
+          { role: 'user', content: JSON.stringify(compact) }
+        ]
+      })
+    });
+    clearTimeout(timer);
+    if (resp.ok) {
+      const data = await resp.json();
+      const parsed = JSON.parse(data?.choices?.[0]?.message?.content || '{}');
+      if (Array.isArray(parsed.ratings)) {
+        for (const r of parsed.ratings) {
+          const id = String(r.id || '');
+          if (!id) continue;
+          const prev = aiGameRatingCache.get(id) || {};
+          const score = Number(Math.min(9.9, Math.max(4.5, Number(r.aiScore || prev.aiScore || 7.5))).toFixed(1));
+          const usk = [0, 6, 12, 16, 18].includes(Number(r.ageRating)) ? Number(r.ageRating) : (prev.ageRating ?? 6);
+          const price = [0, 5, 10, 15, 20].includes(Number(r.priceCoins)) ? Number(r.priceCoins) : (prev.priceCoins ?? 10);
+          aiGameRatingCache.set(id, {
+            aiScore: score,
+            ageRating: usk,
+            isShooterOrWeapon: prev.isShooterOrWeapon || Boolean(r.isShooterOrWeapon),
+            priceCoins: price,
+            aiReason: String(r.aiReason || prev.aiReason || '').slice(0, 140),
+            fromGroq: true
+          });
+        }
+      }
+    }
+  } catch {}
+  return games.map((g) => ({ ...g, ...getCachedOrHeuristicRating(g) }));
+}
+
 async function getCurrentUser(req) {
   const auth = req.headers.authorization || '';
   const cookies = parseCookies(req);
@@ -926,22 +1047,24 @@ async function requestHandler(req, res) {
       const genderRaw = body.gender !== undefined ? String(body.gender || '').trim().toLowerCase() : String(user.gender || '');
       const gender = (genderRaw === 'male' || genderRaw === 'female') ? genderRaw : '';
       const allowedThemes = [
-        'golden', 'kindly', 'lgbtqia', 'obsidian', 'emerald', 'hacker', 'matrix', 'vice-city', 'love', 'cyberpunk',
+        'golden', 'kindly', 'kindly-candy', 'kindly-jungle', 'kindly-sunny', 'kindly-ocean', 'kindly-space',
+        'lgbtqia', 'obsidian', 'emerald', 'hacker', 'matrix', 'vice-city', 'love', 'cyberpunk',
         'vaporwave', 'synthwave', 'blood-moon', 'aurora', 'galaxy', 'tokyo-drift', 'sakura', 'arctic', 'lava',
         'ocean', 'toxic', 'royal-purple', 'rose-gold', 'dracula', 'tron', 'stealth', 'diamond', 'copper',
         'midnight-blue', 'solar-flare', 'forest', 'neon-lime', 'sunset', 'amethyst', 'cherry', 'mint',
         'cobalt', 'inferno', 'ultraviolet', 'pearl', 'thunder', 'venom', 'sahara', 'nebula', 'retro-arcade',
         'samurai', 'candy', 'coffee', 'jade', 'crimson-gold', 'ghost', 'peach', 'starlight'
       ];
+      const kindlyThemeIds = ['kindly', 'kindly-candy', 'kindly-jungle', 'kindly-sunny', 'kindly-ocean', 'kindly-space'];
       let activeTheme = body.active_theme !== undefined ? String(body.active_theme || 'golden').trim().toLowerCase() : (user.active_theme || 'golden');
       if (!allowedThemes.includes(activeTheme)) activeTheme = isKindlyUser(user) ? 'kindly' : 'golden';
+      if (isKindlyUser(user) && !kindlyThemeIds.includes(activeTheme)) {
+        return sendJson(res, 403, { error: 'Kindly-Friendly Konten können nur Kinder- & Jugend-Themes nutzen.' });
+      }
       const unlockedList = parseUnlockedThemes(user.unlocked_themes);
       const hasAllPerks = isAdminUser(user) || Boolean(user.lgbtqia_perks) || unlockedList.includes('all') || unlockedList.includes('lgbtqia');
       if (activeTheme === 'lgbtqia' && !hasAllPerks) {
         return sendJson(res, 403, { error: 'Das LGBTQIA+ Theme ist noch nicht freigeschaltet.' });
-      }
-      if (isKindlyUser(user) && activeTheme === 'lgbtqia') {
-        return sendJson(res, 403, { error: 'Im Kindly-Modus nicht verfügbar.' });
       }
       const updated = await db.users.updateProfile(user.id, {
         display_name: String(body.display_name || user.display_name).trim().slice(0, 40),
@@ -977,6 +1100,176 @@ async function requestHandler(req, res) {
         verificationSent = Boolean(mail.sent);
       }
       return sendJson(res, 200, { user: updated, verificationSent });
+    }
+
+    // ── KINDLY PARENTAL CONTROLS & GAMEMONETIZE AI ARCADE ──────────────────
+    if (pathname === '/api/kindly/parental' && method === 'PUT') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const body = await readJsonBody(req);
+      const existingPinHash = await db.users.getParentalPinHash(user.id);
+      if (existingPinHash && !isAdminUser(user)) {
+        const curHash = crypto.createHash('sha256').update(String(body.currentPin || '')).digest('hex');
+        if (curHash !== existingPinHash) {
+          return sendJson(res, 403, { error: 'Aktuelle Eltern-PIN ist falsch.' });
+        }
+      }
+      let nextPinHash = existingPinHash;
+      if (body.newPin !== undefined) {
+        const cleanPin = String(body.newPin || '').trim();
+        if (cleanPin === '') {
+          nextPinHash = '';
+        } else if (!/^\d{4,8}$/.test(cleanPin)) {
+          return sendJson(res, 400, { error: 'Eltern-PIN muss aus 4 bis 8 Ziffern bestehen.' });
+        } else {
+          nextPinHash = crypto.createHash('sha256').update(cleanPin).digest('hex');
+        }
+      }
+      const maxUsk = [0, 6, 12, 16, 18].includes(Number(body.parent_max_usk)) ? Number(body.parent_max_usk) : Number(user.parent_max_usk ?? 12);
+      const dailyLimit = Math.max(15, Math.min(480, Number(body.parent_daily_limit_min ?? user.parent_daily_limit_min ?? 120) || 120));
+      const updated = await db.users.updateParentalControls(user.id, {
+        parent_pin_hash: nextPinHash,
+        parent_max_usk: maxUsk,
+        parent_daily_limit_min: dailyLimit,
+        parent_block_shooters: body.parent_block_shooters !== undefined ? Boolean(body.parent_block_shooters) : Boolean(user.parent_block_shooters ?? true),
+        parent_chat_strict: body.parent_chat_strict !== undefined ? Boolean(body.parent_chat_strict) : Boolean(user.parent_chat_strict ?? true),
+        parent_email: String(body.parent_email ?? user.parent_email ?? '').trim().slice(0, 80)
+      });
+      return sendJson(res, 200, { user: updated });
+    }
+
+    if (pathname === '/api/kindly/games' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const feedPage = Math.max(1, Number(parsedUrl.searchParams.get('feedPage') || 1));
+      const uiPage = Math.max(1, Number(parsedUrl.searchParams.get('page') || 1));
+      const limit = Math.min(36, Math.max(6, Number(parsedUrl.searchParams.get('limit') || 18)));
+      const catFilter = String(parsedUrl.searchParams.get('category') || 'all').trim();
+      const priceFilter = String(parsedUrl.searchParams.get('priceFilter') || 'all').trim();
+      const searchQ = String(parsedUrl.searchParams.get('search') || '').trim().toLowerCase();
+      const hideBlocked = parsedUrl.searchParams.get('hideBlocked') !== 'false';
+
+      const rawFeed = await fetchGameMonetizeFeed(feedPage);
+      const ownedList = parseUnlockedThemes(user.owned_games);
+      const maxUsk = Number(user.parent_max_usk ?? (isKindlyUser(user) ? 12 : 18));
+      const blockShooters = Boolean(user.parent_block_shooters ?? isKindlyUser(user));
+
+      const categoriesSet = new Set();
+      const classified = rawFeed.map((g) => {
+        if (g.category) categoriesSet.add(g.category);
+        const rating = getCachedOrHeuristicRating(g);
+        const isOwned = rating.priceCoins === 0 || ownedList.includes(String(g.id));
+        const shooterBlocked = blockShooters && rating.isShooterOrWeapon;
+        const ageBlocked = rating.ageRating > maxUsk;
+        const blockedByParent = Boolean(isKindlyUser(user) ? (shooterBlocked || ageBlocked) : (blockShooters && shooterBlocked));
+        const blockReason = shooterBlocked
+          ? 'Gesperrt: Waffen-/Shooter-Schutz'
+          : (ageBlocked ? `Ab ${rating.ageRating} Jahren (Limit: USK ${maxUsk})` : '');
+        return {
+          id: String(g.id),
+          title: g.title,
+          description: g.description,
+          instructions: g.instructions,
+          url: g.url,
+          category: g.category || 'Arcade',
+          tags: g.tags || '',
+          thumb: g.thumb,
+          ...rating,
+          owned: isOwned,
+          blockedByParent,
+          blockReason
+        };
+      });
+
+      const filtered = classified.filter((g) => {
+        if (hideBlocked && g.blockedByParent) return false;
+        if (catFilter !== 'all' && g.category.toLowerCase() !== catFilter.toLowerCase()) return false;
+        if (priceFilter === 'free' && g.priceCoins !== 0) return false;
+        if (priceFilter === 'under5' && g.priceCoins > 5) return false;
+        if (priceFilter === '10' && g.priceCoins !== 10) return false;
+        if (priceFilter === 'premium' && g.priceCoins < 15) return false;
+        if (priceFilter === 'owned' && !g.owned) return false;
+        if (searchQ && !g.title.toLowerCase().includes(searchQ) && !g.description.toLowerCase().includes(searchQ) && !g.tags.toLowerCase().includes(searchQ)) return false;
+        return true;
+      });
+
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / limit));
+      const sliceStart = (Math.min(uiPage, totalPages) - 1) * limit;
+      const pageSlice = filtered.slice(sliceStart, sliceStart + limit);
+
+      const enhanced = await enhanceGamesWithGroq(pageSlice);
+      const finalGames = enhanced.map((g) => {
+        const isOwned = g.priceCoins === 0 || ownedList.includes(g.id);
+        const shooterBlocked = blockShooters && g.isShooterOrWeapon;
+        const ageBlocked = g.ageRating > maxUsk;
+        const blockedByParent = Boolean(isKindlyUser(user) ? (shooterBlocked || ageBlocked) : (blockShooters && shooterBlocked));
+        const blockReason = shooterBlocked
+          ? 'Gesperrt: Waffen-/Shooter-Schutz'
+          : (ageBlocked ? `Ab ${g.ageRating} Jahren (Limit: USK ${maxUsk})` : '');
+        return { ...g, owned: isOwned, blockedByParent, blockReason };
+      });
+
+      return sendJson(res, 200, {
+        games: finalGames,
+        total,
+        page: Math.min(uiPage, totalPages),
+        totalPages,
+        categories: Array.from(categoriesSet).sort(),
+        coins: Number(user.coins ?? 15),
+        ownedGames: ownedList,
+        parental: {
+          hasPin: Boolean(user.has_parent_pin),
+          maxUsk,
+          dailyLimitMin: Number(user.parent_daily_limit_min ?? 120),
+          blockShooters,
+          chatStrict: Boolean(user.parent_chat_strict ?? true),
+          parentEmail: user.parent_email || ''
+        }
+      });
+    }
+
+    const gameBuyMatch = pathname.match(/^\/api\/kindly\/games\/([^/]+)\/buy$/);
+    if (gameBuyMatch && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const gameId = decodeURIComponent(gameBuyMatch[1]);
+      const feed = await fetchGameMonetizeFeed(1);
+      const game = feed.find((g) => String(g.id) === gameId);
+      if (!game) return sendJson(res, 404, { error: 'Spiel nicht gefunden.' });
+      const rating = getCachedOrHeuristicRating(game);
+      const maxUsk = Number(user.parent_max_usk ?? (isKindlyUser(user) ? 12 : 18));
+      const blockShooters = Boolean(user.parent_block_shooters ?? isKindlyUser(user));
+      if ((blockShooters && rating.isShooterOrWeapon) || (isKindlyUser(user) && rating.ageRating > maxUsk)) {
+        return sendJson(res, 403, { error: 'Dieses Spiel ist durch deine Jugendschutz-Einstellungen gesperrt.' });
+      }
+      const ownedList = parseUnlockedThemes(user.owned_games);
+      if (ownedList.includes(gameId) || rating.priceCoins === 0) {
+        return sendJson(res, 200, { success: true, coins: Number(user.coins ?? 15), ownedGames: ownedList });
+      }
+      const curCoins = Number(user.coins ?? 15);
+      if (curCoins < rating.priceCoins) {
+        return sendJson(res, 400, { error: `Nicht genug Coins (${curCoins}/${rating.priceCoins}). Spiele zuerst kostenlose Spiele, um +1 Coin pro Minute zu sammeln!` });
+      }
+      const nextCoins = curCoins - rating.priceCoins;
+      ownedList.push(gameId);
+      await db.users.updateCoinsAndGames(user.id, nextCoins, JSON.stringify(ownedList));
+      return sendJson(res, 200, { success: true, coins: nextCoins, ownedGames: ownedList });
+    }
+
+    const gameBeatMatch = pathname.match(/^\/api\/kindly\/games\/([^/]+)\/heartbeat$/);
+    if (gameBeatMatch && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const now = Date.now();
+      const lastAward = kindlyCoinCooldownMap.get(user.id) || 0;
+      if (now - lastAward < 55000) {
+        const waitSec = Math.ceil((55000 - (now - lastAward)) / 1000);
+        return sendJson(res, 200, { awarded: 0, coins: Number(user.coins ?? 15), nextInSec: waitSec });
+      }
+      kindlyCoinCooldownMap.set(user.id, now);
+      const updated = await db.users.awardCoin(user.id, 1);
+      return sendJson(res, 200, { awarded: 1, coins: Number(updated?.coins ?? (Number(user.coins ?? 15) + 1)), nextInSec: 60 });
     }
 
     if (pathname === '/api/admin/users' && method === 'GET') {

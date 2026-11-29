@@ -189,6 +189,79 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1" id="accThemeGrid"></div>
           </div>
 
+          <!-- Erziehungsberechtigten- & Jugendschutz-Einstellungen (Kindly Schutz) -->
+          <div class="legend-card rounded-3xl p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-headline-sm text-base font-bold text-on-surface flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary">family_restroom</span> Eltern- &amp; Jugendschutz (Kindly)
+                </h2>
+                <p class="text-xs text-outline mt-0.5">Spiele-Filter, Altersfreigabe, Zeitlimit &amp; Eltern-PIN verwalten</p>
+              </div>
+              <span id="accCoinsPill" class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-primary font-mono text-xs font-extrabold">💰 15 Coins</span>
+            </div>
+
+            <form id="accParentalForm" class="flex flex-col gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Max. Altersfreigabe (USK)</label>
+                  <select id="parentMaxUsk" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs">
+                    <option value="0">Nur Ab 0 Jahren</option>
+                    <option value="6">Bis Ab 6 Jahren</option>
+                    <option value="12">Bis Ab 12 Jahren (Standard)</option>
+                    <option value="16">Bis Ab 16 Jahren</option>
+                    <option value="18">Alle (Ab 18)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Tägliches Spielzeitlimit</label>
+                  <select id="parentDailyLimit" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs">
+                    <option value="30">30 Minuten / Tag</option>
+                    <option value="60">60 Minuten / Tag</option>
+                    <option value="120">120 Minuten / Tag</option>
+                    <option value="480">Unbegrenzt (8 Std)</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-black/40 cursor-pointer">
+                <div>
+                  <div class="text-xs font-semibold text-on-surface">Waffen- &amp; Shooter-Spiele sperren</div>
+                  <div class="text-[11px] text-outline">KI blockiert automatisch Shooter-, Waffen- &amp; Gewalt-Spiele</div>
+                </div>
+                <input id="parentBlockShooters" type="checkbox" class="w-4 h-4 accent-primary cursor-pointer" />
+              </label>
+
+              <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-black/40 cursor-pointer">
+                <div>
+                  <div class="text-xs font-semibold text-on-surface">Strenger Chat- &amp; KI-Kinderschutz</div>
+                  <div class="text-[11px] text-outline">Filtert Schimpfwörter &amp; hält KI-Antworten altersgerecht</div>
+                </div>
+                <input id="parentChatStrict" type="checkbox" class="w-4 h-4 accent-primary cursor-pointer" />
+              </label>
+
+              <div>
+                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">E-Mail der Erziehungsberechtigten</label>
+                <input id="parentEmail" type="email" placeholder="eltern@familie.de" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div id="parentCurPinWrap" class="hidden">
+                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Aktuelle Eltern-PIN</label>
+                  <input id="parentCurrentPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN zum Ändern" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs" />
+                </div>
+                <div>
+                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Neue Eltern-PIN (4–8 Ziffern)</label>
+                  <input id="parentNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="Optional festlegen" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs" />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl btn-legend-gold text-xs font-bold flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">shield</span> Jugendschutz-Einstellungen speichern
+              </button>
+            </form>
+          </div>
+
           <div class="legend-card rounded-3xl p-6 flex flex-col gap-4">
             <div class="flex items-center justify-between gap-3">
               <div>
@@ -400,7 +473,10 @@
           const curMeta = window.EhoserUI.getThemeMeta(cur);
           document.getElementById('accActiveThemePill').textContent = curMeta.name;
           const q = filterTerm.trim().toLowerCase();
-          const list = window.EhoserUI.THEMES.filter((t) => (!isKindly || t.id !== 'lgbtqia') && (!q || t.name.toLowerCase().includes(q) || t.sub.toLowerCase().includes(q) || t.id.includes(q)));
+          const list = window.EhoserUI.THEMES.filter((t) => {
+            if (isKindly && !t.kindly) return false;
+            return !q || t.name.toLowerCase().includes(q) || t.sub.toLowerCase().includes(q) || t.id.includes(q);
+          });
           const grid = document.getElementById('accThemeGrid');
           grid.innerHTML = list.map((t) => {
             const locked = t.id === 'lgbtqia' && !hasPride;
@@ -443,6 +519,47 @@
         };
         renderThemePicker(user);
         document.getElementById('accThemeSearch').oninput = (ev) => renderThemePicker(user, ev.target.value);
+
+        // Populate & save Parental Controls
+        const syncParentalUI = (u) => {
+          document.getElementById('accCoinsPill').textContent = `💰 ${u.coins ?? 15} Coins`;
+          document.getElementById('parentMaxUsk').value = String(u.parent_max_usk ?? 12);
+          document.getElementById('parentDailyLimit').value = String(u.parent_daily_limit_min ?? 120);
+          document.getElementById('parentBlockShooters').checked = u.parent_block_shooters !== false && u.parent_block_shooters !== 0;
+          document.getElementById('parentChatStrict').checked = u.parent_chat_strict !== false && u.parent_chat_strict !== 0;
+          document.getElementById('parentEmail').value = u.parent_email || '';
+          const curPinWrap = document.getElementById('parentCurPinWrap');
+          if (u.has_parent_pin && !u.isAdmin) curPinWrap.classList.remove('hidden');
+          else curPinWrap.classList.add('hidden');
+        };
+        syncParentalUI(user);
+
+        document.getElementById('accParentalForm').onsubmit = async (ev) => {
+          ev.preventDefault();
+          const payload = {
+            parent_max_usk: Number(document.getElementById('parentMaxUsk').value),
+            parent_daily_limit_min: Number(document.getElementById('parentDailyLimit').value),
+            parent_block_shooters: document.getElementById('parentBlockShooters').checked,
+            parent_chat_strict: document.getElementById('parentChatStrict').checked,
+            parent_email: document.getElementById('parentEmail').value.trim(),
+            currentPin: document.getElementById('parentCurrentPin').value.trim()
+          };
+          const newPin = document.getElementById('parentNewPin').value.trim();
+          if (newPin) payload.newPin = newPin;
+          try {
+            const res = await apiFetch('/api/kindly/parental', {
+              method: 'PUT',
+              body: JSON.stringify(payload)
+            });
+            user = res.user;
+            document.getElementById('parentCurrentPin').value = '';
+            document.getElementById('parentNewPin').value = '';
+            syncParentalUI(user);
+            showToast('Eltern- & Jugendschutz-Einstellungen gespeichert!');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        };
 
         document.getElementById('accAvatarFile').onchange = async (ev) => {
           const f = ev.target.files?.[0];

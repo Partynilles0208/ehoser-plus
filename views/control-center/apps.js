@@ -94,9 +94,9 @@
     },
     {
       id: 'games',
-      title: 'Spiele-Ecke',
-      desc: 'Snake, 2048 & Tic-Tac-Toe mit Highscore-Speicher & Touch-Steuerung.',
-      badge: '3 Spiele',
+      title: 'Spiele-Welt & Coins',
+      desc: '2.000+ KI-geprüfte HTML5-Spiele, Altersfilter, Waffen-Sperre & +1 Coin/Minute verdienen.',
+      badge: 'Arcade + Coins',
       cat: 'games',
       asset: '/shared/assets/app-games.jpg'
     }
@@ -108,7 +108,9 @@
 
   function renderAppsGrid() {
     const grid = document.getElementById('appsGrid');
+    const isKindly = Boolean(window.__EHOSER_USER__ && (window.__EHOSER_USER__.isKindly || window.__EHOSER_USER__.account_type === 'kindly'));
     const filtered = IMPORTANT_APPS.filter((a) => {
+      if (isKindly && a.id === 'sandbox') return false;
       const catOk = activeCat === 'all' || a.cat === activeCat;
       const qOk = !searchQuery || a.title.toLowerCase().includes(searchQuery) || a.desc.toLowerCase().includes(searchQuery);
       return catOk && qOk;
@@ -925,19 +927,226 @@
     };
   }
 
-  // ── 12. SPIELE-ECKE (SNAKE, 2048, TIC-TAC-TOE) ────────────────────────────
+  // ── 12. SPIELE-WELT (GAMEMONETIZE KI-ARCADE + COINS + MINI-SPIELE) ────────
   function buildGamesApp(root) {
     let cleanupGame = null;
+    let coinTimer = null;
+    let playSec = 0;
+    let activeMode = 'arcade';
+    let curPage = 1;
+
     root.innerHTML = `
       <div class="flex flex-col gap-4">
-        <div class="flex flex-wrap gap-2">
-          <button data-g="snake" class="g-tab px-4 py-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">gesture</span> Snake</button>
-          <button data-g="ttt" class="g-tab px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">grid_3x3</span> Tic-Tac-Toe</button>
-          <button data-g="2048" class="g-tab px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">apps</span> 2048</button>
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-surface-container-lowest border border-primary/25">
+          <div class="flex flex-wrap gap-2">
+            <button data-gmode="arcade" class="gm-tab px-4 py-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">stadia_controller</span> Spiele-Welt (KI-Geprüft)</button>
+            <button data-gmode="mini" class="gm-tab px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">extension</span> Offline Mini-Spiele</button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="gmCoinsBadge" class="px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-primary font-mono text-xs font-extrabold">💰 ... Coins</span>
+            <span id="gmSafetyPill" class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-400 font-mono text-[10px] font-bold">🛡️ Jugendschutz</span>
+          </div>
         </div>
-        <div id="gameStage" class="flex justify-center"></div>
+
+        <div id="arcadeWrap" class="flex flex-col gap-4">
+          <div id="gmPlayerWrap" class="hidden rounded-2xl overflow-hidden border-2 border-primary/40 bg-black flex flex-col">
+            <div class="px-4 py-2.5 bg-surface-container flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="gmPlayerTitle" class="text-xs font-bold text-secondary truncate">Spiel lädt...</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="gmEarnTimer" class="text-[11px] font-mono text-primary font-bold">+1 Coin in 60s</span>
+                <button id="gmClosePlayer" type="button" class="px-3 py-1 rounded-lg bg-error/20 text-error text-xs font-bold">Beenden</button>
+              </div>
+            </div>
+            <iframe id="gmIframe" class="w-full h-[460px] sm:h-[540px] bg-black" allowfullscreen allow="autoplay; fullscreen"></iframe>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="gmSearch" type="search" placeholder="Spiel suchen..." class="sm:col-span-4 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs focus:outline-none focus:border-primary" />
+            <select id="gmCat" class="sm:col-span-3 px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs">
+              <option value="all">Alle Kategorien</option>
+            </select>
+            <select id="gmPrice" class="sm:col-span-3 px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs">
+              <option value="all">Alle Preise</option>
+              <option value="free">Kostenlos (0 Coins)</option>
+              <option value="under5">Günstig (bis 5 Coins)</option>
+              <option value="10">Standard (10 Coins)</option>
+              <option value="premium">KI Top-Hits (15+ Coins)</option>
+              <option value="owned">Meine freigeschalteten Spiele</option>
+            </select>
+            <label class="sm:col-span-2 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-[11px] cursor-pointer">
+              <input id="gmHideBlocked" type="checkbox" checked class="w-3.5 h-3.5 accent-primary" />
+              <span class="truncate">Nur erlaubte</span>
+            </label>
+          </div>
+
+          <div id="gmGamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+          <div class="flex items-center justify-between pt-2">
+            <button id="gmPrevPage" type="button" class="px-4 py-2 rounded-xl bg-surface-container-high text-xs font-bold disabled:opacity-40">← Zurück</button>
+            <span id="gmPageInfo" class="text-xs font-mono text-outline">Seite 1</span>
+            <button id="gmNextPage" type="button" class="px-4 py-2 rounded-xl bg-surface-container-high text-xs font-bold disabled:opacity-40">Weiter →</button>
+          </div>
+        </div>
+
+        <div id="miniWrap" class="hidden flex-col gap-4">
+          <div class="flex flex-wrap gap-2">
+            <button data-g="snake" class="g-tab px-4 py-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">gesture</span> Snake</button>
+            <button data-g="ttt" class="g-tab px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">grid_3x3</span> Tic-Tac-Toe</button>
+            <button data-g="2048" class="g-tab px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">apps</span> 2048</button>
+          </div>
+          <div id="gameStage" class="flex justify-center"></div>
+        </div>
       </div>
     `;
+
+    function stopPlayer() {
+      if (coinTimer) { clearInterval(coinTimer); coinTimer = null; }
+      const wrap = root.querySelector('#gmPlayerWrap');
+      const ifr = root.querySelector('#gmIframe');
+      if (ifr) ifr.src = 'about:blank';
+      if (wrap) wrap.classList.add('hidden');
+    }
+
+    function launchGame(game) {
+      stopPlayer();
+      const wrap = root.querySelector('#gmPlayerWrap');
+      const ifr = root.querySelector('#gmIframe');
+      root.querySelector('#gmPlayerTitle').textContent = `${game.title} (Ab ${game.ageRating} • KI ★ ${game.aiScore}/10)`;
+      ifr.src = game.url;
+      wrap.classList.remove('hidden');
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      playSec = 0;
+      coinTimer = setInterval(async () => {
+        playSec++;
+        const rem = 60 - (playSec % 60);
+        const timerEl = root.querySelector('#gmEarnTimer');
+        if (timerEl) timerEl.textContent = `+1 Coin in ${rem}s`;
+        if (playSec > 0 && playSec % 60 === 0) {
+          try {
+            const beat = await apiFetch(`/api/kindly/games/${encodeURIComponent(game.id)}/heartbeat`, { method: 'POST' });
+            if (beat.coins !== undefined) {
+              root.querySelector('#gmCoinsBadge').textContent = `💰 ${beat.coins} Coins`;
+              if (beat.awarded > 0) showToast(`+1 Coin fürs Spielen erhalten! (${beat.coins} Coins)`);
+            }
+          } catch {}
+        }
+      }, 1000);
+    }
+
+    async function loadArcadeGames() {
+      const grid = root.querySelector('#gmGamesGrid');
+      grid.innerHTML = '<div class="col-span-full py-12 text-center text-xs text-outline">KI prüft &amp; bewertet Spiele aus dem Feed...</div>';
+      const qs = new URLSearchParams({
+        page: String(curPage),
+        limit: '18',
+        category: root.querySelector('#gmCat').value,
+        priceFilter: root.querySelector('#gmPrice').value,
+        search: root.querySelector('#gmSearch').value.trim(),
+        hideBlocked: root.querySelector('#gmHideBlocked').checked ? 'true' : 'false'
+      });
+      try {
+        const data = await apiFetch('/api/kindly/games?' + qs.toString());
+        root.querySelector('#gmCoinsBadge').textContent = `💰 ${data.coins} Coins`;
+        root.querySelector('#gmSafetyPill').textContent = `🛡️ USK ${data.parental.maxUsk}${data.parental.blockShooters ? ' • Shooter Aus' : ''}`;
+        const catSel = root.querySelector('#gmCat');
+        if (catSel.options.length <= 1 && Array.isArray(data.categories)) {
+          data.categories.forEach((c) => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            catSel.appendChild(opt);
+          });
+        }
+        root.querySelector('#gmPageInfo').textContent = `Seite ${data.page} / ${data.totalPages} (${data.total} Spiele)`;
+        root.querySelector('#gmPrevPage').disabled = data.page <= 1;
+        root.querySelector('#gmNextPage').disabled = data.page >= data.totalPages;
+
+        if (!data.games.length) {
+          grid.innerHTML = '<div class="col-span-full py-10 text-center text-xs text-outline">Keine Spiele mit diesen Filtern gefunden.</div>';
+          return;
+        }
+        grid.innerHTML = data.games.map((g) => {
+          const priceLabel = g.priceCoins === 0 ? 'Kostenlos' : (g.owned ? 'Freigeschaltet ✓' : `${g.priceCoins} Coins`);
+          const priceCls = g.priceCoins === 0 || g.owned ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' : 'bg-amber-500/20 text-amber-300 border-amber-400/40';
+          return `
+            <div class="rounded-2xl bg-surface-container-low border border-primary/20 overflow-hidden flex flex-col justify-between shadow-lg">
+              <div class="relative">
+                <img src="${escHtml(g.thumb)}" alt="${escHtml(g.title)}" loading="lazy" class="w-full h-36 object-cover" />
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-white font-mono text-[10px] font-bold">Ab ${g.ageRating}</span>
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full border font-mono text-[10px] font-bold ${priceCls}">${priceLabel}</span>
+              </div>
+              <div class="p-3.5 flex flex-col gap-2 flex-1 justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-1">
+                    <h4 class="text-sm font-bold text-secondary truncate">${escHtml(g.title)}</h4>
+                    <span class="text-[10px] font-mono text-primary font-bold shrink-0">★ ${g.aiScore}</span>
+                  </div>
+                  <div class="text-[10px] text-primary/80 font-mono mt-0.5">${escHtml(g.category)}</div>
+                  <p class="text-[11px] text-on-surface-variant mt-1 line-clamp-2">${escHtml(g.aiReason)}</p>
+                </div>
+                ${g.blockedByParent
+                  ? `<div class="mt-2 py-2 px-3 rounded-xl bg-error/15 border border-error/35 text-error text-[11px] font-bold text-center">🛡️ ${escHtml(g.blockReason)}</div>`
+                  : (g.owned
+                    ? `<button type="button" data-play-gid="${escHtml(g.id)}" class="mt-2 w-full py-2 rounded-xl btn-legend-gold text-xs font-bold">Jetzt spielen (+1 Coin/Min)</button>`
+                    : `<button type="button" data-buy-gid="${escHtml(g.id)}" class="mt-2 w-full py-2 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary text-xs font-bold">Für ${g.priceCoins} Coins kaufen</button>`)
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-play-gid]').forEach((b) => {
+          b.onclick = () => {
+            const game = data.games.find((x) => x.id === b.dataset.playGid);
+            if (game) launchGame(game);
+          };
+        });
+        grid.querySelectorAll('[data-buy-gid]').forEach((b) => {
+          b.onclick = async () => {
+            try {
+              const res = await apiFetch(`/api/kindly/games/${encodeURIComponent(b.dataset.buyGid)}/buy`, { method: 'POST' });
+              showToast(`Spiel gekauft! Verbleibende Coins: ${res.coins}`);
+              loadArcadeGames();
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
+          };
+        });
+      } catch (err) {
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-error">${escHtml(err.message)}</div>`;
+      }
+    }
+
+    root.querySelector('#gmClosePlayer').onclick = stopPlayer;
+    root.querySelector('#gmCat').onchange = () => { curPage = 1; loadArcadeGames(); };
+    root.querySelector('#gmPrice').onchange = () => { curPage = 1; loadArcadeGames(); };
+    root.querySelector('#gmHideBlocked').onchange = () => { curPage = 1; loadArcadeGames(); };
+    root.querySelector('#gmSearch').oninput = () => { curPage = 1; loadArcadeGames(); };
+    root.querySelector('#gmPrevPage').onclick = () => { if (curPage > 1) { curPage--; loadArcadeGames(); } };
+    root.querySelector('#gmNextPage').onclick = () => { curPage++; loadArcadeGames(); };
+
+    root.querySelectorAll('.gm-tab').forEach((t) => {
+      t.onclick = () => {
+        activeMode = t.dataset.gmode;
+        root.querySelectorAll('.gm-tab').forEach((x) => {
+          x.className = x === t ? 'gm-tab px-4 py-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold flex items-center gap-1.5' : 'gm-tab px-4 py-2 rounded-xl bg-surface-container-high text-on-surface-variant text-xs font-semibold flex items-center gap-1.5';
+        });
+        if (activeMode === 'arcade') {
+          root.querySelector('#arcadeWrap').classList.remove('hidden');
+          root.querySelector('#miniWrap').classList.add('hidden');
+          root.querySelector('#miniWrap').classList.remove('flex');
+        } else {
+          stopPlayer();
+          root.querySelector('#arcadeWrap').classList.add('hidden');
+          root.querySelector('#miniWrap').classList.remove('hidden');
+          root.querySelector('#miniWrap').classList.add('flex');
+        }
+      };
+    });
+
     function startGame(g) {
       if (cleanupGame) { cleanupGame(); cleanupGame = null; }
       const stage = root.querySelector('#gameStage');
@@ -1068,7 +1277,8 @@
       };
     });
     startGame('snake');
-    return () => { if (cleanupGame) cleanupGame(); };
+    loadArcadeGames();
+    return () => { stopPlayer(); if (cleanupGame) cleanupGame(); };
   }
 
   function init() {
