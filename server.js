@@ -55,34 +55,37 @@ async function sendGoldenEmail({ to, subject, badge = 'SICHERHEIT & HINWEIS', he
   if (!recipient || !recipient.includes('@')) return { sent: false, reason: 'Keine gültige E-Mail-Adresse' };
 
   const detailsHtml = details.length
-    ? `<div style="margin:18px 0;padding:14px 16px;background:#0d0a05;border:1px solid rgba(245,184,46,0.28);border-radius:12px;font-size:13px;color:#e5d9c3;">
-        ${details.map(([k, v]) => `<div style="margin:5px 0;"><span style="color:#a08e7a;">${escapeHtmlServer(k)}:</span> <strong style="color:#fff4c2;">${escapeHtmlServer(v)}</strong></div>`).join('')}
+    ? `<div style="margin:20px 0;padding:14px 18px;background:#faf8f3;border:1px solid #e8dfc9;border-radius:12px;font-size:13px;color:#3d352b;">
+        ${details.map(([k, v]) => `<div style="margin:6px 0;"><span style="color:#786d5d;">${escapeHtmlServer(k)}:</span> <strong style="color:#18140f;">${escapeHtmlServer(v)}</strong></div>`).join('')}
       </div>`
     : '';
 
   const codeHtml = code
-    ? `<div style="margin:20px 0;padding:18px;text-align:center;background:#120d05;border:1.5px solid #f5b82e;border-radius:14px;">
-        <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#f5b82e;margin-bottom:6px;">Dein Verifizierungscode</div>
-        <div style="font-family:monospace;font-size:30px;font-weight:800;letter-spacing:0.35em;color:#fff7d6;">${escapeHtmlServer(code)}</div>
+    ? `<div style="margin:22px 0;padding:18px;text-align:center;background:#fef9ec;border:1.5px solid #e4b545;border-radius:14px;">
+        <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#9a6507;font-weight:700;margin-bottom:6px;">Dein Verifizierungscode</div>
+        <div style="font-family:monospace;font-size:30px;font-weight:800;letter-spacing:0.35em;color:#18140f;">${escapeHtmlServer(code)}</div>
       </div>`
     : '';
 
   const ctaHtml = ctaLabel
-    ? `<div style="margin-top:22px;text-align:center;">
-        <a href="${escapeHtmlServer(APP_PUBLIC_URL + ctaPath)}" style="display:inline-block;padding:12px 26px;border-radius:12px;background:linear-gradient(135deg,#f5b82e,#ffd666);color:#1f1100;font-weight:800;font-size:13px;text-decoration:none;">${escapeHtmlServer(ctaLabel)}</a>
+    ? `<div style="margin-top:24px;text-align:center;">
+        <a href="${escapeHtmlServer(APP_PUBLIC_URL + ctaPath)}" style="display:inline-block;padding:12px 28px;border-radius:12px;background:linear-gradient(135deg,#e09c14,#f7c948);color:#1f1400;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 4px 12px rgba(217,155,30,0.25);">${escapeHtmlServer(ctaLabel)}</a>
       </div>`
     : '';
 
-  const html = `<!DOCTYPE html><html lang="de"><body style="margin:0;padding:24px;background:#070503;font-family:Arial,Helvetica,sans-serif;color:#f3eadb;">
-    <div style="max-width:560px;margin:0 auto;background:linear-gradient(160deg,#1c160b,#0d0a05);border:1px solid rgba(245,184,46,0.42);border-radius:20px;padding:30px;box-shadow:0 20px 60px rgba(0,0,0,0.85);">
-      <div style="font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:#f5b82e;font-weight:700;margin-bottom:8px;">ehoser+ Golden Edition • ${escapeHtmlServer(badge)}</div>
-      <h1 style="margin:0 0 12px 0;font-size:22px;color:#fff7d6;">${escapeHtmlServer(heading)}</h1>
-      <p style="margin:0 0 14px 0;font-size:14px;line-height:1.6;color:#d8c3ad;">${escapeHtmlServer(intro)}</p>
-      ${codeHtml}
-      ${detailsHtml}
-      ${ctaHtml}
-      <div style="margin-top:26px;padding-top:16px;border-top:1px solid rgba(245,184,46,0.18);font-size:11px;color:#8c7a66;">
-        Automatische Benachrichtigung von ehoser-golden-edition@ehoser.de • Einstellungen jederzeit unter /account/ anpassen.
+  const html = `<!DOCTYPE html><html lang="de"><body style="margin:0;padding:28px 16px;background:#f6f4ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18140f;">
+    <div style="max-width:540px;margin:0 auto;background:#ffffff;border:1px solid #e6dcc8;border-radius:18px;overflow:hidden;box-shadow:0 8px 28px rgba(24,20,15,0.06);">
+      <div style="height:4px;background:linear-gradient(90deg,#c9840c,#f5c242,#c9840c);"></div>
+      <div style="padding:28px 30px;">
+        <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:#fdf7e7;border:1px solid #ead6a4;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9a6507;font-weight:700;margin-bottom:14px;">ehoser+ · ${escapeHtmlServer(badge)}</div>
+        <h1 style="margin:0 0 10px 0;font-size:21px;line-height:1.3;color:#18140f;">${escapeHtmlServer(heading)}</h1>
+        <p style="margin:0 0 14px 0;font-size:14px;line-height:1.6;color:#4a4237;">${escapeHtmlServer(intro)}</p>
+        ${codeHtml}
+        ${detailsHtml}
+        ${ctaHtml}
+        <div style="margin-top:26px;padding-top:16px;border-top:1px solid #eee6d6;font-size:11px;line-height:1.5;color:#7a7062;">
+          Automatische Benachrichtigung von ehoser-golden-edition@ehoser.de · Einstellungen jederzeit unter <a href="${escapeHtmlServer(APP_PUBLIC_URL + '/account/')}" style="color:#9a6507;text-decoration:none;font-weight:600;">/account/</a> anpassen.
+        </div>
       </div>
     </div>
   </body></html>`;
