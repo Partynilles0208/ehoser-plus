@@ -274,52 +274,9 @@
     card.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
   }, { passive: true });
 
-  // Global Ambient 24K Gold Motes (only on pages without custom #cosmic-canvas)
+  // Ambient dust disabled across subpages for calm architectural clarity
   function mountAmbientGoldDust() {
-    if (document.getElementById('cosmic-canvas') || document.getElementById('ehoser-ambient-dust')) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const cvs = document.createElement('canvas');
-    cvs.id = 'ehoser-ambient-dust';
-    cvs.className = 'fixed inset-0 w-full h-full pointer-events-none z-0 opacity-70';
-    document.body.prepend(cvs);
-    const ctx = cvs.getContext('2d');
-    let w = 0, h = 0;
-    const resize = () => { w = cvs.width = window.innerWidth; h = cvs.height = window.innerHeight; };
-    window.addEventListener('resize', resize, { passive: true });
-    resize();
-    const pridePalette = ['228,3,3', '255,140,0', '255,237,0', '0,128,38', '36,64,142', '115,41,130'];
-    const motes = Array.from({ length: 34 }, (_, idx) => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: Math.random() * 1.6 + 0.4,
-      vy: -(Math.random() * 0.22 + 0.06),
-      vx: (Math.random() - 0.5) * 0.14,
-      a: Math.random() * 0.55 + 0.18,
-      pIdx: idx % pridePalette.length
-    }));
-    const tick = () => {
-      if (document.visibilityState === 'visible') {
-        const theme = document.documentElement.getAttribute('data-ehoser-theme') || 'golden';
-        ctx.clearRect(0, 0, w, h);
-        for (const m of motes) {
-          m.x += m.vx;
-          m.y += m.vy;
-          if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
-          if (m.x < -10) m.x = w + 10;
-          if (m.x > w + 10) m.x = -10;
-          const meta = getThemeMeta(theme);
-          let rgb = meta.rgb;
-          if (theme === 'lgbtqia') rgb = pridePalette[m.pIdx];
-          if (theme === 'kindly') rgb = ['56,189,248', '251,191,36', '52,211,153', '244,114,182'][m.pIdx % 4];
-          ctx.beginPath();
-          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${rgb}, ${m.a})`;
-          ctx.fill();
-        }
-      }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+    return;
   }
 
   function openCommandPalette() {
@@ -855,15 +812,19 @@
     }
 
     if (headerTarget) {
-      const visibleNav = isKindlyMode
+      const isAdmin = Boolean(user && (user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils'));
+      let visibleNav = isKindlyMode
         ? NAV_ITEMS.filter((it) => !['api', 'developer'].includes(it.key))
-        : NAV_ITEMS;
+        : [...NAV_ITEMS];
+      if (isAdmin) {
+        visibleNav.push({ key: 'admin', label: 'Admin', href: '/admin/', icon: 'admin_panel_settings' });
+      }
       const navHtml = visibleNav.map((item) => {
         const isActive = item.key === activeKey;
         const cls = isActive
           ? 'px-3.5 py-1.5 rounded-full font-label-md text-xs nav-active-pill transition-all duration-200 flex items-center gap-1.5'
           : 'px-3.5 py-1.5 rounded-full font-label-md text-xs text-on-surface-variant hover:text-primary hover:bg-primary/10 transition-all duration-200 flex items-center gap-1.5';
-        return `<a href="${item.href}" class="${cls}" ${isActive ? 'aria-current="page"' : ''}><span class="material-symbols-outlined text-[16px]">${item.icon}</span><span>${item.label}</span></a>`;
+        return `<a href="${item.href}" class="${cls}" ${isActive ? 'aria-current="page"' : ''}><span class="material-symbols-outlined text-[15px]">${item.icon}</span><span>${item.label}</span></a>`;
       }).join('');
 
       const mobileNavHtml = visibleNav.map((item) => {
@@ -874,63 +835,52 @@
         return `<a href="${item.href}" class="${cls}"><span class="material-symbols-outlined text-[18px]">${item.icon}</span><span>${item.label}</span></a>`;
       }).join('');
 
-      const isAdmin = Boolean(user && (user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils'));
       const displayName = user ? user.display_name : 'Anmelden';
       const statusText = user ? (user.status_text || 'Online') : 'Gast-Modus';
-      const dotClass = user ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-amber-400/70';
+      const dotClass = user ? 'bg-emerald-400' : 'bg-amber-400/70';
 
       headerTarget.innerHTML = `
-        <header class="fixed top-0 w-full z-50 bg-[#0b0804]/80 backdrop-blur-2xl border-b border-primary/25 shadow-[0_10px_40px_rgba(0,0,0,0.85)]">
-          <div class="h-[1.5px] w-full bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"></div>
-          <div class="h-[78px] w-full max-w-[1600px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-3">
-            <a href="/" class="flex items-center gap-3 group shrink-0">
-              <div class="w-10 h-10 rounded-xl legend-halo-border flex items-center justify-center shadow-[0_0_24px_rgba(245,158,11,0.3)] group-hover:scale-105 transition-transform">
-                <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings:'FILL' 1;">crown</span>
+        <header class="fixed top-0 w-full z-50 bg-[#090704]/85 backdrop-blur-xl border-b border-primary/15">
+          <div class="h-[70px] w-full max-w-[1520px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-4">
+            <a href="/" class="flex items-center gap-2.5 group shrink-0">
+              <div class="w-9 h-9 rounded-xl bg-[#151109] border border-primary/30 flex items-center justify-center group-hover:border-primary/60 transition">
+                <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings:'FILL' 1;">crown</span>
               </div>
               <div class="flex flex-col">
                 <div class="flex items-center gap-0.5">
-                  <span id="ehHeaderBrandWord" class="font-headline-md text-xl font-extrabold tracking-tight gold-text-gradient">ehoser</span>
-                  <span class="font-headline-md text-xl font-extrabold text-secondary">+</span>
+                  <span id="ehHeaderBrandWord" class="font-headline-md text-lg font-extrabold tracking-tight gold-text-gradient">ehoser</span>
+                  <span class="font-headline-md text-lg font-extrabold text-secondary">+</span>
                 </div>
-                <span id="ehHeaderBrandSub" class="font-label-xs text-[9px] uppercase tracking-[0.24em] text-primary/75 -mt-1">24K Sovereign OS</span>
+                <span id="ehHeaderBrandSub" class="font-label-xs text-[8px] uppercase tracking-[0.22em] text-outline -mt-1">Sovereign OS</span>
               </div>
             </a>
 
-            <nav class="hidden xl:flex items-center gap-1 px-2 py-1.5 rounded-full bg-[#141008]/90 shadow-[0_6px_26px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,232,160,0.14)] border border-primary/20 backdrop-blur-xl">
+            <nav class="hidden xl:flex items-center gap-1 px-1.5 py-1 rounded-full bg-[#120e07]/90 border border-primary/15">
               ${navHtml}
             </nav>
 
             <div class="flex items-center gap-2">
-              ${isAdmin ? `<a href="/admin/" title="Admin-Konsole öffnen" class="${activeKey === 'admin' ? 'nav-active-pill' : 'bg-[#151109]/90 hover:bg-primary/15 border border-amber-400/45 text-primary'} hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shadow-[0_0_16px_rgba(245,158,11,0.18)]"><span class="material-symbols-outlined text-[15px]">admin_panel_settings</span><span>Admin</span></a>` : ''}
-              <button id="ehCmdBtn" type="button" title="Schnellsuche (Strg+K)" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#151109]/90 hover:bg-primary/15 border border-primary/25 hover:border-primary/55 text-xs font-mono text-on-surface-variant hover:text-primary transition shadow-inner">
+              <button id="ehCmdBtn" type="button" title="Schnellsuche (Strg+K)" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#120e07]/90 hover:bg-primary/10 border border-primary/20 text-xs font-mono text-outline hover:text-primary transition">
                 <span class="material-symbols-outlined text-[15px] text-primary">search</span>
-                <span class="text-[11px]">Suche</span>
-                <kbd class="px-1.5 py-0.5 rounded bg-black/50 text-[9px] text-primary border border-primary/25">⌘K</kbd>
+                <kbd class="text-[10px]">⌘K</kbd>
               </button>
-              <button id="ehHeaderUserBtn" title="Account &amp; Sicherheitseinstellungen öffnen" class="flex items-center gap-3 pl-3.5 pr-2 py-1.5 rounded-full legend-halo-border hover:scale-[1.02] transition-all shadow-[0_6px_26px_rgba(0,0,0,0.75),0_0_24px_rgba(245,158,11,0.22)] group">
+              <button id="ehHeaderUserBtn" title="Account &amp; Einstellungen öffnen" class="flex items-center gap-2.5 pl-3 pr-1.5 py-1 rounded-full bg-[#120e07]/90 hover:bg-primary/10 border border-primary/25 hover:border-primary/45 transition group">
                 <div class="hidden sm:flex flex-col text-right">
+                  <span class="font-label-md text-xs font-bold text-secondary group-hover:text-primary transition truncate max-w-[130px]">${escHtml(displayName)}</span>
                   <div class="flex items-center justify-end gap-1.5">
-                    ${user ? `<span class="px-1.5 py-0.5 rounded bg-primary/20 border border-primary/35 text-primary font-mono text-[9px] uppercase font-bold">${escHtml((user.tier || 'STD').replace('ehoser+ ', ''))}</span>` : ''}
-                    <span class="font-label-md text-xs font-bold text-secondary group-hover:text-primary transition truncate max-w-[130px]">${escHtml(displayName)}</span>
-                  </div>
-                  <div class="flex items-center justify-end gap-1.5 mt-0.5">
                     <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
-                    <span class="font-label-xs text-[10px] text-on-surface-variant">${escHtml(statusText)}</span>
-                    <span class="material-symbols-outlined text-[12px] text-primary/75 group-hover:translate-x-0.5 transition-transform">settings</span>
+                    <span class="font-label-xs text-[10px] text-outline">${escHtml(statusText)}</span>
                   </div>
                 </div>
-                <div class="relative p-0.5 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-700 shadow-[0_0_16px_rgba(245,158,11,0.4)]">
-                  ${user ? renderAvatarHtml(user.display_name, user.avatar_url, 'w-8 h-8 text-xs', 'border-0') : '<div class="w-8 h-8 rounded-full bg-[#141008] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[18px]">login</span></div>'}
-                </div>
+                ${user ? renderAvatarHtml(user.display_name, user.avatar_url, 'w-8 h-8 text-xs', 'border border-primary/40') : '<div class="w-8 h-8 rounded-full bg-[#151109] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[18px]">login</span></div>'}
               </button>
-              <button id="ehMobileMenuBtn" class="xl:hidden w-10 h-10 rounded-xl bg-[#151109] border border-primary/30 flex items-center justify-center text-primary">
+              <button id="ehMobileMenuBtn" class="xl:hidden w-9 h-9 rounded-xl bg-[#120e07] border border-primary/25 flex items-center justify-center text-primary">
                 <span class="material-symbols-outlined">menu</span>
               </button>
             </div>
           </div>
-          <div id="ehMobileNav" class="hidden xl:hidden px-4 pb-4 pt-2 bg-[#0b0804]/95 border-t border-primary/20 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div id="ehMobileNav" class="hidden xl:hidden px-4 pb-4 pt-2 bg-[#0b0804]/95 border-t border-primary/15 grid grid-cols-2 sm:grid-cols-4 gap-2">
             ${mobileNavHtml}
-            ${isAdmin ? `<a href="/admin/" class="px-3 py-2 rounded-xl ${activeKey === 'admin' ? 'nav-active-pill' : 'text-primary hover:bg-primary/10 border border-primary/25'} text-sm font-bold flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">admin_panel_settings</span><span>Admin</span></a>` : ''}
             <button type="button" onclick="window.EhoserUI.openCommandPalette()" class="px-3 py-2 rounded-xl text-primary hover:bg-primary/10 text-sm flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">search</span><span>Suche</span></button>
           </div>
         </header>
