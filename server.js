@@ -812,13 +812,30 @@ async function requestHandler(req, res) {
       return sendJson(res, 200, { success: true });
     }
 
+    const isMobileAppReq = String(req.headers['user-agent'] || '').includes('EhoserPlusApp')
+      || String(req.headers['x-ehoser-app'] || '').toLowerCase() === 'ehoser-plus'
+      || parsedUrl.searchParams.get('app') === '1';
+
+    const isMobileAppAllowedPath = (pathname === '/mobile' || pathname === '/mobile/') || (isMobileAppReq && (
+      pathname.startsWith('/login/') ||
+      pathname.startsWith('/register/') ||
+      pathname.startsWith('/forgot-password/') ||
+      pathname.startsWith('/chat/') ||
+      pathname.startsWith('/api/auth/') ||
+      pathname.startsWith('/api/chat/') ||
+      pathname.startsWith('/api/rtc/') ||
+      pathname.startsWith('/api/users/') ||
+      pathname === '/api/geo/language'
+    ));
+
     const isGateExempt =
       pathname.startsWith('/shared/') ||
       pathname === '/gate' ||
       pathname === '/gate/' ||
       pathname.startsWith('/api/gate/') ||
       pathname === '/api/geo/language' ||
-      pathname === '/favicon.ico';
+      pathname === '/favicon.ico' ||
+      isMobileAppAllowedPath;
 
     if (!isGateExempt && !hasValidGateCookie(req)) {
       if (pathname.startsWith('/api/')) {
@@ -2063,14 +2080,15 @@ async function requestHandler(req, res) {
       if (!name && !targetUserId) return sendJson(res, 400, { error: 'Name oder Empfänger erforderlich.' });
 
       let threadName = name;
-      const memberIds = [user.id];
+      const extraMembers = Array.isArray(body.memberIds) ? body.memberIds.map((x) => Number(x)).filter((n) => n > 0 && n !== Number(user.id)) : [];
+      const memberIds = Array.from(new Set([user.id, ...extraMembers]));
       const category = ['direct', 'channels', 'vip'].includes(body.category) ? body.category : (targetUserId ? 'direct' : 'channels');
 
       if (targetUserId) {
         if (Number(targetUserId) === Number(user.id)) return sendJson(res, 400, { error: 'Du kannst keinen Direktchat mit dir selbst starten.' });
         const target = await db.users.findById(targetUserId);
         if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
-        if (category === 'direct') {
+        if (category === 'direct' && extraMembers.length === 0) {
           const existing = await db.chat.findDirectThreadBetween(user.id, target.id);
           if (existing) {
             existing.peer_id = target.id;
@@ -2081,7 +2099,7 @@ async function requestHandler(req, res) {
             return sendJson(res, 200, { thread: existing, existing: true });
           }
         }
-        memberIds.push(target.id);
+        if (!memberIds.includes(target.id)) memberIds.push(target.id);
         if (!threadName) threadName = target.display_name;
       }
 
@@ -2105,6 +2123,7 @@ async function requestHandler(req, res) {
         sender_role: 'INFO',
         body: `Verschlüsselter Chat "${threadName}" eröffnet (${key}).`
       });
+      if (thread && !thread.memberIds) thread.memberIds = memberIds;
       return sendJson(res, 201, { thread, existing: false });
     }
 
@@ -2116,9 +2135,12 @@ async function requestHandler(req, res) {
       const thread = await db.chat.getThreadForUser(threadId, user.id);
       if (!thread) return sendJson(res, 404, { error: 'Chat nicht gefunden' });
       const afterId = Number(parsedUrl.searchParams.get('after') || 0);
-      const rows = await db.chat.listMessages(threadId, afterId);
+      const [rows, memberIds] = await Promise.all([
+        db.chat.listMessages(threadId, afterId),
+        db.chat.getThreadMemberIds(threadId)
+      ]);
       const messages = rows.map((m) => ({ ...m, is_own: Number(m.sender_user_id) === Number(user.id) }));
-      return sendJson(res, 200, { thread, messages, deltaAfter: afterId });
+      return sendJson(res, 200, { thread: { ...thread, memberIds }, messages, deltaAfter: afterId });
     }
 
     if (threadMsgMatch && method === 'POST') {
@@ -2278,33 +2300,54 @@ async function requestHandler(req, res) {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
       const body = await readJsonBody(req);
-      const toUserId = Number(body.toUserId);
-      if (!toUserId || toUserId === Number(user.id)) return sendJson(res, 400, { error: 'Gültiger Empfänger erforderlich.' });
-      const target = await db.users.findPublicProfile(toUserId);
-      if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      let recipientIds = [];
+      if (body.threadId) {
+        const thread = await db.chat.getThreadForUser(String(body.threadId), user.id);
+        if (!thread) return sendJson(res, 404, { error: 'Chat nicht gefunden.' });
+        const members = await db.chat.getThreadMemberIds(thread.id);
+        recipientIds = members.filter((id) => Number(id) !== Number(user.id));
+      } else if (Array.isArray(body.toUserIds)) {
+        recipientIds = body.toUserIds.map((x) => Number(x)).filter((id) => id > 0 && id !== Number(user.id));
+      } else if (body.toUserId) {
+        const single = Number(body.toUserId);
+        if (single > 0 && single !== Number(user.id)) recipientIds = [single];
+      }
+      recipientIds = Array.from(new Set(recipientIds));
+      if (!recipientIds.length) return sendJson(res, 400, { error: 'Keine weiteren Gesprächspartner in diesem Chat.' });
+
       const mode = body.mode === 'video' ? 'video' : 'audio';
       const callId = 'rtc_' + crypto.randomBytes(6).toString('hex');
-      const roomId = String(body.roomId || callId);
-      const sig = await db.rtc.sendSignal({
-        call_id: callId,
-        room_id: roomId,
-        from_user_id: user.id,
-        to_user_id: toUserId,
-        mode,
-        signal_type: 'invite',
-        payload_json: JSON.stringify({ roomId, mode }),
-        created_at: Date.now()
-      });
+      const roomId = String(body.roomId || (body.threadId ? `group_${body.threadId}` : callId));
+      const targets = [];
+      let lastSig = null;
+
+      for (const tid of recipientIds) {
+        const target = await db.users.findPublicProfile(tid);
+        if (!target) continue;
+        targets.push(target);
+        lastSig = await db.rtc.sendSignal({
+          call_id: callId,
+          room_id: roomId,
+          from_user_id: user.id,
+          to_user_id: tid,
+          mode,
+          signal_type: 'invite',
+          payload_json: JSON.stringify({ roomId, mode, threadId: body.threadId || '', isGroup: recipientIds.length > 1 }),
+          created_at: Date.now()
+        });
+      }
+      if (!targets.length) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      const contactLabel = targets.length > 1 ? `Gruppe (${targets.length + 1})` : targets[0].display_name;
       await db.calls.startCall({
         user_id: user.id,
-        contact: target.display_name,
+        contact: contactLabel,
         direction: mode === 'video' ? 'Video Ausgehend' : 'Ausgehend',
         duration: 'Klingelt...',
         quality: mode === 'video' ? 'WebRTC 4K Studio' : 'WebRTC Opus HD',
         missed: false,
         badge: mode === 'video' ? 'videocam' : 'call'
       });
-      return sendJson(res, 201, { callId, roomId, mode, target, signalId: sig.id });
+      return sendJson(res, 201, { callId, roomId, mode, target: targets[0], targets, isGroup: recipientIds.length > 1, signalId: lastSig?.id });
     }
 
     if (pathname === '/api/rtc/signal' && method === 'POST') {
@@ -2317,8 +2360,10 @@ async function requestHandler(req, res) {
       if (!callId || !toUserId || !['accept', 'reject', 'offer', 'answer', 'ice', 'hangup'].includes(type)) {
         return sendJson(res, 400, { error: 'Ungültiges WebRTC Signal.' });
       }
-      if (['accept', 'reject', 'hangup'].includes(type)) {
-        await db.rtc.markInviteHandled(callId);
+      if (type === 'accept' || type === 'reject') {
+        await db.rtc.markInviteHandled(callId, user.id);
+      } else if (type === 'hangup') {
+        await db.rtc.markInviteHandled(callId, null);
       }
       const sig = await db.rtc.sendSignal({
         call_id: callId,
@@ -2753,13 +2798,23 @@ async function requestHandler(req, res) {
 
     // ── STATIC & PROTECTED VIEW SERVING ──────────────────────────────────────
     let relPath = decodeURIComponent(pathname);
+    if (relPath === '/mobile' || relPath === '/mobile/') {
+      const user = await getCurrentUser(req);
+      res.writeHead(302, { Location: user ? '/chat/?app=1' : '/login/?app=1', 'Cache-Control': 'no-store' });
+      return res.end();
+    }
+    if (relPath === '/anrufe' || relPath === '/anrufe/' || relPath === '/video' || relPath === '/video/') {
+      const qs = parsedUrl.search || '';
+      res.writeHead(302, { Location: '/chat/' + qs, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
     if (relPath === '/api' || relPath === '/api/') {
       res.writeHead(302, { Location: '/api-portal/' });
       return res.end();
     }
-    const cleanRoutes = ['/admin', '/account', '/labs', '/gate', '/login', '/register', '/forgot-password', '/chat', '/anrufe', '/video', '/api-portal', '/developer', '/control-center'];
+    const cleanRoutes = ['/admin', '/account', '/labs', '/gate', '/login', '/register', '/forgot-password', '/chat', '/api-portal', '/developer', '/control-center'];
     if (cleanRoutes.includes(relPath)) {
-      res.writeHead(302, { Location: relPath + '/' });
+      res.writeHead(302, { Location: relPath + '/' + (parsedUrl.search || '') });
       return res.end();
     }
 
@@ -2769,7 +2824,7 @@ async function requestHandler(req, res) {
     if (!isSharedAsset && !isAuthPage) {
       const user = await getCurrentUser(req);
       if (!user) {
-        res.writeHead(302, { Location: '/login/', 'Cache-Control': 'no-store' });
+        res.writeHead(302, { Location: isMobileAppReq ? '/login/?app=1' : '/login/', 'Cache-Control': 'no-store' });
         return res.end();
       }
     }

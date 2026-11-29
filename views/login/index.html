@@ -23,18 +23,18 @@
   <!-- Minimal Auth Header with Language Selector -->
   <header class="relative z-30 w-full">
     <div class="h-20 max-w-[1440px] mx-auto px-4 lg:px-10 flex items-center justify-between">
-      <a href="/" class="flex items-center gap-2.5 group">
+      <a id="loginBrandLink" href="/" class="flex items-center gap-2.5 group">
         <div class="w-9 h-9 rounded-lg bg-surface-container-high border border-primary/30 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.2)] group-hover:scale-105 transition-transform">
-          <span class="material-symbols-outlined text-primary text-[20px]">crown</span>
+          <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings:'FILL' 1;">crown</span>
         </div>
-        <div class="flex items-baseline gap-0.5">
+        <div class="flex items-baseline gap-1">
           <span class="font-headline-sm text-xl font-bold text-primary tracking-tight">ehoser</span>
-          <span class="font-label-md text-lg text-secondary font-bold">+</span>
+          <span id="loginBrandPlus" class="font-label-md text-lg text-secondary font-bold">+</span>
         </div>
       </a>
 
       <div class="flex items-center gap-3">
-        <a href="/" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/40 text-xs text-on-surface-variant hover:text-primary transition">
+        <a id="loginBackHomeLink" href="/" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/40 text-xs text-on-surface-variant hover:text-primary transition">
           <span class="material-symbols-outlined text-[15px]">home</span>
           <span data-i18n="backHome">Zur Plattform</span>
         </a>
@@ -135,7 +135,7 @@
             <span class="font-label-xs text-[11px] uppercase tracking-widest bg-surface-container-low px-3 text-outline" data-i18n="or">oder</span>
           </div>
 
-          <a href="/register/" class="w-full py-2.5 rounded-xl bg-surface-container-high/70 hover:bg-surface-container-high border border-primary/30 text-primary text-xs font-semibold flex items-center justify-center gap-2 transition">
+          <a data-reg-link href="/register/" class="w-full py-2.5 rounded-xl bg-surface-container-high/70 hover:bg-surface-container-high border border-primary/30 text-primary text-xs font-semibold flex items-center justify-center gap-2 transition">
             <span class="material-symbols-outlined text-[18px]">person_add</span>
             <span data-i18n="register">Kostenlos registrieren</span>
           </a>
@@ -143,7 +143,7 @@
 
         <div class="mt-6 text-center text-xs">
           <span class="text-on-surface-variant" data-i18n="noAccount">Noch kein Konto? </span>
-          <a href="/register/" class="text-primary font-semibold hover:underline inline-flex items-center gap-1 ml-1">
+          <a data-reg-link href="/register/" class="text-primary font-semibold hover:underline inline-flex items-center gap-1 ml-1">
             <span data-i18n="register">Kostenlos registrieren</span>
             <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
           </a>
@@ -256,7 +256,8 @@
           });
           setToken(data.token);
           showToast(`Willkommen zurück, ${data.user.display_name}!`);
-          setTimeout(() => navigateTo('/'), 280);
+          const targetUrl = window.EhoserUI.isAppMode() ? '/chat/?app=1' : '/';
+          setTimeout(() => navigateTo(targetUrl), 280);
         } catch (err) {
           errEl.textContent = err.message;
           errEl.classList.remove('hidden');
@@ -264,12 +265,27 @@
         }
       }
 
+      if (window.EhoserUI.isAppMode()) {
+        document.title = 'ehoser plus – Anmelden';
+        const plusEl = document.getElementById('loginBrandPlus');
+        if (plusEl) plusEl.textContent = 'plus';
+        const homeBtn = document.getElementById('loginBackHomeLink');
+        if (homeBtn) homeBtn.classList.add('hidden');
+        const brandLink = document.getElementById('loginBrandLink');
+        if (brandLink) brandLink.setAttribute('href', '/login/?app=1');
+        document.querySelectorAll('[data-reg-link]').forEach((a) => a.setAttribute('href', '/register/?app=1'));
+      }
+
       document.getElementById('loginForm').onsubmit = (e) => {
         e.preventDefault();
         performLogin(document.getElementById('loginIdentifier').value, document.getElementById('loginPassword').value);
       };
 
-      applyLanguage(getLang());
+      if (localStorage.getItem('ehoser_lang_manual') !== '1') {
+        window.EhoserUI.detectIpLanguage().then(() => applyLanguage(getLang())).catch(() => applyLanguage(getLang()));
+      } else {
+        applyLanguage(getLang());
+      }
     })();
   </script>
 </body>

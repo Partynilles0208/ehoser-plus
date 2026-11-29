@@ -62,20 +62,20 @@
             <span class="text-xs font-extrabold text-sky-600 flex items-center gap-1">Loslegen <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
           </a>
 
-          <a href="/anrufe/" class="rounded-[28px] p-6 bg-white border-[3px] border-emerald-300 shadow-[0_10px_28px_rgba(16,185,129,0.15),0_5px_0_#6ee7b7] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
+          <a href="/chat/" class="rounded-[28px] p-6 bg-white border-[3px] border-emerald-300 shadow-[0_10px_28px_rgba(16,185,129,0.15),0_5px_0_#6ee7b7] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
             <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><span class="material-symbols-outlined text-[32px]">call</span></div>
             <div>
-              <h3 class="text-lg font-extrabold text-slate-900">Anrufe &amp; Kamera</h3>
-              <p class="text-xs text-slate-600 mt-1">Nutzername auswählen, telefonieren oder Kamera &amp; Mikro starten.</p>
+              <h3 class="text-lg font-extrabold text-slate-900">Anrufe &amp; Video</h3>
+              <p class="text-xs text-slate-600 mt-1">Direkt im Chat: Sprach-, Video- &amp; Gruppenanrufe starten.</p>
             </div>
-            <span class="text-xs font-extrabold text-emerald-600 flex items-center gap-1">Anrufen <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
+            <span class="text-xs font-extrabold text-emerald-600 flex items-center gap-1">Zum Chat <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
           </a>
 
-          <a href="/video/" class="rounded-[28px] p-6 bg-white border-[3px] border-amber-300 shadow-[0_10px_28px_rgba(245,158,11,0.15),0_5px_0_#fcd34d] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center"><span class="material-symbols-outlined text-[32px]">videocam</span></div>
+          <a href="/chat/" class="rounded-[28px] p-6 bg-white border-[3px] border-amber-300 shadow-[0_10px_28px_rgba(245,158,11,0.15),0_5px_0_#fcd34d] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center"><span class="material-symbols-outlined text-[32px]">groups</span></div>
             <div>
-              <h3 class="text-lg font-extrabold text-slate-900">Video-Treff</h3>
-              <p class="text-xs text-slate-600 mt-1">Live-Video mit Freunden &amp; Familie in bunter Video-Ansicht.</p>
+              <h3 class="text-lg font-extrabold text-slate-900">Gruppen-Video</h3>
+              <p class="text-xs text-slate-600 mt-1">Gruppenchats &amp; Video-Meetings direkt im Aureus Messenger.</p>
             </div>
             <span class="text-xs font-extrabold text-amber-600 flex items-center gap-1">Öffnen <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
           </a>
@@ -126,20 +126,20 @@
     </section>
 
     <!-- Main Dashboard Grid -->
-    <main class="w-full max-w-[1140px] mx-auto px-4 sm:px-6 pb-16 flex-1 flex flex-col justify-center">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <!-- Card 1: Chat -->
+    <main class="w-full max-w-[960px] mx-auto px-4 sm:px-6 pb-16 flex-1 flex flex-col justify-center">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Card 1: Chat (inkl. Audio, Video & Gruppenanrufe) -->
           <a href="/chat/" class="gold-glass-card stagger-1 rounded-3xl p-6 flex items-center justify-between min-h-[158px] group">
             <div class="flex items-center gap-4">
               <div class="rounded-2xl border border-primary/25 shrink-0 overflow-hidden group-hover:border-primary/55 transition">
-                <img src="/shared/assets/app-notes.jpg" alt="Chat" class="w-13 h-13 w-[52px] h-[52px] object-cover bg-[#141008]" />
+                <img src="/shared/assets/app-notes.jpg" alt="Chat" class="w-[52px] h-[52px] object-cover bg-[#141008]" />
               </div>
               <div>
                 <div class="flex items-baseline gap-2">
-                  <h2 class="text-lg font-extrabold text-white tracking-wide group-hover:text-primary transition">Chat</h2>
+                  <h2 class="text-lg font-extrabold text-white tracking-wide group-hover:text-primary transition">Chat &amp; Calls</h2>
                   <span id="badgeChatCount" class="font-mono text-[10px] text-outline"></span>
                 </div>
-                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">Aureus Messenger &amp; Mitglieder</p>
+                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">Aureus Messenger, Video- &amp; Gruppenanrufe</p>
               </div>
             </div>
             <span class="self-end w-8 h-8 rounded-full border border-primary/35 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition">
@@ -147,39 +147,7 @@
             </span>
           </a>
 
-          <!-- Card 2: Anrufe -->
-          <a href="/anrufe/" class="gold-glass-card stagger-2 rounded-3xl p-6 flex items-center justify-between min-h-[158px] group">
-            <div class="flex items-center gap-4">
-              <div class="rounded-2xl border border-primary/25 shrink-0 overflow-hidden group-hover:border-primary/55 transition">
-                <img src="/shared/assets/app-news.jpg" alt="Anrufe" class="w-[52px] h-[52px] object-cover bg-[#141008]" />
-              </div>
-              <div>
-                <h2 class="text-lg font-extrabold text-white tracking-wide group-hover:text-primary transition">Anrufe</h2>
-                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">Voice-HQ &amp; Audio-Calls</p>
-              </div>
-            </div>
-            <span class="self-end w-8 h-8 rounded-full border border-primary/35 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition">
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-            </span>
-          </a>
-
-          <!-- Card 3: Video -->
-          <a href="/video/" class="gold-glass-card stagger-3 rounded-3xl p-6 flex items-center justify-between min-h-[158px] group">
-            <div class="flex items-center gap-4">
-              <div class="rounded-2xl border border-primary/25 shrink-0 overflow-hidden group-hover:border-primary/55 transition">
-                <img src="/shared/assets/app-sites.jpg" alt="Video" class="w-[52px] h-[52px] object-cover bg-[#141008]" />
-              </div>
-              <div>
-                <h2 class="text-lg font-extrabold text-white tracking-wide group-hover:text-primary transition">Video</h2>
-                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">Video-Calls &amp; Screen-Share</p>
-              </div>
-            </div>
-            <span class="self-end w-8 h-8 rounded-full border border-primary/35 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition">
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-            </span>
-          </a>
-
-          <!-- Card 4: API -->
+          <!-- Card 2: API -->
           <a href="/api-portal/" class="gold-glass-card stagger-4 rounded-3xl p-6 flex items-center justify-between min-h-[158px] group">
             <div class="flex items-center gap-4">
               <div class="rounded-2xl border border-primary/25 shrink-0 overflow-hidden group-hover:border-primary/55 transition">

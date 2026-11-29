@@ -16,9 +16,10 @@
     { "source": "/login", "destination": "/login/", "permanent": false },
     { "source": "/register", "destination": "/register/", "permanent": false },
     { "source": "/forgot-password", "destination": "/forgot-password/", "permanent": false },
+    { "source": "/mobile", "destination": "/mobile/", "permanent": false },
     { "source": "/chat", "destination": "/chat/", "permanent": false },
-    { "source": "/anrufe", "destination": "/anrufe/", "permanent": false },
-    { "source": "/video", "destination": "/video/", "permanent": false },
+    { "source": "/anrufe", "destination": "/chat/", "permanent": false },
+    { "source": "/video", "destination": "/chat/", "permanent": false },
     { "source": "/api-portal", "destination": "/api-portal/", "permanent": false },
     { "source": "/developer", "destination": "/developer/", "permanent": false },
     { "source": "/control-center", "destination": "/control-center/", "permanent": false }

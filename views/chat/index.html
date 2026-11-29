@@ -2,7 +2,7 @@
 <html class="dark" lang="de">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ehoser+ Chat – Aureus Messenger</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,110 +12,160 @@
   <script src="/shared/ehoser-ui.js"></script>
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
 </head>
-<body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-screen relative overflow-x-hidden flex flex-col justify-between">
-  <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(245,158,11,0.12),transparent_70%)] z-0"></div>
+<body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-[100dvh] relative overflow-x-hidden flex flex-col justify-between">
+  <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(245,158,11,0.08),transparent_65%)] z-0"></div>
   <div id="ehoser-header"></div>
 
-  <main class="w-full pt-20 relative z-10 flex-1">
-    <div class="relative w-full max-w-[1440px] mx-auto px-4 md:px-8 py-6 flex flex-col gap-6">
-      <!-- Sub-header -->
-      <div class="flex flex-wrap items-center justify-between gap-4 legend-halo-border legend-card px-5 py-4 rounded-2xl shadow-[0_14px_45px_rgba(0,0,0,0.8)]">
+  <main id="chatMainWrap" class="w-full pt-16 sm:pt-20 relative z-10 flex-1 flex flex-col">
+    <div id="chatContainer" class="relative w-full max-w-[1440px] mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-5 flex-1 flex flex-col gap-3 sm:gap-5">
+      <!-- Desktop Sub-header (hidden in mobile app mode) -->
+      <div id="chatDesktopSubheader" class="hidden md:flex flex-wrap items-center justify-between gap-4 legend-card px-5 py-3.5 rounded-2xl">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center shadow-[0_0_15px_rgba(245,158,11,0.2)]">
+          <div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center">
             <span class="material-symbols-outlined text-primary text-[20px]">forum</span>
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-headline-sm text-lg font-bold text-primary">Aureus Messenger</span>
-              <span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-xs text-[10px] uppercase">Echtzeit SSE</span>
+              <span class="font-headline-sm text-base font-bold text-primary">Aureus Messenger</span>
+              <span class="font-label-xs text-[10px] text-outline uppercase">Audio · Video · Gruppen</span>
             </div>
-            <span class="font-label-xs text-[10px] text-outline uppercase tracking-widest">Verschlüsseltes Golden Relay • Aura AI integriert</span>
+            <span class="font-label-xs text-[10px] text-outline uppercase tracking-widest">Verschlüsseltes Golden Relay · Aura AI</span>
           </div>
         </div>
-        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <button id="syncCacheBtn" type="button" title="Nur neue Nachrichten nachladen (localStorage-Cache spart Datenvolumen)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high border border-primary/20 shadow-[0_2px_12px_rgba(0,0,0,0.6)] transition">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <div class="flex items-center gap-2.5">
+          <button id="syncCacheBtn" type="button" title="Nur neue Nachrichten nachladen (Datenspar-Cache)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high border border-primary/20 transition">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span id="chatCacheBadge" class="font-label-xs text-[11px] text-on-surface uppercase tracking-wider">Datenspar-Cache: Bereit</span>
           </button>
-          <button id="rotateKeyBtn" class="px-3.5 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-sm text-xs flex items-center gap-1.5 transition-all shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
+          <button id="rotateKeyBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-sm text-xs flex items-center gap-1.5 transition">
             <span class="material-symbols-outlined text-primary text-[18px]">lock_reset</span>
             <span>Keys rotieren</span>
           </button>
         </div>
       </div>
 
-      <!-- Main Messenger Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start lg:h-[740px]">
-        <!-- Left Column: Threads -->
-        <div class="lg:col-span-5 xl:col-span-4 flex flex-col h-full legend-card rounded-3xl p-4 overflow-hidden">
-          <div class="flex flex-col gap-3 mb-4">
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">search</span>
-              <input id="threadSearch" class="w-full bg-surface-container-low text-on-surface placeholder:text-outline text-sm pl-11 pr-4 py-2.5 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all" placeholder="Konversationen, VIPs, Tags..." type="text" />
+      <!-- Main Responsive Messenger Grid -->
+      <div id="chatGridWrap" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch flex-1 h-[calc(100dvh-84px)] lg:h-[740px] min-h-[520px]">
+        <!-- Left Column: Conversations & Members List -->
+        <div id="chatSidebarPane" class="lg:col-span-5 xl:col-span-4 flex flex-col h-full legend-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 overflow-hidden">
+          <!-- Standalone App Header ("ehoser plus", shown in APK / ?app=1 mode) -->
+          <div id="appMobileTopbar" class="hidden items-center justify-between gap-2 pb-3 mb-3 border-b border-primary/15">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-[#151109] border border-primary/40 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings:'FILL' 1;">crown</span>
+              </div>
+              <div class="min-w-0">
+                <div class="font-headline-sm text-base font-extrabold gold-text-gradient leading-tight">ehoser plus</div>
+                <div id="appTopUserSub" class="text-[11px] text-outline truncate">Chat &amp; Calls</div>
+              </div>
             </div>
-            <div class="grid grid-cols-4 gap-1 p-1 bg-surface-container-low rounded-xl" id="categoryTabs">
-              <button data-cat="all" class="cat-tab py-1.5 text-center rounded-lg bg-primary-container text-on-primary-container font-label-xs text-[10px] uppercase font-semibold">Alle</button>
-              <button data-cat="members" class="cat-tab py-1.5 text-center rounded-lg text-on-surface-variant hover:text-on-surface font-label-xs text-[10px] uppercase">Mitglieder</button>
-              <button data-cat="direct" class="cat-tab py-1.5 text-center rounded-lg text-on-surface-variant hover:text-on-surface font-label-xs text-[10px] uppercase">Direct</button>
-              <button data-cat="channels" class="cat-tab py-1.5 text-center rounded-lg text-on-surface-variant hover:text-on-surface font-label-xs text-[10px] uppercase">Channels</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="appSyncBtn" type="button" title="Synchronisieren" class="w-9 h-9 rounded-xl bg-surface-container-low hover:bg-primary/15 text-primary flex items-center justify-center transition">
+                <span class="material-symbols-outlined text-[18px]">sync</span>
+              </button>
+              <button id="appLogoutBtn" type="button" title="Abmelden" class="px-2.5 py-1.5 rounded-xl bg-error/15 hover:bg-error/25 border border-error/30 text-error text-xs font-bold flex items-center gap-1 transition">
+                <span class="material-symbols-outlined text-[16px]">logout</span>
+              </button>
             </div>
           </div>
 
-          <div id="threadList" class="flex flex-col gap-2 overflow-y-auto pr-1 flex-1 min-h-[260px]"></div>
-
-          <div class="pt-3 mt-2 flex items-center justify-between bg-surface-container-low/70 px-3 py-2 rounded-xl border border-outline-variant/20">
-            <div class="flex items-center gap-2">
-              <div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#ffc174]"></div>
-              <span class="font-label-xs text-[11px] text-on-surface-variant uppercase tracking-wider">Vault E2EE Node</span>
+          <div class="flex flex-col gap-2.5 mb-3">
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">search</span>
+              <input id="threadSearch" class="w-full bg-surface-container-low text-on-surface placeholder:text-outline text-base sm:text-sm pl-11 pr-4 py-2.5 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all" placeholder="Chats, Gruppen &amp; Kontakte..." type="text" />
             </div>
-            <button id="newThreadBtn" class="px-2.5 py-1 rounded-lg bg-primary-container text-on-primary-container font-label-xs text-[11px] font-bold flex items-center gap-1 hover:brightness-110">
+            <div class="grid grid-cols-4 gap-1 p-1 bg-surface-container-low rounded-xl" id="categoryTabs">
+              <button data-cat="all" class="cat-tab py-1.5 text-center rounded-lg bg-primary-container text-on-primary-container font-label-xs text-[10px] uppercase font-semibold">Alle</button>
+              <button data-cat="members" class="cat-tab py-1.5 text-center rounded-lg text-on-surface-variant hover:text-on-surface font-label-xs text-[10px] uppercase">Kontakte</button>
+              <button data-cat="direct" class="cat-tab py-1.5 text-center rounded-lg text-on-surface-variant hover:text-on-surface font-label-xs text-[10px] uppercase">Direct</button>
+              <button data-cat="channels" class="cat-tab py-1.5 text-center rounded-lg text-on-surface-variant hover:text-on-surface font-label-xs text-[10px] uppercase">Gruppen</button>
+            </div>
+          </div>
+
+          <div id="threadList" class="flex flex-col gap-2 overflow-y-auto pr-1 flex-1 min-h-0"></div>
+
+          <div class="pt-3 mt-2 flex items-center justify-between bg-surface-container-low/70 px-3 py-2 rounded-xl border border-outline-variant/20 shrink-0">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+              <span class="font-label-xs text-[11px] text-on-surface-variant uppercase tracking-wider">E2EE Relay</span>
+            </div>
+            <button id="newThreadBtn" class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-xs text-[11px] font-bold flex items-center gap-1 hover:brightness-110">
               <span class="material-symbols-outlined text-[16px]">add_circle</span>
-              <span>Neu</span>
+              <span>Neu / Gruppe</span>
             </button>
           </div>
         </div>
 
-        <!-- Right Column: Active Chat Room -->
-        <div class="lg:col-span-7 xl:col-span-8 flex flex-col h-[640px] lg:h-full legend-card rounded-3xl overflow-hidden">
-          <!-- Header -->
-          <div class="px-5 py-4 bg-surface-container-low/90 backdrop-blur-md flex items-center justify-between gap-4 border-b border-outline-variant/20 z-10">
-            <button id="activeProfileTrigger" type="button" class="flex items-center gap-3.5 min-w-0 text-left group">
-              <div id="activeThreadAvatarWrap" class="relative flex-shrink-0">
-                <div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.25)] text-primary">
-                  <span id="activeThreadIcon" class="material-symbols-outlined text-[24px]">shield_lock</span>
+        <!-- Right Column: Active Chat Room (full-screen on mobile when selected) -->
+        <div id="chatRoomPane" class="hidden lg:flex lg:col-span-7 xl:col-span-8 flex-col h-full legend-card rounded-2xl sm:rounded-3xl overflow-hidden">
+          <!-- Room Header -->
+          <div class="px-3 sm:px-5 py-3.5 bg-surface-container-low/95 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-4 border-b border-outline-variant/20 z-10 shrink-0">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+              <button id="mobileBackToListBtn" type="button" class="lg:hidden w-9 h-9 rounded-xl bg-surface-container-high border border-primary/25 text-primary flex items-center justify-center shrink-0" title="Zurück zu den Chats">
+                <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+              </button>
+              <button id="activeProfileTrigger" type="button" class="flex items-center gap-3 min-w-0 text-left group">
+                <div id="activeThreadAvatarWrap" class="relative flex-shrink-0">
+                  <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
+                    <span id="activeThreadIcon" class="material-symbols-outlined text-[22px]">shield_lock</span>
+                  </div>
+                  <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>
                 </div>
-                <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>
-              </div>
-              <div class="flex flex-col min-w-0">
-                <div class="flex items-center gap-2">
-                  <h2 id="activeThreadTitle" class="font-headline-sm text-base font-bold text-on-surface group-hover:text-primary transition truncate">Wähle einen Chat</h2>
-                  <span id="activeThreadBadge" class="px-2 py-0.5 rounded-full bg-surface-container-highest text-tertiary font-label-xs text-[10px] uppercase font-semibold">E2EE</span>
+                <div class="flex flex-col min-w-0">
+                  <div class="flex items-center gap-2">
+                    <h2 id="activeThreadTitle" class="font-headline-sm text-sm sm:text-base font-bold text-on-surface group-hover:text-primary transition truncate">Wähle einen Chat</h2>
+                    <span id="activeThreadBadge" class="hidden sm:inline px-2 py-0.5 rounded-full bg-surface-container-highest text-tertiary font-label-xs text-[10px] uppercase font-semibold">E2EE</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-primary text-[13px]">lock</span>
+                    <span id="activeThreadMeta" class="font-label-xs text-[10px] sm:text-[11px] text-primary font-medium truncate">Ende-zu-Ende verschlüsselt</span>
+                  </div>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-primary text-[14px]">lock</span>
-                  <span id="activeThreadMeta" class="font-label-xs text-[11px] text-primary font-medium truncate">Ende-zu-Ende verschlüsselt</span>
-                </div>
-              </div>
-            </button>
-            <div class="flex items-center gap-2 flex-shrink-0">
-              <button id="chatViewProfileBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/25 text-primary text-xs font-semibold items-center gap-1.5 transition" title="Profil & Geburtstag ansehen">
-                <span class="material-symbols-outlined text-[17px]">badge</span>
+              </button>
+            </div>
+
+            <!-- Top-Right Call Controls: Audio + Video Call directly inside Chat! -->
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+              <button id="chatViewProfileBtn" type="button" class="hidden px-2.5 py-2 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/25 text-primary text-xs font-semibold items-center gap-1 transition" title="Profil &amp; Details">
+                <span class="material-symbols-outlined text-[18px]">badge</span>
                 <span class="hidden sm:inline">Profil</span>
               </button>
-              <button id="chatAudioCallBtn" type="button" class="w-10 h-10 rounded-xl bg-surface-container-high hover:bg-primary/25 border border-primary/20 text-primary flex items-center justify-center transition-all" title="Echten Audio-Anruf starten">
+              <button id="chatAudioCallBtn" type="button" class="w-10 h-10 rounded-xl bg-surface-container-high hover:bg-primary/25 border border-primary/30 text-primary flex items-center justify-center transition active:scale-95" title="Sprachanruf / Gruppenanruf starten">
                 <span class="material-symbols-outlined text-[20px]">call</span>
               </button>
-              <button id="chatVideoCallBtn" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-container to-primary text-on-primary-container flex items-center justify-center shadow-[0_0_15px_rgba(245,158,11,0.35)] hover:brightness-110 transition-all" title="Echten Video-Call starten">
+              <button id="chatVideoCallBtn" type="button" class="w-10 h-10 rounded-xl btn-legend-gold flex items-center justify-center active:scale-95" title="Videoanruf / Gruppen-Video starten">
                 <span class="material-symbols-outlined text-[20px]">videocam</span>
               </button>
             </div>
           </div>
 
-          <!-- Messages Stream -->
-          <div id="chatMessages" class="flex-1 overflow-y-auto px-5 py-6 flex flex-col gap-5"></div>
+          <!-- Minimized Active Call Bar (shown when user returns to normal chat during an active call) -->
+          <div id="rtcMiniBar" class="hidden px-4 py-2.5 bg-gradient-to-r from-amber-500/20 via-[#1b150a] to-emerald-500/15 border-b border-primary/40 flex items-center justify-between gap-3 shrink-0 cursor-pointer">
+            <div id="rtcMiniExpandArea" class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <div class="min-w-0">
+                <div id="rtcMiniTitle" class="text-xs font-bold text-primary truncate">Aktiver Anruf</div>
+                <div id="rtcMiniTimer" class="text-[10px] font-mono text-on-surface-variant">00:00 · Tippen für Vollbild</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="rtcMiniMuteBtn" type="button" class="w-8 h-8 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center" title="Stummschalten">
+                <span class="material-symbols-outlined text-[16px]">mic</span>
+              </button>
+              <button id="rtcMiniFullscreenBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-primary/20 border border-primary/40 text-primary text-[11px] font-bold flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]">open_in_full</span> Vollbild
+              </button>
+              <button id="rtcMiniHangupBtn" type="button" class="w-8 h-8 rounded-lg bg-error text-white flex items-center justify-center" title="Auflegen">
+                <span class="material-symbols-outlined text-[16px]">call_end</span>
+              </button>
+            </div>
+          </div>
 
-          <!-- Code Attachment Drawer (Optional) -->
-          <div id="codeAttachBar" class="hidden px-4 py-2.5 bg-surface-container-high/90 border-t border-primary/20 flex flex-col gap-2">
+          <!-- Messages Stream -->
+          <div id="chatMessages" class="flex-1 overflow-y-auto px-3.5 sm:px-5 py-4 sm:py-6 flex flex-col gap-4"></div>
+
+          <!-- Code Attachment Drawer -->
+          <div id="codeAttachBar" class="hidden px-4 py-2.5 bg-surface-container-high/90 border-t border-primary/20 flex flex-col gap-2 shrink-0">
             <div class="flex items-center justify-between">
               <input id="codeFilenameInput" type="text" placeholder="Dateiname z.B. snippet.js" class="bg-surface-container-lowest px-3 py-1 rounded-lg text-xs font-mono text-primary focus:outline-none" />
               <button id="closeCodeAttach" class="text-xs text-outline hover:text-error">Entfernen ✕</button>
@@ -123,9 +173,9 @@
             <textarea id="codeSnippetInput" rows="3" placeholder="Code-Block hier einfügen..." class="w-full bg-surface-container-lowest px-3 py-2 rounded-lg text-xs font-mono text-secondary-fixed focus:outline-none"></textarea>
           </div>
 
-          <!-- Input Area -->
-          <div class="p-4 bg-surface-container-low/95 backdrop-blur-xl border-t border-outline-variant/20 flex flex-col gap-2.5 relative">
-            <div id="emojiPicker" class="hidden absolute bottom-24 right-6 p-2.5 rounded-xl bg-surface-container-highest border border-primary/30 shadow-2xl flex gap-2 z-30">
+          <!-- Bottom Input Bar -->
+          <div class="p-2.5 sm:p-4 bg-surface-container-low/95 backdrop-blur-xl border-t border-outline-variant/20 flex flex-col gap-2 relative shrink-0">
+            <div id="emojiPicker" class="hidden absolute bottom-20 right-4 p-2.5 rounded-xl bg-surface-container-highest border border-primary/30 shadow-2xl flex gap-2 z-30">
               <button type="button" class="emoji-btn text-xl hover:scale-125 transition">👑</button>
               <button type="button" class="emoji-btn text-xl hover:scale-125 transition">🔥</button>
               <button type="button" class="emoji-btn text-xl hover:scale-125 transition">💎</button>
@@ -134,25 +184,18 @@
               <button type="button" class="emoji-btn text-xl hover:scale-125 transition">✅</button>
             </div>
 
-            <div class="flex items-center gap-2 bg-surface-container-lowest/90 px-4 py-2 rounded-2xl border border-outline-variant/30 focus-within:border-primary/60 transition-all">
-              <button id="toggleCodeBtn" type="button" class="p-2 rounded-xl text-outline hover:bg-surface-container-high hover:text-primary transition-all" title="Code-Block anhängen">
-                <span class="material-symbols-outlined text-[22px]">code</span>
+            <div class="flex items-center gap-1.5 sm:gap-2 bg-surface-container-lowest/90 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl border border-outline-variant/30 focus-within:border-primary/60 transition-all">
+              <button id="toggleCodeBtn" type="button" class="p-2 rounded-xl text-outline hover:bg-surface-container-high hover:text-primary transition-all shrink-0" title="Code-Block anhängen">
+                <span class="material-symbols-outlined text-[20px]">code</span>
               </button>
-              <input id="messageInput" class="w-full bg-transparent text-on-surface placeholder:text-outline text-sm py-2 focus:outline-none" placeholder="Verschlüsselte Nachricht senden... (Tipp: @aura für KI-Antwort)" type="text" />
-              <button id="emojiToggleBtn" type="button" class="p-2 rounded-xl text-outline hover:text-primary hover:bg-surface-container-high transition-all" title="Emoji">
-                <span class="material-symbols-outlined text-[22px]">mood</span>
+              <input id="messageInput" class="w-full bg-transparent text-on-surface placeholder:text-outline text-base sm:text-sm py-2 focus:outline-none" placeholder="Nachricht schreiben... (@aura für KI)" type="text" />
+              <button id="emojiToggleBtn" type="button" class="p-2 rounded-xl text-outline hover:text-primary hover:bg-surface-container-high transition-all shrink-0" title="Emoji">
+                <span class="material-symbols-outlined text-[20px]">mood</span>
               </button>
-              <button id="sendBtn" type="button" class="ml-1 px-4 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm flex items-center gap-1.5 shadow-[0_0_20px_rgba(245,158,11,0.4)] hover:brightness-110 active:scale-95 transition-all">
-                <span>Senden</span>
+              <button id="sendBtn" type="button" class="px-3.5 sm:px-4 py-2 rounded-xl btn-legend-gold text-xs sm:text-sm flex items-center gap-1.5 shrink-0">
+                <span class="hidden sm:inline">Senden</span>
                 <span class="material-symbols-outlined text-[18px]">send</span>
               </button>
-            </div>
-            <div class="flex items-center justify-between px-2 text-outline font-label-xs text-[10px]">
-              <div class="flex items-center gap-2">
-                <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                <span>E2EE Quantum Relay Aktiv • Tipp: Chatte mit "Aura AI Autonomous Core" oder nutze @aura</span>
-              </div>
-              <span class="hidden sm:inline">Enter zum Senden</span>
             </div>
           </div>
         </div>
@@ -162,48 +205,132 @@
 
   <div id="ehoser-footer"></div>
 
-  <!-- New Chat Modal -->
-  <div id="newThreadModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
-    <div class="w-full max-w-md rounded-2xl bg-surface-container-low border border-primary/30 p-6 shadow-2xl flex flex-col gap-4">
+  <!-- Fullscreen In-Chat Call Overlay (1-to-1 & Group Audio/Video Calls) -->
+  <div id="rtcFullscreenOverlay" class="hidden fixed inset-0 z-[140] bg-[#070503]/98 backdrop-blur-2xl flex flex-col justify-between p-4 sm:p-6">
+    <!-- Top Call Header -->
+    <div class="flex items-center justify-between gap-3 z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#151109] border border-primary/40 flex items-center justify-center text-primary shrink-0">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">crown</span>
+        </div>
+        <div class="min-w-0">
+          <div id="rtcFsTitle" class="font-headline-sm text-base sm:text-lg font-extrabold gold-text-gradient truncate">Sprachanruf</div>
+          <div id="rtcFsStatus" class="text-xs font-mono text-emerald-400">Verbinde...</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="rtcMinimizeBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/35 text-primary text-xs font-bold flex items-center gap-1.5 transition" title="In die normale Chat-Ansicht wechseln">
+          <span class="material-symbols-outlined text-[18px]">close_fullscreen</span>
+          <span class="hidden sm:inline">Zurück zum Chat</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Participant Video / Avatar Grid (tap any participant to spotlight fullscreen!) -->
+    <div id="rtcRemoteGrid" class="flex-1 my-4 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 items-center justify-center max-w-5xl w-full mx-auto min-h-0 overflow-y-auto"></div>
+
+    <!-- Local Self Camera PiP -->
+    <div id="rtcLocalPipWrap" class="hidden fixed bottom-24 right-4 sm:right-8 w-28 h-40 sm:w-40 sm:h-28 rounded-2xl overflow-hidden border-2 border-primary/60 shadow-2xl bg-black z-30">
+      <video id="rtcLocalVideo" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+    </div>
+
+    <!-- Bottom Call Control Dock -->
+    <div class="flex items-center justify-center gap-3 sm:gap-4 z-20 pb-2">
+      <button id="rtcFsMuteBtn" type="button" class="w-13 h-13 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 text-on-surface flex items-center justify-center transition" title="Mikrofon stummschalten">
+        <span class="material-symbols-outlined text-[24px]">mic</span>
+      </button>
+      <button id="rtcFsCamBtn" type="button" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 text-on-surface flex items-center justify-center transition" title="Kamera umschalten">
+        <span class="material-symbols-outlined text-[24px]">videocam</span>
+      </button>
+      <button id="rtcFsFlipBtn" type="button" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 text-on-surface flex items-center justify-center transition" title="Kamera drehen (Vorne/Hinten)">
+        <span class="material-symbols-outlined text-[24px]">flip_camera_android</span>
+      </button>
+      <button id="rtcFsHangupBtn" type="button" class="w-14 h-12 sm:w-16 sm:h-14 rounded-full bg-error hover:brightness-110 text-white shadow-[0_0_24px_rgba(239,68,68,0.45)] flex items-center justify-center transition" title="Anruf beenden">
+        <span class="material-symbols-outlined text-[26px]">call_end</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- New Chat / Group Modal -->
+  <div id="newThreadModal" class="hidden fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
+    <div class="w-full max-w-md rounded-2xl bg-surface-container-low border border-primary/30 p-6 shadow-2xl flex flex-col gap-4 max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-headline-sm text-lg font-bold text-on-surface">Neuen Chat erstellen</h3>
+        <h3 class="font-headline-sm text-lg font-bold text-on-surface">Neuer Chat oder Gruppe</h3>
         <button id="closeNewThread" class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline">
           <span class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
       <form id="newThreadForm" class="flex flex-col gap-3">
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Benutzer suchen (Direktchat)</label>
-          <input id="newThreadUserSearch" type="text" placeholder="Benutzername suchen (optional)..." class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs text-on-surface focus:outline-none focus:border-primary" />
-          <div id="newThreadUserResults" class="hidden mt-1.5 max-h-32 overflow-y-auto flex flex-col gap-1"></div>
-          <input id="newThreadTargetUserId" type="hidden" value="" />
-        </div>
-        <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Name / Kanal</label>
-          <input id="newThreadName" required placeholder="z.B. Projekt Team" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary" />
-        </div>
-        <div>
           <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Kategorie</label>
           <select id="newThreadCat" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary">
-            <option value="direct">Direct</option>
-            <option value="channels">Channel</option>
+            <option value="direct">Direktchat (1 Person)</option>
+            <option value="channels">Gruppenchat / Channel (Mehrere Personen + Gruppenanruf)</option>
             <option value="vip">VIP Kreis</option>
           </select>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Chat / Kanal erstellen</button>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Mitglieder auswählen</label>
+          <input id="newThreadUserSearch" type="text" placeholder="Nach Name oder @handle suchen..." class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs text-on-surface focus:outline-none focus:border-primary mb-2" />
+          <div id="newThreadMembersChecklist" class="max-h-40 overflow-y-auto flex flex-col gap-1.5 p-2 rounded-xl bg-black/35 border border-outline-variant/25"></div>
+          <input id="newThreadTargetUserId" type="hidden" value="" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Name (z.B. Freunde-Gruppe)</label>
+          <input id="newThreadName" placeholder="Wird bei Direktchat automatisch ausgefüllt" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl btn-legend-gold text-sm font-bold">Chat / Gruppe erstellen</button>
       </form>
     </div>
   </div>
 
   <script>
     (function () {
-      const { apiFetch, showToast, escHtml, initShell, renderAuthGate, renderAvatarHtml, openUserProfile, startDirectRtcCall, navigateTo } = window.EhoserUI;
+      const ui = window.EhoserUI;
+      const { apiFetch, showToast, escHtml, initShell, renderAuthGate, renderAvatarHtml, openUserProfile, navigateTo, isAppMode } = ui;
       let currentUser = null;
       let threads = [];
       let directory = [];
       let activeThreadId = new URLSearchParams(window.location.search).get('thread') || null;
       let activeCategory = 'all';
       let searchTerm = '';
+      const appMode = isAppMode();
+
+      if (appMode) {
+        document.title = 'ehoser plus';
+        document.getElementById('appMobileTopbar').classList.remove('hidden');
+        document.getElementById('appMobileTopbar').classList.add('flex');
+        document.getElementById('chatDesktopSubheader').classList.add('hidden');
+        document.getElementById('chatDesktopSubheader').classList.remove('md:flex');
+        const mainWrap = document.getElementById('chatMainWrap');
+        mainWrap.className = 'w-full relative z-10 flex-1 flex flex-col';
+        const gridWrap = document.getElementById('chatGridWrap');
+        gridWrap.className = 'grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1 h-[calc(100dvh-16px)]';
+      }
+
+      function setMobilePane(showRoom) {
+        const sb = document.getElementById('chatSidebarPane');
+        const rm = document.getElementById('chatRoomPane');
+        if (window.innerWidth >= 1024) {
+          sb.classList.remove('hidden');
+          rm.classList.remove('hidden');
+          rm.classList.add('flex');
+          return;
+        }
+        if (showRoom) {
+          sb.classList.add('hidden');
+          rm.classList.remove('hidden');
+          rm.classList.add('flex');
+        } else {
+          sb.classList.remove('hidden');
+          rm.classList.add('hidden');
+          rm.classList.remove('flex');
+        }
+      }
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 1024) setMobilePane(true);
+      }, { passive: true });
+      document.getElementById('mobileBackToListBtn').onclick = () => setMobilePane(false);
 
       // ── Data-Saving localStorage Cache (Delta Sync) ──
       let cache = { threads: [], directory: [], messagesByThread: {}, lastIdByThread: {}, updatedAt: 0 };
@@ -237,7 +364,6 @@
         try {
           localStorage.setItem(getCacheKey(), JSON.stringify(cache));
         } catch {
-          // If quota tight, keep most recent 60 messages per thread
           for (const tid of Object.keys(cache.messagesByThread)) {
             cache.messagesByThread[tid] = (cache.messagesByThread[tid] || []).slice(-60);
           }
@@ -285,7 +411,7 @@
         return threads;
       }
 
-      async function openChatWithMember(u) {
+      async function openChatWithMember(u, callModeAfter = null) {
         try {
           const res = await apiFetch('/api/chat/threads', {
             method: 'POST',
@@ -305,11 +431,424 @@
             });
           }
           await selectThread(res.thread.id);
-          showToast(res.existing ? `Chat mit ${u.display_name} aus Cache geladen` : `Neuer Chat mit ${u.display_name}`);
+          setMobilePane(true);
+          if (callModeAfter) {
+            await startInChatCall({ toUserId: u.id, title: u.display_name, mode: callModeAfter });
+          }
         } catch (err) {
           showToast(err.message, 'error');
         }
       }
+
+      // ── WEBRTC MULTI-PEER IN-CHAT AUDIO / VIDEO / GROUP CALL ENGINE ──────────
+      const rtcState = {
+        active: false,
+        fullscreen: true,
+        callId: null,
+        roomId: null,
+        mode: 'audio',
+        title: '',
+        facingMode: 'user',
+        micMuted: false,
+        camOff: false,
+        localStream: null,
+        peers: new Map(), // peerId -> { pc, user, stream, remoteVideoEl, remoteAudioEl }
+        spotlightPeerId: null,
+        afterSignalId: 0,
+        pollTimer: null,
+        startedAt: 0,
+        clockTimer: null
+      };
+
+      const ICE_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+
+      function formatCallTimer(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function renderCallParticipantsGrid() {
+        const grid = document.getElementById('rtcRemoteGrid');
+        const list = Array.from(rtcState.peers.entries());
+        if (!list.length) {
+          grid.innerHTML = `
+            <div class="p-8 rounded-3xl legend-card flex flex-col items-center gap-3 text-center">
+              <div class="w-20 h-20 rounded-full bg-primary/15 border border-primary/40 flex items-center justify-center text-primary animate-pulse">
+                <span class="material-symbols-outlined text-[38px]">${rtcState.mode === 'video' ? 'videocam' : 'call'}</span>
+              </div>
+              <div class="text-base font-bold text-on-surface">${escHtml(rtcState.title || 'Rufe an...')}</div>
+              <div class="text-xs text-outline">Warte auf Teilnehmer...</div>
+            </div>
+          `;
+          return;
+        }
+        const spot = rtcState.spotlightPeerId && rtcState.peers.has(rtcState.spotlightPeerId) ? rtcState.spotlightPeerId : null;
+        grid.className = spot || list.length === 1
+          ? 'flex-1 my-4 grid grid-cols-1 gap-3 items-center justify-center max-w-5xl w-full mx-auto min-h-0'
+          : 'flex-1 my-4 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 items-center justify-center max-w-5xl w-full mx-auto min-h-0 overflow-y-auto';
+
+        grid.innerHTML = '';
+        for (const [pid, entry] of list) {
+          if (spot && Number(pid) !== Number(spot)) continue;
+          const tile = document.createElement('div');
+          tile.className = 'relative w-full h-full min-h-[220px] max-h-[65dvh] rounded-3xl overflow-hidden bg-[#120e07] border border-primary/30 flex items-center justify-center cursor-pointer group';
+          tile.onclick = () => {
+            rtcState.spotlightPeerId = spot === pid ? null : pid;
+            renderCallParticipantsGrid();
+          };
+          const u = entry.user || directory.find((x) => Number(x.id) === Number(pid)) || { display_name: `Teilnehmer #${pid}` };
+          const hasVideo = entry.stream && entry.stream.getVideoTracks().some((t) => t.readyState === 'live' && t.enabled);
+
+          const avWrap = document.createElement('div');
+          avWrap.className = `flex flex-col items-center gap-3 p-6 ${hasVideo ? 'hidden' : ''}`;
+          avWrap.innerHTML = `
+            ${renderAvatarHtml(u.display_name, u.avatar_url || '', 'w-20 h-20 text-xl', 'border-2 border-primary/50')}
+            <div class="text-base font-bold text-on-surface">${escHtml(u.display_name)}</div>
+            <div class="text-[11px] font-mono text-primary">${escHtml(entry.status || 'Verbunden')}</div>
+          `;
+
+          const vid = document.createElement('video');
+          vid.autoplay = true;
+          vid.playsInline = true;
+          vid.className = `w-full h-full object-cover ${hasVideo ? '' : 'hidden'}`;
+          if (entry.stream) vid.srcObject = entry.stream;
+
+          const badge = document.createElement('div');
+          badge.className = 'absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-xs font-semibold text-white flex items-center gap-1.5';
+          badge.innerHTML = `<span>${escHtml(u.display_name)}</span><span class="text-[10px] text-primary">${spot ? '✕ Fokus' : '⛶'}</span>`;
+
+          tile.appendChild(avWrap);
+          tile.appendChild(vid);
+          tile.appendChild(badge);
+          grid.appendChild(tile);
+        }
+      }
+
+      function syncCallUiVisibility() {
+        const fs = document.getElementById('rtcFullscreenOverlay');
+        const mini = document.getElementById('rtcMiniBar');
+        const pip = document.getElementById('rtcLocalPipWrap');
+        if (!rtcState.active) {
+          fs.classList.add('hidden');
+          mini.classList.add('hidden');
+          pip.classList.add('hidden');
+          return;
+        }
+        if (rtcState.fullscreen) {
+          fs.classList.remove('hidden');
+          mini.classList.add('hidden');
+          pip.classList.toggle('hidden', rtcState.camOff || !rtcState.localStream?.getVideoTracks().length);
+        } else {
+          fs.classList.add('hidden');
+          mini.classList.remove('hidden');
+          pip.classList.add('hidden');
+        }
+        document.getElementById('rtcFsTitle').textContent = rtcState.title || 'Anruf';
+        document.getElementById('rtcMiniTitle').textContent = rtcState.title || 'Aktiver Anruf';
+
+        const muteIcon = rtcState.micMuted ? 'mic_off' : 'mic';
+        const camIcon = rtcState.camOff ? 'videocam_off' : 'videocam';
+        document.querySelector('#rtcFsMuteBtn span').textContent = muteIcon;
+        document.querySelector('#rtcMiniMuteBtn span').textContent = muteIcon;
+        document.querySelector('#rtcFsCamBtn span').textContent = camIcon;
+      }
+
+      async function ensureLocalMedia(withVideo) {
+        if (rtcState.localStream) {
+          if (withVideo && !rtcState.localStream.getVideoTracks().length) {
+            try {
+              const vStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: rtcState.facingMode }, audio: false });
+              const vTrack = vStream.getVideoTracks()[0];
+              if (vTrack) {
+                rtcState.localStream.addTrack(vTrack);
+                for (const [, entry] of rtcState.peers) {
+                  entry.pc.addTrack(vTrack, rtcState.localStream);
+                }
+              }
+            } catch {}
+          }
+          document.getElementById('rtcLocalVideo').srcObject = rtcState.localStream;
+          return rtcState.localStream;
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: withVideo ? { facingMode: rtcState.facingMode } : false
+        });
+        rtcState.localStream = stream;
+        rtcState.camOff = !withVideo || !stream.getVideoTracks().length;
+        document.getElementById('rtcLocalVideo').srcObject = stream;
+        return stream;
+      }
+
+      function getOrCreatePeer(peerId, userMeta = null) {
+        const pid = Number(peerId);
+        if (rtcState.peers.has(pid)) {
+          const ex = rtcState.peers.get(pid);
+          if (userMeta) ex.user = userMeta;
+          return ex;
+        }
+        const pc = new RTCPeerConnection(ICE_CFG);
+        const remoteStream = new MediaStream();
+        const entry = {
+          pc,
+          stream: remoteStream,
+          user: userMeta || directory.find((u) => Number(u.id) === pid) || { id: pid, display_name: `Nutzer #${pid}` },
+          status: 'Verbinde...'
+        };
+        if (rtcState.localStream) {
+          rtcState.localStream.getTracks().forEach((tr) => pc.addTrack(tr, rtcState.localStream));
+        }
+        pc.onicecandidate = (ev) => {
+          if (ev.candidate && rtcState.callId) {
+            apiFetch('/api/rtc/signal', {
+              method: 'POST',
+              body: JSON.stringify({ callId: rtcState.callId, toUserId: pid, roomId: rtcState.roomId, mode: rtcState.mode, type: 'ice', payload: ev.candidate })
+            }).catch(() => {});
+          }
+        };
+        pc.ontrack = (ev) => {
+          ev.streams[0]?.getTracks().forEach((tr) => {
+            if (!remoteStream.getTracks().some((t) => t.id === tr.id)) remoteStream.addTrack(tr);
+          });
+          if (ev.track && !remoteStream.getTracks().some((t) => t.id === ev.track.id)) {
+            remoteStream.addTrack(ev.track);
+          }
+          entry.status = 'Verbunden';
+          if (!rtcState.startedAt) rtcState.startedAt = Date.now();
+          document.getElementById('rtcFsStatus').textContent = 'Verbunden';
+          renderCallParticipantsGrid();
+        };
+        pc.onconnectionstatechange = () => {
+          if (pc.connectionState === 'connected') {
+            entry.status = 'Verbunden';
+            if (!rtcState.startedAt) rtcState.startedAt = Date.now();
+          } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+            entry.status = 'Beendet';
+          }
+          renderCallParticipantsGrid();
+        };
+        rtcState.peers.set(pid, entry);
+        renderCallParticipantsGrid();
+        return entry;
+      }
+
+      async function sendOfferToPeer(pid) {
+        const entry = getOrCreatePeer(pid);
+        const offer = await entry.pc.createOffer();
+        await entry.pc.setLocalDescription(offer);
+        await apiFetch('/api/rtc/signal', {
+          method: 'POST',
+          body: JSON.stringify({ callId: rtcState.callId, toUserId: pid, roomId: rtcState.roomId, mode: rtcState.mode, type: 'offer', payload: offer })
+        });
+      }
+
+      function startSignalPolling() {
+        if (rtcState.pollTimer) clearInterval(rtcState.pollTimer);
+        if (rtcState.clockTimer) clearInterval(rtcState.clockTimer);
+        rtcState.clockTimer = setInterval(() => {
+          if (!rtcState.active) return;
+          const elapsed = rtcState.startedAt ? Math.floor((Date.now() - rtcState.startedAt) / 1000) : 0;
+          const tStr = rtcState.startedAt ? formatCallTimer(elapsed) : 'Klingelt...';
+          document.getElementById('rtcFsStatus').textContent = `${rtcState.mode === 'video' ? 'Video' : 'Audio'} · ${tStr}`;
+          document.getElementById('rtcMiniTimer').textContent = `${tStr} · Tippen für Vollbild`;
+        }, 1000);
+
+        rtcState.pollTimer = setInterval(async () => {
+          if (!rtcState.active || !rtcState.callId) return;
+          try {
+            const data = await apiFetch(`/api/rtc/signals?callId=${encodeURIComponent(rtcState.callId)}&after=${rtcState.afterSignalId}`);
+            for (const sig of (data.signals || [])) {
+              rtcState.afterSignalId = Math.max(rtcState.afterSignalId, Number(sig.id));
+              const fromId = Number(sig.from_user_id);
+              const payload = (() => { try { return JSON.parse(sig.payload_json || '{}'); } catch { return {}; } })();
+              if (sig.signal_type === 'accept') {
+                await sendOfferToPeer(fromId);
+              } else if (sig.signal_type === 'offer') {
+                const entry = getOrCreatePeer(fromId);
+                await entry.pc.setRemoteDescription(new RTCSessionDescription(payload));
+                const answer = await entry.pc.createAnswer();
+                await entry.pc.setLocalDescription(answer);
+                await apiFetch('/api/rtc/signal', {
+                  method: 'POST',
+                  body: JSON.stringify({ callId: rtcState.callId, toUserId: fromId, roomId: rtcState.roomId, mode: rtcState.mode, type: 'answer', payload: answer })
+                });
+              } else if (sig.signal_type === 'answer') {
+                const entry = getOrCreatePeer(fromId);
+                await entry.pc.setRemoteDescription(new RTCSessionDescription(payload));
+              } else if (sig.signal_type === 'ice' && payload?.candidate) {
+                const entry = getOrCreatePeer(fromId);
+                await entry.pc.addIceCandidate(new RTCIceCandidate(payload)).catch(() => {});
+              } else if (sig.signal_type === 'reject' || sig.signal_type === 'hangup') {
+                const entry = rtcState.peers.get(fromId);
+                if (entry) { try { entry.pc.close(); } catch {} rtcState.peers.delete(fromId); }
+                if (!rtcState.peers.size) {
+                  showToast('Anruf beendet');
+                  endInChatCall(false);
+                } else {
+                  renderCallParticipantsGrid();
+                }
+              }
+            }
+          } catch {}
+        }, 1100);
+      }
+
+      async function startInChatCall({ toUserId = null, threadId = null, title = 'Anruf', mode = 'audio' }) {
+        try {
+          if (rtcState.active) await endInChatCall(true);
+          rtcState.mode = mode === 'video' ? 'video' : 'audio';
+          rtcState.title = title;
+          rtcState.fullscreen = true;
+          rtcState.micMuted = false;
+          rtcState.spotlightPeerId = null;
+          rtcState.startedAt = 0;
+          rtcState.afterSignalId = 0;
+
+          await ensureLocalMedia(rtcState.mode === 'video');
+          const res = await apiFetch('/api/rtc/invite', {
+            method: 'POST',
+            body: JSON.stringify(threadId ? { threadId, mode: rtcState.mode } : { toUserId, mode: rtcState.mode })
+          });
+          rtcState.active = true;
+          rtcState.callId = res.callId;
+          rtcState.roomId = res.roomId;
+          for (const tgt of (res.targets || (res.target ? [res.target] : []))) {
+            const e = getOrCreatePeer(tgt.id, tgt);
+            e.status = 'Klingelt...';
+          }
+          syncCallUiVisibility();
+          renderCallParticipantsGrid();
+          startSignalPolling();
+        } catch (err) {
+          await endInChatCall(false);
+          showToast(err.message || 'Anruf konnte nicht gestartet werden.', 'error');
+        }
+      }
+
+      async function acceptIncomingCall({ callId, peerId, roomId, mode }) {
+        try {
+          if (rtcState.active) await endInChatCall(true);
+          rtcState.active = true;
+          rtcState.fullscreen = true;
+          rtcState.callId = callId;
+          rtcState.roomId = roomId || callId;
+          rtcState.mode = mode === 'video' ? 'video' : 'audio';
+          rtcState.micMuted = false;
+          rtcState.startedAt = Date.now();
+          rtcState.afterSignalId = 0;
+          const peerUser = directory.find((u) => Number(u.id) === Number(peerId));
+          rtcState.title = peerUser ? peerUser.display_name : `Anruf`;
+
+          await ensureLocalMedia(rtcState.mode === 'video');
+          getOrCreatePeer(peerId, peerUser);
+          syncCallUiVisibility();
+          renderCallParticipantsGrid();
+          startSignalPolling();
+
+          await apiFetch('/api/rtc/signal', {
+            method: 'POST',
+            body: JSON.stringify({ callId, toUserId: Number(peerId), roomId: rtcState.roomId, mode: rtcState.mode, type: 'accept' })
+          });
+        } catch (err) {
+          await endInChatCall(false);
+          showToast(err.message || 'Anruf konnte nicht angenommen werden.', 'error');
+        }
+      }
+
+      async function endInChatCall(notifyPeers = true) {
+        if (notifyPeers && rtcState.callId) {
+          for (const [pid] of rtcState.peers) {
+            apiFetch('/api/rtc/signal', {
+              method: 'POST',
+              body: JSON.stringify({ callId: rtcState.callId, toUserId: pid, roomId: rtcState.roomId, mode: rtcState.mode, type: 'hangup' })
+            }).catch(() => {});
+          }
+        }
+        if (rtcState.pollTimer) { clearInterval(rtcState.pollTimer); rtcState.pollTimer = null; }
+        if (rtcState.clockTimer) { clearInterval(rtcState.clockTimer); rtcState.clockTimer = null; }
+        for (const [, entry] of rtcState.peers) { try { entry.pc.close(); } catch {} }
+        rtcState.peers.clear();
+        if (rtcState.localStream) {
+          rtcState.localStream.getTracks().forEach((t) => t.stop());
+          rtcState.localStream = null;
+        }
+        rtcState.active = false;
+        rtcState.callId = null;
+        syncCallUiVisibility();
+      }
+
+      document.getElementById('rtcMinimizeBtn').onclick = () => { rtcState.fullscreen = false; syncCallUiVisibility(); };
+      document.getElementById('rtcMiniFullscreenBtn').onclick = (e) => { e.stopPropagation(); rtcState.fullscreen = true; syncCallUiVisibility(); };
+      document.getElementById('rtcMiniExpandArea').onclick = () => { rtcState.fullscreen = true; syncCallUiVisibility(); };
+
+      const toggleMic = () => {
+        rtcState.micMuted = !rtcState.micMuted;
+        if (rtcState.localStream) rtcState.localStream.getAudioTracks().forEach((t) => { t.enabled = !rtcState.micMuted; });
+        syncCallUiVisibility();
+      };
+      document.getElementById('rtcFsMuteBtn').onclick = toggleMic;
+      document.getElementById('rtcMiniMuteBtn').onclick = (e) => { e.stopPropagation(); toggleMic(); };
+
+      document.getElementById('rtcFsCamBtn').onclick = async () => {
+        if (rtcState.camOff) {
+          rtcState.camOff = false;
+          rtcState.mode = 'video';
+          await ensureLocalMedia(true);
+          rtcState.localStream?.getVideoTracks().forEach((t) => { t.enabled = true; });
+        } else {
+          rtcState.camOff = true;
+          rtcState.localStream?.getVideoTracks().forEach((t) => { t.enabled = false; });
+        }
+        syncCallUiVisibility();
+      };
+
+      document.getElementById('rtcFsFlipBtn').onclick = async () => {
+        rtcState.facingMode = rtcState.facingMode === 'user' ? 'environment' : 'user';
+        try {
+          const newVid = await navigator.mediaDevices.getUserMedia({ video: { facingMode: rtcState.facingMode }, audio: false });
+          const nextTrack = newVid.getVideoTracks()[0];
+          if (!nextTrack) return;
+          const oldTrack = rtcState.localStream?.getVideoTracks()[0];
+          if (oldTrack) { rtcState.localStream.removeTrack(oldTrack); oldTrack.stop(); }
+          if (rtcState.localStream) rtcState.localStream.addTrack(nextTrack);
+          document.getElementById('rtcLocalVideo').srcObject = rtcState.localStream;
+          for (const [, entry] of rtcState.peers) {
+            const sender = entry.pc.getSenders().find((s) => s.track && s.track.kind === 'video');
+            if (sender) await sender.replaceTrack(nextTrack);
+          }
+          rtcState.camOff = false;
+          syncCallUiVisibility();
+        } catch {
+          showToast('Kamera-Wechsel auf diesem Gerät nicht verfügbar', 'error');
+        }
+      };
+
+      document.getElementById('rtcFsHangupBtn').onclick = () => endInChatCall(true);
+      document.getElementById('rtcMiniHangupBtn').onclick = (e) => { e.stopPropagation(); endInChatCall(true); };
+
+      document.addEventListener('ehoser:start-call', (ev) => {
+        const d = ev.detail || {};
+        if (d.callId) {
+          rtcState.active = true;
+          rtcState.fullscreen = true;
+          rtcState.callId = d.callId;
+          rtcState.roomId = d.roomId;
+          rtcState.mode = d.mode || 'audio';
+          rtcState.title = d.peers?.[0]?.display_name || 'Anruf';
+          ensureLocalMedia(rtcState.mode === 'video').then(() => {
+            (d.peers || []).forEach((p) => { getOrCreatePeer(p.id, p).status = 'Klingelt...'; });
+            syncCallUiVisibility();
+            renderCallParticipantsGrid();
+            startSignalPolling();
+          }).catch(() => endInChatCall(false));
+        }
+      });
+
+      document.addEventListener('ehoser:accept-incoming-call', (ev) => {
+        const inv = ev.detail || {};
+        if (inv.call_id) acceptIncomingCall({ callId: inv.call_id, peerId: inv.from_user_id, roomId: inv.room_id, mode: inv.mode });
+      });
 
       function renderSidebarList() {
         const list = document.getElementById('threadList');
@@ -338,18 +877,18 @@
             const lastMsg = cachedList?.length ? cachedList[cachedList.length - 1].body : (t.last_message || t.subtitle || 'Keine Nachrichten');
             const avatarBox = t.is_bot
               ? `<div class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-500/30 to-surface-container-highest border border-primary/50 flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[22px]">smart_toy</span></div>`
-              : (t.category === 'channels'
-                ? `<div class="w-11 h-11 rounded-full bg-surface-container-highest border border-primary/30 flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[22px]">tag</span></div>`
+              : (t.category === 'channels' || t.category === 'vip'
+                ? `<div class="w-11 h-11 rounded-full bg-surface-container-highest border border-primary/30 flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[22px]">groups</span></div>`
                 : renderAvatarHtml(disp.title, disp.avatar, 'w-11 h-11 text-sm shrink-0'));
             return `
-              <div data-thread-id="${escHtml(t.id)}" class="thread-item group w-full text-left flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all ${isActive ? 'bg-gradient-to-r from-amber-500/20 via-surface-container-high/95 to-surface-container-low border border-primary/50 shadow-[0_0_24px_rgba(245,158,11,0.22)]' : 'bg-surface-container-low/65 hover:bg-surface-container-high border border-transparent'}">
+              <div data-thread-id="${escHtml(t.id)}" class="thread-item group w-full text-left flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all ${isActive ? 'bg-primary/15 border border-primary/45' : 'bg-surface-container-low/65 hover:bg-surface-container-high border border-transparent'}">
                 <div class="shrink-0 ${disp.peerId ? 'hover:scale-105 transition' : ''}" ${disp.peerId ? `data-view-prof="${disp.peerId}" title="Profil öffnen"` : ''}>${avatarBox}</div>
                 <div class="flex flex-col flex-1 min-w-0">
                   <div class="flex items-center justify-between gap-2">
                     <span class="font-semibold text-sm ${isActive ? 'text-primary' : 'text-on-surface'} truncate">${escHtml(disp.title)}</span>
                     <span class="px-1.5 py-0.5 rounded bg-surface-container text-tertiary font-label-xs text-[9px] uppercase shrink-0">${escHtml(t.badge)}</span>
                   </div>
-                  <p class="text-xs text-on-surface-variant truncate mt-0.5">${escHtml(lastMsg)}</p>
+                  <p class="text-xs text-outline truncate mt-0.5">${escHtml(lastMsg)}</p>
                 </div>
               </div>
             `;
@@ -358,30 +897,27 @@
 
         if (filteredMembers.length) {
           html += `
-            <div class="pt-3 mt-1 border-t border-primary/15">
-              <div class="px-1 pb-2 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-primary">
-                <span>Mitglieder auf ehoser+ (${filteredMembers.length})</span>
-                <span class="text-outline">Klicken = Chatten</span>
+            <div class="mt-2 pt-2.5 border-t border-outline-variant/25">
+              <div class="px-2 pb-1.5 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-primary">
+                <span>Kontakte (${filteredMembers.length})</span>
+                <span class="text-outline">Antippen zum Chatten &amp; Anrufen</span>
               </div>
               <div class="flex flex-col gap-1.5">
                 ${filteredMembers.map((u) => `
-                  <div class="member-row flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-container-low/75 hover:bg-surface-container-high border border-primary/15 hover:border-primary/40 transition cursor-pointer" data-member-chat="${u.id}">
-                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div class="relative shrink-0" data-view-prof="${u.id}" title="Profil ansehen">
-                        ${renderAvatarHtml(u.display_name, u.avatar_url, 'w-10 h-10 text-xs')}
-                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>
-                      </div>
+                  <div data-member-chat="${u.id}" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-container-low/60 hover:bg-surface-container-high border border-outline-variant/15 cursor-pointer transition">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <button type="button" data-view-prof="${u.id}" class="shrink-0" title="Profil öffnen">${renderAvatarHtml(u.display_name, u.avatar_url, 'w-9 h-9 text-xs')}</button>
                       <div class="min-w-0">
                         <div class="text-xs font-bold text-on-surface truncate">${escHtml(u.display_name)}</div>
-                        <div class="text-[10px] text-outline truncate">@${escHtml(u.username)} • ${escHtml(u.city || u.status_text || 'Online')}</div>
+                        <div class="text-[10px] text-outline truncate">@${escHtml(u.username)} • ${escHtml(u.status_text || 'Online')}</div>
                       </div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                      <button type="button" data-view-prof="${u.id}" class="p-1.5 rounded-lg bg-surface-container-highest hover:bg-primary/20 text-primary transition" title="Profil & Geburtstag ansehen">
-                        <span class="material-symbols-outlined text-[16px]">badge</span>
+                      <button type="button" data-member-audio="${u.id}" class="w-8 h-8 rounded-lg bg-surface-container-highest hover:bg-primary/20 text-primary flex items-center justify-center transition" title="Anrufen">
+                        <span class="material-symbols-outlined text-[16px]">call</span>
                       </button>
-                      <button type="button" data-member-chat="${u.id}" class="px-2.5 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-bold text-[10px] flex items-center gap-1 hover:brightness-110 transition">
-                        <span class="material-symbols-outlined text-[14px]">chat</span> Chat
+                      <button type="button" data-member-video="${u.id}" class="w-8 h-8 rounded-lg bg-primary/20 hover:bg-primary/35 text-primary flex items-center justify-center transition" title="Videoanruf">
+                        <span class="material-symbols-outlined text-[16px]">videocam</span>
                       </button>
                     </div>
                   </div>
@@ -398,7 +934,10 @@
         list.innerHTML = html;
 
         list.querySelectorAll('.thread-item').forEach((el) => {
-          el.onclick = () => selectThread(el.dataset.threadId);
+          el.onclick = () => {
+            selectThread(el.dataset.threadId);
+            setMobilePane(true);
+          };
         });
         list.querySelectorAll('[data-view-prof]').forEach((btn) => {
           btn.onclick = (e) => {
@@ -409,21 +948,34 @@
           };
         });
         list.querySelectorAll('[data-member-chat]').forEach((el) => {
-          el.onclick = (e) => {
-            e.stopPropagation();
+          el.onclick = () => {
             const uid = Number(el.dataset.memberChat);
             const u = directory.find((x) => Number(x.id) === uid);
             if (u) openChatWithMember(u);
+          };
+        });
+        list.querySelectorAll('[data-member-audio]').forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const u = directory.find((x) => Number(x.id) === Number(btn.dataset.memberAudio));
+            if (u) openChatWithMember(u, 'audio');
+          };
+        });
+        list.querySelectorAll('[data-member-video]').forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const u = directory.find((x) => Number(x.id) === Number(btn.dataset.memberVideo));
+            if (u) openChatWithMember(u, 'video');
           };
         });
       }
 
       async function selectThread(threadId, opts = {}) {
         if (!threadId) {
-          document.getElementById('activeThreadTitle').textContent = 'Wähle einen Chat oder ein Mitglied';
+          document.getElementById('activeThreadTitle').textContent = 'Wähle einen Chat';
           document.getElementById('activeThreadBadge').textContent = 'Bereit';
           document.getElementById('activeThreadMeta').textContent = 'Datenspar-Cache aktiv';
-          document.getElementById('chatMessages').innerHTML = '<div class="m-auto text-center text-outline text-sm p-6">Klicke links auf ein Mitglied oder auf <strong>Neu</strong>, um einen Chat zu öffnen.</div>';
+          document.getElementById('chatMessages').innerHTML = '<div class="m-auto text-center text-outline text-sm p-6">Klicke auf einen Kontakt oder auf <strong>Neu / Gruppe</strong>, um zu starten.</div>';
           return;
         }
         activeThreadId = threadId;
@@ -431,12 +983,10 @@
         if (threadObj) {
           updateActiveHeader(threadObj);
           renderSidebarList();
-          // 1) Instant render from localStorage (0 bytes over network!)
           const cachedMsgs = cache.messagesByThread[threadId] || [];
           renderMessages(cachedMsgs, threadObj);
         }
 
-        // 2) Delta Sync: only ask server for messages AFTER our cached last ID!
         const afterId = opts.full ? 0 : (cache.lastIdByThread[threadId] || 0);
         try {
           const data = await apiFetch(`/api/chat/threads/${encodeURIComponent(threadId)}/messages?after=${afterId}`);
@@ -478,12 +1028,14 @@
         const disp = getThreadDisplay(t);
         document.getElementById('activeThreadTitle').textContent = disp.title;
         document.getElementById('activeThreadBadge').textContent = t.badge;
-        document.getElementById('activeThreadMeta').textContent = `${disp.peer ? `@${disp.peer.username} • ${disp.peer.status_text}` : t.subtitle} • Schlüssel: ${t.encryption_key}`;
+        document.getElementById('activeThreadMeta').textContent = disp.peer
+          ? `@${disp.peer.username} • ${disp.peer.status_text}`
+          : `${(t.memberIds && t.memberIds.length > 1) ? t.memberIds.length + ' Teilnehmer' : t.subtitle}`;
         const avWrap = document.getElementById('activeThreadAvatarWrap');
         if (disp.peer) {
-          avWrap.innerHTML = renderAvatarHtml(disp.title, disp.avatar, 'w-11 h-11 text-sm') + '<span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>';
+          avWrap.innerHTML = renderAvatarHtml(disp.title, disp.avatar, 'w-10 h-10 sm:w-11 sm:h-11 text-sm') + '<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>';
         } else {
-          avWrap.innerHTML = `<div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.25)] text-primary"><span id="activeThreadIcon" class="material-symbols-outlined text-[24px]">${t.is_bot ? 'smart_toy' : 'shield_lock'}</span></div><span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>`;
+          avWrap.innerHTML = `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-container-high flex items-center justify-center text-primary"><span id="activeThreadIcon" class="material-symbols-outlined text-[22px]">${t.is_bot ? 'smart_toy' : 'groups'}</span></div><span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>`;
         }
 
         const profBtn = document.getElementById('chatViewProfileBtn');
@@ -497,25 +1049,36 @@
           const openProf = () => openUserProfile(disp.peerId, { prefill: directory.find((u) => Number(u.id) === Number(disp.peerId)) || disp.peer, onStartChat: (p) => openChatWithMember(p) });
           profBtn.onclick = openProf;
           profTrigger.onclick = openProf;
-          audioBtn.onclick = () => startDirectRtcCall({ id: disp.peerId, display_name: disp.title }, 'audio');
-          videoBtn.onclick = () => startDirectRtcCall({ id: disp.peerId, display_name: disp.title }, 'video');
+          audioBtn.onclick = () => startInChatCall({ toUserId: disp.peerId, title: disp.title, mode: 'audio' });
+          videoBtn.onclick = () => startInChatCall({ toUserId: disp.peerId, title: disp.title, mode: 'video' });
+          audioBtn.classList.remove('hidden');
+          videoBtn.classList.remove('hidden');
+        } else if (!t.is_bot) {
+          // Group / Channel: trigger real Group Call for all members!
+          profBtn.classList.add('hidden');
+          profBtn.classList.remove('flex');
+          profTrigger.onclick = null;
+          audioBtn.onclick = () => startInChatCall({ threadId: t.id, title: `${disp.title} (Gruppe)`, mode: 'audio' });
+          videoBtn.onclick = () => startInChatCall({ threadId: t.id, title: `${disp.title} (Gruppe)`, mode: 'video' });
+          audioBtn.classList.remove('hidden');
+          videoBtn.classList.remove('hidden');
         } else {
           profBtn.classList.add('hidden');
           profBtn.classList.remove('flex');
           profTrigger.onclick = null;
-          audioBtn.onclick = () => navigateTo('/anrufe/');
-          videoBtn.onclick = () => navigateTo('/video/');
+          audioBtn.classList.add('hidden');
+          videoBtn.classList.add('hidden');
         }
       }
 
       function renderMessages(messages, threadObj) {
         const container = document.getElementById('chatMessages');
         const t = threadObj || threads.find((x) => x.id === activeThreadId);
-        const keyTxt = t ? t.encryption_key : 'E2EE-PENDING';
+        const keyTxt = t ? t.encryption_key : 'E2EE';
         let html = `
-          <div class="mx-auto max-w-md w-full p-2.5 rounded-xl bg-surface-container-low/90 border border-primary/20 flex items-center justify-center gap-2 shadow">
-            <span class="material-symbols-outlined text-primary text-[16px]">verified_user</span>
-            <p class="font-label-xs text-[10px] text-on-surface-variant uppercase tracking-wider">E2EE &amp; Cache aktiv: <span class="text-primary font-semibold">${escHtml(keyTxt)}</span></p>
+          <div class="mx-auto max-w-md w-full p-2 rounded-xl bg-surface-container-low/80 border border-primary/15 flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[15px]">verified_user</span>
+            <p class="font-label-xs text-[10px] text-on-surface-variant uppercase tracking-wider">E2EE aktiv · <span class="text-primary font-semibold">${escHtml(keyTxt)}</span></p>
           </div>
         `;
         html += messages.map((m) => renderSingleMessageHtml(m)).join('');
@@ -543,30 +1106,19 @@
           </div>
         ` : '';
 
-        const voiceHtml = m.voice_duration ? `
-          <div class="mt-2 p-3 rounded-xl bg-surface-container-lowest/80 flex items-center gap-3 w-72 border border-primary/20">
-            <button type="button" onclick="window.__playVoiceSample(this)" class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0 hover:scale-105 transition">
-              <span class="material-symbols-outlined text-[20px]">play_arrow</span>
-            </button>
-            <div class="flex-1">
-              <div class="text-[10px] font-mono text-outline">${escHtml(m.voice_duration)} • AuraVoice HD</div>
-            </div>
-          </div>
-        ` : '';
-
         const isOwn = Boolean(m.is_own || (currentUser && Number(m.sender_user_id) === Number(currentUser.id)));
         const peerUser = m.sender_user_id ? directory.find((u) => Number(u.id) === Number(m.sender_user_id)) : null;
 
         if (isOwn) {
           return `
-            <div class="flex items-start gap-3 max-w-xl self-end flex-row-reverse animate-fade-in">
-              <div class="shrink-0">${renderAvatarHtml(currentUser?.display_name || m.sender, currentUser?.avatar_url || '', 'w-9 h-9 text-xs')}</div>
+            <div class="flex items-start gap-2.5 max-w-xl self-end flex-row-reverse animate-fade-in">
+              <div class="shrink-0">${renderAvatarHtml(currentUser?.display_name || m.sender, currentUser?.avatar_url || '', 'w-8 h-8 text-xs')}</div>
               <div class="flex flex-col gap-1 items-end">
                 <div class="flex items-center gap-2">
                   <span class="font-label-xs text-[10px] text-outline">${escHtml(time)}</span>
                   <span class="text-xs font-semibold text-primary">${escHtml(m.sender)}</span>
                 </div>
-                <div class="p-3.5 rounded-2xl rounded-tr-sm bg-gradient-to-br from-amber-500/20 via-surface-container-highest to-surface-container-high border border-primary/30 text-on-surface shadow-lg">
+                <div class="p-3 rounded-2xl rounded-tr-sm bg-gradient-to-br from-amber-500/20 via-surface-container-highest to-surface-container-high border border-primary/30 text-on-surface">
                   <p class="text-sm leading-relaxed whitespace-pre-wrap">${escHtml(m.body)}</p>
                   ${codeHtml}
                 </div>
@@ -575,30 +1127,24 @@
           `;
         }
         const avHtml = m.sender.includes('Aura')
-          ? `<div class="w-9 h-9 rounded-full bg-surface-container-high flex-shrink-0 flex items-center justify-center text-primary border border-primary/30"><span class="material-symbols-outlined text-[18px]">smart_toy</span></div>`
-          : `<button type="button" ${m.sender_user_id ? `data-msg-prof="${m.sender_user_id}"` : ''} class="shrink-0 hover:scale-105 transition" title="Profil öffnen">${renderAvatarHtml(m.sender, peerUser?.avatar_url || '', 'w-9 h-9 text-xs')}</button>`;
+          ? `<div class="w-8 h-8 rounded-full bg-surface-container-high flex-shrink-0 flex items-center justify-center text-primary border border-primary/30"><span class="material-symbols-outlined text-[17px]">smart_toy</span></div>`
+          : `<button type="button" ${m.sender_user_id ? `data-msg-prof="${m.sender_user_id}"` : ''} class="shrink-0" title="Profil öffnen">${renderAvatarHtml(m.sender, peerUser?.avatar_url || '', 'w-8 h-8 text-xs')}</button>`;
         return `
-          <div class="flex items-start gap-3 max-w-xl animate-fade-in">
+          <div class="flex items-start gap-2.5 max-w-xl animate-fade-in">
             ${avHtml}
             <div class="flex flex-col gap-1">
               <div class="flex items-center gap-2">
                 <button type="button" ${m.sender_user_id ? `data-msg-prof="${m.sender_user_id}"` : ''} class="text-xs font-semibold text-primary hover:underline">${escHtml(m.sender)}</button>
                 <span class="font-label-xs text-[10px] text-outline">${escHtml(time)}</span>
-                ${m.sender_role ? `<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-tertiary font-label-xs text-[9px]">${escHtml(m.sender_role)}</span>` : ''}
               </div>
-              <div class="p-3.5 rounded-2xl rounded-tl-sm bg-surface-container-high/90 border border-outline-variant/25 text-on-surface shadow-lg">
+              <div class="p-3 rounded-2xl rounded-tl-sm bg-surface-container-high/90 border border-outline-variant/25 text-on-surface">
                 <p class="text-sm leading-relaxed whitespace-pre-wrap">${escHtml(m.body)}</p>
                 ${codeHtml}
-                ${voiceHtml}
               </div>
             </div>
           </div>
         `;
       }
-
-      window.__playVoiceSample = () => {
-        showToast('AuraVoice HD Wiedergabe aktiv');
-      };
 
       async function sendMessage() {
         if (!activeThreadId) return showToast('Bitte zuerst einen Chat wählen', 'error');
@@ -618,7 +1164,6 @@
             method: 'POST',
             body: JSON.stringify({ body: text, code_snippet: codeSnippet, code_filename: codeFilename })
           });
-          // Optimistically append message & botReply into localStorage cache immediately!
           const cur = cache.messagesByThread[activeThreadId] || [];
           const ids = new Set(cur.map((m) => m.id));
           if (res.message && !ids.has(res.message.id)) cur.push(res.message);
@@ -643,12 +1188,8 @@
         }
       });
 
-      document.getElementById('toggleCodeBtn').onclick = () => {
-        document.getElementById('codeAttachBar').classList.toggle('hidden');
-      };
-      document.getElementById('closeCodeAttach').onclick = () => {
-        document.getElementById('codeAttachBar').classList.add('hidden');
-      };
+      document.getElementById('toggleCodeBtn').onclick = () => document.getElementById('codeAttachBar').classList.toggle('hidden');
+      document.getElementById('closeCodeAttach').onclick = () => document.getElementById('codeAttachBar').classList.add('hidden');
 
       document.getElementById('emojiToggleBtn').onclick = (e) => {
         e.stopPropagation();
@@ -683,7 +1224,17 @@
       document.getElementById('syncCacheBtn').onclick = async () => {
         await syncDirectoryAndThreads(true);
         if (activeThreadId) await selectThread(activeThreadId);
-        showToast('Nur neue Nachrichten & Mitglieder nachgeladen (Datenspar-Sync)');
+        showToast('Synchronisiert!');
+      };
+      document.getElementById('appSyncBtn').onclick = async () => {
+        await syncDirectoryAndThreads(true);
+        if (activeThreadId) await selectThread(activeThreadId);
+        showToast('Synchronisiert!');
+      };
+      document.getElementById('appLogoutBtn').onclick = async () => {
+        try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch {}
+        ui.setToken('');
+        navigateTo('/login/?app=1');
       };
 
       document.getElementById('rotateKeyBtn').onclick = async () => {
@@ -693,62 +1244,70 @@
         await selectThread(activeThreadId, { silent: true });
       };
 
+      // New Chat / Multi-Member Group Modal
       const newModal = document.getElementById('newThreadModal');
       const userSearchInp = document.getElementById('newThreadUserSearch');
-      const userResultsEl = document.getElementById('newThreadUserResults');
-      const targetUserIdInp = document.getElementById('newThreadTargetUserId');
+      const membersChecklist = document.getElementById('newThreadMembersChecklist');
+      let selectedMemberIds = new Set();
+
+      function renderNewThreadChecklist(q = '') {
+        const term = q.trim().toLowerCase();
+        const hits = directory.filter((u) => !term || (u.display_name || '').toLowerCase().includes(term) || (u.username || '').toLowerCase().includes(term));
+        if (!hits.length) {
+          membersChecklist.innerHTML = '<div class="p-2 text-xs text-outline text-center">Keine Kontakte gefunden.</div>';
+          return;
+        }
+        membersChecklist.innerHTML = hits.map((u) => `
+          <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-surface-container-low/80 hover:bg-primary/10 cursor-pointer text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" value="${u.id}" ${selectedMemberIds.has(Number(u.id)) ? 'checked' : ''} class="new-mem-cb accent-amber-400" />
+              <span class="font-semibold text-on-surface truncate">${escHtml(u.display_name || u.username)}</span>
+            </div>
+            <span class="text-[10px] font-mono text-outline">@${escHtml(u.username)}</span>
+          </label>
+        `).join('');
+        membersChecklist.querySelectorAll('.new-mem-cb').forEach((cb) => {
+          cb.onchange = () => {
+            const uid = Number(cb.value);
+            if (cb.checked) selectedMemberIds.add(uid);
+            else selectedMemberIds.delete(uid);
+            if (selectedMemberIds.size > 1 && document.getElementById('newThreadCat').value === 'direct') {
+              document.getElementById('newThreadCat').value = 'channels';
+            }
+          };
+        });
+      }
 
       document.getElementById('newThreadBtn').onclick = () => {
-        targetUserIdInp.value = '';
+        selectedMemberIds = new Set();
         userSearchInp.value = '';
-        userResultsEl.innerHTML = '';
-        userResultsEl.classList.add('hidden');
+        renderNewThreadChecklist('');
         newModal.classList.remove('hidden');
       };
       document.getElementById('closeNewThread').onclick = () => newModal.classList.add('hidden');
-
-      userSearchInp.oninput = async (e) => {
-        const q = e.target.value.trim().toLowerCase();
-        targetUserIdInp.value = '';
-        const localHits = directory.filter((u) => !q || (u.display_name || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q)).slice(0, 8);
-        if (!localHits.length) {
-          userResultsEl.innerHTML = '<div class="px-3 py-1.5 text-xs text-outline">Keine Benutzer gefunden</div>';
-        } else {
-          userResultsEl.innerHTML = localHits.map((u) => `
-            <button type="button" data-uid="${u.id}" data-uname="${escHtml(u.display_name || u.username)}" class="pick-user-btn w-full text-left px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/20 text-xs flex items-center justify-between">
-              <span class="font-semibold text-on-surface">${escHtml(u.display_name || u.username)}</span>
-              <span class="text-[10px] text-primary">@${escHtml(u.username)}</span>
-            </button>
-          `).join('');
-          userResultsEl.querySelectorAll('.pick-user-btn').forEach((b) => {
-            b.onclick = () => {
-              targetUserIdInp.value = b.dataset.uid;
-              document.getElementById('newThreadName').value = b.dataset.uname;
-              document.getElementById('newThreadCat').value = 'direct';
-              userSearchInp.value = `@${b.dataset.uname}`;
-              userResultsEl.classList.add('hidden');
-            };
-          });
-        }
-        userResultsEl.classList.remove('hidden');
-      };
+      userSearchInp.oninput = (e) => renderNewThreadChecklist(e.target.value);
 
       document.getElementById('newThreadForm').onsubmit = async (e) => {
         e.preventDefault();
+        const ids = Array.from(selectedMemberIds);
+        const cat = document.getElementById('newThreadCat').value;
+        const nameInp = document.getElementById('newThreadName').value.trim();
+        if (!nameInp && ids.length === 0) return showToast('Bitte Namen eingeben oder Mitglieder wählen', 'error');
         const res = await apiFetch('/api/chat/threads', {
           method: 'POST',
           body: JSON.stringify({
-            name: document.getElementById('newThreadName').value,
-            category: document.getElementById('newThreadCat').value,
-            targetUserId: targetUserIdInp.value ? Number(targetUserIdInp.value) : null
+            name: nameInp,
+            category: cat,
+            targetUserId: cat === 'direct' && ids.length === 1 ? ids[0] : null,
+            memberIds: ids
           })
         });
         newModal.classList.add('hidden');
         document.getElementById('newThreadName').value = '';
-        targetUserIdInp.value = '';
         await syncDirectoryAndThreads(false);
         await selectThread(res.thread.id);
-        showToast('Chat geöffnet!');
+        setMobilePane(true);
+        showToast(ids.length > 1 ? 'Gruppe erstellt!' : 'Chat geöffnet!');
       };
 
       initShell('chat').then(async (user) => {
@@ -756,12 +1315,12 @@
           renderAuthGate(
             document.querySelector('main > div'),
             'Aureus Messenger – Anmeldung erforderlich',
-            'Melde dich mit deinem ehoser+ Konto an, um verschlüsselte Nachrichten zu senden, andere Nutzer zu finden und Aura AI zu nutzen.'
+            'Melde dich mit deinem ehoser+ Konto an, um verschlüsselte Nachrichten, Audio- & Videoanrufe zu nutzen.'
           );
           return;
         }
         currentUser = user;
-        // 1) Load instantly from localStorage cache (0 network wait!)
+        document.getElementById('appTopUserSub').textContent = `${user.display_name} (@${user.username})`;
         loadLocalCache();
         if (threads.length) {
           if (!activeThreadId || !threads.some((t) => t.id === activeThreadId)) activeThreadId = threads[0].id;
@@ -772,17 +1331,26 @@
           }
         }
 
-        // 2) Delta Sync from server
         try {
           await syncDirectoryAndThreads(true);
-          await selectThread(activeThreadId);
-          // Lightweight delta poll every 5s when tab is visible
+          if (activeThreadId) await selectThread(activeThreadId);
+
+          // Check URL call parameters (incoming call accepted or direct link)
+          const qs = new URLSearchParams(window.location.search);
+          const urlCallId = qs.get('callId');
+          const urlPeer = qs.get('peer');
+          const urlRole = qs.get('role');
+          const urlMode = qs.get('mode') || 'audio';
+          const urlRoom = qs.get('room') || urlCallId;
+          if (urlCallId && urlPeer && urlRole === 'callee') {
+            acceptIncomingCall({ callId: urlCallId, peerId: Number(urlPeer), roomId: urlRoom, mode: urlMode });
+          }
+
           setInterval(() => {
             if (document.visibilityState === 'visible' && activeThreadId) {
               selectThread(activeThreadId, { silent: true });
             }
           }, 5000);
-          // Sync latest members every 20s when visible
           setInterval(() => {
             if (document.visibilityState === 'visible') syncDirectoryAndThreads(true).catch(() => {});
           }, 20000);

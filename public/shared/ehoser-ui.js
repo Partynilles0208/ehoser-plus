@@ -218,12 +218,24 @@
   const NAV_ITEMS = [
     { key: 'home', label: 'Home', href: '/', icon: 'home' },
     { key: 'chat', label: 'Chat', href: '/chat/', icon: 'forum' },
-    { key: 'anrufe', label: 'Anrufe', href: '/anrufe/', icon: 'call' },
-    { key: 'video', label: 'Video', href: '/video/', icon: 'videocam' },
     { key: 'api', label: 'API', href: '/api-portal/', icon: 'terminal' },
     { key: 'developer', label: 'Developer', href: '/developer/', icon: 'rocket_launch' },
     { key: 'control-center', label: 'Control Center', href: '/control-center/', icon: 'apps' }
   ];
+
+  function isAppMode() {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      if (qs.get('app') === '0') { localStorage.removeItem('ehoser_plus_app'); return false; }
+      if (qs.get('app') === '1' || navigator.userAgent.includes('EhoserPlusApp')) {
+        localStorage.setItem('ehoser_plus_app', '1');
+        return true;
+      }
+      return localStorage.getItem('ehoser_plus_app') === '1';
+    } catch {
+      return false;
+    }
+  }
 
   const LANGUAGES = [
     { code: 'DE', name: 'Deutsch', sub: 'Deutschland / AT / CH', flag: '🇩🇪' },
@@ -584,9 +596,7 @@
     if (old) { old.remove(); return; }
     const COMMANDS = [
       { title: 'Startseite (Golden Cockpit)', sub: 'Dashboard & Übersicht', href: '/', icon: 'home', tag: 'Seite' },
-      { title: 'Aureus Messenger (Chat)', sub: 'E2EE-Chats, Mitglieder & Aura AI', href: '/chat/', icon: 'forum', tag: 'Seite' },
-      { title: 'Voice-HQ (Audio-Anrufe)', sub: 'Echte WebRTC Sprachanrufe', href: '/anrufe/', icon: 'call', tag: 'WebRTC' },
-      { title: 'Live Video Studio', sub: 'WebRTC Video-Calls & Screen-Share', href: '/video/', icon: 'videocam', tag: 'WebRTC' },
+      { title: 'Aureus Messenger (Chat & Calls)', sub: 'E2EE-Chats, Audio-, Video- & Gruppenanrufe', href: '/chat/', icon: 'forum', tag: 'Seite' },
       { title: 'Control Center (12 Apps)', sub: 'Alle 3D Golden Apps', href: '/control-center/', icon: 'apps', tag: 'Hub' },
       { title: 'ehoser AI Studio (Standard / Thinking / Pro)', sub: 'Groq Multi-Model KI', href: '/control-center/?app=ki', icon: 'smart_toy', tag: 'KI' },
       { title: 'Weltkarte (Satellit & Suche)', sub: 'Interaktive Weltkarte', href: '/control-center/?app=map', icon: 'map', tag: 'App' },
@@ -790,8 +800,20 @@
       method: 'POST',
       body: JSON.stringify({ toUserId: targetUser.id, mode })
     });
-    const base = mode === 'video' ? '/video/' : '/anrufe/';
-    navigateTo(`${base}?callId=${encodeURIComponent(res.callId)}&peer=${encodeURIComponent(targetUser.id)}&role=caller&room=${encodeURIComponent(res.roomId)}`);
+    const detail = {
+      callId: res.callId,
+      roomId: res.roomId,
+      mode: res.mode || mode,
+      role: 'caller',
+      peers: res.targets || [targetUser]
+    };
+    if (window.location.pathname.startsWith('/chat/')) {
+      document.dispatchEvent(new CustomEvent('ehoser:start-call', { detail }));
+      return res;
+    }
+    const appSuffix = isAppMode() ? '&app=1' : '';
+    navigateTo(`/chat/?callId=${encodeURIComponent(res.callId)}&peer=${encodeURIComponent(targetUser.id)}&role=caller&mode=${encodeURIComponent(detail.mode)}&room=${encodeURIComponent(res.roomId)}${appSuffix}`);
+    return res;
   }
 
   async function openUserProfile(userId, opts = {}) {
@@ -1109,9 +1131,14 @@
         } catch {}
       }
     }
+    const appMode = isAppMode();
     const publicPages = ['/gate/', '/login/', '/register/', '/forgot-password/'];
     if (!user && !publicPages.some((p) => window.location.pathname.startsWith(p))) {
-      window.location.href = '/login/';
+      window.location.href = appMode ? '/login/?app=1' : '/login/';
+      return null;
+    }
+    if (user && appMode && !window.location.pathname.startsWith('/chat/') && !publicPages.some((p) => window.location.pathname.startsWith(p))) {
+      window.location.href = '/chat/?app=1';
       return null;
     }
     window.__EHOSER_USER__ = user;
@@ -1123,7 +1150,7 @@
       applyTheme(user.active_theme);
     }
 
-    if (headerTarget) {
+    if (headerTarget && !appMode) {
       const isAdmin = Boolean(user && (user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils'));
       let visibleNav = isKindlyMode
         ? NAV_ITEMS.filter((it) => !['api', 'developer'].includes(it.key))
@@ -1578,8 +1605,12 @@
     };
     banner.querySelector('#ehIncAccept').onclick = () => {
       banner.remove();
-      const base = isVideo ? '/video/' : '/anrufe/';
-      navigateTo(`${base}?callId=${encodeURIComponent(inv.call_id)}&peer=${encodeURIComponent(inv.from_user_id)}&role=callee&room=${encodeURIComponent(inv.room_id || inv.call_id)}`);
+      if (window.location.pathname.startsWith('/chat/')) {
+        document.dispatchEvent(new CustomEvent('ehoser:accept-incoming-call', { detail: inv }));
+        return;
+      }
+      const appSuffix = isAppMode() ? '&app=1' : '';
+      navigateTo(`/chat/?callId=${encodeURIComponent(inv.call_id)}&peer=${encodeURIComponent(inv.from_user_id)}&role=callee&mode=${encodeURIComponent(inv.mode || 'audio')}&room=${encodeURIComponent(inv.room_id || inv.call_id)}${appSuffix}`);
     };
     setTimeout(() => { if (document.body.contains(banner)) banner.remove(); }, 55000);
   }
@@ -1587,6 +1618,7 @@
   window.EhoserUI = {
     LANGUAGES,
     THEMES,
+    isAppMode,
     getThemeMeta,
     calculateAgeClient,
     checkUnderageLock,
