@@ -2,7 +2,7 @@
 <html class="dark" lang="de">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ehoser+ – Anmelden</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,10 +22,10 @@
 
   <!-- Minimal Auth Header with Language Selector -->
   <header class="relative z-30 w-full">
-    <div class="h-20 max-w-[1440px] mx-auto px-4 lg:px-10 flex items-center justify-between">
+    <div class="h-16 sm:h-20 max-w-[1440px] mx-auto px-4 lg:px-10 flex items-center justify-between">
       <a id="loginBrandLink" href="/" class="flex items-center gap-2.5 group">
-        <div class="w-9 h-9 rounded-lg bg-surface-container-high border border-primary/30 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.2)] group-hover:scale-105 transition-transform">
-          <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings:'FILL' 1;">crown</span>
+        <div class="w-10 h-10 rounded-xl bg-surface-container-high border border-primary/30 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.2)] group-hover:scale-105 transition-transform">
+          <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings:'FILL' 1;">crown</span>
         </div>
         <div class="flex items-baseline gap-1">
           <span class="font-headline-sm text-xl font-bold text-primary tracking-tight">ehoser</span>
@@ -33,7 +33,7 @@
         </div>
       </a>
 
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2.5">
         <a id="loginBackHomeLink" href="/" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/40 text-xs text-on-surface-variant hover:text-primary transition">
           <span class="material-symbols-outlined text-[15px]">home</span>
           <span data-i18n="backHome">Zur Plattform</span>
@@ -41,14 +41,14 @@
 
         <!-- Floating Language Selector -->
         <div class="relative" id="langContainer">
-          <button id="langToggleBtn" type="button" class="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-high/90 text-primary border border-primary/40 shadow-[0_0_20px_rgba(245,158,11,0.25)] backdrop-blur-xl transition-all hover:scale-105">
+          <button id="langToggleBtn" type="button" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-container-high/90 text-primary border border-primary/40 shadow-[0_0_20px_rgba(245,158,11,0.25)] backdrop-blur-xl transition-all">
             <span class="material-symbols-outlined text-primary text-[18px]">public</span>
             <span id="activeLangName" class="font-label-md text-xs font-semibold tracking-wider text-primary">Deutsch</span>
             <span id="langChevron" class="material-symbols-outlined text-[16px] text-primary transition-transform duration-300">expand_more</span>
           </button>
 
           <!-- Language Dropdown Popover -->
-          <div id="langDropdown" class="hidden absolute right-0 mt-3 w-80 rounded-2xl bg-surface-container-lowest/95 backdrop-blur-2xl border border-primary/45 shadow-[0_20px_50px_rgba(0,0,0,0.9),0_0_35px_rgba(245,158,11,0.22)] p-4 flex flex-col gap-3 z-50 animate-fade-in">
+          <div id="langDropdown" class="hidden absolute right-0 mt-2.5 w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-surface-container-lowest/95 backdrop-blur-2xl border border-primary/45 shadow-[0_20px_50px_rgba(0,0,0,0.9),0_0_35px_rgba(245,158,11,0.22)] p-4 flex flex-col gap-3 z-50 animate-fade-in">
             <div class="flex items-center justify-between pb-2 border-b border-outline-variant/30">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-[18px]">language</span>
@@ -92,41 +92,41 @@
       </div>
 
       <!-- Central Login Card -->
-      <div class="lg:col-span-6 w-full max-w-md mx-auto rounded-3xl legend-halo-border legend-card p-7 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_45px_rgba(245,158,11,0.2)] flex flex-col items-center">
+      <div class="lg:col-span-6 w-full max-w-md mx-auto rounded-3xl legend-halo-border legend-card p-5 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_45px_rgba(245,158,11,0.2)] flex flex-col items-center">
         <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500/30 to-surface-container-high border border-primary/50 flex items-center justify-center shadow-[0_0_25px_rgba(245,158,11,0.3)] mb-3">
-          <span class="material-symbols-outlined text-primary text-[26px]">lock</span>
+          <span class="material-symbols-outlined text-primary text-[28px]">lock</span>
         </div>
         <h2 class="font-headline-md text-2xl text-on-surface font-bold tracking-tight mb-1" data-i18n="title">Anmelden</h2>
-        <p class="text-xs text-on-surface-variant mb-6 text-center">
+        <p class="text-sm text-on-surface-variant mb-5 text-center">
           <span data-i18n="welcome">Willkommen bei</span> <span class="text-primary font-semibold">ehoser+@</span>
         </p>
 
         <form id="loginForm" class="w-full flex flex-col gap-4">
           <div class="relative w-full">
-            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-primary/70 text-[20px]">person</span>
-            <input id="loginIdentifier" required type="text" autocomplete="username" placeholder="Benutzername oder E-Mail" class="w-full pl-11 pr-4 py-3 rounded-xl bg-surface-container-lowest/85 text-on-surface placeholder:text-outline text-sm border border-outline-variant/50 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all" />
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-primary/70 text-[22px]">person</span>
+            <input id="loginIdentifier" required type="text" autocomplete="username" placeholder="Benutzername oder E-Mail" class="w-full pl-12 pr-4 py-3.5 rounded-xl bg-surface-container-lowest/85 text-on-surface placeholder:text-outline text-base border border-outline-variant/50 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all" />
           </div>
 
           <div class="relative w-full">
-            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-primary/70 text-[20px]">key</span>
-            <input id="loginPassword" required type="password" autocomplete="current-password" placeholder="Passwort" class="w-full pl-11 pr-11 py-3 rounded-xl bg-surface-container-lowest/85 text-on-surface placeholder:text-outline text-sm border border-outline-variant/50 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all" />
-            <button id="togglePassBtn" type="button" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors">
-              <span class="material-symbols-outlined text-[20px]">visibility</span>
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-primary/70 text-[22px]">key</span>
+            <input id="loginPassword" required type="password" autocomplete="current-password" placeholder="Passwort" class="w-full pl-12 pr-12 py-3.5 rounded-xl bg-surface-container-lowest/85 text-on-surface placeholder:text-outline text-base border border-outline-variant/50 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all" />
+            <button id="togglePassBtn" type="button" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors p-1">
+              <span class="material-symbols-outlined text-[22px]">visibility</span>
             </button>
           </div>
 
-          <div class="flex items-center justify-between text-xs pt-0.5">
-            <label class="flex items-center gap-2 cursor-pointer text-on-surface-variant hover:text-on-surface select-none">
-              <input id="rememberCheck" checked type="checkbox" class="w-4 h-4 rounded bg-surface-container border border-primary/50 accent-primary cursor-pointer" />
+          <div class="flex items-center justify-between text-xs sm:text-sm pt-0.5 gap-2">
+            <label class="flex items-center gap-2.5 cursor-pointer text-on-surface-variant hover:text-on-surface select-none">
+              <input id="rememberCheck" checked type="checkbox" class="w-5 h-5 rounded bg-surface-container border border-primary/50 accent-primary cursor-pointer" />
               <span data-i18n="remember">Angemeldet bleiben</span>
             </label>
-            <a href="/forgot-password/" class="text-primary hover:underline underline-offset-4" data-i18n="forgot">Passwort vergessen?</a>
+            <a href="/forgot-password/" class="text-primary hover:underline underline-offset-4 shrink-0" data-i18n="forgot">Passwort vergessen?</a>
           </div>
 
-          <div id="loginError" class="hidden p-2.5 rounded-xl bg-error-container/50 border border-error/40 text-error text-xs text-center"></div>
+          <div id="loginError" class="hidden p-3 rounded-xl bg-error-container/50 border border-error/40 text-error text-sm text-center"></div>
 
-          <button id="loginSubmitBtn" type="submit" class="w-full mt-1 py-3.5 rounded-xl btn-legend-gold text-sm tracking-wide flex items-center justify-center gap-2">
-            <span class="material-symbols-outlined text-[20px]">login</span>
+          <button id="loginSubmitBtn" type="submit" class="w-full mt-1 py-3.5 rounded-xl btn-legend-gold text-base font-bold tracking-wide flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[22px]">login</span>
             <span data-i18n="submit">Jetzt anmelden</span>
           </button>
 
@@ -135,17 +135,17 @@
             <span class="font-label-xs text-[11px] uppercase tracking-widest bg-surface-container-low px-3 text-outline" data-i18n="or">oder</span>
           </div>
 
-          <a data-reg-link href="/register/" class="w-full py-2.5 rounded-xl bg-surface-container-high/70 hover:bg-surface-container-high border border-primary/30 text-primary text-xs font-semibold flex items-center justify-center gap-2 transition">
-            <span class="material-symbols-outlined text-[18px]">person_add</span>
+          <a data-reg-link href="/register/" class="w-full py-3.5 rounded-xl bg-surface-container-high/70 hover:bg-surface-container-high border border-primary/30 text-primary text-sm font-bold flex items-center justify-center gap-2 transition">
+            <span class="material-symbols-outlined text-[20px]">person_add</span>
             <span data-i18n="register">Kostenlos registrieren</span>
           </a>
         </form>
 
-        <div class="mt-6 text-center text-xs">
+        <div class="mt-5 text-center text-sm">
           <span class="text-on-surface-variant" data-i18n="noAccount">Noch kein Konto? </span>
           <a data-reg-link href="/register/" class="text-primary font-semibold hover:underline inline-flex items-center gap-1 ml-1">
             <span data-i18n="register">Kostenlos registrieren</span>
-            <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
           </a>
         </div>
       </div>
@@ -157,7 +157,7 @@
     </div>
   </main>
 
-  <footer class="w-full relative z-10 py-5 border-t border-primary/10">
+  <footer class="app-hide-footer w-full relative z-10 py-5 border-t border-primary/10">
     <div class="max-w-[1440px] mx-auto px-4 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
       <span>© 2026 ehoser+. Alle Rechte vorbehalten.</span>
       <div class="flex items-center gap-4">

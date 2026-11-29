@@ -226,16 +226,24 @@
   function isAppMode() {
     try {
       const qs = new URLSearchParams(window.location.search);
-      if (qs.get('app') === '0') { localStorage.removeItem('ehoser_plus_app'); return false; }
+      if (qs.get('app') === '0') {
+        localStorage.removeItem('ehoser_plus_app');
+        delete document.documentElement.dataset.ehoserApp;
+        return false;
+      }
       if (qs.get('app') === '1' || navigator.userAgent.includes('EhoserPlusApp')) {
         localStorage.setItem('ehoser_plus_app', '1');
+        document.documentElement.dataset.ehoserApp = '1';
         return true;
       }
-      return localStorage.getItem('ehoser_plus_app') === '1';
+      const active = localStorage.getItem('ehoser_plus_app') === '1';
+      if (active) document.documentElement.dataset.ehoserApp = '1';
+      return active;
     } catch {
       return false;
     }
   }
+  isAppMode();
 
   const LANGUAGES = [
     { code: 'DE', name: 'Deutsch', sub: 'Deutschland / AT / CH', flag: '🇩🇪' },

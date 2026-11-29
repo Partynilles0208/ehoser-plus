@@ -673,3 +673,28 @@ html[data-ehoser-theme="lgbtqia"] .from-amber-500 {
 html[data-ehoser-theme="lgbtqia"] ::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, #E40303, #FF8C00, #FFED00, #008026, #24408E, #732982);
 }
+
+/* ── ehoser plus Android / Mobile Standalone Optimization ────────────────── */
+html[data-ehoser-app="1"] {
+  font-size: 17px;
+  overflow-x: hidden;
+  max-width: 100%;
+  height: 100%;
+}
+
+html[data-ehoser-app="1"] body {
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+  background-attachment: scroll;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-ehoser-app="1"] input,
+html[data-ehoser-app="1"] select,
+html[data-ehoser-app="1"] textarea {
+  font-size: 16px !important;
+}
+
+html[data-ehoser-app="1"] .app-hide-footer {
+  display: none !important;
+}
