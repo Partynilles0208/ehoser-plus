@@ -1231,6 +1231,34 @@ async function requestHandler(req, res) {
       return sendJson(res, 200, { success: true, user: updated });
     }
 
+    if (pathname === '/api/auth/change-password' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const body = await readJsonBody(req);
+      const currentPassword = String(body.currentPassword || '');
+      const newPassword = String(body.newPassword || '');
+      if (newPassword.length < 6) {
+        return sendJson(res, 400, { error: 'Das neue Passwort muss mindestens 6 Zeichen lang sein.' });
+      }
+      const userRow = await db.users.findAuthByIdentifier(user.username);
+      if (!userRow || !verifyPassword(currentPassword, userRow.password_hash)) {
+        return sendJson(res, 403, { error: 'Das aktuelle Passwort stimmt nicht.' });
+      }
+      await db.users.updatePassword(user.id, hashPassword(newPassword));
+      if (user.email && user.email_verified && user.email_alerts_security !== false && user.email_alerts_security !== 0) {
+        sendGoldenEmail({
+          to: user.email,
+          subject: '🔐 Sicherheitshinweis: Dein Passwort wurde geändert',
+          badge: 'PASSWORT GEÄNDERT',
+          heading: 'Dein ehoser+ Passwort wurde aktualisiert',
+          intro: `Dein Passwort für @${user.username} wurde gerade erfolgreich in den Kontoeinstellungen geändert.`,
+          ctaLabel: 'Sicherheit prüfen',
+          ctaPath: '/account/'
+        }).catch(() => {});
+      }
+      return sendJson(res, 200, { success: true, message: 'Passwort erfolgreich geändert!' });
+    }
+
     if (pathname === '/api/auth/profile' && method === 'PUT') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
