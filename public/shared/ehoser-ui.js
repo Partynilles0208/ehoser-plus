@@ -819,12 +819,12 @@
       if (isAdmin) {
         visibleNav.push({ key: 'admin', label: 'Admin', href: '/admin/', icon: 'admin_panel_settings' });
       }
-      const navHtml = visibleNav.map((item) => {
+      const navHtml = visibleNav.map((item, idx) => {
         const isActive = item.key === activeKey;
         const cls = isActive
-          ? 'px-3.5 py-1.5 rounded-full font-label-md text-xs nav-active-pill transition-all duration-200 flex items-center gap-1.5'
-          : 'px-3.5 py-1.5 rounded-full font-label-md text-xs text-on-surface-variant hover:text-primary hover:bg-primary/10 transition-all duration-200 flex items-center gap-1.5';
-        return `<a href="${item.href}" class="${cls}" ${isActive ? 'aria-current="page"' : ''}><span class="material-symbols-outlined text-[15px]">${item.icon}</span><span>${item.label}</span></a>`;
+          ? 'relative z-10 px-3.5 py-1.5 rounded-full font-label-md text-xs nav-active-pill transition-all duration-150 flex items-center gap-1.5'
+          : 'relative z-10 px-3.5 py-1.5 rounded-full font-label-md text-xs text-on-surface-variant hover:text-primary hover:bg-primary/10 transition-all duration-150 flex items-center gap-1.5';
+        return `<a href="${item.href}" data-nav-idx="${idx}" data-nav-key="${item.key}" class="${cls}" ${isActive ? 'aria-current="page"' : ''}><span class="material-symbols-outlined text-[15px]">${item.icon}</span><span>${item.label}</span></a>`;
       }).join('');
 
       const mobileNavHtml = visibleNav.map((item) => {
@@ -867,7 +867,8 @@
               </div>
             </a>
 
-            <nav class="hidden xl:flex items-center gap-1 px-1.5 py-1 rounded-full bg-[#120e07]/90 border border-primary/15">
+            <nav id="ehNavBar" class="relative hidden xl:flex items-center gap-1 px-1.5 py-1 rounded-full bg-[#120e07]/90 border border-primary/15">
+              <div id="ehNavSweepPill" class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full nav-active-pill opacity-0 transition-all duration-75 ease-out z-0"></div>
               ${navHtml}
             </nav>
 
@@ -1085,6 +1086,67 @@
 
         window.addEventListener('resize', renderVisuals, { passive: true });
         renderVisuals();
+
+        // Sequential Left-to-Right / Right-to-Left Nav Tab Sweep Transition
+        const navBar = document.getElementById('ehNavBar');
+        const sweepPill = document.getElementById('ehNavSweepPill');
+        if (navBar) {
+          const navLinks = Array.from(navBar.querySelectorAll('a[data-nav-idx]'));
+          let sweepTimer = null;
+          let sweeping = false;
+
+          const activateStep = (idx) => {
+            navLinks.forEach((lnk, i) => {
+              const on = i === idx;
+              lnk.classList.toggle('nav-active-pill', on);
+              lnk.classList.toggle('text-on-surface-variant', !on);
+            });
+            const el = navLinks[idx];
+            if (sweepPill && el) {
+              sweepPill.style.opacity = '0.95';
+              sweepPill.style.width = `${el.offsetWidth}px`;
+              sweepPill.style.transform = `translate3d(${el.offsetLeft}px, 0, 0)`;
+            }
+          };
+
+          navLinks.forEach((link) => {
+            link.addEventListener('click', (ev) => {
+              if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+              const toIdx = Number(link.dataset.navIdx);
+              const href = link.getAttribute('href');
+              let fromIdx = navLinks.findIndex((lnk) => lnk.classList.contains('nav-active-pill'));
+              if (fromIdx < 0) fromIdx = 0;
+              if (fromIdx === toIdx) return;
+
+              ev.preventDefault();
+              if (sweeping && sweepTimer) clearTimeout(sweepTimer);
+              sweeping = true;
+
+              const stepDir = toIdx > fromIdx ? 1 : -1;
+              const steps = [];
+              for (let i = fromIdx; i !== toIdx + stepDir; i += stepDir) {
+                steps.push(i);
+              }
+              const hopMs = Math.max(55, Math.min(85, Math.round(420 / Math.max(1, steps.length - 1))));
+              activateStep(steps[0]);
+              let cursor = 1;
+
+              const advance = () => {
+                if (cursor < steps.length) {
+                  activateStep(steps[cursor]);
+                  cursor += 1;
+                  sweepTimer = setTimeout(advance, hopMs);
+                } else {
+                  sweepTimer = setTimeout(() => {
+                    sweeping = false;
+                    navigateTo(href);
+                  }, 90);
+                }
+              };
+              sweepTimer = setTimeout(advance, 20);
+            });
+          });
+        }
       })();
 
       document.getElementById('ehHeaderUserBtn').onclick = () => {
