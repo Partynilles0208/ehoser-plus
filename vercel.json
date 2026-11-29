@@ -9,6 +9,7 @@
   },
   "redirects": [
     { "source": "/api", "destination": "/api-portal/", "permanent": false },
+    { "source": "/admin", "destination": "/admin/", "permanent": false },
     { "source": "/account", "destination": "/account/", "permanent": false },
     { "source": "/labs", "destination": "/labs/", "permanent": false },
     { "source": "/gate", "destination": "/gate/", "permanent": false },

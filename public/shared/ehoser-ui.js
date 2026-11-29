@@ -340,6 +340,10 @@
       { title: 'Aureate API Portal', sub: 'API-Keys & Live Sandbox', href: '/api-portal/', icon: 'terminal', tag: 'Dev' },
       { title: 'Developer Console', sub: 'Projekte, Webhooks & Events', href: '/developer/', icon: 'rocket_launch', tag: 'Dev' }
     ];
+    const curUser = window.__EHOSER_USER__;
+    if (curUser && (curUser.role === 'Admin' || String(curUser.username || '').toLowerCase() === 'nils')) {
+      COMMANDS.unshift({ title: 'Admin-Konsole (/admin/)', sub: 'Nutzer, Chat-Moderation, KPIs, Coins & Broadcast', href: '/admin/', icon: 'admin_panel_settings', tag: 'Admin' });
+    }
 
     const modal = document.createElement('div');
     modal.id = 'ehoser-cmd-palette';
@@ -870,6 +874,7 @@
         return `<a href="${item.href}" class="${cls}"><span class="material-symbols-outlined text-[18px]">${item.icon}</span><span>${item.label}</span></a>`;
       }).join('');
 
+      const isAdmin = Boolean(user && (user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils'));
       const displayName = user ? user.display_name : 'Anmelden';
       const statusText = user ? (user.status_text || 'Online') : 'Gast-Modus';
       const dotClass = user ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-amber-400/70';
@@ -896,6 +901,7 @@
             </nav>
 
             <div class="flex items-center gap-2">
+              ${isAdmin ? `<a href="/admin/" title="Admin-Konsole öffnen" class="${activeKey === 'admin' ? 'nav-active-pill' : 'bg-[#151109]/90 hover:bg-primary/15 border border-amber-400/45 text-primary'} hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shadow-[0_0_16px_rgba(245,158,11,0.18)]"><span class="material-symbols-outlined text-[15px]">admin_panel_settings</span><span>Admin</span></a>` : ''}
               <button id="ehCmdBtn" type="button" title="Schnellsuche (Strg+K)" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#151109]/90 hover:bg-primary/15 border border-primary/25 hover:border-primary/55 text-xs font-mono text-on-surface-variant hover:text-primary transition shadow-inner">
                 <span class="material-symbols-outlined text-[15px] text-primary">search</span>
                 <span class="text-[11px]">Suche</span>
@@ -924,6 +930,7 @@
           </div>
           <div id="ehMobileNav" class="hidden xl:hidden px-4 pb-4 pt-2 bg-[#0b0804]/95 border-t border-primary/20 grid grid-cols-2 sm:grid-cols-4 gap-2">
             ${mobileNavHtml}
+            ${isAdmin ? `<a href="/admin/" class="px-3 py-2 rounded-xl ${activeKey === 'admin' ? 'nav-active-pill' : 'text-primary hover:bg-primary/10 border border-primary/25'} text-sm font-bold flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">admin_panel_settings</span><span>Admin</span></a>` : ''}
             <button type="button" onclick="window.EhoserUI.openCommandPalette()" class="px-3 py-2 rounded-xl text-primary hover:bg-primary/10 text-sm flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">search</span><span>Suche</span></button>
           </div>
         </header>

@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html class="dark" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ehoser+ – Admin-Konsole &amp; Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/shared/ehoser-ui.js"></script>
+  <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
+  <div id="ehoser-header"></div>
+
+  <main class="w-full pt-24 pb-12 relative z-10 flex-1">
+    <div id="adminAccessDenied" class="hidden w-full max-w-lg mx-auto px-4 py-12">
+      <div class="legend-halo-border legend-card rounded-3xl p-8 text-center flex flex-col items-center gap-4">
+        <div class="w-16 h-16 rounded-2xl bg-error/15 border border-error/40 flex items-center justify-center text-error">
+          <span class="material-symbols-outlined text-[34px]">gpp_bad</span>
+        </div>
+        <h1 class="font-headline-sm text-2xl font-extrabold text-error">Admin-Zugriff verweigert</h1>
+        <p class="text-sm text-on-surface-variant leading-relaxed">
+          Diese Command-Konsole ist ausschließlich für Administratoren (z.B. <strong class="text-primary">@nils</strong>) freigeschaltet.
+        </p>
+        <a href="/" class="px-5 py-2.5 rounded-xl btn-legend-gold text-xs font-bold">Zurück zum Cockpit</a>
+      </div>
+    </div>
+
+    <div id="adminWorkspace" class="hidden w-full max-w-[1440px] mx-auto px-4 sm:px-8 flex flex-col gap-6">
+      <!-- Hero Banner -->
+      <div class="legend-halo-border legend-card rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl legend-halo-border flex items-center justify-center text-primary shrink-0 shadow-[0_0_28px_rgba(245,158,11,0.35)]">
+            <span class="material-symbols-outlined text-[30px]" style="font-variation-settings:'FILL' 1;">admin_panel_settings</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary font-mono text-[10px] uppercase font-bold">24K Sovereign Admin</span>
+              <span id="admDbBadge" class="px-2.5 py-0.5 rounded-full bg-surface-container-highest border border-outline-variant/40 font-mono text-[10px] text-outline uppercase">DB: ...</span>
+              <span id="admAiBadge" class="px-2.5 py-0.5 rounded-full bg-surface-container-highest border border-outline-variant/40 font-mono text-[10px] text-outline uppercase">Groq: ...</span>
+              <span id="admMailBadge" class="px-2.5 py-0.5 rounded-full bg-surface-container-highest border border-outline-variant/40 font-mono text-[10px] text-outline uppercase">Mail: ...</span>
+            </div>
+            <h1 class="font-headline-lg text-2xl sm:text-3xl font-extrabold gold-text-gradient mt-1.5">ehoser+ Admin Command Center</h1>
+            <p class="text-xs text-on-surface-variant mt-1">Zentrale Steuerung für Nutzer, Rollen, Kindly-Jugendschutz, Coins, Themes, Chat-Moderation, Broadcast-E-Mails &amp; System-Caches.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="admReloadAllBtn" type="button" class="px-4 py-2.5 rounded-xl btn-legend-gold text-xs font-extrabold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">refresh</span> Live aktualisieren
+          </button>
+          <button id="admClearCacheBtn" type="button" class="px-4 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-bright border border-primary/25 text-primary text-xs font-semibold flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">cleaning_services</span> Caches leeren
+          </button>
+          <button id="admExportCsvBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 text-xs font-semibold flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">table_view</span> CSV Export
+          </button>
+          <button id="admExportJsonBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 text-xs font-semibold flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">data_object</span> JSON Export
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+        <div class="legend-card rounded-2xl p-4 flex flex-col gap-1">
+          <span class="font-label-xs text-[10px] uppercase text-outline">Nutzer gesamt</span>
+          <div id="kpiUsers" class="text-2xl font-extrabold gold-text-gradient font-mono">-</div>
+          <div id="kpiUsersSub" class="text-[11px] text-on-surface-variant">-</div>
+        </div>
+        <div class="legend-card rounded-2xl p-4 flex flex-col gap-1">
+          <span class="font-label-xs text-[10px] uppercase text-outline">Kindly (U18)</span>
+          <div id="kpiKindly" class="text-2xl font-extrabold text-amber-300 font-mono">-</div>
+          <div id="kpiAdultsSub" class="text-[11px] text-on-surface-variant">-</div>
+        </div>
+        <div class="legend-card rounded-2xl p-4 flex flex-col gap-1">
+          <span class="font-label-xs text-[10px] uppercase text-outline">Aktive Sitzungen</span>
+          <div id="kpiSessions" class="text-2xl font-extrabold text-emerald-400 font-mono">-</div>
+          <div class="text-[11px] text-on-surface-variant">Eingeloggte Geräte</div>
+        </div>
+        <div class="legend-card rounded-2xl p-4 flex flex-col gap-1">
+          <span class="font-label-xs text-[10px] uppercase text-outline">Verifizierte Mails</span>
+          <div id="kpiVerified" class="text-2xl font-extrabold text-sky-400 font-mono">-</div>
+          <div id="kpiWaitlistSub" class="text-[11px] text-on-surface-variant">-</div>
+        </div>
+        <div class="legend-card rounded-2xl p-4 flex flex-col gap-1">
+          <span class="font-label-xs text-[10px] uppercase text-outline">Coins im Umlauf</span>
+          <div id="kpiCoins" class="text-2xl font-extrabold text-yellow-300 font-mono">-</div>
+          <div class="text-[11px] text-on-surface-variant">Spiele-Währung</div>
+        </div>
+        <div class="legend-card rounded-2xl p-4 flex flex-col gap-1">
+          <span class="font-label-xs text-[10px] uppercase text-outline">Server &amp; Cache</span>
+          <div id="kpiMem" class="text-2xl font-extrabold text-primary font-mono">-</div>
+          <div id="kpiCacheSub" class="text-[11px] text-on-surface-variant">-</div>
+        </div>
+      </div>
+
+      <!-- Tab Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-surface-container-low/90 border border-primary/20">
+          <button type="button" data-tab="users" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold nav-active-pill flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">group</span> Nutzerverwaltung
+          </button>
+          <button type="button" data-tab="messages" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">forum</span> Chat-Moderation
+          </button>
+          <button type="button" data-tab="email" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">mail</span> E-Mail &amp; Broadcast
+          </button>
+          <button type="button" data-tab="system" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">monitoring</span> System &amp; Audit-Logs
+          </button>
+        </div>
+        <a href="/account/" class="text-xs font-semibold text-primary hover:underline flex items-center gap-1">
+          <span class="material-symbols-outlined text-[15px]">arrow_back</span> Zurück zu Account
+        </a>
+      </div>
+
+      <!-- TAB 1: USERS -->
+      <section id="tab-users" class="adm-tab-panel legend-card rounded-3xl p-6 flex flex-col gap-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-primary/20">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-filter="all" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-bold nav-active-pill">Alle</button>
+            <button type="button" data-filter="admin" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Admins</button>
+            <button type="button" data-filter="kindly" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Kindly (U18)</button>
+            <button type="button" data-filter="standard" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Erwachsene</button>
+            <button type="button" data-filter="verified" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">E-Mail Verifiziert</button>
+            <button type="button" data-filter="waitlist" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Labs Warteliste</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input id="admUserSearch" type="search" placeholder="Suche nach Name, @handle, E-Mail, Stadt..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs focus:outline-none focus:border-primary" />
+            <select id="admUserSort" class="px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs focus:outline-none focus:border-primary">
+              <option value="id-asc">Sortieren: ID (aufsteigend)</option>
+              <option value="id-desc">Sortieren: Neueste zuerst</option>
+              <option value="coins-desc">Sortieren: Meiste Coins</option>
+              <option value="age-asc">Sortieren: Alter (jüngste)</option>
+              <option value="name-asc">Sortieren: Name (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="admUsersCountBar" class="text-xs font-mono text-outline">Lade Nutzer...</div>
+        <div id="admUsersGrid" class="grid grid-cols-1 xl:grid-cols-2 gap-3.5"></div>
+      </section>
+
+      <!-- TAB 2: CHAT MODERATION -->
+      <section id="tab-messages" class="hidden adm-tab-panel legend-card rounded-3xl p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-primary/20">
+          <div>
+            <h2 class="font-headline-sm text-lg font-bold text-on-surface">Live Chat-Moderation</h2>
+            <p class="text-xs text-outline">Neueste 80 Nachrichten aus allen Threads einsehen und Verstöße sofort löschen.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="admMsgSearch" type="search" placeholder="Nachrichten filtern..." class="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs focus:outline-none focus:border-primary" />
+            <button id="admReloadMsgsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface-container-high border border-primary/30 text-primary text-xs font-bold">Neu laden</button>
+          </div>
+        </div>
+        <div id="admMessagesList" class="flex flex-col gap-2.5 max-h-[620px] overflow-y-auto pr-1"></div>
+      </section>
+
+      <!-- TAB 3: EMAIL & BROADCAST -->
+      <section id="tab-email" class="hidden adm-tab-panel legend-card rounded-3xl p-6 flex flex-col gap-5">
+        <div class="pb-3 border-b border-primary/20">
+          <h2 class="font-headline-sm text-lg font-bold text-on-surface">Admin E-Mail &amp; System-Broadcast (Resend)</h2>
+          <p class="text-xs text-outline mt-0.5">Versende goldene Plattform-E-Mails an einzelne Nutzer oder als Broadcast an alle hinterlegten Adressen.</p>
+        </div>
+        <form id="admEmailForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Versand-Modus</label>
+            <select id="admEmailMode" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
+              <option value="single">Einzelnutzer (gezielte E-Mail)</option>
+              <option value="broadcast">Broadcast (an ALLE Nutzer mit E-Mail)</option>
+            </select>
+          </div>
+          <div id="admEmailRecipientWrap">
+            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Empfänger E-Mail-Adresse</label>
+            <div class="flex gap-2">
+              <input id="admEmailTo" type="email" placeholder="nutzer@beispiel.de" class="flex-1 px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+              <select id="admEmailQuickPick" class="max-w-[170px] px-2.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs">
+                <option value="">Nutzer wählen...</option>
+              </select>
+            </div>
+          </div>
+          <div class="md:col-span-2">
+            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Betreff</label>
+            <input id="admEmailSubject" required placeholder="Wichtiges Plattform-Update auf ehoser+" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Nachricht</label>
+            <textarea id="admEmailBody" rows="5" required placeholder="Hallo zusammen, hier sind die Neuigkeiten von @nils..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm"></textarea>
+          </div>
+          <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3">
+            <span id="admEmailResult" class="text-xs font-mono text-outline">Bereit zum Senden.</span>
+            <button type="submit" class="px-6 py-2.5 rounded-xl btn-legend-gold text-xs font-extrabold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">send</span> E-Mail(s) jetzt senden
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 4: SYSTEM & AUDIT LOGS -->
+      <section id="tab-system" class="hidden adm-tab-panel legend-card rounded-3xl p-6 flex flex-col gap-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-primary/20">
+          <div>
+            <h2 class="font-headline-sm text-lg font-bold text-on-surface">System-Status &amp; Event-Protokoll</h2>
+            <p class="text-xs text-outline">Laufzeitdaten, Zwischenspeicher (GameMonetize Feed &amp; KI-Altersratings) und letzte 100 Developer-Events.</p>
+          </div>
+          <button id="admReloadSystemBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface-container-high border border-primary/30 text-primary text-xs font-bold">Logs aktualisieren</button>
+        </div>
+        <div id="admSystemInfoGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        <div class="overflow-x-auto rounded-2xl border border-outline-variant/30 bg-surface-container-lowest">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-surface-container-high/80 font-mono text-[10px] uppercase text-outline border-b border-outline-variant/30">
+              <tr>
+                <th class="px-3 py-2.5">ID</th>
+                <th class="px-3 py-2.5">User</th>
+                <th class="px-3 py-2.5">Status</th>
+                <th class="px-3 py-2.5">Methode &amp; Pfad</th>
+                <th class="px-3 py-2.5">Event</th>
+                <th class="px-3 py-2.5">Latenz</th>
+                <th class="px-3 py-2.5">Zeit</th>
+              </tr>
+            </thead>
+            <tbody id="admEventsTbody" class="divide-y divide-outline-variant/20 font-mono"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Full Admin User Edit Modal -->
+  <div id="admEditModal" class="hidden fixed inset-0 z-[160] bg-black/80 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl rounded-3xl legend-halo-border legend-card p-6 sm:p-7 shadow-2xl flex flex-col gap-4 my-auto">
+      <div class="flex items-center justify-between pb-2 border-b border-primary/20">
+        <div>
+          <h3 class="font-headline-sm text-lg font-bold gold-text-gradient">Nutzer vollständig verwalten: <span id="admMHandle">@...</span></h3>
+          <p id="admMAgeHint" class="text-[11px] font-mono text-outline mt-0.5">-</p>
+        </div>
+        <button id="admCloseModal" type="button" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-primary">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <form id="admEditForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <input id="admMId" type="hidden" />
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
+          <input id="admMName" required class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">E-Mail-Adresse</label>
+          <input id="admMEmail" type="email" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geburtsdatum (Alter korrigieren)</label>
+          <input id="admMBirthday" type="date" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geschlecht</label>
+          <select id="admMGender" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
+            <option value="">Nicht angegeben</option>
+            <option value="male">Männlich</option>
+            <option value="female">Weiblich</option>
+            <option value="diverse">Divers</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Rolle</label>
+          <select id="admMRole" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
+            <option value="Mitglied">Mitglied</option>
+            <option value="Admin">Admin (Vollzugriff)</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Konto-Typ</label>
+          <select id="admMAccountType" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
+            <option value="standard">Standard (Erwachsene)</option>
+            <option value="kindly">ehoser Kindly Friendly (U18)</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Tier / Rang-Badge</label>
+          <input id="admMTier" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Spiele-Coins</label>
+          <input id="admMCoins" type="number" min="0" max="999999" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm font-mono" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Aktives Theme (52+ Designs)</label>
+          <select id="admMActiveTheme" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm"></select>
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Max. Jugendschutz-USK (Kindly)</label>
+          <select id="admMMaxUsk" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
+            <option value="0">USK 0</option>
+            <option value="6">USK 6</option>
+            <option value="12">USK 12</option>
+            <option value="16">USK 16</option>
+            <option value="18">USK 18</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="font-label-xs text-[10px] uppercase text-outline">Freigeschaltete Themes (kommagetrennt oder „all“)</label>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-theme-preset="all" class="px-2 py-0.5 rounded bg-primary/20 text-primary text-[10px] font-bold">Alle (all)</button>
+              <button type="button" data-theme-preset="kindly,kindly_space,kindly_dino" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">Kindly</button>
+              <button type="button" data-theme-preset="add-lgbtqia" class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 text-[10px] font-bold">+ LGBTQIA+</button>
+            </div>
+          </div>
+          <input id="admMUnlockedThemes" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-mono" />
+        </div>
+
+        <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer p-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/30">
+            <input id="admMEmailVerified" type="checkbox" class="accent-amber-400" /> E-Mail verifiziert
+          </label>
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer p-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/30">
+            <input id="admMLgbtqia" type="checkbox" class="accent-amber-400" /> LGBTQIA+ Vorteile
+          </label>
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer p-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/30">
+            <input id="admMWaitlist" type="checkbox" class="accent-amber-400" /> Labs Warteliste aktiv
+          </label>
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer p-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/30">
+            <input id="admMBlockShooters" type="checkbox" class="accent-amber-400" /> Shooter / Waffen blockieren
+          </label>
+          <label class="sm:col-span-2 flex items-center gap-2 text-xs font-semibold text-amber-300 cursor-pointer p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30">
+            <input id="admMResetPin" type="checkbox" class="accent-amber-400" /> Eltern-PIN zurücksetzen (PIN löschen falls vergessen)
+          </label>
+        </div>
+
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+          <button id="admCancelModalBtn" type="button" class="px-4 py-2 rounded-xl bg-surface-container-high text-xs font-semibold">Abbrechen</button>
+          <button type="submit" class="px-6 py-2 rounded-xl btn-legend-gold text-xs font-extrabold">Änderungen speichern</button>
+        </div>
+      </form>
+
+      <!-- Security Quick Actions -->
+      <div class="pt-3 border-t border-primary/20 flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-3">
+        <div class="flex-1 flex items-end gap-2">
+          <div class="flex-1">
+            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Notfall Passwort-Reset (min. 6 Zeichen)</label>
+            <input id="admMNewPass" type="text" placeholder="Neues Passwort vergeben..." class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-mono" />
+          </div>
+          <button id="admMResetPassBtn" type="button" class="px-3.5 py-2 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary text-xs font-bold shrink-0">Passwort setzen</button>
+        </div>
+        <button id="admMRevokeSessBtn" type="button" class="px-3.5 py-2 rounded-xl bg-error/15 hover:bg-error/25 border border-error/40 text-error text-xs font-bold shrink-0">Alle Sitzungen kicken</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ehoser-footer"></div>
+
+  <script>
+    (async () => {
+      const ui = window.EhoserUI;
+      const esc = ui.escHtml;
+      const user = await ui.initShell('admin');
+      if (!user) return;
+
+      const isAdmin = user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils';
+      if (!isAdmin) {
+        document.getElementById('adminAccessDenied').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('adminWorkspace').classList.remove('hidden');
+
+      let allUsers = [];
+      let allMessages = [];
+      let allEvents = [];
+      let currentTab = 'users';
+      let currentFilter = 'all';
+
+      // Populate Theme Select inside Modal
+      const themeSelect = document.getElementById('admMActiveTheme');
+      (ui.THEMES || []).forEach((t) => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `${t.name} (${t.id})${t.kindly ? ' · Kindly' : ''}`;
+        themeSelect.appendChild(opt);
+      });
+
+      function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.adm-tab-panel').forEach((el) => el.classList.add('hidden'));
+        document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
+        document.querySelectorAll('.adm-tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('nav-active-pill', active);
+          btn.classList.toggle('text-on-surface-variant', !active);
+        });
+        if (tab === 'messages' && !allMessages.length) loadMessages();
+        if (tab === 'system' && !allEvents.length) loadEvents();
+      }
+
+      document.querySelectorAll('.adm-tab-btn').forEach((btn) => {
+        btn.onclick = () => switchTab(btn.dataset.tab);
+      });
+
+      document.querySelectorAll('.adm-filter-pill').forEach((btn) => {
+        btn.onclick = () => {
+          currentFilter = btn.dataset.filter;
+          document.querySelectorAll('.adm-filter-pill').forEach((p) => {
+            const act = p.dataset.filter === currentFilter;
+            p.classList.toggle('nav-active-pill', act);
+            p.classList.toggle('bg-surface-container-high', !act);
+            p.classList.toggle('border', !act);
+            p.classList.toggle('border-outline-variant/40', !act);
+          });
+          renderUsers();
+        };
+      });
+
+      async function loadOverview() {
+        try {
+          const { stats, platform } = await ui.apiFetch('/api/admin/overview');
+          document.getElementById('kpiUsers').textContent = stats.totalUsers;
+          document.getElementById('kpiUsersSub').textContent = `${stats.adminUsers} Admin(s)`;
+          document.getElementById('kpiKindly').textContent = stats.kindlyUsers;
+          document.getElementById('kpiAdultsSub').textContent = `${stats.adultUsers} Erwachsene`;
+          document.getElementById('kpiSessions').textContent = stats.activeSessions;
+          document.getElementById('kpiVerified').textContent = stats.verifiedUsers;
+          document.getElementById('kpiWaitlistSub').textContent = `${stats.waitlistCount} auf Labs Warteliste`;
+          document.getElementById('kpiCoins').textContent = `${stats.totalCoins} 💰`;
+          document.getElementById('kpiMem').textContent = `${stats.memoryMb} MB`;
+          document.getElementById('kpiCacheSub').textContent = `Feed: ${stats.feedCacheEntries} · KI: ${stats.aiRatingCacheEntries}`;
+
+          document.getElementById('admDbBadge').textContent = `DB: ${platform.dbMode}`;
+          document.getElementById('admAiBadge').textContent = `Groq: ${platform.groqEnabled ? 'AKTIV' : 'LOCAL'}`;
+          document.getElementById('admMailBadge').textContent = `Resend: ${platform.emailEnabled ? 'AKTIV' : 'AUS'}`;
+
+          document.getElementById('admSystemInfoGrid').innerHTML = `
+            <div class="p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/30">
+              <div class="font-label-xs text-[10px] uppercase text-outline">Datenbank-Treiber</div>
+              <div class="text-base font-bold font-mono text-primary mt-1">${esc(platform.dbMode)}</div>
+              <div class="text-[11px] text-outline mt-1">Umgebung: ${esc(platform.env)}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/30">
+              <div class="font-label-xs text-[10px] uppercase text-outline">Server-Laufzeit</div>
+              <div class="text-base font-bold font-mono text-emerald-400 mt-1">${stats.uptimeSec}s Uptime</div>
+              <div class="text-[11px] text-outline mt-1">Speicher: ${stats.memoryMb} MB RSS</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/30">
+              <div class="font-label-xs text-[10px] uppercase text-outline">Aktive Caches</div>
+              <div class="text-base font-bold font-mono text-amber-300 mt-1">${stats.feedCacheEntries + stats.aiRatingCacheEntries} Einträge</div>
+              <div class="text-[11px] text-outline mt-1">Spiele-Feed: ${stats.feedCacheEntries} · KI-Ratings: ${stats.aiRatingCacheEntries}</div>
+            </div>
+          `;
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      }
+
+      async function loadUsers() {
+        try {
+          const data = await ui.apiFetch('/api/admin/users');
+          allUsers = data.users || [];
+          const quickPick = document.getElementById('admEmailQuickPick');
+          quickPick.innerHTML = '<option value="">Nutzer wählen...</option>' +
+            allUsers.filter((u) => u.email && u.email.includes('@'))
+              .map((u) => `<option value="${esc(u.email)}">@${esc(u.username)} (${esc(u.email)})</option>`)
+              .join('');
+          renderUsers();
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      }
+
+      function renderUsers() {
+        const q = (document.getElementById('admUserSearch').value || '').trim().toLowerCase();
+        const sort = document.getElementById('admUserSort').value;
+        let list = allUsers.filter((u) => {
+          if (currentFilter === 'admin' && u.role !== 'Admin' && u.username !== 'nils') return false;
+          if (currentFilter === 'kindly' && u.account_type !== 'kindly' && !(u.age !== null && u.age < 18)) return false;
+          if (currentFilter === 'standard' && (u.account_type === 'kindly' || (u.age !== null && u.age < 18))) return false;
+          if (currentFilter === 'verified' && !u.email_verified) return false;
+          if (currentFilter === 'waitlist' && !u.labs_bots_waitlist) return false;
+          if (!q) return true;
+          return [u.username, u.display_name, u.email, u.city, u.active_theme].some((v) => String(v || '').toLowerCase().includes(q));
+        });
+
+        list.sort((a, b) => {
+          if (sort === 'id-desc') return Number(b.id) - Number(a.id);
+          if (sort === 'coins-desc') return Number(b.coins ?? 0) - Number(a.coins ?? 0);
+          if (sort === 'age-asc') return Number(a.age ?? 999) - Number(b.age ?? 999);
+          if (sort === 'name-asc') return String(a.display_name || '').localeCompare(String(b.display_name || ''), 'de');
+          return Number(a.id) - Number(b.id);
+        });
+
+        document.getElementById('admUsersCountBar').textContent = `Zeige ${list.length} von ${allUsers.length} Konten`;
+        const grid = document.getElementById('admUsersGrid');
+        if (!list.length) {
+          grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-outline">Keine passenden Nutzer gefunden.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map((u) => {
+          const ageTxt = u.age !== null && u.age !== undefined ? `${u.age} J.` : 'Alter k.A.';
+          const isSelf = Number(u.id) === Number(user.id);
+          const isKindly = u.account_type === 'kindly' || (u.age !== null && u.age < 18);
+          return `
+            <div class="p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/35 hover:border-primary/45 transition flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${ui.renderAvatarHtml(u.display_name, u.avatar_url, 'w-11 h-11 text-sm', 'border-primary/40')}
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-sm font-bold text-on-surface truncate">${esc(u.display_name)}</span>
+                      <span class="text-[11px] font-mono text-outline">@${esc(u.username)}</span>
+                      ${u.role === 'Admin' ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-primary text-[9px] font-mono font-bold">ADMIN</span>' : ''}
+                      ${isKindly ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[9px] font-mono font-bold">KINDLY</span>' : ''}
+                      ${u.email_verified ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-mono">VERIFIZIERT</span>' : ''}
+                    </div>
+                    <div class="text-[11px] text-outline truncate mt-0.5">
+                      ID #${u.id} · ${esc(ageTxt)} ${u.birthday ? `(${esc(u.birthday)})` : ''} · ${esc(u.email || 'Keine E-Mail')}
+                    </div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-primary font-mono text-[11px] font-bold shrink-0">💰 ${Number(u.coins ?? 0)}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-on-surface-variant">
+                <span class="px-2 py-0.5 rounded bg-surface-container-high">Theme: ${esc(u.active_theme || 'golden')}</span>
+                <span class="px-2 py-0.5 rounded bg-surface-container-high">USK ≤ ${Number(u.parent_max_usk ?? 12)}</span>
+                <span class="px-2 py-0.5 rounded bg-surface-container-high">Spiele: ${Number(u.ownedGamesCount ?? 0)}</span>
+                ${u.lgbtqia_perks ? '<span class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-300">LGBTQIA+</span>' : ''}
+                ${u.labs_bots_waitlist ? '<span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">Labs Warteliste</span>' : ''}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-outline-variant/20">
+                <button type="button" data-action="edit" data-id="${u.id}" class="px-2.5 py-1.5 rounded-lg bg-primary/20 hover:bg-primary/30 text-primary text-[11px] font-bold flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">edit</span> Bearbeiten
+                </button>
+                <button type="button" data-action="grant-coins" data-id="${u.id}" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[11px] font-bold">+50 Coins</button>
+                <button type="button" data-action="unlock-themes" data-id="${u.id}" class="px-2.5 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-bright text-[11px] font-semibold">Alle Themes</button>
+                ${u.email && u.email.includes('@') ? `<button type="button" data-action="mail" data-email="${esc(u.email)}" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-[11px] font-bold">Mail</button>` : ''}
+                <button type="button" data-action="revoke" data-id="${u.id}" class="px-2.5 py-1.5 rounded-lg bg-surface-container-high hover:bg-error/20 hover:text-error text-[11px] font-semibold">Sitzungen kicken</button>
+                ${!isSelf ? `<button type="button" data-action="delete" data-id="${u.id}" class="ml-auto px-2.5 py-1.5 rounded-lg bg-error/15 hover:bg-error/30 text-error text-[11px] font-bold">Löschen</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('admUsersGrid').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = Number(btn.dataset.id);
+        const u = allUsers.find((x) => Number(x.id) === id);
+
+        if (action === 'mail') {
+          document.getElementById('admEmailMode').value = 'single';
+          document.getElementById('admEmailRecipientWrap').classList.remove('hidden');
+          document.getElementById('admEmailTo').value = btn.dataset.email || '';
+          switchTab('email');
+          return;
+        }
+        if (!u) return;
+
+        if (action === 'edit') {
+          openEditModal(u);
+        } else if (action === 'grant-coins') {
+          try {
+            await ui.apiFetch(`/api/admin/users/${id}`, { method: 'PATCH', body: { coins: Number(u.coins ?? 0) + 50 } });
+            ui.showToast(`+50 Coins an @${u.username} gutgeschrieben`, 'success');
+            await Promise.all([loadUsers(), loadOverview()]);
+          } catch (err) { ui.showToast(err.message, 'error'); }
+        } else if (action === 'unlock-themes') {
+          try {
+            await ui.apiFetch(`/api/admin/users/${id}`, { method: 'PATCH', body: { unlocked_themes: ['all'], lgbtqia_perks: true } });
+            ui.showToast(`Alle 52+ Themes für @${u.username} freigeschaltet`, 'success');
+            await loadUsers();
+          } catch (err) { ui.showToast(err.message, 'error'); }
+        } else if (action === 'revoke') {
+          if (!confirm(`Alle aktiven Sitzungen von @${u.username} sofort beenden?`)) return;
+          try {
+            const res = await ui.apiFetch(`/api/admin/users/${id}/revoke-sessions`, { method: 'POST', body: {} });
+            ui.showToast(res.message || 'Sitzungen beendet', 'success');
+            await loadOverview();
+          } catch (err) { ui.showToast(err.message, 'error'); }
+        } else if (action === 'delete') {
+          if (!confirm(`Nutzer @${u.username} wirklich unwiderruflich löschen?`)) return;
+          try {
+            await ui.apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+            ui.showToast(`@${u.username} gelöscht`, 'success');
+            await Promise.all([loadUsers(), loadOverview()]);
+          } catch (err) { ui.showToast(err.message, 'error'); }
+        }
+      });
+
+      function openEditModal(u) {
+        document.getElementById('admMId').value = u.id;
+        document.getElementById('admMHandle').textContent = `@${u.username}`;
+        document.getElementById('admMAgeHint').textContent = `ID #${u.id} · Aktuelles Alter: ${u.age ?? 'k.A.'} · Gekaufte Spiele: ${u.ownedGamesCount ?? 0}`;
+        document.getElementById('admMName').value = u.display_name || '';
+        document.getElementById('admMEmail').value = u.email || '';
+        document.getElementById('admMBirthday').value = u.birthday || '';
+        document.getElementById('admMGender').value = u.gender || '';
+        document.getElementById('admMRole').value = u.role || 'Mitglied';
+        document.getElementById('admMAccountType').value = u.account_type || 'standard';
+        document.getElementById('admMTier').value = u.tier || 'ehoser+ Standard';
+        document.getElementById('admMCoins').value = Number(u.coins ?? 15);
+        document.getElementById('admMActiveTheme').value = u.active_theme || 'golden';
+        document.getElementById('admMMaxUsk').value = String(u.parent_max_usk ?? 12);
+        document.getElementById('admMUnlockedThemes').value = (u.unlockedThemesList || []).join(', ');
+        document.getElementById('admMEmailVerified').checked = Boolean(u.email_verified);
+        document.getElementById('admMLgbtqia').checked = Boolean(u.lgbtqia_perks);
+        document.getElementById('admMWaitlist').checked = Boolean(u.labs_bots_waitlist);
+        document.getElementById('admMBlockShooters').checked = Boolean(u.parent_block_shooters);
+        document.getElementById('admMResetPin').checked = false;
+        document.getElementById('admMNewPass').value = '';
+        document.getElementById('admEditModal').classList.remove('hidden');
+      }
+
+      document.getElementById('admCloseModal').onclick = () => document.getElementById('admEditModal').classList.add('hidden');
+      document.getElementById('admCancelModalBtn').onclick = () => document.getElementById('admEditModal').classList.add('hidden');
+
+      document.querySelectorAll('button[data-theme-preset]').forEach((btn) => {
+        btn.onclick = () => {
+          const p = btn.dataset.themePreset;
+          const inp = document.getElementById('admMUnlockedThemes');
+          if (p === 'add-lgbtqia') {
+            const cur = inp.value.split(',').map((x) => x.trim()).filter(Boolean);
+            if (!cur.includes('lgbtqia')) cur.push('lgbtqia');
+            inp.value = cur.join(', ');
+            document.getElementById('admMLgbtqia').checked = true;
+          } else {
+            inp.value = p;
+          }
+        };
+      });
+
+      document.getElementById('admEditForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('admMId').value;
+        const unlocked = document.getElementById('admMUnlockedThemes').value.split(',').map((s) => s.trim()).filter(Boolean);
+        try {
+          await ui.apiFetch(`/api/admin/users/${id}`, {
+            method: 'PATCH',
+            body: {
+              display_name: document.getElementById('admMName').value,
+              email: document.getElementById('admMEmail').value,
+              birthday: document.getElementById('admMBirthday').value,
+              gender: document.getElementById('admMGender').value,
+              role: document.getElementById('admMRole').value,
+              account_type: document.getElementById('admMAccountType').value,
+              tier: document.getElementById('admMTier').value,
+              coins: Number(document.getElementById('admMCoins').value || 0),
+              active_theme: document.getElementById('admMActiveTheme').value,
+              parent_max_usk: Number(document.getElementById('admMMaxUsk').value || 12),
+              unlocked_themes: unlocked,
+              email_verified: document.getElementById('admMEmailVerified').checked,
+              lgbtqia_perks: document.getElementById('admMLgbtqia').checked,
+              labs_bots_waitlist: document.getElementById('admMWaitlist').checked,
+              parent_block_shooters: document.getElementById('admMBlockShooters').checked,
+              resetParentPin: document.getElementById('admMResetPin').checked
+            }
+          });
+          document.getElementById('admEditModal').classList.add('hidden');
+          ui.showToast('Nutzerdaten gespeichert!', 'success');
+          await Promise.all([loadUsers(), loadOverview()]);
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      };
+
+      document.getElementById('admMResetPassBtn').onclick = async () => {
+        const id = document.getElementById('admMId').value;
+        const password = document.getElementById('admMNewPass').value;
+        try {
+          const res = await ui.apiFetch(`/api/admin/users/${id}/reset-password`, { method: 'POST', body: { password } });
+          document.getElementById('admMNewPass').value = '';
+          ui.showToast(res.message || 'Passwort geändert', 'success');
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      };
+
+      document.getElementById('admMRevokeSessBtn').onclick = async () => {
+        const id = document.getElementById('admMId').value;
+        if (!confirm('Alle aktiven Sitzungen dieses Nutzers beenden?')) return;
+        try {
+          const res = await ui.apiFetch(`/api/admin/users/${id}/revoke-sessions`, { method: 'POST', body: {} });
+          ui.showToast(res.message || 'Sitzungen beendet', 'success');
+          await loadOverview();
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      };
+
+      async function loadMessages() {
+        try {
+          const data = await ui.apiFetch('/api/admin/messages');
+          allMessages = data.messages || [];
+          renderMessages();
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      }
+
+      function renderMessages() {
+        const q = (document.getElementById('admMsgSearch').value || '').trim().toLowerCase();
+        const list = allMessages.filter((m) => !q || [m.sender, m.body, m.thread_title].some((v) => String(v || '').toLowerCase().includes(q)));
+        const box = document.getElementById('admMessagesList');
+        if (!list.length) {
+          box.innerHTML = '<div class="text-center py-8 text-xs text-outline">Keine Chat-Nachrichten gefunden.</div>';
+          return;
+        }
+        box.innerHTML = list.map((m) => `
+          <div class="p-3.5 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-primary">${esc(m.sender || 'Unbekannt')}</span>
+                ${m.sender_role ? `<span class="px-1.5 py-0.5 rounded bg-primary/15 text-primary font-mono text-[9px]">${esc(m.sender_role)}</span>` : ''}
+                <span class="text-[10px] font-mono text-outline">Thread: ${esc(m.thread_title || m.thread_id)} · #${m.id}</span>
+                <span class="text-[10px] font-mono text-outline">${esc(String(m.created_at || '').slice(0, 19).replace('T', ' '))}</span>
+              </div>
+              <p class="text-xs text-on-surface mt-1 whitespace-pre-wrap break-words">${esc(m.body || '')}</p>
+              ${m.code_snippet ? `<div class="mt-1.5 px-2.5 py-1.5 rounded bg-black/50 border border-outline-variant/30 font-mono text-[10px] text-amber-200 truncate">📄 ${esc(m.code_filename || 'snippet')}: ${esc(m.code_snippet.slice(0, 140))}</div>` : ''}
+            </div>
+            <button type="button" data-del-msg="${m.id}" class="px-2.5 py-1.5 rounded-lg bg-error/15 hover:bg-error/30 text-error text-[11px] font-bold shrink-0">Löschen</button>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('admMessagesList').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-del-msg]');
+        if (!btn) return;
+        const msgId = btn.dataset.delMsg;
+        if (!confirm(`Chat-Nachricht #${msgId} löschen?`)) return;
+        try {
+          await ui.apiFetch(`/api/admin/messages/${msgId}`, { method: 'DELETE' });
+          ui.showToast(`Nachricht #${msgId} gelöscht`, 'success');
+          await Promise.all([loadMessages(), loadOverview()]);
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      });
+
+      async function loadEvents() {
+        try {
+          const data = await ui.apiFetch('/api/admin/events');
+          allEvents = data.events || [];
+          const tbody = document.getElementById('admEventsTbody');
+          tbody.innerHTML = allEvents.length
+            ? allEvents.map((ev) => `
+              <tr>
+                <td class="px-3 py-2 text-outline">#${ev.id}</td>
+                <td class="px-3 py-2">U${ev.user_id}</td>
+                <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded ${Number(ev.status_code) >= 400 ? 'bg-error/20 text-error' : 'bg-emerald-500/20 text-emerald-300'}">${ev.status_code}</span></td>
+                <td class="px-3 py-2">${esc(ev.method)} ${esc(ev.path)}</td>
+                <td class="px-3 py-2 text-primary">${esc(ev.event_name)}</td>
+                <td class="px-3 py-2 text-outline">${Number(ev.latency_ms ?? 0)} ms</td>
+                <td class="px-3 py-2 text-outline">${esc(String(ev.created_at || '').slice(0, 19).replace('T', ' '))}</td>
+              </tr>
+            `).join('')
+            : '<tr><td colspan="7" class="px-3 py-6 text-center text-outline">Noch keine Developer-Events protokolliert.</td></tr>';
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      }
+
+      document.getElementById('admEmailMode').onchange = () => {
+        const isBroadcast = document.getElementById('admEmailMode').value === 'broadcast';
+        document.getElementById('admEmailRecipientWrap').classList.toggle('hidden', isBroadcast);
+      };
+      document.getElementById('admEmailQuickPick').onchange = (e) => {
+        if (e.target.value) document.getElementById('admEmailTo').value = e.target.value;
+      };
+      document.getElementById('admEmailForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const mode = document.getElementById('admEmailMode').value;
+        if (mode === 'broadcast' && !confirm('Broadcast-E-Mail wirklich an alle Nutzer mit E-Mail-Adresse senden?')) return;
+        const resultEl = document.getElementById('admEmailResult');
+        resultEl.textContent = 'Sende E-Mail(s)...';
+        try {
+          const res = await ui.apiFetch('/api/admin/email', {
+            method: 'POST',
+            body: {
+              mode,
+              to: document.getElementById('admEmailTo').value,
+              subject: document.getElementById('admEmailSubject').value,
+              message: document.getElementById('admEmailBody').value
+            }
+          });
+          resultEl.textContent = `Gesendet: ${res.sentCount}/${res.total} (Fehlgeschlagen: ${res.failedCount}${res.reason ? ' – ' + res.reason : ''})`;
+          ui.showToast(`E-Mail-Lauf abgeschlossen (${res.sentCount}/${res.total} gesendet)`, res.sentCount > 0 ? 'success' : 'error');
+        } catch (err) {
+          resultEl.textContent = err.message;
+          ui.showToast(err.message, 'error');
+        }
+      };
+
+      document.getElementById('admClearCacheBtn').onclick = async () => {
+        try {
+          const res = await ui.apiFetch('/api/admin/cache/clear', { method: 'POST', body: {} });
+          ui.showToast(`Caches geleert (Feed: ${res.feedCleared}, KI: ${res.aiCleared})`, 'success');
+          await loadOverview();
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      };
+
+      function triggerDownload(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+
+      document.getElementById('admExportJsonBtn').onclick = () => {
+        triggerDownload(`ehoser-users-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(allUsers, null, 2), 'application/json');
+      };
+
+      document.getElementById('admExportCsvBtn').onclick = () => {
+        const cols = ['id', 'username', 'display_name', 'email', 'email_verified', 'birthday', 'age', 'role', 'account_type', 'tier', 'coins', 'active_theme', 'parent_max_usk', 'labs_bots_waitlist'];
+        const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = [cols.join(','), ...allUsers.map((u) => cols.map((c) => csvCell(u[c])).join(','))];
+        triggerDownload(`ehoser-users-${new Date().toISOString().slice(0, 10)}.csv`, rows.join('\n'), 'text/csv;charset=utf-8');
+      };
+
+      document.getElementById('admUserSearch').oninput = renderUsers;
+      document.getElementById('admUserSort').onchange = renderUsers;
+      document.getElementById('admMsgSearch').oninput = renderMessages;
+      document.getElementById('admReloadMsgsBtn').onclick = loadMessages;
+      document.getElementById('admReloadSystemBtn').onclick = () => { loadOverview(); loadEvents(); };
+      document.getElementById('admReloadAllBtn').onclick = async () => {
+        await Promise.all([loadOverview(), loadUsers()]);
+        if (currentTab === 'messages') await loadMessages();
+        if (currentTab === 'system') await loadEvents();
+        ui.showToast('Admin-Daten aktualisiert', 'success');
+      };
+
+      await Promise.all([loadOverview(), loadUsers()]);
+    })();
+  </script>
+</body>
+</html>

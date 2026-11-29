@@ -1486,16 +1486,95 @@ async function requestHandler(req, res) {
       return sendJson(res, 200, { awarded: 1, coins: Number(updated?.coins ?? (Number(user.coins ?? 15) + 1)), nextInSec: 60 });
     }
 
+    if (pathname === '/api/admin/overview' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const [allUsers, activeSessions, recentMsgs, recentEvents] = await Promise.all([
+        db.users.listSafe(),
+        db.sessions.countAll(),
+        db.chat.listRecentAll(100),
+        db.dev.listRecentAll(50)
+      ]);
+      let kindlyUsers = 0;
+      let verifiedUsers = 0;
+      let adminUsers = 0;
+      let waitlistCount = 0;
+      let totalCoins = 0;
+      for (const u of allUsers) {
+        const age = calculateAge(u.birthday);
+        if (u.account_type === 'kindly' || (age !== null && age < 18)) kindlyUsers += 1;
+        if (u.email_verified) verifiedUsers += 1;
+        if (u.role === 'Admin' || String(u.username || '').toLowerCase() === 'nils') adminUsers += 1;
+        if (u.labs_bots_waitlist) waitlistCount += 1;
+        totalCoins += Number(u.coins ?? 0);
+      }
+      return sendJson(res, 200, {
+        stats: {
+          totalUsers: allUsers.length,
+          kindlyUsers,
+          adultUsers: allUsers.length - kindlyUsers,
+          verifiedUsers,
+          adminUsers,
+          waitlistCount,
+          totalCoins,
+          activeSessions,
+          recentMessagesCount: recentMsgs.length,
+          recentEventsCount: recentEvents.length,
+          feedCacheEntries: kindlyFeedCache.size,
+          aiRatingCacheEntries: aiGameRatingCache.size,
+          uptimeSec: Math.round(process.uptime()),
+          memoryMb: Math.round(process.memoryUsage().rss / (1024 * 1024))
+        },
+        platform: {
+          dbMode: process.env.POSTGRES_URL ? 'postgres' : (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY ? 'supabase-rest' : 'sqlite'),
+          groqEnabled: Boolean(process.env.GROQ_API_KEY),
+          emailEnabled: Boolean(process.env.RESEND_API_KEY),
+          env: IS_PROD ? 'production' : 'development'
+        }
+      });
+    }
+
     if (pathname === '/api/admin/users' && method === 'GET') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
       if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
-      const users = (await db.users.listSafe()).map((u) => ({
-        ...u,
-        age: calculateAge(u.birthday),
-        unlockedThemesList: parseUnlockedThemes(u.unlocked_themes)
-      }));
+      const users = (await db.users.listSafe()).map((u) => {
+        let ownedGamesCount = 0;
+        try {
+          const parsed = JSON.parse(u.owned_games || '[]');
+          ownedGamesCount = Array.isArray(parsed) ? parsed.length : 0;
+        } catch { ownedGamesCount = 0; }
+        return {
+          ...u,
+          age: calculateAge(u.birthday),
+          unlockedThemesList: parseUnlockedThemes(u.unlocked_themes),
+          ownedGamesCount
+        };
+      });
       return sendJson(res, 200, { users });
+    }
+
+    const adminUserActionMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/(reset-password|revoke-sessions)$/);
+    if (adminUserActionMatch && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const targetId = Number(adminUserActionMatch[1]);
+      const action = adminUserActionMatch[2];
+      const target = await db.users.findById(targetId);
+      if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      if (action === 'reset-password') {
+        const body = await readJsonBody(req);
+        const pw = String(body.password || '');
+        if (pw.length < 6) return sendJson(res, 400, { error: 'Passwort muss mindestens 6 Zeichen lang sein.' });
+        await db.users.updatePassword(targetId, hashPassword(pw));
+        return sendJson(res, 200, { success: true, message: `Passwort für @${target.username} neu gesetzt.` });
+      }
+      if (action === 'revoke-sessions') {
+        await db.sessions.deleteAllForUser(targetId);
+        return sendJson(res, 200, { success: true, message: `Alle Sitzungen von @${target.username} beendet.` });
+      }
     }
 
     const adminUserMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
@@ -1518,8 +1597,13 @@ async function requestHandler(req, res) {
         ? (Array.isArray(body.unlocked_themes) ? body.unlocked_themes : parseUnlockedThemes(body.unlocked_themes))
         : parseUnlockedThemes(target.unlocked_themes);
       const nextLgbtqia = body.lgbtqia_perks !== undefined ? Boolean(body.lgbtqia_perks) : (Boolean(target.lgbtqia_perks) || unlockedArr.includes('lgbtqia') || unlockedArr.includes('all'));
+      const existingPinHash = body.resetParentPin ? '' : await db.users.getParentalPinHash(targetId);
+      const nextCoins = body.coins !== undefined && Number.isFinite(Number(body.coins)) ? Math.max(0, Math.min(999999, Math.round(Number(body.coins)))) : Number(target.coins ?? 15);
+      const nextUsk = body.parent_max_usk !== undefined && Number.isFinite(Number(body.parent_max_usk)) ? Number(body.parent_max_usk) : Number(target.parent_max_usk ?? 12);
       const updated = await db.users.adminUpdate(targetId, {
         display_name: String(body.display_name || target.display_name).trim().slice(0, 50),
+        email: body.email !== undefined ? String(body.email || '').trim().slice(0, 120) : (target.email || ''),
+        email_verified: body.email_verified !== undefined ? Boolean(body.email_verified) : Boolean(target.email_verified),
         birthday: validBirthday,
         role: body.role === 'Admin' ? 'Admin' : (body.role === 'Mitglied' ? 'Mitglied' : target.role),
         tier: String(body.tier || (nextAccountType === 'kindly' ? 'ehoser Kindly Friendly' : target.tier)).trim().slice(0, 40),
@@ -1527,7 +1611,12 @@ async function requestHandler(req, res) {
         account_type: nextAccountType,
         lgbtqia_perks: nextLgbtqia,
         unlocked_themes: JSON.stringify([...new Set(unlockedArr)]),
-        gender: body.gender !== undefined ? String(body.gender || '') : (target.gender || '')
+        gender: body.gender !== undefined ? String(body.gender || '') : (target.gender || ''),
+        coins: nextCoins,
+        labs_bots_waitlist: body.labs_bots_waitlist !== undefined ? Boolean(body.labs_bots_waitlist) : Boolean(target.labs_bots_waitlist),
+        parent_max_usk: nextUsk,
+        parent_block_shooters: body.parent_block_shooters !== undefined ? Boolean(body.parent_block_shooters) : Boolean(target.parent_block_shooters),
+        parent_pin_hash: existingPinHash
       });
       return sendJson(res, 200, { user: updated });
     }
@@ -1540,6 +1629,84 @@ async function requestHandler(req, res) {
       if (targetId === Number(user.id)) return sendJson(res, 400, { error: 'Du kannst dein eigenes Admin-Konto hier nicht löschen.' });
       await db.users.deleteById(targetId);
       return sendJson(res, 200, { success: true });
+    }
+
+    if (pathname === '/api/admin/messages' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const messages = await db.chat.listRecentAll(80);
+      return sendJson(res, 200, { messages });
+    }
+
+    const adminMsgMatch = pathname.match(/^\/api\/admin\/messages\/(\d+)$/);
+    if (adminMsgMatch && method === 'DELETE') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      await db.chat.deleteMessageById(Number(adminMsgMatch[1]));
+      return sendJson(res, 200, { success: true });
+    }
+
+    if (pathname === '/api/admin/events' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const events = await db.dev.listRecentAll(100);
+      return sendJson(res, 200, { events });
+    }
+
+    if (pathname === '/api/admin/email' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const body = await readJsonBody(req);
+      const mode = body.mode === 'broadcast' ? 'broadcast' : 'single';
+      const subject = String(body.subject || '').trim().slice(0, 120);
+      const message = String(body.message || '').trim().slice(0, 2000);
+      if (!subject || !message) return sendJson(res, 400, { error: 'Betreff und Nachricht sind erforderlich.' });
+      let recipients = [];
+      if (mode === 'broadcast') {
+        const allUsers = await db.users.listSafe();
+        recipients = allUsers.filter((u) => u.email && u.email.includes('@')).map((u) => u.email.trim());
+      } else {
+        const to = String(body.to || '').trim();
+        if (!to.includes('@')) return sendJson(res, 400, { error: 'Gültige Empfänger-E-Mail erforderlich.' });
+        recipients = [to];
+      }
+      recipients = [...new Set(recipients)];
+      if (!recipients.length) return sendJson(res, 400, { error: 'Keine gültigen E-Mail-Adressen gefunden.' });
+      let sentCount = 0;
+      let failedCount = 0;
+      let lastReason = '';
+      for (const to of recipients) {
+        const r = await sendGoldenEmail({
+          to,
+          subject: `👑 ehoser+ Admin: ${subject}`,
+          badge: 'ADMIN NACHRICHT',
+          heading: subject,
+          intro: message,
+          ctaLabel: 'Zur Plattform',
+          ctaPath: '/'
+        });
+        if (r?.sent) sentCount += 1;
+        else {
+          failedCount += 1;
+          lastReason = r?.reason || 'Versand fehlgeschlagen';
+        }
+      }
+      return sendJson(res, 200, { sentCount, failedCount, total: recipients.length, reason: lastReason });
+    }
+
+    if (pathname === '/api/admin/cache/clear' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const feedCleared = kindlyFeedCache.size;
+      const aiCleared = aiGameRatingCache.size;
+      kindlyFeedCache.clear();
+      aiGameRatingCache.clear();
+      return sendJson(res, 200, { success: true, feedCleared, aiCleared });
     }
 
     if (pathname === '/api/labs/bots/waitlist' && method === 'POST') {
@@ -2405,7 +2572,7 @@ async function requestHandler(req, res) {
       res.writeHead(302, { Location: '/api-portal/' });
       return res.end();
     }
-    const cleanRoutes = ['/account', '/labs', '/gate', '/login', '/register', '/forgot-password', '/chat', '/anrufe', '/video', '/api-portal', '/developer', '/control-center'];
+    const cleanRoutes = ['/admin', '/account', '/labs', '/gate', '/login', '/register', '/forgot-password', '/chat', '/anrufe', '/video', '/api-portal', '/developer', '/control-center'];
     if (cleanRoutes.includes(relPath)) {
       res.writeHead(302, { Location: relPath + '/' });
       return res.end();
