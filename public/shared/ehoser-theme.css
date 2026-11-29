@@ -503,6 +503,44 @@ html[data-ehoser-kindly="true"] .text-amber-300,
 html[data-ehoser-kindly="true"] .text-amber-200 {
   color: var(--t-b, #0284c7) !important;
 }
+html[data-ehoser-theme^="kindly"] .text-secondary,
+html[data-ehoser-theme^="kindly"] .text-on-surface,
+html[data-ehoser-theme^="kindly"] .text-white,
+html[data-ehoser-kindly="true"] .text-secondary,
+html[data-ehoser-kindly="true"] .text-on-surface,
+html[data-ehoser-kindly="true"] .text-white {
+  color: #0f172a !important;
+}
+html[data-ehoser-theme^="kindly"] .text-on-surface-variant,
+html[data-ehoser-theme^="kindly"] .text-outline,
+html[data-ehoser-theme^="kindly"] .text-gray-200,
+html[data-ehoser-theme^="kindly"] .text-gray-300,
+html[data-ehoser-kindly="true"] .text-on-surface-variant,
+html[data-ehoser-kindly="true"] .text-outline,
+html[data-ehoser-kindly="true"] .text-gray-200,
+html[data-ehoser-kindly="true"] .text-gray-300 {
+  color: #475569 !important;
+}
+html[data-ehoser-theme^="kindly"] .text-emerald-300,
+html[data-ehoser-theme^="kindly"] .text-emerald-400,
+html[data-ehoser-kindly="true"] .text-emerald-300,
+html[data-ehoser-kindly="true"] .text-emerald-400 {
+  color: #047857 !important;
+}
+html[data-ehoser-theme^="kindly"] .btn-legend-gold,
+html[data-ehoser-theme^="kindly"] .btn-legend-gold *,
+html[data-ehoser-theme^="kindly"] .nav-active-pill,
+html[data-ehoser-theme^="kindly"] .nav-active-pill *,
+html[data-ehoser-theme^="kindly"] .gm-badge-solid,
+html[data-ehoser-theme^="kindly"] .gm-badge-solid * {
+  color: #ffffff !important;
+}
+html[data-ehoser-theme^="kindly"] #appRunnerView,
+html[data-ehoser-kindly="true"] #appRunnerView {
+  background: #ffffff !important;
+  border-color: rgba(var(--t-rgb, 14,165,233), 0.35) !important;
+  box-shadow: 0 14px 36px rgba(var(--t-rgb, 14,165,233), 0.14) !important;
+}
 html[data-ehoser-theme^="kindly"] .bg-black\/40,
 html[data-ehoser-theme^="kindly"] .bg-black\/45,
 html[data-ehoser-theme^="kindly"] .bg-black\/50,
@@ -513,8 +551,10 @@ html[data-ehoser-theme^="kindly"] .bg-surface-container-lowest\/80,
 html[data-ehoser-theme^="kindly"] .bg-surface-container-lowest\/90,
 html[data-ehoser-theme^="kindly"] .bg-surface-container-low,
 html[data-ehoser-theme^="kindly"] .bg-surface-container-low\/90,
+html[data-ehoser-theme^="kindly"] .bg-surface-container-low\/95,
 html[data-ehoser-theme^="kindly"] .bg-surface-container,
 html[data-ehoser-theme^="kindly"] .bg-surface-container-high,
+html[data-ehoser-theme^="kindly"] .bg-surface-container-highest,
 html[data-ehoser-theme^="kindly"] .bg-\[\#141008\]\/90,
 html[data-ehoser-theme^="kindly"] .bg-\[\#151109\]\/90,
 html[data-ehoser-theme^="kindly"] .bg-\[\#151008\] {

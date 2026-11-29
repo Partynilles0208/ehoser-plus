@@ -1070,13 +1070,13 @@
         }
         grid.innerHTML = data.games.map((g) => {
           const priceLabel = g.priceCoins === 0 ? 'Kostenlos' : (g.owned ? 'Freigeschaltet ✓' : `${g.priceCoins} Coins`);
-          const priceCls = g.priceCoins === 0 || g.owned ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' : 'bg-amber-500/20 text-amber-300 border-amber-400/40';
+          const priceCls = g.priceCoins === 0 || g.owned ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-amber-600 text-white border-amber-400';
           return `
-            <div class="rounded-2xl bg-surface-container-low border border-primary/20 overflow-hidden flex flex-col justify-between shadow-lg">
+            <div class="rounded-2xl bg-surface-container-low border border-primary/25 overflow-hidden flex flex-col justify-between shadow-lg">
               <div class="relative">
                 <img src="${escHtml(g.thumb)}" alt="${escHtml(g.title)}" loading="lazy" class="w-full h-36 object-cover" />
-                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-white font-mono text-[10px] font-bold">Ab ${g.ageRating}</span>
-                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full border font-mono text-[10px] font-bold ${priceCls}">${priceLabel}</span>
+                <span class="gm-badge-solid absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-slate-900/90 text-white font-mono text-[10px] font-bold shadow">Ab ${g.ageRating}</span>
+                <span class="gm-badge-solid absolute top-2 right-2 px-2.5 py-0.5 rounded-full border font-mono text-[10px] font-bold shadow ${priceCls}">${priceLabel}</span>
               </div>
               <div class="p-3.5 flex flex-col gap-2 flex-1 justify-between">
                 <div>
@@ -1084,7 +1084,7 @@
                     <h4 class="text-sm font-bold text-secondary truncate">${escHtml(g.title)}</h4>
                     <span class="text-[10px] font-mono text-primary font-bold shrink-0">★ ${g.aiScore}</span>
                   </div>
-                  <div class="text-[10px] text-primary/80 font-mono mt-0.5">${escHtml(g.category)}</div>
+                  <div class="text-[10px] text-primary font-mono font-semibold mt-0.5">${escHtml(g.category)}</div>
                   <p class="text-[11px] text-on-surface-variant mt-1 line-clamp-2">${escHtml(g.aiReason)}</p>
                 </div>
                 ${g.blockedByParent
