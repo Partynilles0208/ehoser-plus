@@ -126,10 +126,8 @@
     </section>
 
     <!-- Main Dashboard Grid -->
-    <main class="w-full max-w-[1380px] mx-auto px-4 sm:px-6 pb-12 flex-1 flex flex-col justify-center gap-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <!-- Left 3x2 Feature Cards Grid -->
-        <div class="lg:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-5">
+    <main class="w-full max-w-[1140px] mx-auto px-4 sm:px-6 pb-16 flex-1 flex flex-col justify-center">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <!-- Card 1: Chat -->
           <a href="/chat/" class="gold-glass-card stagger-1 rounded-3xl p-6 flex items-center justify-between min-h-[158px] group">
             <div class="flex items-center gap-4">
@@ -234,129 +232,12 @@
               <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
             </span>
           </a>
-        </div>
-
-        <!-- Right Vertical User Vault Panel -->
-        <aside class="lg:col-span-3 gold-glass-card rounded-3xl p-6 flex flex-col justify-between stagger-3">
-          <div>
-            <div class="flex items-center gap-2 text-amber-200 font-semibold text-sm">
-              <span class="material-symbols-outlined text-amber-400 text-[18px]" style="font-variation-settings:'FILL' 1;">crown</span>
-              <span>Golden Identity</span>
-            </div>
-            <div class="mt-5 flex items-center gap-3.5">
-              <div id="homeUserAvatarWrap" class="w-12 h-12 rounded-full bg-surface-container-highest border border-primary/45 flex items-center justify-center text-primary shrink-0 overflow-hidden">
-                <span class="material-symbols-outlined text-[22px]">crown</span>
-              </div>
-              <div class="min-w-0">
-                <div id="homeUserName" class="text-base font-extrabold text-white truncate">Gast</div>
-                <div id="homeUserTier" class="font-label-xs text-[10px] text-primary uppercase tracking-wider">Nicht angemeldet</div>
-              </div>
-            </div>
-            <div class="mt-3 flex items-center gap-2 pl-0.5 text-xs text-on-surface-variant">
-              <span id="homeUserDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span id="homeUserStatus">Konto anmelden oder erstellen</span>
-            </div>
-            <div class="my-5 h-px bg-primary/15"></div>
-            <ul class="space-y-3 text-sm text-on-surface-variant">
-              <li>
-                <button id="btnEditProfile" class="w-full flex items-center gap-3 hover:text-amber-300 transition text-left">
-                  <span class="material-symbols-outlined text-amber-400 text-[18px]">photo_camera</span>
-                  <span>Profil &amp; Foto bearbeiten</span>
-                </button>
-              </li>
-              <li>
-                <a href="/control-center/?app=ki" class="flex items-center gap-3 hover:text-amber-300 transition">
-                  <span class="material-symbols-outlined text-amber-400 text-[18px]">auto_awesome</span>
-                  <span>ehoser AI Studio</span>
-                </a>
-              </li>
-              <li>
-                <button id="btnShowNotifs" class="w-full flex items-center gap-3 hover:text-amber-300 transition text-left">
-                  <span class="material-symbols-outlined text-amber-400 text-[18px]">notifications</span>
-                  <span>System-Status</span>
-                </button>
-              </li>
-              <li>
-                <a href="/control-center/" class="flex items-center gap-3 hover:text-amber-300 transition">
-                  <span class="material-symbols-outlined text-amber-400 text-[18px]">apps</span>
-                  <span>Alle 12 Control Center Apps</span>
-                </a>
-              </li>
-              <li>
-                <button id="btnSwitchAccount" class="w-full flex items-center gap-3 hover:text-amber-300 transition text-left">
-                  <span class="material-symbols-outlined text-amber-400 text-[18px]">swap_horiz</span>
-                  <span>Konto wechseln / Abmelden</span>
-                </button>
-              </li>
-            </ul>
-          </div>
-          <div class="mt-6 pt-4 border-t border-primary/15 flex items-center justify-between text-xs text-outline font-label-xs">
-            <span>Server Node</span>
-            <span id="homeSysPill" class="text-emerald-400 font-semibold">Operativ</span>
-          </div>
-        </aside>
       </div>
     </main>
     </div>
   </div>
 
   <div id="ehoser-footer"></div>
-
-  <!-- Profile Edit Modal -->
-  <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
-    <div class="w-full max-w-md rounded-2xl bg-surface-container-low border border-primary/30 p-6 shadow-2xl flex flex-col gap-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-headline-sm text-lg font-bold text-on-surface">Profil bearbeiten</h3>
-        <button id="closeProfileModal" class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface">
-          <span class="material-symbols-outlined text-[18px]">close</span>
-        </button>
-      </div>
-      <form id="profileForm" class="flex flex-col gap-3">
-        <div class="flex items-center gap-3 pb-2 border-b border-outline-variant/25">
-          <div id="profAvatarPreview" class="shrink-0"></div>
-          <div class="flex-1">
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/20 text-primary text-xs font-semibold cursor-pointer transition">
-              <span class="material-symbols-outlined text-[16px]">photo_camera</span>
-              <span>Profilbild wählen</span>
-              <input id="profAvatarFile" type="file" accept="image/*" class="hidden" />
-            </label>
-            <button id="profAvatarClear" type="button" class="ml-2 text-xs text-outline hover:text-error">Entfernen</button>
-            <div class="text-[10px] text-outline mt-1">Automatisch auf 256×256 komprimiert</div>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
-            <input id="profDisplayName" type="text" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary" />
-          </div>
-          <div>
-            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geburtstag</label>
-            <input id="profBirthday" type="date" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Status</label>
-            <select id="profStatus" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary">
-              <option value="Online">Online</option>
-              <option value="Fokus">Fokus</option>
-              <option value="Beschäftigt">Beschäftigt</option>
-              <option value="Unsichtbar">Unsichtbar</option>
-            </select>
-          </div>
-          <div>
-            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Wohnort / Stadt</label>
-            <input id="profCity" type="text" placeholder="z.B. Berlin" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary" />
-          </div>
-        </div>
-        <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Bio</label>
-          <textarea id="profBio" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary"></textarea>
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Speichern</button>
-      </form>
-    </div>
-  </div>
 
   <script>
     (function () {
@@ -493,106 +374,22 @@
       }
 
       EhoserUI.initShell('home').then(async (user) => {
-        const dotEl = document.getElementById('homeUserDot');
-        const avatarWrap = document.getElementById('homeUserAvatarWrap');
-        if (user) {
-          document.getElementById('homeUserName').textContent = user.display_name;
-          document.getElementById('homeUserTier').textContent = user.tier || 'ehoser+ Standard';
-          document.getElementById('homeUserStatus').textContent = user.status_text || 'Online';
-          if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_#22c55e]';
-          if (avatarWrap) avatarWrap.innerHTML = EhoserUI.renderAvatarHtml(user.display_name, user.avatar_url, 'w-11 h-11 text-sm');
-          if (user.isKindly || user.account_type === 'kindly') {
-            document.getElementById('adultHomeView').classList.add('hidden');
-            document.getElementById('kindlyHomeView').classList.remove('hidden');
-            document.getElementById('kindlyGreetName').textContent = user.display_name.split(' ')[0] || user.display_name;
-            document.getElementById('kindlyUserName').textContent = user.display_name;
-            document.getElementById('kindlyAvatarWrap').innerHTML = EhoserUI.renderAvatarHtml(user.display_name, user.avatar_url, 'w-14 h-14 text-base');
-            return;
-          }
-        } else {
-          document.getElementById('homeUserName').textContent = 'Gast';
-          document.getElementById('homeUserTier').textContent = 'Nicht angemeldet';
-          document.getElementById('homeUserStatus').textContent = 'Anmelden oder Konto erstellen';
-          if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-          const switchBtn = document.getElementById('btnSwitchAccount');
-          if (switchBtn) {
-            switchBtn.querySelector('span:last-child').textContent = 'Anmelden / Registrieren';
-          }
+        if (user && (user.isKindly || user.account_type === 'kindly')) {
+          document.getElementById('adultHomeView').classList.add('hidden');
+          document.getElementById('kindlyHomeView').classList.remove('hidden');
+          document.getElementById('kindlyGreetName').textContent = user.display_name.split(' ')[0] || user.display_name;
+          document.getElementById('kindlyUserName').textContent = user.display_name;
+          document.getElementById('kindlyAvatarWrap').innerHTML = EhoserUI.renderAvatarHtml(user.display_name, user.avatar_url, 'w-14 h-14 text-base');
+          return;
         }
 
         try {
           const sys = await EhoserUI.apiFetch('/api/system/status');
-          document.getElementById('badgeChatCount').textContent = user ? `${sys.messagesCount} Msgs` : 'Login';
-          document.getElementById('badgeProjectCount').textContent = user ? `${sys.projectsCount} Apps` : 'Studio';
-          document.getElementById('homeSysPill').textContent = `Operativ (${sys.memoryMb} MB)`;
+          const chatBadge = document.getElementById('badgeChatCount');
+          const projBadge = document.getElementById('badgeProjectCount');
+          if (chatBadge) chatBadge.textContent = user ? `${sys.messagesCount} Msgs` : '';
+          if (projBadge) projBadge.textContent = user ? `${sys.projectsCount} Apps` : '';
         } catch {}
-
-        const modal = document.getElementById('profileModal');
-        let pendingAvatar = user?.avatar_url || '';
-        const updateProfPreview = () => {
-          const prev = document.getElementById('profAvatarPreview');
-          if (prev) prev.innerHTML = EhoserUI.renderAvatarHtml(user?.display_name || 'U', pendingAvatar, 'w-14 h-14 text-lg');
-        };
-        document.getElementById('btnEditProfile').onclick = () => {
-          if (!user) {
-            EhoserUI.openAuthModal(null);
-            return;
-          }
-          pendingAvatar = user.avatar_url || '';
-          updateProfPreview();
-          document.getElementById('profDisplayName').value = user.display_name || '';
-          document.getElementById('profBirthday').value = user.birthday || '';
-          document.getElementById('profCity').value = user.city || '';
-          document.getElementById('profStatus').value = user.status_text || 'Online';
-          document.getElementById('profBio').value = user.bio || '';
-          modal.classList.remove('hidden');
-        };
-        document.getElementById('profAvatarFile').onchange = async (ev) => {
-          const f = ev.target.files?.[0];
-          if (!f) return;
-          try {
-            pendingAvatar = await EhoserUI.compressAvatarFile(f);
-            updateProfPreview();
-            EhoserUI.showToast('Profilbild vorbereitet – Speichern klicken!');
-          } catch (err) {
-            EhoserUI.showToast(err.message, 'error');
-          }
-        };
-        document.getElementById('profAvatarClear').onclick = () => {
-          pendingAvatar = '';
-          updateProfPreview();
-        };
-        document.getElementById('closeProfileModal').onclick = () => modal.classList.add('hidden');
-        document.getElementById('profileForm').onsubmit = async (ev) => {
-          ev.preventDefault();
-          try {
-            const res = await EhoserUI.apiFetch('/api/auth/profile', {
-              method: 'PUT',
-              body: JSON.stringify({
-                display_name: document.getElementById('profDisplayName').value,
-                birthday: document.getElementById('profBirthday').value,
-                city: document.getElementById('profCity').value,
-                status_text: document.getElementById('profStatus').value,
-                bio: document.getElementById('profBio').value,
-                avatar_url: pendingAvatar
-              })
-            });
-            document.getElementById('homeUserName').textContent = res.user.display_name;
-            document.getElementById('homeUserStatus').textContent = res.user.status_text;
-            if (avatarWrap) avatarWrap.innerHTML = EhoserUI.renderAvatarHtml(res.user.display_name, res.user.avatar_url, 'w-11 h-11 text-sm');
-            modal.classList.add('hidden');
-            EhoserUI.showToast('Profil gespeichert!');
-          } catch (err) {
-            EhoserUI.showToast(err.message, 'error');
-          }
-        };
-
-        document.getElementById('btnShowNotifs').onclick = () => {
-          EhoserUI.showToast('Alle Nodes synchronisiert · 0 Sicherheitswarnungen');
-        };
-        document.getElementById('btnSwitchAccount').onclick = () => {
-          EhoserUI.openAuthModal(user);
-        };
       });
     })();
   </script>

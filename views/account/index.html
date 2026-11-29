@@ -31,6 +31,9 @@
           </div>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
+          <button id="accSwitchAccountBtn" type="button" class="px-4 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-bright border border-primary/25 text-primary text-xs font-semibold flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">swap_horiz</span> Konto wechseln
+          </button>
           <button id="accLockGateBtn" type="button" class="px-4 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-bright border border-primary/25 text-primary text-xs font-semibold flex items-center gap-1.5 transition">
             <span class="material-symbols-outlined text-[16px]">shield_lock</span> Gate sperren
           </button>
@@ -289,6 +292,59 @@
               <button id="accKillOtherBtn" type="button" class="text-xs text-error hover:underline font-semibold">Andere abmelden</button>
             </div>
             <div id="accSessionsList" class="flex flex-col gap-2.5 max-h-[320px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- System, Plattform & Rechtliches (aus Startseite & Footer hier gebündelt) -->
+      <div class="legend-card rounded-3xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="flex flex-col gap-2.5">
+          <h2 class="font-headline-sm text-sm font-bold text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[18px]">dns</span> System &amp; Server Node
+          </h2>
+          <div class="text-xs text-on-surface-variant flex items-center justify-between p-3 rounded-xl bg-black/35 border border-outline-variant/25">
+            <span>Server Status</span>
+            <span id="accSysNodePill" class="font-mono text-emerald-400 font-semibold">Operativ</span>
+          </div>
+          <div class="text-[11px] font-mono text-outline space-y-1 pt-1">
+            <div>• E2EE &amp; Gate · Groq Ultra-Speed</div>
+            <div>• WebRTC Global · 24K Sovereign OS</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <h2 class="font-headline-sm text-sm font-bold text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[18px]">apps</span> Plattform-Direktzugriff
+          </h2>
+          <div class="flex flex-col gap-2 text-xs">
+            <a href="/control-center/?app=ki" class="px-3.5 py-2 rounded-xl bg-black/35 hover:bg-primary/10 border border-outline-variant/25 flex items-center justify-between transition">
+              <span>ehoser AI Studio</span>
+              <span class="material-symbols-outlined text-[15px] text-primary">arrow_forward</span>
+            </a>
+            <a href="/control-center/" class="px-3.5 py-2 rounded-xl bg-black/35 hover:bg-primary/10 border border-outline-variant/25 flex items-center justify-between transition">
+              <span>Alle 12 Control Center Apps</span>
+              <span class="material-symbols-outlined text-[15px] text-primary">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <h2 class="font-headline-sm text-sm font-bold text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[18px]">gavel</span> Rechtliches
+          </h2>
+          <div class="flex flex-col gap-2 text-xs">
+            <button type="button" onclick="window.EhoserUI.openLegalModal('datenschutz')" class="px-3.5 py-2 rounded-xl bg-black/35 hover:bg-primary/10 border border-outline-variant/25 text-left flex items-center justify-between transition">
+              <span>Datenschutz</span>
+              <span class="material-symbols-outlined text-[15px] text-outline">open_in_new</span>
+            </button>
+            <button type="button" onclick="window.EhoserUI.openLegalModal('nutzungsbedingungen')" class="px-3.5 py-2 rounded-xl bg-black/35 hover:bg-primary/10 border border-outline-variant/25 text-left flex items-center justify-between transition">
+              <span>Nutzungsbedingungen</span>
+              <span class="material-symbols-outlined text-[15px] text-outline">open_in_new</span>
+            </button>
+            <button type="button" onclick="window.EhoserUI.openLegalModal('impressum')" class="px-3.5 py-2 rounded-xl bg-black/35 hover:bg-primary/10 border border-outline-variant/25 text-left flex items-center justify-between transition">
+              <span>Impressum</span>
+              <span class="material-symbols-outlined text-[15px] text-outline">open_in_new</span>
+            </button>
           </div>
         </div>
       </div>
@@ -586,6 +642,10 @@
           loadSecurity();
         };
 
+        document.getElementById('accSwitchAccountBtn').onclick = () => {
+          window.EhoserUI.openAuthModal(user);
+        };
+
         document.getElementById('accLogoutBtn').onclick = async () => {
           try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch {}
           setToken('');
@@ -599,6 +659,11 @@
         };
 
         loadSecurity();
+
+        apiFetch('/api/system/status').then((sys) => {
+          const pill = document.getElementById('accSysNodePill');
+          if (pill && sys) pill.textContent = `Operativ (${sys.memoryMb} MB · ${sys.messagesCount} Msgs)`;
+        }).catch(() => {});
 
         if (user.isAdmin || String(user.username || '').toLowerCase() === 'nils' || user.role === 'Admin') {
           document.getElementById('accAdminSection').classList.remove('hidden');

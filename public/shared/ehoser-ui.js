@@ -933,23 +933,7 @@
     }
 
     if (footerTarget) {
-      footerTarget.innerHTML = `
-        <footer class="w-full bg-[#090704]/90 backdrop-blur-2xl relative z-10 border-t border-primary/20 shadow-[0_-10px_40px_rgba(0,0,0,0.85)]">
-          <div class="w-full max-w-[1600px] mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
-              <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">verified_user</span><span class="font-label-sm text-[11px] uppercase text-on-surface-variant">E2EE &amp; Gate</span></div>
-              <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">bolt</span><span class="font-label-sm text-[11px] uppercase text-on-surface-variant">Groq Ultra-Speed</span></div>
-              <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">public</span><span class="font-label-sm text-[11px] uppercase text-on-surface-variant">WebRTC Global</span></div>
-              <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">workspace_premium</span><span class="font-label-sm text-[11px] uppercase text-on-surface-variant">24K Sovereign OS</span></div>
-            </div>
-            <div class="flex items-center gap-4 text-xs text-outline">
-              <button type="button" onclick="window.EhoserUI.openLegalModal('datenschutz')" class="hover:text-primary transition">Datenschutz</button>
-              <button type="button" onclick="window.EhoserUI.openLegalModal('nutzungsbedingungen')" class="hover:text-primary transition">Nutzungsbedingungen</button>
-              <button type="button" onclick="window.EhoserUI.openLegalModal('impressum')" class="hover:text-primary transition">Impressum</button>
-            </div>
-          </div>
-        </footer>
-      `;
+      footerTarget.innerHTML = '';
     }
 
     if (user && !window.__EHOSER_RTC_WATCHING) {
