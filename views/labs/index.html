@@ -244,121 +244,201 @@
     </div>
   </div>
 
-  <!-- Full-Access ehoser bot Modal (ChatGPT Design + IDE Agent View for /love commands) -->
-  <div id="botsStudioModal" class="hidden fixed inset-0 z-[155] bg-black/85 backdrop-blur-xl flex items-center justify-center p-2 sm:p-5">
-    <div class="w-full max-w-4xl h-[92dvh] rounded-3xl bot-chatgpt-shell overflow-hidden flex flex-col labs-pop-in">
-      <!-- ChatGPT-Style Top Header -->
-      <div class="px-4 sm:px-6 py-3 bg-[#100c05]/95 border-b border-primary/20 flex items-center justify-between gap-3 shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400/25 to-amber-900/30 border border-primary/50 flex items-center justify-center text-primary shrink-0">
-            <span class="material-symbols-outlined text-[21px]" style="font-variation-settings:'FILL' 1;">crown</span>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h3 class="font-headline-sm text-base sm:text-lg font-extrabold gold-text-gradient truncate">ehoser bot</h3>
-              <select id="ebModelSelect" class="px-2.5 py-1 rounded-lg bg-[#191308] border border-primary/35 text-primary font-mono text-xs font-bold focus:outline-none focus:border-primary cursor-pointer">
-                <option value="EB1">EB1</option>
-                <option value="EB2">EB2</option>
-                <option value="EB3">EB3</option>
-                <option value="EB4">EB4</option>
-                <option value="EB5" selected>EB5</option>
-                <option value="EB6">EB6</option>
-                <option value="EB7">EB7</option>
-              </select>
-            </div>
-            <p class="text-[11px] text-outline truncate">Chat &amp; IDE-Assistent · Vollzugriff für @nils</p>
+  <!-- Exact ChatGPT-Style Dark UI for ehoser bot (Fullscreen with Left Sidebar + Centered Prompt Pill) -->
+  <div id="botsStudioModal" class="hidden fixed inset-0 z-[160] bg-[#000000] text-[#ececec] flex overflow-hidden font-sans">
+    <!-- Left Sidebar (ChatGPT Dark #0d0d0d) -->
+    <aside id="botSidebar" class="hidden md:flex fixed md:static inset-y-0 left-0 z-30 w-[260px] bg-[#0d0d0d] border-r border-white/[0.06] flex-col shrink-0">
+      <div class="h-14 px-3.5 flex items-center justify-between shrink-0">
+        <button id="botBrandResetBtn" type="button" class="flex items-center gap-2 text-white hover:opacity-85 transition">
+          <span class="w-7 h-7 rounded-full border border-white/20 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]">crown</span>
+          </span>
+          <span class="text-sm font-semibold tracking-tight">ehoser bot</span>
+        </button>
+        <div class="flex items-center gap-1">
+          <button id="botSideSearchBtn" type="button" title="Chats durchsuchen" class="w-8 h-8 rounded-lg hover:bg-white/[0.08] text-white/70 hover:text-white flex items-center justify-center transition">
+            <span class="material-symbols-outlined text-[18px]">search</span>
+          </button>
+          <button id="botSideToggleBtn" type="button" title="Seitenleiste einklappen" class="w-8 h-8 rounded-lg hover:bg-white/[0.08] text-white/70 hover:text-white flex items-center justify-center transition">
+            <span class="material-symbols-outlined text-[18px]">dock_to_left</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="botSideSearchWrap" class="hidden px-3 pb-2">
+        <input id="botSideSearchInput" type="text" placeholder="Chats suchen..." class="w-full px-3 py-1.5 rounded-lg bg-[#1a1a1a] border border-white/10 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-white/30" />
+      </div>
+
+      <div class="px-2 py-1 flex flex-col gap-0.5 text-[13px] shrink-0">
+        <button id="newBotChatBtn" type="button" class="w-full px-3 py-2 rounded-lg bg-[#212121] hover:bg-[#2a2a2a] text-white font-medium flex items-center gap-2.5 text-left transition">
+          <span class="material-symbols-outlined text-[17px]">edit_square</span>
+          <span>Neuer Chat</span>
+        </button>
+        <button type="button" data-quick-prompt="Erstelle eine kreative Bild-Idee im 24K Gold Stil." class="bot-nav-quick w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/85 flex items-center gap-2.5 text-left transition">
+          <span class="material-symbols-outlined text-[17px] text-white/70">image</span>
+          <span>Bilder</span>
+        </button>
+        <button type="button" data-quick-prompt="/love model EB5 Max Lisa" class="bot-nav-quick w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/85 flex items-center gap-2.5 text-left transition">
+          <span class="material-symbols-outlined text-[17px] text-white/70">checklist</span>
+          <span>Planen</span>
+        </button>
+        <button type="button" data-quick-prompt="Zeig mir eine Übersicht meiner Möglichkeiten in ehoser bot." class="bot-nav-quick w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/85 flex items-center gap-2.5 text-left transition">
+          <span class="material-symbols-outlined text-[17px] text-white/70">auto_stories</span>
+          <span>Bibliothek</span>
+        </button>
+        <button type="button" data-quick-prompt="Welche Tools und Automationen beherrscht ehoser bot?" class="bot-nav-quick w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/85 flex items-center gap-2.5 text-left transition">
+          <span class="material-symbols-outlined text-[17px] text-white/70">extension</span>
+          <span>Plugins</span>
+        </button>
+        <button type="button" data-quick-prompt="Schlag mir 3 spannende IDE-Projektideen vor." class="bot-nav-quick w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/85 flex items-center gap-2.5 text-left transition">
+          <span class="material-symbols-outlined text-[17px] text-white/70">grid_view</span>
+          <span>Entdecken</span>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-2 pt-3 pb-2 flex flex-col gap-4 min-h-0">
+        <div>
+          <div class="px-3 pb-1 text-[11px] font-medium text-white/40">Projekte</div>
+          <div id="botProjectsList" class="flex flex-col gap-0.5 text-[13px]">
+            <div class="px-3 py-1.5 text-xs text-white/35">Keine Projekte</div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="newBotChatBtn" type="button" title="Neuer Chat" class="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-primary/15 border border-primary/25 text-xs text-primary font-semibold flex items-center gap-1.5 transition">
-            <span class="material-symbols-outlined text-[16px]">edit_square</span>
-            <span class="hidden sm:inline">Neuer Chat</span>
+        <div>
+          <div class="px-3 pb-1 text-[11px] font-medium text-white/40">Letzte</div>
+          <div id="botHistoryList" class="flex flex-col gap-0.5 text-[13px]">
+            <div class="px-3 py-1.5 text-xs text-white/35">Noch keine Chats</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom User Pill -->
+      <div class="p-3 border-t border-white/[0.06] flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-[#e05252] text-white text-xs font-bold flex items-center justify-center shrink-0">N</div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white truncate">@nils</div>
+            <div class="text-[11px] text-white/45 truncate">Founder</div>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-[#1d1d1d] border border-white/15 text-[11px] font-medium text-white shrink-0">Vollzugriff</span>
+      </div>
+    </aside>
+
+    <!-- Main ChatGPT Stage (#000000) -->
+    <div class="flex-1 flex flex-col bg-[#000000] min-w-0 relative">
+      <!-- Subtle ChatGPT Top Bar -->
+      <div class="h-14 px-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <button id="botOpenSideBtn" type="button" title="Seitenleiste öffnen" class="w-9 h-9 rounded-lg hover:bg-white/[0.08] text-white/75 hover:text-white flex items-center justify-center transition">
+            <span class="material-symbols-outlined text-[20px]">dock_to_left</span>
           </button>
-          <button id="closeBotsStudio" type="button" class="w-9 h-9 rounded-full bg-surface-container-high text-outline hover:text-primary flex items-center justify-center transition">
+          <div class="relative flex items-center">
+            <select id="ebModelSelect" class="appearance-none bg-transparent hover:bg-white/[0.06] text-white/90 text-sm font-medium pl-2.5 pr-7 py-1.5 rounded-lg cursor-pointer focus:outline-none">
+              <option value="EB1" class="bg-[#181818] text-white">ehoser bot EB1</option>
+              <option value="EB2" class="bg-[#181818] text-white">ehoser bot EB2</option>
+              <option value="EB3" class="bg-[#181818] text-white">ehoser bot EB3</option>
+              <option value="EB4" class="bg-[#181818] text-white">ehoser bot EB4</option>
+              <option value="EB5" class="bg-[#181818] text-white" selected>ehoser bot EB5</option>
+              <option value="EB6" class="bg-[#181818] text-white">ehoser bot EB6</option>
+              <option value="EB7" class="bg-[#181818] text-white">ehoser bot EB7</option>
+            </select>
+            <span class="material-symbols-outlined text-[16px] text-white/55 pointer-events-none -ml-6">expand_more</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button id="botTopModelBadge" type="button" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#7aa8ff] hover:text-white transition">
+            <span class="material-symbols-outlined text-[15px]">auto_awesome</span>
+            <span id="botTopModelText">EB5 aktiv</span>
+          </button>
+          <button id="closeBotsStudio" type="button" title="Zurück zu ehoser Labs" class="w-8 h-8 rounded-full hover:bg-white/[0.1] text-white/70 hover:text-white flex items-center justify-center transition">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
       </div>
 
-      <!-- ChatGPT Conversation Area -->
-      <div id="botChatStream" class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 flex flex-col gap-5 min-h-0">
-        <!-- Empty Welcome View -->
-        <div id="botWelcomeHero" class="m-auto max-w-xl w-full flex flex-col items-center text-center gap-5 py-6">
-          <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-amber-400/25 to-amber-900/30 border border-primary/50 flex items-center justify-center text-primary shadow-[0_0_35px_rgba(245,158,11,0.3)]">
-            <span class="material-symbols-outlined text-[34px]" style="font-variation-settings:'FILL' 1;">smart_toy</span>
+      <!-- Conversation Stream (hidden while in empty centered state) -->
+      <div id="botChatStream" class="hidden flex-1 overflow-y-auto px-4 sm:px-8 py-4 flex-col gap-6 min-h-0"></div>
+
+      <!-- Stage 3 / 4A / 4B Dispatch Panels (above composer after 3-min IDE run) -->
+      <div id="botDispatchDock" class="hidden w-full max-w-[720px] mx-auto px-4 mb-3">
+        <div class="p-4 rounded-2xl bg-[#161616] border border-primary/50 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-[0_0_28px_rgba(245,184,46,0.18)]">
+          <div class="text-center sm:text-left">
+            <div id="botDispatchTitle" class="text-base font-bold text-primary">ehoser bots (EB5) losschicken</div>
+            <div class="text-xs text-white/60">Projekt fertig vorbereitet · Leertaste drücken oder tippen</div>
+          </div>
+          <button id="botSpaceLaunchBtn" type="button" class="leertaste-blink px-8 py-2.5 rounded-xl bg-primary/25 border-2 border-primary text-amber-100 font-mono font-extrabold text-xs tracking-[0.24em] uppercase cursor-pointer shrink-0">
+            LEERTASTE
+          </button>
+        </div>
+      </div>
+
+      <div id="botLaunchingSpinner" class="hidden w-full max-w-[720px] mx-auto px-4 mb-3">
+        <div class="p-4 rounded-2xl bg-[#141414] border border-white/10 flex items-center justify-center gap-3">
+          <div class="w-6 h-6 rounded-full border-2 border-white/20 border-t-primary animate-spin"></div>
+          <span id="botLaunchingText" class="text-sm font-medium text-white">ehoser bots (EB5) werden losgeschickt...</span>
+        </div>
+      </div>
+
+      <div id="botSuccessDone" class="hidden w-full max-w-[720px] mx-auto px-4 mb-3">
+        <div class="p-4 rounded-2xl bg-[#111c16] border border-emerald-400/45 flex items-center justify-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center check-pop shrink-0">
+            <svg viewBox="0 0 36 36" class="w-5 h-5 fill-none stroke-emerald-300" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <path class="check-path" d="M8 18.5 L15 25.5 L28 11" />
+            </svg>
           </div>
           <div>
-            <h4 class="font-headline-md text-2xl sm:text-3xl font-extrabold gold-text-gradient">Wie kann ehoser bot helfen?</h4>
-            <p class="text-sm text-on-surface-variant mt-2 leading-relaxed">
-              Schreib ganz normal mit <strong class="text-primary">ehoser bot</strong> wie bei ChatGPT – oder starte ein Projekt-Workflow in der IDE-Ansicht mit <code class="px-1.5 py-0.5 rounded bg-primary/15 text-primary font-mono text-xs">/love model EB5 Name1 Name2</code>.
-            </p>
+            <div class="text-sm sm:text-base font-bold text-emerald-300">Erfolgreich ausgeführt und losgeschickt</div>
+            <div id="botSuccessSub" class="text-xs text-white/65"></div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
-            <button id="quickLoveBtn" type="button" class="p-4 rounded-2xl bg-[#151008] hover:bg-primary/10 border border-primary/30 hover:border-primary/60 transition flex flex-col gap-1">
-              <span class="text-xs font-bold text-primary flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-[16px]">favorite</span> /love IDE-Projekt starten
-              </span>
-              <span class="text-xs text-outline font-mono">/love model EB5 Max Lisa</span>
+        </div>
+      </div>
+
+      <!-- Center Wrapper when Empty / Bottom Composer when Active -->
+      <div id="botComposerStage" class="flex-1 flex flex-col items-center justify-center px-4 pb-8 transition-all">
+        <h2 id="botWelcomeTitle" class="text-2xl sm:text-[28px] font-medium text-white tracking-tight mb-6 text-center select-none">
+          Was beschäftigt dich heute?
+        </h2>
+
+        <!-- Exact ChatGPT Rounded Dark Pill (#212121) -->
+        <div class="w-full max-w-[720px] relative">
+          <!-- Plus Menu Popover (Model EB1-EB7 + /love Command shortcut) -->
+          <div id="botPlusMenu" class="hidden absolute bottom-full left-0 mb-2 w-72 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-2xl p-2 flex flex-col gap-1 z-40">
+            <div class="px-2.5 py-1 text-[10px] uppercase tracking-wider text-white/45 font-semibold">KI-Modell wählen</div>
+            <div class="grid grid-cols-7 gap-1 px-1 pb-1.5 border-b border-white/10" id="ebModelRow">
+              <button type="button" data-eb="EB1" class="eb-model-btn py-1 rounded-md bg-white/[0.06] text-[11px] font-mono text-white/80 hover:bg-white/15">EB1</button>
+              <button type="button" data-eb="EB2" class="eb-model-btn py-1 rounded-md bg-white/[0.06] text-[11px] font-mono text-white/80 hover:bg-white/15">EB2</button>
+              <button type="button" data-eb="EB3" class="eb-model-btn py-1 rounded-md bg-white/[0.06] text-[11px] font-mono text-white/80 hover:bg-white/15">EB3</button>
+              <button type="button" data-eb="EB4" class="eb-model-btn py-1 rounded-md bg-white/[0.06] text-[11px] font-mono text-white/80 hover:bg-white/15">EB4</button>
+              <button type="button" data-eb="EB5" class="eb-model-btn py-1 rounded-md bg-white text-black text-[11px] font-mono font-bold">EB5</button>
+              <button type="button" data-eb="EB6" class="eb-model-btn py-1 rounded-md bg-white/[0.06] text-[11px] font-mono text-white/80 hover:bg-white/15">EB6</button>
+              <button type="button" data-eb="EB7" class="eb-model-btn py-1 rounded-md bg-white/[0.06] text-[11px] font-mono text-white/80 hover:bg-white/15">EB7</button>
+            </div>
+            <button id="quickLoveBtn" type="button" class="px-2.5 py-2 rounded-xl hover:bg-white/[0.08] text-left text-xs text-white flex items-center gap-2 transition">
+              <span class="material-symbols-outlined text-[16px] text-primary">terminal</span>
+              <span><code>/love model EB5 Max Lisa</code> einfügen</span>
             </button>
-            <button id="quickChatBtn" type="button" class="p-4 rounded-2xl bg-[#151008] hover:bg-primary/10 border border-primary/30 hover:border-primary/60 transition flex flex-col gap-1">
-              <span class="text-xs font-bold text-secondary flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-[16px]">chat</span> Normal schreiben
-              </span>
-              <span class="text-xs text-outline">Erkläre mir eine Idee für ehoser+</span>
+          </div>
+
+          <div class="w-full rounded-[28px] bg-[#212121] border border-white/[0.08] px-3 py-2 flex items-center gap-2 shadow-[0_8px_30px_rgba(0,0,0,0.45)]">
+            <button id="botPlusBtn" type="button" title="Optionen &amp; Modelle (EB1–EB7)" class="w-9 h-9 rounded-full hover:bg-white/[0.1] text-white/80 hover:text-white flex items-center justify-center shrink-0 transition">
+              <span class="material-symbols-outlined text-[20px]">add</span>
             </button>
-          </div>
-        </div>
-      </div>
 
-      <!-- Stage 3 / 4A / 4B Bottom Action Panels (for IDE /love workflow completion) -->
-      <div id="botDispatchDock" class="hidden mx-4 sm:mx-8 mb-3 p-4 rounded-2xl bg-gradient-to-r from-[#1a1306] via-[#120d05] to-[#1a1306] border border-primary/55 flex-col sm:flex-row items-center justify-between gap-3 shrink-0 shadow-[0_0_32px_rgba(245,184,46,0.2)]">
-        <div class="text-center sm:text-left">
-          <div id="botDispatchTitle" class="text-base sm:text-lg font-extrabold gold-text-gradient">ehoser bots (EB5) losschicken</div>
-          <div class="text-xs text-on-surface-variant">Projekt fertig vorbereitet · Drücke Leertaste oder tippe rechts</div>
-        </div>
-        <button id="botSpaceLaunchBtn" type="button" class="leertaste-blink px-8 py-3 rounded-xl bg-primary/25 border-2 border-primary text-amber-100 font-mono font-extrabold text-sm tracking-[0.24em] uppercase cursor-pointer shrink-0">
-          LEERTASTE
-        </button>
-      </div>
+            <textarea id="botPromptInput" rows="1" placeholder="Stelle irgendeine Frage" class="flex-1 bg-transparent text-white placeholder:text-white/45 text-[15px] py-1.5 px-1 max-h-36 resize-none focus:outline-none leading-snug"></textarea>
 
-      <div id="botLaunchingSpinner" class="hidden mx-4 sm:mx-8 mb-3 p-5 rounded-2xl bg-[#130e06] border border-primary/35 flex items-center justify-center gap-3 shrink-0">
-        <div class="w-8 h-8 rounded-full border-[3px] border-primary/25 border-t-primary animate-spin"></div>
-        <span id="botLaunchingText" class="text-sm font-bold text-primary">ehoser bots (EB5) werden losgeschickt...</span>
-      </div>
+            <button id="botThinkBtn" type="button" title="Intensiveres Nachdenken umschalten" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/[0.08] text-white/75 text-xs font-medium shrink-0 transition">
+              <span class="material-symbols-outlined text-[16px]">lightbulb</span>
+              <span>Nachdenken</span>
+            </button>
 
-      <div id="botSuccessDone" class="hidden mx-4 sm:mx-8 mb-3 p-4 rounded-2xl bg-emerald-950/35 border border-emerald-400/50 flex items-center justify-center gap-3.5 shrink-0">
-        <div class="w-11 h-11 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center check-pop shrink-0">
-          <svg viewBox="0 0 36 36" class="w-6 h-6 fill-none stroke-emerald-300" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-            <path class="check-path" d="M8 18.5 L15 25.5 L28 11" />
-          </svg>
-        </div>
-        <div>
-          <div class="text-base font-extrabold text-emerald-300">Erfolgreich ausgeführt und losgeschickt</div>
-          <div id="botSuccessSub" class="text-xs text-amber-200/80"></div>
-        </div>
-      </div>
+            <button id="botMicBtn" type="button" title="Spracheingabe / Fokus" class="w-9 h-9 rounded-full hover:bg-white/[0.08] text-white/75 hover:text-white flex items-center justify-center shrink-0 transition">
+              <span class="material-symbols-outlined text-[19px]">mic</span>
+            </button>
 
-      <!-- ChatGPT-Style Bottom Input Bar -->
-      <div class="px-4 sm:px-8 pb-4 pt-2 bg-[#0c0904]/95 border-t border-primary/15 shrink-0">
-        <div class="max-w-3xl mx-auto flex flex-col gap-2">
-          <!-- EB1-EB7 Compact Quick Pills -->
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" id="ebModelRow">
-            <span class="text-[10px] font-mono uppercase text-outline shrink-0 mr-1">Modell:</span>
-            <button type="button" data-eb="EB1" class="eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0">EB1</button>
-            <button type="button" data-eb="EB2" class="eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0">EB2</button>
-            <button type="button" data-eb="EB3" class="eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0">EB3</button>
-            <button type="button" data-eb="EB4" class="eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0">EB4</button>
-            <button type="button" data-eb="EB5" class="eb-model-btn px-2.5 py-1 rounded-lg bg-primary/25 border border-primary text-xs font-mono font-bold text-primary shrink-0">EB5</button>
-            <button type="button" data-eb="EB6" class="eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0">EB6</button>
-            <button type="button" data-eb="EB7" class="eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0">EB7</button>
-          </div>
-
-          <div class="flex items-end gap-2 px-4 py-2.5 rounded-3xl bg-[#161108] border border-primary/30 focus-within:border-primary/70 transition">
-            <textarea id="botPromptInput" rows="1" placeholder="Nachricht an ehoser bot... (oder /love model EB5 Name1 Name2)" class="w-full bg-transparent text-on-surface placeholder:text-outline text-sm sm:text-base py-1.5 max-h-36 resize-none focus:outline-none"></textarea>
-            <button id="runBotBtn" type="button" class="px-4 h-10 rounded-2xl btn-legend-gold text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0">
-              <span>Ausführen</span>
-              <span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+            <button id="runBotBtn" type="button" title="Ausführen / Senden" class="w-9 h-9 rounded-full bg-[#3b66f5] hover:bg-[#4e77ff] text-white flex items-center justify-center shrink-0 transition">
+              <span class="material-symbols-outlined text-[19px]">graphic_eq</span>
             </button>
           </div>
         </div>
@@ -493,13 +573,20 @@
       document.getElementById('botsDoneBtn').addEventListener('click', () => modal.classList.add('hidden'));
       modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
 
-      // Full-Access ChatGPT + IDE Bot Studio wiring (@nils, ehoser bot, EB1-EB7)
+      // Exact ChatGPT Dark UI + IDE Agent Studio wiring (@nils, ehoser bot, EB1-EB7)
       let activeEbModel = 'EB5';
+      let thinkingMode = false;
       const studioModal = document.getElementById('botsStudioModal');
+      const sidebarEl = document.getElementById('botSidebar');
       const chatStream = document.getElementById('botChatStream');
-      const welcomeHero = document.getElementById('botWelcomeHero');
+      const composerStage = document.getElementById('botComposerStage');
+      const welcomeTitle = document.getElementById('botWelcomeTitle');
       const modelSelect = document.getElementById('ebModelSelect');
+      const topModelText = document.getElementById('botTopModelText');
       const promptInput = document.getElementById('botPromptInput');
+      const runBtn = document.getElementById('runBotBtn');
+      const plusMenu = document.getElementById('botPlusMenu');
+      const thinkBtn = document.getElementById('botThinkBtn');
       const dispatchDock = document.getElementById('botDispatchDock');
       const dispatchTitle = document.getElementById('botDispatchTitle');
       const spaceLaunchBtn = document.getElementById('botSpaceLaunchBtn');
@@ -509,10 +596,83 @@
       const successSub = document.getElementById('botSuccessSub');
 
       let chatHistory = [];
+      let savedChats = [];
+      let savedProjects = [];
+      let activeChatId = null;
       let activeRunAbort = null;
       let dispatchPending = false;
       let dispatchModelId = 'EB5';
       let dispatchProjectLabel = '';
+
+      try {
+        savedChats = JSON.parse(localStorage.getItem('ehoser_bot_recent_chats') || '[]') || [];
+        savedProjects = JSON.parse(localStorage.getItem('ehoser_bot_projects') || '[]') || [];
+      } catch {}
+
+      function persistSidebarLists() {
+        try {
+          localStorage.setItem('ehoser_bot_recent_chats', JSON.stringify(savedChats.slice(0, 20)));
+          localStorage.setItem('ehoser_bot_projects', JSON.stringify(savedProjects.slice(0, 12)));
+        } catch {}
+      }
+
+      function setCenteredMode(isCentered) {
+        if (isCentered) {
+          chatStream.classList.add('hidden');
+          chatStream.classList.remove('flex');
+          welcomeTitle.classList.remove('hidden');
+          composerStage.className = 'flex-1 flex flex-col items-center justify-center px-4 pb-8 transition-all';
+        } else {
+          chatStream.classList.remove('hidden');
+          chatStream.classList.add('flex');
+          welcomeTitle.classList.add('hidden');
+          composerStage.className = 'w-full flex flex-col items-center px-4 pb-4 pt-2 shrink-0';
+        }
+      }
+
+      function renderSidebarLists(filter = '') {
+        const q = filter.trim().toLowerCase();
+        const projEl = document.getElementById('botProjectsList');
+        const histEl = document.getElementById('botHistoryList');
+
+        const projFiltered = savedProjects.filter((p) => !q || (p.title || '').toLowerCase().includes(q));
+        projEl.innerHTML = projFiltered.length
+          ? projFiltered.map((p) => `<button type="button" data-proj-cmd="${escUi(p.cmd)}" class="w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/80 text-left truncate transition">${escUi(p.title)}</button>`).join('')
+          : '<div class="px-3 py-1.5 text-xs text-white/35">Keine Projekte</div>';
+
+        const histFiltered = savedChats.filter((c) => !q || (c.title || '').toLowerCase().includes(q));
+        histEl.innerHTML = histFiltered.length
+          ? histFiltered.map((c) => `<button type="button" data-chat-id="${escUi(c.id)}" class="w-full px-3 py-1.5 rounded-lg ${c.id === activeChatId ? 'bg-white/[0.08] text-white' : 'hover:bg-white/[0.06] text-white/75'} text-left truncate transition">${escUi(c.title)}</button>`).join('')
+          : '<div class="px-3 py-1.5 text-xs text-white/35">Noch keine Chats</div>';
+
+        projEl.querySelectorAll('[data-proj-cmd]').forEach((b) => {
+          b.onclick = () => {
+            promptInput.value = b.dataset.projCmd;
+            promptInput.focus();
+            updateSendButtonVisual();
+          };
+        });
+        histEl.querySelectorAll('[data-chat-id]').forEach((b) => {
+          b.onclick = () => {
+            const c = savedChats.find((x) => x.id === b.dataset.chatId);
+            if (!c) return;
+            stopActiveStream();
+            activeChatId = c.id;
+            chatHistory = [...(c.messages || [])];
+            chatStream.innerHTML = '';
+            setCenteredMode(chatHistory.length === 0);
+            chatHistory.forEach((m) => {
+              if (m.role === 'user') appendUserBubble(m.content);
+              else {
+                const body = createBotMessageRow(activeEbModel);
+                body.textContent = m.content;
+              }
+            });
+            renderSidebarLists(document.getElementById('botSideSearchInput').value);
+          };
+        });
+      }
+      renderSidebarLists();
 
       function stopActiveStream() {
         if (activeRunAbort) {
@@ -526,56 +686,110 @@
       function setEbModel(eb) {
         activeEbModel = /^EB[1-7]$/i.test(eb) ? eb.toUpperCase() : 'EB5';
         modelSelect.value = activeEbModel;
+        topModelText.textContent = `${activeEbModel} aktiv`;
         document.querySelectorAll('.eb-model-btn').forEach((b) => {
           const on = b.dataset.eb === activeEbModel;
           b.className = on
-            ? 'eb-model-btn px-2.5 py-1 rounded-lg bg-primary/25 border border-primary text-xs font-mono font-bold text-primary shrink-0'
-            : 'eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0';
+            ? 'eb-model-btn py-1 rounded-md bg-white text-black text-[11px] font-mono font-bold'
+            : 'eb-model-btn py-1 rounded-md bg-white/[0.06] text-[11px] font-mono text-white/80 hover:bg-white/15';
         });
         if (/^\/love\s+model\s+EB[1-7]\b/i.test(promptInput.value)) {
           promptInput.value = promptInput.value.replace(/^(\/love\s+model\s+)EB[1-7]/i, `$1${activeEbModel}`);
         }
       }
 
+      function updateSendButtonVisual() {
+        const hasText = promptInput.value.trim().length > 0;
+        runBtn.innerHTML = hasText
+          ? '<span class="material-symbols-outlined text-[19px]">arrow_upward</span>'
+          : '<span class="material-symbols-outlined text-[19px]">graphic_eq</span>';
+      }
+
       modelSelect.onchange = () => setEbModel(modelSelect.value);
       document.querySelectorAll('.eb-model-btn').forEach((btn) => {
-        btn.onclick = () => setEbModel(btn.dataset.eb);
+        btn.onclick = () => {
+          setEbModel(btn.dataset.eb);
+          plusMenu.classList.add('hidden');
+        };
+      });
+
+      document.getElementById('botPlusBtn').onclick = (e) => {
+        e.stopPropagation();
+        plusMenu.classList.toggle('hidden');
+      };
+      document.addEventListener('click', (e) => {
+        if (!plusMenu.contains(e.target) && e.target !== document.getElementById('botPlusBtn')) {
+          plusMenu.classList.add('hidden');
+        }
+      });
+
+      thinkBtn.onclick = () => {
+        thinkingMode = !thinkingMode;
+        thinkBtn.className = thinkingMode
+          ? 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3b66f5]/25 border border-[#5c84ff]/60 text-[#9cb8ff] text-xs font-medium shrink-0 transition'
+          : 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/[0.08] text-white/75 text-xs font-medium shrink-0 transition';
+      };
+
+      document.getElementById('botMicBtn').onclick = () => {
+        promptInput.focus();
+      };
+
+      document.getElementById('botSideSearchBtn').onclick = () => {
+        const wrap = document.getElementById('botSideSearchWrap');
+        wrap.classList.toggle('hidden');
+        if (!wrap.classList.contains('hidden')) document.getElementById('botSideSearchInput').focus();
+      };
+      document.getElementById('botSideSearchInput').oninput = (e) => renderSidebarLists(e.target.value);
+
+      function toggleSidebar(forceOpen) {
+        const isDesktop = window.innerWidth >= 768;
+        if (isDesktop) {
+          const hide = forceOpen !== undefined ? !forceOpen : !sidebarEl.classList.contains('md:hidden');
+          sidebarEl.classList.toggle('md:hidden', hide);
+          sidebarEl.classList.toggle('md:flex', !hide);
+        } else {
+          const open = forceOpen !== undefined ? forceOpen : sidebarEl.classList.contains('hidden');
+          sidebarEl.classList.toggle('hidden', !open);
+          sidebarEl.classList.toggle('flex', open);
+        }
+      }
+      document.getElementById('botSideToggleBtn').onclick = () => toggleSidebar(false);
+      document.getElementById('botOpenSideBtn').onclick = () => toggleSidebar();
+
+      document.querySelectorAll('.bot-nav-quick').forEach((btn) => {
+        btn.onclick = () => {
+          promptInput.value = btn.dataset.quickPrompt || '';
+          updateSendButtonVisual();
+          promptInput.focus();
+        };
       });
 
       document.getElementById('quickLoveBtn').onclick = () => {
+        plusMenu.classList.add('hidden');
         promptInput.value = `/love model ${activeEbModel} Max Lisa`;
-        promptInput.focus();
-      };
-      document.getElementById('quickChatBtn').onclick = () => {
-        promptInput.value = 'Hey ehoser bot, welche coolen Features bauen wir als nächstes?';
+        updateSendButtonVisual();
         promptInput.focus();
       };
 
-      document.getElementById('newBotChatBtn').onclick = () => {
+      function resetToNewChat() {
         stopActiveStream();
+        activeChatId = null;
         chatHistory = [];
+        chatStream.innerHTML = '';
+        setCenteredMode(true);
         dispatchDock.classList.add('hidden');
-        dispatchDock.classList.remove('flex');
         launchSpinner.classList.add('hidden');
-        launchSpinner.classList.remove('flex');
         successDone.classList.add('hidden');
-        successDone.classList.remove('flex');
-        Array.from(chatStream.children).forEach((ch) => {
-          if (ch.id !== 'botWelcomeHero') ch.remove();
-        });
-        welcomeHero.classList.remove('hidden');
-        document.getElementById('runBotBtn').disabled = false;
-      };
+        runBtn.disabled = false;
+        renderSidebarLists(document.getElementById('botSideSearchInput').value);
+      }
+
+      document.getElementById('newBotChatBtn').onclick = resetToNewChat;
+      document.getElementById('botBrandResetBtn').onclick = resetToNewChat;
 
       document.getElementById('closeBotsStudio').onclick = () => {
         stopActiveStream();
         studioModal.classList.add('hidden');
-      };
-      studioModal.onclick = (e) => {
-        if (e.target === studioModal) {
-          stopActiveStream();
-          studioModal.classList.add('hidden');
-        }
       };
 
       function escUi(s) {
@@ -585,28 +799,28 @@
       }
 
       function appendUserBubble(text) {
-        welcomeHero.classList.add('hidden');
+        setCenteredMode(false);
         const row = document.createElement('div');
-        row.className = 'w-full max-w-3xl mx-auto flex justify-end';
-        row.innerHTML = `<div class="max-w-[85%] px-4 py-3 rounded-2xl rounded-tr-sm bg-[#23190b] border border-primary/35 text-sm sm:text-base text-secondary whitespace-pre-wrap break-words">${escUi(text)}</div>`;
+        row.className = 'w-full max-w-[720px] mx-auto flex justify-end';
+        row.innerHTML = `<div class="max-w-[82%] px-4 py-2.5 rounded-3xl bg-[#2f2f2f] text-[15px] text-white whitespace-pre-wrap break-words">${escUi(text)}</div>`;
         chatStream.appendChild(row);
         chatStream.scrollTop = chatStream.scrollHeight;
       }
 
       function createBotMessageRow(modelId) {
-        welcomeHero.classList.add('hidden');
+        setCenteredMode(false);
         const row = document.createElement('div');
-        row.className = 'w-full max-w-3xl mx-auto flex items-start gap-3.5';
+        row.className = 'w-full max-w-[720px] mx-auto flex items-start gap-3.5';
         row.innerHTML = `
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/25 to-amber-900/30 border border-primary/45 flex items-center justify-center text-primary shrink-0 mt-0.5">
-            <span class="material-symbols-outlined text-[19px]" style="font-variation-settings:'FILL' 1;">smart_toy</span>
+          <div class="w-8 h-8 rounded-full border border-white/15 bg-[#121212] flex items-center justify-center text-white shrink-0 mt-0.5">
+            <span class="material-symbols-outlined text-[16px]">smart_toy</span>
           </div>
-          <div class="flex-1 min-w-0 flex flex-col gap-2.5">
-            <div class="flex items-center gap-2 text-xs">
-              <span class="font-bold text-primary">ehoser bot</span>
-              <span class="px-1.5 py-0.5 rounded bg-primary/15 border border-primary/30 font-mono text-[10px] text-amber-200">${escUi(modelId)}</span>
+          <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+            <div class="flex items-center gap-2 text-xs text-white/55">
+              <span class="font-semibold text-white">ehoser bot</span>
+              <span class="font-mono text-[10px] text-white/45">${escUi(modelId)}</span>
             </div>
-            <div class="bot-msg-body text-sm sm:text-base text-on-surface leading-relaxed whitespace-pre-wrap break-words"></div>
+            <div class="bot-msg-body text-[15px] text-[#ececec] leading-relaxed whitespace-pre-wrap break-words"></div>
           </div>
         `;
         chatStream.appendChild(row);
@@ -623,14 +837,11 @@
         if (!dispatchPending) return;
         dispatchPending = false;
         dispatchDock.classList.add('hidden');
-        dispatchDock.classList.remove('flex');
         launchText.textContent = `ehoser bots (${dispatchModelId}) werden losgeschickt...`;
         launchSpinner.classList.remove('hidden');
-        launchSpinner.classList.add('flex');
 
         setTimeout(() => {
           launchSpinner.classList.add('hidden');
-          launchSpinner.classList.remove('flex');
           const svgPath = successDone.querySelector('.check-path');
           if (svgPath) {
             svgPath.style.animation = 'none';
@@ -641,7 +852,6 @@
             ? `Projekt „${dispatchProjectLabel}“ via ${dispatchModelId} erfolgreich übermittelt.`
             : `Modell ${dispatchModelId} erfolgreich übermittelt.`;
           successDone.classList.remove('hidden');
-          successDone.classList.add('flex');
           showToast('Erfolgreich ausgeführt und losgeschickt!');
         }, 3000);
       }
@@ -656,23 +866,29 @@
         }
       });
 
+      function saveCurrentConversation(title) {
+        if (!activeChatId) activeChatId = 'chat-' + Date.now();
+        const idx = savedChats.findIndex((c) => c.id === activeChatId);
+        const entry = { id: activeChatId, title: String(title || 'Neuer Chat').slice(0, 44), messages: [...chatHistory] };
+        if (idx >= 0) savedChats[idx] = entry;
+        else savedChats.unshift(entry);
+        persistSidebarLists();
+        renderSidebarLists(document.getElementById('botSideSearchInput').value);
+      }
+
       async function executeStudioCommand() {
         const raw = promptInput.value.trim();
         if (!raw) return;
         promptInput.value = '';
         promptInput.style.height = 'auto';
+        updateSendButtonVisual();
 
-        const runBtn = document.getElementById('runBotBtn');
         const loveMatch = raw.match(/^\/love\s+model\s+(EB[1-7])\s+([^\s]+)\s+(.+)$/i);
-
         if (loveMatch) {
           stopActiveStream();
           dispatchDock.classList.add('hidden');
-          dispatchDock.classList.remove('flex');
           launchSpinner.classList.add('hidden');
-          launchSpinner.classList.remove('flex');
           successDone.classList.add('hidden');
-          successDone.classList.remove('flex');
 
           const modelId = loveMatch[1].toUpperCase();
           const name1 = loveMatch[2].trim();
@@ -682,45 +898,42 @@
           dispatchModelId = modelId;
           dispatchProjectLabel = `${name1} x ${name2}`;
 
+          savedProjects.unshift({ title: `${name1} × ${name2} (${modelId})`, cmd: raw });
+          persistSidebarLists();
+
           appendUserBubble(raw);
+          chatHistory.push({ role: 'user', content: raw });
+          saveCurrentConversation(`${name1} × ${name2}`);
           const bodyEl = createBotMessageRow(modelId);
 
           bodyEl.innerHTML = `
-            <div class="bot-intro-line text-sm sm:text-base text-secondary">Ich werde das Projekt einleiten…</div>
-            <div class="bot-ide-panel rounded-2xl overflow-hidden mt-3 shadow-xl">
-              <!-- IDE File Tabs Header -->
-              <div class="px-4 py-2.5 bg-[#161108] border-b border-primary/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="bot-intro-line text-[15px] text-white/90">Ich werde das Projekt einleiten…</div>
+            <div class="bot-ide-panel rounded-2xl overflow-hidden mt-3">
+              <div class="px-4 py-2.5 bg-[#161616] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="material-symbols-outlined text-primary text-[16px]">folder_special</span>
-                  <span class="font-bold text-primary truncate">Projekt: ${escUi(name1)} × ${escUi(name2)}</span>
-                  <span class="px-2 py-0.5 rounded bg-primary/15 text-amber-200 font-mono text-[10px]">${escUi(modelId)}</span>
+                  <span class="font-semibold text-white truncate">Projekt: ${escUi(name1)} × ${escUi(name2)}</span>
+                  <span class="px-2 py-0.5 rounded bg-white/10 text-white/80 font-mono text-[10px]">${escUi(modelId)}</span>
                 </div>
-                <div class="flex items-center gap-2 font-mono text-[11px] text-amber-300">
-                  <span class="ide-timer">00:00 / 03:00</span>
-                </div>
+                <span class="ide-timer font-mono text-[11px] text-primary font-semibold">00:00 / 03:00</span>
               </div>
-
-              <!-- IDE Progress Bar -->
-              <div class="w-full h-1 bg-[#1e160a]">
-                <div class="ide-progress h-full w-0 bg-gradient-to-r from-amber-600 via-primary to-emerald-400 transition-all duration-300"></div>
+              <div class="w-full h-1 bg-[#1e1e1e]">
+                <div class="ide-progress h-full w-0 bg-gradient-to-r from-[#3b66f5] via-primary to-emerald-400 transition-all duration-300"></div>
               </div>
-
-              <!-- IDE Workspace Split: Next Steps Checklist + Live Code/Insight Inspector -->
               <div class="p-4 grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div class="md:col-span-6 flex flex-col gap-2">
-                  <div class="text-[11px] font-mono uppercase tracking-wider text-primary font-bold flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[15px]">checklist</span>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-white/60 font-semibold flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[15px] text-primary">checklist</span>
                     <span>Nächste Schritte</span>
                   </div>
                   <div class="ide-steps flex flex-col gap-1.5 text-xs"></div>
                 </div>
-
                 <div class="md:col-span-6 flex flex-col gap-2">
-                  <div class="flex items-center justify-between text-[11px] font-mono text-outline">
-                    <span class="text-primary font-semibold">src/${escUi(slug)}.ts</span>
+                  <div class="flex items-center justify-between text-[11px] font-mono text-white/50">
+                    <span class="text-white/85 font-semibold">src/${escUi(slug)}.ts</span>
                     <span>Live-Protokoll</span>
                   </div>
-                  <div class="ide-log rounded-xl bg-[#070502] border border-primary/20 p-3 font-mono text-[11px] text-amber-100/90 max-h-56 overflow-y-auto flex flex-col gap-1.5 leading-relaxed"></div>
+                  <div class="ide-log rounded-xl bg-[#090909] border border-white/10 p-3 font-mono text-[11px] text-white/80 max-h-56 overflow-y-auto flex flex-col gap-1.5 leading-relaxed"></div>
                 </div>
               </div>
             </div>
@@ -749,16 +962,16 @@
               const icon = done
                 ? '<span class="material-symbols-outlined text-emerald-400 text-[16px] shrink-0">check_circle</span>'
                 : (current
-                  ? '<span class="w-4 h-4 rounded-full border-2 border-primary/30 border-t-primary animate-spin shrink-0"></span>'
-                  : '<span class="material-symbols-outlined text-outline/60 text-[16px] shrink-0">radio_button_unchecked</span>');
-              const cls = done ? 'text-emerald-200' : (current ? 'text-primary font-semibold bg-primary/10 border-primary/35' : 'text-outline');
+                  ? '<span class="w-4 h-4 rounded-full border-2 border-white/25 border-t-primary animate-spin shrink-0"></span>'
+                  : '<span class="material-symbols-outlined text-white/30 text-[16px] shrink-0">radio_button_unchecked</span>');
+              const cls = done ? 'text-emerald-300' : (current ? 'text-white font-semibold bg-white/[0.06] border-white/15' : 'text-white/45');
               return `<div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-transparent ${cls}">${icon}<span class="leading-snug">${escUi(label)}</span></div>`;
             }).join('');
           }
 
           function addIdeLog(msg, accent = false) {
             const d = document.createElement('div');
-            d.className = accent ? 'text-primary font-semibold' : 'text-amber-100/85';
+            d.className = accent ? 'text-primary font-semibold' : 'text-white/80';
             d.textContent = msg;
             logWrap.appendChild(d);
             logWrap.scrollTop = logWrap.scrollHeight;
@@ -770,7 +983,7 @@
 
           setTimeout(() => {
             if (!runToken.aborted) {
-              introEl.innerHTML = `Ich werde das Projekt einleiten.<br/>Das IDE-Projekt <strong class="text-primary">${escUi(name1)} × ${escUi(name2)}</strong> mit Modell <strong class="text-primary">${escUi(modelId)}</strong> wird jetzt Schritt für Schritt erstellt:`;
+              introEl.innerHTML = `Ich werde das Projekt einleiten.<br/>Das IDE-Projekt <strong class="text-white">${escUi(name1)} × ${escUi(name2)}</strong> mit Modell <strong class="text-primary">${escUi(modelId)}</strong> wird jetzt Schritt für Schritt erstellt:`;
             }
           }, 900);
 
@@ -778,7 +991,6 @@
           activeRunAbort = runToken;
           runBtn.disabled = true;
 
-          // Fetch real AI IDE notes in background
           const aiNotes = [];
           apiFetch('/api/labs/bots/run', {
             method: 'POST',
@@ -797,7 +1009,7 @@
             `[IDE] Build & Verifikation komplett abgeschlossen (${modelId}).`
           ];
 
-          const totalSec = 180; // Exakt 3 Minuten IDE-Laufzeit
+          const totalSec = 180;
           const startedAt = Date.now();
           let nextLogAt = startedAt + 3500;
           let insightIdx = 0;
@@ -831,7 +1043,6 @@
               addIdeLog(`✓ Projekt „${name1} x ${name2}“ (${modelId}) fertig erstellt.`, true);
               dispatchTitle.textContent = `ehoser bots (${modelId}) losschicken`;
               dispatchDock.classList.remove('hidden');
-              dispatchDock.classList.add('flex');
               dispatchPending = true;
               if (document.activeElement) document.activeElement.blur();
             }
@@ -842,18 +1053,21 @@
         // Normal ChatGPT conversation with "ehoser bot"
         appendUserBubble(raw);
         chatHistory.push({ role: 'user', content: raw });
+        saveCurrentConversation(raw);
         const botBody = createBotMessageRow(activeEbModel);
-        botBody.innerHTML = '<span class="inline-flex items-center gap-2 text-xs text-outline"><span class="w-3.5 h-3.5 rounded-full border-2 border-primary/30 border-t-primary animate-spin"></span> ehoser bot schreibt...</span>';
+        botBody.innerHTML = '<span class="inline-flex items-center gap-2 text-xs text-white/50"><span class="w-3.5 h-3.5 rounded-full border-2 border-white/25 border-t-white animate-spin"></span> ehoser bot schreibt...</span>';
         runBtn.disabled = true;
 
         try {
+          const finalPrompt = thinkingMode ? `[Gründlich durchdacht antworten] ${raw}` : raw;
           const res = await apiFetch('/api/labs/bots/run', {
             method: 'POST',
-            body: JSON.stringify({ modelId: activeEbModel, prompt: raw, history: chatHistory })
+            body: JSON.stringify({ modelId: activeEbModel, prompt: finalPrompt, history: chatHistory })
           });
           const reply = res.reply || 'Keine Antwort erhalten.';
           botBody.textContent = reply;
           chatHistory.push({ role: 'assistant', content: reply });
+          saveCurrentConversation(chatHistory[0]?.content || raw);
           chatStream.scrollTop = chatStream.scrollHeight;
         } catch (err) {
           botBody.innerHTML = `<span class="text-error text-sm">${escUi(err.message)}</span>`;
@@ -867,6 +1081,7 @@
       promptInput.addEventListener('input', () => {
         promptInput.style.height = 'auto';
         promptInput.style.height = Math.min(144, promptInput.scrollHeight) + 'px';
+        updateSendButtonVisual();
       });
       promptInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
