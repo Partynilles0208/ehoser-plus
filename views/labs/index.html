@@ -19,13 +19,14 @@
     .labs-pop-in {
       animation: labsPopIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .golden-hacker-terminal {
-      background:
-        linear-gradient(180deg, rgba(245, 184, 46, 0.04) 0%, rgba(7, 5, 2, 0.98) 100%),
-        repeating-linear-gradient(0deg, rgba(245, 184, 46, 0.03) 0px, rgba(245, 184, 46, 0.03) 1px, transparent 1px, transparent 3px);
-      background-color: #050301;
-      border: 1px solid rgba(245, 184, 46, 0.52);
-      box-shadow: 0 0 65px rgba(245, 158, 11, 0.28), inset 0 0 40px rgba(245, 158, 11, 0.08);
+    .bot-chatgpt-shell {
+      background: radial-gradient(circle at 50% 0%, rgba(245, 184, 46, 0.08), transparent 55%), #0c0904;
+      border: 1px solid rgba(245, 184, 46, 0.38);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.94), 0 0 55px rgba(245, 158, 11, 0.2);
+    }
+    .bot-ide-panel {
+      background: linear-gradient(180deg, #120e07 0%, #090704 100%);
+      border: 1px solid rgba(245, 184, 46, 0.34);
     }
     @keyframes leertasteBlink {
       0%, 100% {
@@ -243,109 +244,123 @@
     </div>
   </div>
 
-  <!-- Full-Access ehoser bots Studio Modal (Golden Hacker Design for @nils) -->
-  <div id="botsStudioModal" class="hidden fixed inset-0 z-[155] bg-black/90 backdrop-blur-2xl flex items-center justify-center p-3 sm:p-5">
-    <div class="w-full max-w-3xl rounded-3xl golden-hacker-terminal overflow-hidden flex flex-col max-h-[92dvh] labs-pop-in font-mono">
-      <!-- Terminal Title Bar -->
-      <div class="px-4 sm:px-6 py-3.5 bg-[#0c0904] border-b border-primary/35 flex items-center justify-between gap-3 shrink-0">
+  <!-- Full-Access ehoser bot Modal (ChatGPT Design + IDE Agent View for /love commands) -->
+  <div id="botsStudioModal" class="hidden fixed inset-0 z-[155] bg-black/85 backdrop-blur-xl flex items-center justify-center p-2 sm:p-5">
+    <div class="w-full max-w-4xl h-[92dvh] rounded-3xl bot-chatgpt-shell overflow-hidden flex flex-col labs-pop-in">
+      <!-- ChatGPT-Style Top Header -->
+      <div class="px-4 sm:px-6 py-3 bg-[#100c05]/95 border-b border-primary/20 flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
-            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
-            <span class="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400/25 to-amber-900/30 border border-primary/50 flex items-center justify-center text-primary shrink-0">
+            <span class="material-symbols-outlined text-[21px]" style="font-variation-settings:'FILL' 1;">crown</span>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="text-sm sm:text-base font-extrabold gold-text-gradient truncate">ehoser bots Studio</span>
-              <span class="px-2 py-0.5 rounded bg-primary/20 border border-primary/50 text-primary text-[10px] font-bold uppercase shrink-0">24K Hacker Core</span>
+              <h3 class="font-headline-sm text-base sm:text-lg font-extrabold gold-text-gradient truncate">ehoser bot</h3>
+              <select id="ebModelSelect" class="px-2.5 py-1 rounded-lg bg-[#191308] border border-primary/35 text-primary font-mono text-xs font-bold focus:outline-none focus:border-primary cursor-pointer">
+                <option value="EB1">EB1</option>
+                <option value="EB2">EB2</option>
+                <option value="EB3">EB3</option>
+                <option value="EB4">EB4</option>
+                <option value="EB5" selected>EB5</option>
+                <option value="EB6">EB6</option>
+                <option value="EB7">EB7</option>
+              </select>
             </div>
-            <div class="text-[10px] text-amber-200/70 truncate">root@ehoser-bots:~# @nils · EB1–EB7 Engine aktiv</div>
+            <p class="text-[11px] text-outline truncate">Chat &amp; IDE-Assistent · Vollzugriff für @nils</p>
           </div>
         </div>
-        <button id="closeBotsStudio" type="button" class="w-9 h-9 rounded-xl bg-[#161107] border border-primary/30 text-primary hover:bg-primary/20 flex items-center justify-center transition shrink-0">
-          <span class="material-symbols-outlined text-[18px]">close</span>
-        </button>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="newBotChatBtn" type="button" title="Neuer Chat" class="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-primary/15 border border-primary/25 text-xs text-primary font-semibold flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">edit_square</span>
+            <span class="hidden sm:inline">Neuer Chat</span>
+          </button>
+          <button id="closeBotsStudio" type="button" class="w-9 h-9 rounded-full bg-surface-container-high text-outline hover:text-primary flex items-center justify-center transition">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
       </div>
 
-      <div class="p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto flex-1 min-h-0">
-        <!-- EB1 - EB7 KI Model Selector -->
-        <div class="flex flex-col gap-2">
-          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-amber-300/80">
-            <span>KI-Modell wählen (EB1 – EB7)</span>
-            <span id="activeEbLabel" class="text-primary font-bold">Aktiv: EB5 · Golden Matrix</span>
+      <!-- ChatGPT Conversation Area -->
+      <div id="botChatStream" class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 flex flex-col gap-5 min-h-0">
+        <!-- Empty Welcome View -->
+        <div id="botWelcomeHero" class="m-auto max-w-xl w-full flex flex-col items-center text-center gap-5 py-6">
+          <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-amber-400/25 to-amber-900/30 border border-primary/50 flex items-center justify-center text-primary shadow-[0_0_35px_rgba(245,158,11,0.3)]">
+            <span class="material-symbols-outlined text-[34px]" style="font-variation-settings:'FILL' 1;">smart_toy</span>
           </div>
-          <div class="grid grid-cols-7 gap-1.5" id="ebModelRow">
-            <button type="button" data-eb="EB1" class="eb-model-btn py-2 rounded-xl bg-[#120d05] border border-primary/25 text-amber-200/80 hover:border-primary text-xs font-bold transition">EB1</button>
-            <button type="button" data-eb="EB2" class="eb-model-btn py-2 rounded-xl bg-[#120d05] border border-primary/25 text-amber-200/80 hover:border-primary text-xs font-bold transition">EB2</button>
-            <button type="button" data-eb="EB3" class="eb-model-btn py-2 rounded-xl bg-[#120d05] border border-primary/25 text-amber-200/80 hover:border-primary text-xs font-bold transition">EB3</button>
-            <button type="button" data-eb="EB4" class="eb-model-btn py-2 rounded-xl bg-[#120d05] border border-primary/25 text-amber-200/80 hover:border-primary text-xs font-bold transition">EB4</button>
-            <button type="button" data-eb="EB5" class="eb-model-btn py-2 rounded-xl bg-primary/25 border border-primary text-primary shadow-[0_0_16px_rgba(245,184,46,0.35)] text-xs font-extrabold transition">EB5</button>
-            <button type="button" data-eb="EB6" class="eb-model-btn py-2 rounded-xl bg-[#120d05] border border-primary/25 text-amber-200/80 hover:border-primary text-xs font-bold transition">EB6</button>
-            <button type="button" data-eb="EB7" class="eb-model-btn py-2 rounded-xl bg-[#120d05] border border-primary/25 text-amber-200/80 hover:border-primary text-xs font-bold transition">EB7</button>
+          <div>
+            <h4 class="font-headline-md text-2xl sm:text-3xl font-extrabold gold-text-gradient">Wie kann ehoser bot helfen?</h4>
+            <p class="text-sm text-on-surface-variant mt-2 leading-relaxed">
+              Schreib ganz normal mit <strong class="text-primary">ehoser bot</strong> wie bei ChatGPT – oder starte ein Projekt-Workflow in der IDE-Ansicht mit <code class="px-1.5 py-0.5 rounded bg-primary/15 text-primary font-mono text-xs">/love model EB5 Name1 Name2</code>.
+            </p>
           </div>
-        </div>
-
-        <!-- Hacker Command Input -->
-        <div class="flex flex-col gap-2">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-outline">
-            <span>Befehl eingeben z.B.: <code class="text-primary">/love model EB5 Max Lisa</code></span>
-            <button id="fillLoveExampleBtn" type="button" class="px-2.5 py-1 rounded-lg bg-primary/15 border border-primary/35 text-primary text-[10px] font-bold hover:bg-primary/25 transition">Beispiel einfügen</button>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <div class="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#0a0702] border border-primary/45 focus-within:border-primary focus-within:shadow-[0_0_20px_rgba(245,184,46,0.22)]">
-              <span class="text-primary font-bold text-xs shrink-0">nils@eb:~$</span>
-              <input id="botPromptInput" type="text" placeholder="/love model EB5 Name1 Name2" value="/love model EB5 " class="w-full bg-transparent text-amber-100 placeholder:text-amber-200/35 text-sm focus:outline-none" />
-            </div>
-            <button id="runBotBtn" type="button" class="px-5 py-3 rounded-xl btn-legend-gold text-sm font-extrabold flex items-center justify-center gap-2 shrink-0">
-              <span class="material-symbols-outlined text-[19px]">terminal</span>
-              <span>Ausführen</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
+            <button id="quickLoveBtn" type="button" class="p-4 rounded-2xl bg-[#151008] hover:bg-primary/10 border border-primary/30 hover:border-primary/60 transition flex flex-col gap-1">
+              <span class="text-xs font-bold text-primary flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">favorite</span> /love IDE-Projekt starten
+              </span>
+              <span class="text-xs text-outline font-mono">/love model EB5 Max Lisa</span>
+            </button>
+            <button id="quickChatBtn" type="button" class="p-4 rounded-2xl bg-[#151008] hover:bg-primary/10 border border-primary/30 hover:border-primary/60 transition flex flex-col gap-1">
+              <span class="text-xs font-bold text-secondary flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">chat</span> Normal schreiben
+              </span>
+              <span class="text-xs text-outline">Erkläre mir eine Idee für ehoser+</span>
             </button>
           </div>
         </div>
+      </div>
 
-        <!-- Live Stream Progress Timer -->
-        <div id="botStreamStatusBar" class="hidden flex-col gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#0e0a04] border border-primary/30">
-          <div class="flex items-center justify-between text-[11px] text-primary font-bold">
-            <span id="botStreamLabel" class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-              Projekt wird eingeleitet &amp; kompiliert...
-            </span>
-            <span id="botStreamTimer">00:00 / 03:00</span>
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-[#1a1307] overflow-hidden">
-            <div id="botStreamBar" class="h-full w-0 bg-gradient-to-r from-amber-600 via-primary to-amber-200 transition-all duration-300"></div>
-          </div>
+      <!-- Stage 3 / 4A / 4B Bottom Action Panels (for IDE /love workflow completion) -->
+      <div id="botDispatchDock" class="hidden mx-4 sm:mx-8 mb-3 p-4 rounded-2xl bg-gradient-to-r from-[#1a1306] via-[#120d05] to-[#1a1306] border border-primary/55 flex-col sm:flex-row items-center justify-between gap-3 shrink-0 shadow-[0_0_32px_rgba(245,184,46,0.2)]">
+        <div class="text-center sm:text-left">
+          <div id="botDispatchTitle" class="text-base sm:text-lg font-extrabold gold-text-gradient">ehoser bots (EB5) losschicken</div>
+          <div class="text-xs text-on-surface-variant">Projekt fertig vorbereitet · Drücke Leertaste oder tippe rechts</div>
         </div>
+        <button id="botSpaceLaunchBtn" type="button" class="leertaste-blink px-8 py-3 rounded-xl bg-primary/25 border-2 border-primary text-amber-100 font-mono font-extrabold text-sm tracking-[0.24em] uppercase cursor-pointer shrink-0">
+          LEERTASTE
+        </button>
+      </div>
 
-        <!-- Live CMD Console Output -->
-        <div id="botTerminalWrap" class="rounded-2xl bg-[#030201] border border-primary/35 p-4 min-h-[210px] max-h-[300px] overflow-y-auto flex flex-col gap-1.5 text-xs sm:text-[13px] leading-relaxed shadow-inner">
-          <div class="text-amber-300/60">[SYSTEM] Goldener Hacker-Terminal bereit. Gib <span class="text-primary font-bold">/love model EB5 [Name1] [Name2]</span> ein und klicke auf <span class="text-primary font-bold">Ausführen</span>.</div>
+      <div id="botLaunchingSpinner" class="hidden mx-4 sm:mx-8 mb-3 p-5 rounded-2xl bg-[#130e06] border border-primary/35 flex items-center justify-center gap-3 shrink-0">
+        <div class="w-8 h-8 rounded-full border-[3px] border-primary/25 border-t-primary animate-spin"></div>
+        <span id="botLaunchingText" class="text-sm font-bold text-primary">ehoser bots (EB5) werden losgeschickt...</span>
+      </div>
+
+      <div id="botSuccessDone" class="hidden mx-4 sm:mx-8 mb-3 p-4 rounded-2xl bg-emerald-950/35 border border-emerald-400/50 flex items-center justify-center gap-3.5 shrink-0">
+        <div class="w-11 h-11 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center check-pop shrink-0">
+          <svg viewBox="0 0 36 36" class="w-6 h-6 fill-none stroke-emerald-300" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <path class="check-path" d="M8 18.5 L15 25.5 L28 11" />
+          </svg>
         </div>
-
-        <!-- Stage 3: Ready to Dispatch ("ehoser bots (EBx) losschicken" + Blinking LEERTASTE) -->
-        <div id="botDispatchDock" class="hidden flex-col items-center text-center gap-3 p-5 rounded-2xl bg-gradient-to-b from-[#171106] to-[#080602] border-2 border-primary/65 shadow-[0_0_40px_rgba(245,184,46,0.28)]">
-          <div id="botDispatchTitle" class="text-lg sm:text-xl font-extrabold gold-text-gradient tracking-wide">ehoser bots (EB5) losschicken</div>
-          <p class="text-[11px] text-amber-200/75">Alle CMD-Sequenzen abgeschlossen. Drücke oder tippe zum Starten:</p>
-          <button id="botSpaceLaunchBtn" type="button" class="leertaste-blink px-10 py-3.5 rounded-xl bg-gradient-to-r from-amber-500/30 via-primary/35 to-amber-500/30 border-2 border-primary text-amber-100 font-extrabold text-base tracking-[0.28em] uppercase cursor-pointer">
-            LEERTASTE
-          </button>
-        </div>
-
-        <!-- Stage 4A: 3-Second Spinner -->
-        <div id="botLaunchingSpinner" class="hidden flex-col items-center justify-center text-center gap-3 py-6 rounded-2xl bg-[#0c0904] border border-primary/40">
-          <div class="w-14 h-14 rounded-full border-[3px] border-primary/25 border-t-primary animate-spin shadow-[0_0_28px_rgba(245,184,46,0.45)]"></div>
-          <div id="botLaunchingText" class="text-sm font-bold text-primary">Bots (EB5) werden initialisiert und losgeschickt...</div>
-        </div>
-
-        <!-- Stage 4B: Animated Checkmark + Success -->
-        <div id="botSuccessDone" class="hidden flex-col items-center justify-center text-center gap-3 py-6 rounded-2xl bg-gradient-to-b from-emerald-950/35 to-[#090704] border-2 border-emerald-400/55 shadow-[0_0_40px_rgba(52,211,153,0.22)]">
-          <div class="w-16 h-16 rounded-full bg-emerald-500/15 border-2 border-emerald-400 flex items-center justify-center check-pop shadow-[0_0_28px_rgba(52,211,153,0.4)]">
-            <svg viewBox="0 0 36 36" class="w-9 h-9 fill-none stroke-emerald-300" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-              <path class="check-path" d="M8 18.5 L15 25.5 L28 11" />
-            </svg>
-          </div>
-          <div class="text-lg sm:text-xl font-extrabold text-emerald-300">Erfolgreich ausgeführt und losgeschickt</div>
+        <div>
+          <div class="text-base font-extrabold text-emerald-300">Erfolgreich ausgeführt und losgeschickt</div>
           <div id="botSuccessSub" class="text-xs text-amber-200/80"></div>
+        </div>
+      </div>
+
+      <!-- ChatGPT-Style Bottom Input Bar -->
+      <div class="px-4 sm:px-8 pb-4 pt-2 bg-[#0c0904]/95 border-t border-primary/15 shrink-0">
+        <div class="max-w-3xl mx-auto flex flex-col gap-2">
+          <!-- EB1-EB7 Compact Quick Pills -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" id="ebModelRow">
+            <span class="text-[10px] font-mono uppercase text-outline shrink-0 mr-1">Modell:</span>
+            <button type="button" data-eb="EB1" class="eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0">EB1</button>
+            <button type="button" data-eb="EB2" class="eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0">EB2</button>
+            <button type="button" data-eb="EB3" class="eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0">EB3</button>
+            <button type="button" data-eb="EB4" class="eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0">EB4</button>
+            <button type="button" data-eb="EB5" class="eb-model-btn px-2.5 py-1 rounded-lg bg-primary/25 border border-primary text-xs font-mono font-bold text-primary shrink-0">EB5</button>
+            <button type="button" data-eb="EB6" class="eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0">EB6</button>
+            <button type="button" data-eb="EB7" class="eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0">EB7</button>
+          </div>
+
+          <div class="flex items-end gap-2 px-4 py-2.5 rounded-3xl bg-[#161108] border border-primary/30 focus-within:border-primary/70 transition">
+            <textarea id="botPromptInput" rows="1" placeholder="Nachricht an ehoser bot... (oder /love model EB5 Name1 Name2)" class="w-full bg-transparent text-on-surface placeholder:text-outline text-sm sm:text-base py-1.5 max-h-36 resize-none focus:outline-none"></textarea>
+            <button id="runBotBtn" type="button" class="px-4 h-10 rounded-2xl btn-legend-gold text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0">
+              <span>Ausführen</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -478,24 +493,13 @@
       document.getElementById('botsDoneBtn').addEventListener('click', () => modal.classList.add('hidden'));
       modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
 
-      // Full-Access Golden Hacker Bot Studio wiring (@nils, EB1-EB7)
+      // Full-Access ChatGPT + IDE Bot Studio wiring (@nils, ehoser bot, EB1-EB7)
       let activeEbModel = 'EB5';
-      const EB_LABELS = {
-        EB1: 'EB1 · Nano Spark',
-        EB2: 'EB2 · Pulse Fast',
-        EB3: 'EB3 · Auric Core',
-        EB4: 'EB4 · Cipher Pro',
-        EB5: 'EB5 · Golden Matrix',
-        EB6: 'EB6 · Sovereign Ultra',
-        EB7: 'EB7 · Quantum Apex'
-      };
       const studioModal = document.getElementById('botsStudioModal');
+      const chatStream = document.getElementById('botChatStream');
+      const welcomeHero = document.getElementById('botWelcomeHero');
+      const modelSelect = document.getElementById('ebModelSelect');
       const promptInput = document.getElementById('botPromptInput');
-      const termWrap = document.getElementById('botTerminalWrap');
-      const statusBar = document.getElementById('botStreamStatusBar');
-      const streamLabel = document.getElementById('botStreamLabel');
-      const streamTimerEl = document.getElementById('botStreamTimer');
-      const streamBarEl = document.getElementById('botStreamBar');
       const dispatchDock = document.getElementById('botDispatchDock');
       const dispatchTitle = document.getElementById('botDispatchTitle');
       const spaceLaunchBtn = document.getElementById('botSpaceLaunchBtn');
@@ -504,6 +508,7 @@
       const successDone = document.getElementById('botSuccessDone');
       const successSub = document.getElementById('botSuccessSub');
 
+      let chatHistory = [];
       let activeRunAbort = null;
       let dispatchPending = false;
       let dispatchModelId = 'EB5';
@@ -520,25 +525,48 @@
 
       function setEbModel(eb) {
         activeEbModel = /^EB[1-7]$/i.test(eb) ? eb.toUpperCase() : 'EB5';
-        document.getElementById('activeEbLabel').textContent = `Aktiv: ${EB_LABELS[activeEbModel] || activeEbModel}`;
+        modelSelect.value = activeEbModel;
         document.querySelectorAll('.eb-model-btn').forEach((b) => {
           const on = b.dataset.eb === activeEbModel;
           b.className = on
-            ? 'eb-model-btn py-2 rounded-xl bg-primary/25 border border-primary text-primary shadow-[0_0_16px_rgba(245,184,46,0.35)] text-xs font-extrabold transition'
-            : 'eb-model-btn py-2 rounded-xl bg-[#120d05] border border-primary/25 text-amber-200/80 hover:border-primary text-xs font-bold transition';
+            ? 'eb-model-btn px-2.5 py-1 rounded-lg bg-primary/25 border border-primary text-xs font-mono font-bold text-primary shrink-0'
+            : 'eb-model-btn px-2.5 py-1 rounded-lg bg-[#171108] border border-primary/20 text-xs font-mono font-semibold text-on-surface-variant hover:text-primary transition shrink-0';
         });
         if (/^\/love\s+model\s+EB[1-7]\b/i.test(promptInput.value)) {
           promptInput.value = promptInput.value.replace(/^(\/love\s+model\s+)EB[1-7]/i, `$1${activeEbModel}`);
         }
       }
 
+      modelSelect.onchange = () => setEbModel(modelSelect.value);
       document.querySelectorAll('.eb-model-btn').forEach((btn) => {
         btn.onclick = () => setEbModel(btn.dataset.eb);
       });
-      document.getElementById('fillLoveExampleBtn').onclick = () => {
+
+      document.getElementById('quickLoveBtn').onclick = () => {
         promptInput.value = `/love model ${activeEbModel} Max Lisa`;
         promptInput.focus();
       };
+      document.getElementById('quickChatBtn').onclick = () => {
+        promptInput.value = 'Hey ehoser bot, welche coolen Features bauen wir als nächstes?';
+        promptInput.focus();
+      };
+
+      document.getElementById('newBotChatBtn').onclick = () => {
+        stopActiveStream();
+        chatHistory = [];
+        dispatchDock.classList.add('hidden');
+        dispatchDock.classList.remove('flex');
+        launchSpinner.classList.add('hidden');
+        launchSpinner.classList.remove('flex');
+        successDone.classList.add('hidden');
+        successDone.classList.remove('flex');
+        Array.from(chatStream.children).forEach((ch) => {
+          if (ch.id !== 'botWelcomeHero') ch.remove();
+        });
+        welcomeHero.classList.remove('hidden');
+        document.getElementById('runBotBtn').disabled = false;
+      };
+
       document.getElementById('closeBotsStudio').onclick = () => {
         stopActiveStream();
         studioModal.classList.add('hidden');
@@ -550,55 +578,45 @@
         }
       };
 
-      function appendTermLine(text, tone = 'gold') {
-        const line = document.createElement('div');
-        const clsMap = {
-          cmd: 'text-amber-300 font-semibold',
-          ai: 'text-amber-100',
-          ok: 'text-emerald-300 font-bold',
-          dim: 'text-amber-200/65',
-          gold: 'text-primary'
-        };
-        line.className = clsMap[tone] || 'text-amber-100';
-        line.textContent = text;
-        termWrap.appendChild(line);
-        termWrap.scrollTop = termWrap.scrollHeight;
+      function escUi(s) {
+        const d = document.createElement('div');
+        d.textContent = String(s ?? '');
+        return d.innerHTML;
       }
 
-      function buildLoveCmdQueue(modelId, n1, n2) {
-        const slug = `${n1.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-x-${n2.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-        const score = 88 + ((n1.length + n2.length) % 12);
-        return [
-          [`> KI (${modelId}): Ich werde das Projekt einleiten...`, 'ok'],
-          [`> KI (${modelId}): Erstes Setup: Projekt „${n1} x ${n2}“ wird erstellt...`, 'ai'],
-          [`$ mkdir -p C:\\ehoser\\love\\${slug} && cd C:\\ehoser\\love\\${slug}`, 'cmd'],
-          [`$ ehoser-bot --model ${modelId} --init-pair "${n1}" "${n2}"`, 'cmd'],
-          [`[CORE] Lade neuronale Gewichte für KI-Modell ${modelId} (Golden Thread Matrix)... OK`, 'dim'],
-          [`$ lovectl pair --subject-a="${n1}" --subject-b="${n2}" --sync=deep`, 'cmd'],
-          [`[SCAN] Analysiere gemeinsame Chemie & Resonanz zwischen ${n1} und ${n2}...`, 'ai'],
-          [`$ heartbeat-trace.exe --pair "${n1}+${n2}" --freq=24kHz --duration=180s`, 'cmd'],
-          [`[LOVE] ${n1} <-> ${n2} :: Vertrauens-Protokoll 0x24K9F initialisiert.`, 'gold'],
-          [`$ git init ${slug}-love && git commit -m "feat(love): ${n1} x ${n2} verbunden"`, 'cmd'],
-          [`[AI-${modelId}] Berechne langfristige Harmonie-Kurve für ${n1} & ${n2}: ${score}.9% Match-Potenzial`, 'ok'],
-          [`$ cipher --aes-256-love "${n1}_heart_${n2}" --output gold_bond.key`, 'cmd'],
-          [`[SEC] Herzschlüssel gold_bond.key verschlüsselt gespeichert.`, 'dim'],
-          [`$ ping love.ehoser.de -n 8 :: Antwortsignal von ${n1} & ${n2} stabil (<4ms)`, 'cmd'],
-          [`[LOVE] Lade Erinnerungs-Cluster & gemeinsame Energie-Vektoren für ${n1} x ${n2}...`, 'ai'],
-          [`$ bot-stream.exe --inject-affection "${n1}" "${n2}" --intensity=MAX`, 'cmd'],
-          [`[TRACE] Puls-Synchronisation: ${n1} (98%) <==> ${n2} (99%) — Golden Lock aktiv.`, 'gold'],
-          [`$ netsh love add rule name="${n1}_x_${n2}" dir=both action=allow-forever`, 'cmd'],
-          [`[AI-${modelId}] Generiere Zukunfts-Timeline für Projekt ${n1} x ${n2}...`, 'ai'],
-          [`$ sqlcmd -Q "INSERT INTO ehoser_love (pair, model, status) VALUES ('${n1} x ${n2}', '${modelId}', 'LOCKED')"`, 'cmd'],
-          [`[MATRIX] Kaskaden-Abgleich Stufe 1/3 für ${n1} & ${n2} abgeschlossen.`, 'dim'],
-          [`$ powercfg /love-boost "${n1}" "${n2}" --always-on`, 'cmd'],
-          [`[LOVE] Emotionale Bandbreite zwischen ${n1} und ${n2} auf Maximum kalibriert.`, 'gold'],
-          [`$ echo "[LOVE] ${n1} + ${n2} = INFINITE_GOLD" >> C:\\ehoser\\love\\manifest.log`, 'cmd'],
-          [`[MATRIX] Kaskaden-Abgleich Stufe 2/3 — Herzfrequenz-Overlay kompiliert.`, 'ai'],
-          [`$ certutil -hashfile gold_bond.key SHA256 :: Signatur für ${n1} x ${n2} bestätigt`, 'cmd'],
-          [`[AI-${modelId}] Feinjustierung aller Bot-Module für „${n1} x ${n2}“ läuft...`, 'dim'],
-          [`$ botctl package --target="${n1}x${n2}" --engine=${modelId} --ready`, 'cmd'],
-          [`[LOVE] Finale Verifikation von Projekt ${n1} x ${n2}: 100% stabil & bereit zum Senden.`, 'ok']
-        ];
+      function appendUserBubble(text) {
+        welcomeHero.classList.add('hidden');
+        const row = document.createElement('div');
+        row.className = 'w-full max-w-3xl mx-auto flex justify-end';
+        row.innerHTML = `<div class="max-w-[85%] px-4 py-3 rounded-2xl rounded-tr-sm bg-[#23190b] border border-primary/35 text-sm sm:text-base text-secondary whitespace-pre-wrap break-words">${escUi(text)}</div>`;
+        chatStream.appendChild(row);
+        chatStream.scrollTop = chatStream.scrollHeight;
+      }
+
+      function createBotMessageRow(modelId) {
+        welcomeHero.classList.add('hidden');
+        const row = document.createElement('div');
+        row.className = 'w-full max-w-3xl mx-auto flex items-start gap-3.5';
+        row.innerHTML = `
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/25 to-amber-900/30 border border-primary/45 flex items-center justify-center text-primary shrink-0 mt-0.5">
+            <span class="material-symbols-outlined text-[19px]" style="font-variation-settings:'FILL' 1;">smart_toy</span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col gap-2.5">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-bold text-primary">ehoser bot</span>
+              <span class="px-1.5 py-0.5 rounded bg-primary/15 border border-primary/30 font-mono text-[10px] text-amber-200">${escUi(modelId)}</span>
+            </div>
+            <div class="bot-msg-body text-sm sm:text-base text-on-surface leading-relaxed whitespace-pre-wrap break-words"></div>
+          </div>
+        `;
+        chatStream.appendChild(row);
+        chatStream.scrollTop = chatStream.scrollHeight;
+        return row.querySelector('.bot-msg-body');
+      }
+
+      function formatMmSs(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
       }
 
       function triggerSpaceDispatch() {
@@ -613,7 +631,6 @@
         setTimeout(() => {
           launchSpinner.classList.add('hidden');
           launchSpinner.classList.remove('flex');
-          // Restart SVG stroke animation cleanly
           const svgPath = successDone.querySelector('.check-path');
           if (svgPath) {
             svgPath.style.animation = 'none';
@@ -621,11 +638,10 @@
             svgPath.style.animation = '';
           }
           successSub.textContent = dispatchProjectLabel
-            ? `Projekt „${dispatchProjectLabel}“ via ${dispatchModelId} komplett übertragen.`
-            : `Modell ${dispatchModelId} komplett übertragen.`;
+            ? `Projekt „${dispatchProjectLabel}“ via ${dispatchModelId} erfolgreich übermittelt.`
+            : `Modell ${dispatchModelId} erfolgreich übermittelt.`;
           successDone.classList.remove('hidden');
           successDone.classList.add('flex');
-          appendTermLine(`> [DONE] ehoser bots (${dispatchModelId}): Erfolgreich ausgeführt und losgeschickt!`, 'ok');
           showToast('Erfolgreich ausgeführt und losgeschickt!');
         }, 3000);
       }
@@ -640,92 +656,170 @@
         }
       });
 
-      function formatMmSs(sec) {
-        const s = Math.max(0, Math.floor(sec));
-        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-      }
-
       async function executeStudioCommand() {
         const raw = promptInput.value.trim();
-        if (!raw) return showToast('Bitte einen Befehl eingeben.', 'error');
-        stopActiveStream();
+        if (!raw) return;
+        promptInput.value = '';
+        promptInput.style.height = 'auto';
 
         const runBtn = document.getElementById('runBotBtn');
-        dispatchDock.classList.add('hidden');
-        dispatchDock.classList.remove('flex');
-        launchSpinner.classList.add('hidden');
-        launchSpinner.classList.remove('flex');
-        successDone.classList.add('hidden');
-        successDone.classList.remove('flex');
-        termWrap.innerHTML = '';
-
         const loveMatch = raw.match(/^\/love\s+model\s+(EB[1-7])\s+([^\s]+)\s+(.+)$/i);
+
         if (loveMatch) {
+          stopActiveStream();
+          dispatchDock.classList.add('hidden');
+          dispatchDock.classList.remove('flex');
+          launchSpinner.classList.add('hidden');
+          launchSpinner.classList.remove('flex');
+          successDone.classList.add('hidden');
+          successDone.classList.remove('flex');
+
           const modelId = loveMatch[1].toUpperCase();
           const name1 = loveMatch[2].trim();
           const name2 = loveMatch[3].trim();
+          const slug = `${name1.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-x-${name2.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
           setEbModel(modelId);
           dispatchModelId = modelId;
           dispatchProjectLabel = `${name1} x ${name2}`;
+
+          appendUserBubble(raw);
+          const bodyEl = createBotMessageRow(modelId);
+
+          bodyEl.innerHTML = `
+            <div class="bot-intro-line text-sm sm:text-base text-secondary">Ich werde das Projekt einleiten…</div>
+            <div class="bot-ide-panel rounded-2xl overflow-hidden mt-3 shadow-xl">
+              <!-- IDE File Tabs Header -->
+              <div class="px-4 py-2.5 bg-[#161108] border-b border-primary/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-primary text-[16px]">folder_special</span>
+                  <span class="font-bold text-primary truncate">Projekt: ${escUi(name1)} × ${escUi(name2)}</span>
+                  <span class="px-2 py-0.5 rounded bg-primary/15 text-amber-200 font-mono text-[10px]">${escUi(modelId)}</span>
+                </div>
+                <div class="flex items-center gap-2 font-mono text-[11px] text-amber-300">
+                  <span class="ide-timer">00:00 / 03:00</span>
+                </div>
+              </div>
+
+              <!-- IDE Progress Bar -->
+              <div class="w-full h-1 bg-[#1e160a]">
+                <div class="ide-progress h-full w-0 bg-gradient-to-r from-amber-600 via-primary to-emerald-400 transition-all duration-300"></div>
+              </div>
+
+              <!-- IDE Workspace Split: Next Steps Checklist + Live Code/Insight Inspector -->
+              <div class="p-4 grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="md:col-span-6 flex flex-col gap-2">
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-primary font-bold flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[15px]">checklist</span>
+                    <span>Nächste Schritte</span>
+                  </div>
+                  <div class="ide-steps flex flex-col gap-1.5 text-xs"></div>
+                </div>
+
+                <div class="md:col-span-6 flex flex-col gap-2">
+                  <div class="flex items-center justify-between text-[11px] font-mono text-outline">
+                    <span class="text-primary font-semibold">src/${escUi(slug)}.ts</span>
+                    <span>Live-Protokoll</span>
+                  </div>
+                  <div class="ide-log rounded-xl bg-[#070502] border border-primary/20 p-3 font-mono text-[11px] text-amber-100/90 max-h-56 overflow-y-auto flex flex-col gap-1.5 leading-relaxed"></div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const introEl = bodyEl.querySelector('.bot-intro-line');
+          const stepsWrap = bodyEl.querySelector('.ide-steps');
+          const logWrap = bodyEl.querySelector('.ide-log');
+          const timerEl = bodyEl.querySelector('.ide-timer');
+          const barEl = bodyEl.querySelector('.ide-progress');
+
+          const ideSteps = [
+            `Projekt-Workspace „${name1} x ${name2}“ anlegen`,
+            `Basis-Konfiguration & KI-Modell ${modelId} laden`,
+            `Eigenschaften & Resonanz von ${name1} und ${name2} analysieren`,
+            `Gemeinsame Stärken & Harmonie-Faktoren verknüpfen`,
+            `Liebes-Timeline & Vertrauens-Module generieren`,
+            `Verbindungs-Checks & Qualitätsprüfung durchführen`,
+            `Finale Projektstruktur für ${name1} × ${name2} abschließen`
+          ];
+
+          function renderSteps(activeIdx, allDone = false) {
+            stepsWrap.innerHTML = ideSteps.map((label, idx) => {
+              const done = allDone || idx < activeIdx;
+              const current = !allDone && idx === activeIdx;
+              const icon = done
+                ? '<span class="material-symbols-outlined text-emerald-400 text-[16px] shrink-0">check_circle</span>'
+                : (current
+                  ? '<span class="w-4 h-4 rounded-full border-2 border-primary/30 border-t-primary animate-spin shrink-0"></span>'
+                  : '<span class="material-symbols-outlined text-outline/60 text-[16px] shrink-0">radio_button_unchecked</span>');
+              const cls = done ? 'text-emerald-200' : (current ? 'text-primary font-semibold bg-primary/10 border-primary/35' : 'text-outline');
+              return `<div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-transparent ${cls}">${icon}<span class="leading-snug">${escUi(label)}</span></div>`;
+            }).join('');
+          }
+
+          function addIdeLog(msg, accent = false) {
+            const d = document.createElement('div');
+            d.className = accent ? 'text-primary font-semibold' : 'text-amber-100/85';
+            d.textContent = msg;
+            logWrap.appendChild(d);
+            logWrap.scrollTop = logWrap.scrollHeight;
+            chatStream.scrollTop = chatStream.scrollHeight;
+          }
+
+          renderSteps(0, false);
+          addIdeLog(`export const project = { pair: "${name1} x ${name2}", model: "${modelId}" };`, true);
+
+          setTimeout(() => {
+            if (!runToken.aborted) {
+              introEl.innerHTML = `Ich werde das Projekt einleiten.<br/>Das IDE-Projekt <strong class="text-primary">${escUi(name1)} × ${escUi(name2)}</strong> mit Modell <strong class="text-primary">${escUi(modelId)}</strong> wird jetzt Schritt für Schritt erstellt:`;
+            }
+          }, 900);
 
           const runToken = { aborted: false, timer: null };
           activeRunAbort = runToken;
           runBtn.disabled = true;
 
-          statusBar.classList.remove('hidden');
-          statusBar.classList.add('flex');
-          streamLabel.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> KI (${modelId}) leitet Projekt „${name1} x ${name2}“ ein...`;
-
-          appendTermLine(`nils@ehoser-bots:~$ ${raw}`, 'cmd');
-
-          const totalSec = 180; // Exakt 3 Minuten Stream
-          const queue = buildLoveCmdQueue(modelId, name1, name2);
-          let qIdx = 0;
-
-          // Emit first 3 intro lines quickly so user gets immediate feedback
-          appendTermLine(queue[qIdx][0], queue[qIdx][1]); qIdx++;
-          setTimeout(() => { if (!runToken.aborted) { appendTermLine(queue[qIdx][0], queue[qIdx][1]); qIdx++; } }, 650);
-          setTimeout(() => { if (!runToken.aborted) { appendTermLine(queue[qIdx][0], queue[qIdx][1]); qIdx++; } }, 1400);
-
-          // Pull additional live AI CMD lines from backend in parallel
-          const dynamicPool = [];
+          // Fetch real AI IDE notes in background
+          const aiNotes = [];
           apiFetch('/api/labs/bots/run', {
             method: 'POST',
             body: JSON.stringify({ modelId, prompt: raw })
           }).then((res) => {
-            if (Array.isArray(res?.aiLines)) {
-              res.aiLines.forEach((l) => dynamicPool.push(l));
-            }
+            if (Array.isArray(res?.aiLines)) res.aiLines.forEach((x) => aiNotes.push(x));
           }).catch(() => {});
 
+          const defaultInsights = [
+            `[IDE] Datei match.config.ts für ${name1} & ${name2} initialisiert.`,
+            `[KI-${modelId}] Analysiere gemeinsame Kommunikation & Harmonie zwischen ${name1} und ${name2}.`,
+            `[IDE] Modul resonance.engine.ts erstellt — Kalibrierung läuft.`,
+            `[KI-${modelId}] Berechne Match-Faktoren: Vertrauen, Humor & Zusammenhalt für ${name1} × ${name2}.`,
+            `[IDE] timeline.md angelegt — Zukunfts-Meilensteine werden ergänzt.`,
+            `[KI-${modelId}] Überprüfe alle Kantenfälle für Projekt „${name1} x ${name2}“... alles stabil.`,
+            `[IDE] Build & Verifikation komplett abgeschlossen (${modelId}).`
+          ];
+
+          const totalSec = 180; // Exakt 3 Minuten IDE-Laufzeit
           const startedAt = Date.now();
-          let nextEmitAt = startedAt + 2400;
-          let cycle = 0;
+          let nextLogAt = startedAt + 3500;
+          let insightIdx = 0;
 
           runToken.timer = setInterval(() => {
             if (runToken.aborted) return;
             const now = Date.now();
             const elapsedSec = Math.min(totalSec, (now - startedAt) / 1000);
             const pct = Math.min(100, (elapsedSec / totalSec) * 100);
-            streamTimerEl.textContent = `${formatMmSs(elapsedSec)} / 03:00`;
-            streamBarEl.style.width = `${pct.toFixed(1)}%`;
+            timerEl.textContent = `${formatMmSs(elapsedSec)} / 03:00`;
+            barEl.style.width = `${pct.toFixed(1)}%`;
 
-            if (now >= nextEmitAt && elapsedSec < totalSec) {
-              nextEmitAt = now + 3800 + (cycle % 3) * 700;
-              cycle++;
-              if (dynamicPool.length > 0) {
-                appendTermLine(`[KI-${modelId}] ${dynamicPool.shift()}`, 'ai');
-              } else if (qIdx < queue.length) {
-                const [txt, tone] = queue[qIdx++];
-                appendTermLine(txt, tone);
+            const stepIdx = Math.min(ideSteps.length - 1, Math.floor((elapsedSec / totalSec) * ideSteps.length));
+            renderSteps(stepIdx, false);
+
+            if (now >= nextLogAt && elapsedSec < totalSec) {
+              nextLogAt = now + 7500;
+              if (aiNotes.length > 0) {
+                addIdeLog(`• ${aiNotes.shift()}`, false);
               } else {
-                const ops = [
-                  `$ love-sync --worker-${cycle} --pair="${name1}+${name2}" --verify`,
-                  `[HEARTBEAT] Knoten #${cycle}: Verbindung ${name1} <==> ${name2} aktiv (${95 + (cycle % 5)}% Kohärenz)`,
-                  `$ mem-dump 0x${(4096 + cycle * 64).toString(16).toUpperCase()} :: Bindungs-Hash "${name1}x${n2Safe(name2)}" OK`,
-                  `[KI-${modelId}] Paket #${cycle} für Projekt „${name1} x ${name2}“ erfolgreich kompiliert.`
-                ];
-                appendTermLine(ops[cycle % ops.length], cycle % 2 === 0 ? 'cmd' : 'dim');
+                addIdeLog(defaultInsights[insightIdx % defaultInsights.length], insightIdx % 2 === 0);
+                insightIdx++;
               }
             }
 
@@ -733,47 +827,49 @@
               clearInterval(runToken.timer);
               runToken.timer = null;
               runBtn.disabled = false;
-              streamLabel.textContent = `Projekt „${name1} x ${name2}“ bereit zum Senden (${modelId})`;
-              appendTermLine(`> [READY] Analyse & Kompilierung für ${name1} x ${name2} (3 Min) beendet.`, 'ok');
+              renderSteps(ideSteps.length, true);
+              addIdeLog(`✓ Projekt „${name1} x ${name2}“ (${modelId}) fertig erstellt.`, true);
               dispatchTitle.textContent = `ehoser bots (${modelId}) losschicken`;
               dispatchDock.classList.remove('hidden');
               dispatchDock.classList.add('flex');
               dispatchPending = true;
               if (document.activeElement) document.activeElement.blur();
             }
-          }, 250);
+          }, 300);
           return;
         }
 
-        // Fallback normal hacker command execution
+        // Normal ChatGPT conversation with "ehoser bot"
+        appendUserBubble(raw);
+        chatHistory.push({ role: 'user', content: raw });
+        const botBody = createBotMessageRow(activeEbModel);
+        botBody.innerHTML = '<span class="inline-flex items-center gap-2 text-xs text-outline"><span class="w-3.5 h-3.5 rounded-full border-2 border-primary/30 border-t-primary animate-spin"></span> ehoser bot schreibt...</span>';
         runBtn.disabled = true;
-        statusBar.classList.add('hidden');
-        appendTermLine(`nils@ehoser-bots:~$ [${activeEbModel}] ${raw}`, 'cmd');
-        appendTermLine(`> Starte KI-Modell ${activeEbModel}...`, 'dim');
+
         try {
           const res = await apiFetch('/api/labs/bots/run', {
             method: 'POST',
-            body: JSON.stringify({ modelId: activeEbModel, prompt: raw })
+            body: JSON.stringify({ modelId: activeEbModel, prompt: raw, history: chatHistory })
           });
-          appendTermLine(`[${res.provider || activeEbModel}]`, 'gold');
-          String(res.reply || '').split(/\r?\n/).forEach((l) => {
-            if (l.trim()) appendTermLine(l, 'ai');
-          });
+          const reply = res.reply || 'Keine Antwort erhalten.';
+          botBody.textContent = reply;
+          chatHistory.push({ role: 'assistant', content: reply });
+          chatStream.scrollTop = chatStream.scrollHeight;
         } catch (err) {
-          appendTermLine(`[ERROR] ${err.message}`, 'gold');
+          botBody.innerHTML = `<span class="text-error text-sm">${escUi(err.message)}</span>`;
           showToast(err.message, 'error');
         } finally {
           runBtn.disabled = false;
         }
       }
 
-      function n2Safe(s) {
-        return String(s || '').replace(/[^a-zA-Z0-9_-]/g, '');
-      }
-
       document.getElementById('runBotBtn').onclick = executeStudioCommand;
+      promptInput.addEventListener('input', () => {
+        promptInput.style.height = 'auto';
+        promptInput.style.height = Math.min(144, promptInput.scrollHeight) + 'px';
+      });
       promptInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
           executeStudioCommand();
         }

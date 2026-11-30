@@ -1781,10 +1781,9 @@ async function requestHandler(req, res) {
         return sendJson(res, 403, { error: 'Direkter Vollzugriff auf ehoser bots ist aktuell für @nils freigeschaltet.' });
       }
       const body = await readJsonBody(req);
-      const botType = String(body.botType || 'eb5').trim().toLowerCase();
       const prompt = String(body.prompt || '').trim().slice(0, 4000);
-      const customSystem = String(body.customSystem || '').trim().slice(0, 1200);
-      if (!prompt) return sendJson(res, 400, { error: 'Bitte einen Befehl oder eine Aufgabe eingeben.' });
+      const history = Array.isArray(body.history) ? body.history.slice(-12) : [];
+      if (!prompt) return sendJson(res, 400, { error: 'Bitte eine Nachricht oder einen Befehl eingeben.' });
 
       const loveMatch = prompt.match(/^\/love\s+model\s+(EB[1-7])\s+([^\s]+)\s+(.+)$/i);
       const modelMatch = String(body.modelId || '').toUpperCase().match(/^EB[1-7]$/);
@@ -1793,14 +1792,14 @@ async function requestHandler(req, res) {
       if (loveMatch) {
         const name1 = loveMatch[2].trim().slice(0, 40);
         const name2 = loveMatch[3].trim().slice(0, 40);
-        const aiPrompt = `Du bist das KI-Modell ${modelId} im goldenen Hacker-Terminal "ehoser bots Studio" von @nils. Der Nutzer hat den Befehl "/love model ${modelId} ${name1} ${name2}" eingegeben.
-Erstelle 18 coole, kreative Terminal-/CMD-Befehle und liebevolle, witzige Analysen rund um "${name1} x ${name2}" auf Deutsch (z.B. love-cli, heartbeat --pair, resonance-scan, sql/json logs, kompatibilität, zukunfts-simulation). Eine Zeile pro Eintrag, kein Markdown-Codeblock.`;
+        const aiPrompt = `Du bist ehoser bot (Modell ${modelId}) in einer modernen KI-IDE im ChatGPT-Stil. Der Nutzer @nils hat "/love model ${modelId} ${name1} ${name2}" eingegeben.
+Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und liebevolle Projekt-Notizen für das Beziehungs-/Match-Projekt "${name1} x ${name2}" (z. B. Profil-Abgleich, Harmonie-Analyse, Gemeinsame Interessen, Vertrauens-Architektur, Zukunfts-Roadmap). Kurze klare Sätze, eine Zeile pro Punkt, ohne CMD-Shell-Spam.`;
         const ai = await callUpstreamAI([{ role: 'user', content: aiPrompt }], 'ki', 'pro', false);
         const aiLines = String(ai.reply || '')
           .split(/\r?\n/)
-          .map((l) => l.trim())
+          .map((l) => l.replace(/^[\s\-*\d.)]+/, '').trim())
           .filter(Boolean)
-          .slice(0, 24);
+          .slice(0, 14);
         return sendJson(res, 200, {
           success: true,
           isLoveProject: true,
@@ -1809,24 +1808,34 @@ Erstelle 18 coole, kreative Terminal-/CMD-Befehle und liebevolle, witzige Analys
           name2,
           reply: ai.reply,
           aiLines,
-          provider: `${modelId} · ${ai.provider}`
+          provider: `ehoser bot · ${modelId}`
         });
       }
 
-      const presets = {
-        research: `Du bist ehoser Bot Modell ${modelId} (Golden Hacker Research-Core). Analysiere tiefgründig, strukturiert und praxisnah auf Deutsch.`,
-        coder: `Du bist ehoser Bot Modell ${modelId} (Principal Engineer). Liefere sauberen, direkt ausführbaren Code und Architektur auf Deutsch.`,
-        strategist: `Du bist ehoser Bot Modell ${modelId} (Growth- & Produkt-Bot). Erstelle konkrete Pläne und Checklisten für @nils.`,
-        custom: customSystem || `Du bist das autonome ehoser Bot Modell ${modelId} im Dienst von Founder @nils.`
+      const conv = [];
+      for (const m of history) {
+        if (m && (m.role === 'user' || m.role === 'assistant') && m.content) {
+          conv.push({ role: m.role, content: String(m.content).slice(0, 2000) });
+        }
+      }
+      if (!conv.length || conv[conv.length - 1].content !== prompt) {
+        conv.push({ role: 'user', content: prompt });
+      }
+      conv[0] = {
+        role: conv[0].role,
+        content: conv.length === 1
+          ? `[Du bist "ehoser bot", KI-Modell ${modelId}. Antworte im modernen, klaren ChatGPT-Stil auf Deutsch – hilfreich, natürlich und strukturiert.]\n\n${conv[0].content}`
+          : conv[0].content
       };
-      const sysRole = presets[botType] || presets.research;
-      const ai = await callUpstreamAI(
-        [{ role: 'user', content: `[Modell: ${modelId} | Rolle: ${sysRole}]\n\nBefehl von @${user.username}:\n${prompt}` }],
-        'ki',
-        'pro',
-        false
-      );
-      return sendJson(res, 200, { success: true, isLoveProject: false, modelId, botType, reply: ai.reply, provider: `${modelId} · ${ai.provider}` });
+
+      const ai = await callUpstreamAI(conv, 'ki', 'pro', false);
+      return sendJson(res, 200, {
+        success: true,
+        isLoveProject: false,
+        modelId,
+        reply: ai.reply,
+        provider: `ehoser bot · ${modelId}`
+      });
     }
 
     if (pathname === '/api/users/directory' && method === 'GET') {
