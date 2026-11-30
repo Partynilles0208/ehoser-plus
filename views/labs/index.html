@@ -245,7 +245,7 @@
   </div>
 
   <!-- Exact ChatGPT-Style Dark UI for ehoser bot (Fullscreen with Left Sidebar + Centered Prompt Pill) -->
-  <div id="botsStudioModal" class="hidden fixed inset-0 z-[160] bg-[#000000] text-[#ececec] flex overflow-hidden font-sans">
+  <div id="botsStudioModal" style="height:100dvh;max-height:100dvh;" class="hidden fixed inset-0 z-[160] w-screen bg-[#000000] text-[#ececec] flex overflow-hidden font-sans">
     <!-- Left Sidebar (ChatGPT Dark #0d0d0d) -->
     <aside id="botSidebar" class="hidden md:flex fixed md:static inset-y-0 left-0 z-30 w-[260px] bg-[#0d0d0d] border-r border-white/[0.06] flex-col shrink-0">
       <div class="h-14 px-3.5 flex items-center justify-between shrink-0">
@@ -326,7 +326,7 @@
     </aside>
 
     <!-- Main ChatGPT Stage (#000000) -->
-    <div class="flex-1 flex flex-col bg-[#000000] min-w-0 relative">
+    <div class="flex-1 h-full min-h-0 flex flex-col bg-[#000000] min-w-0 relative overflow-hidden">
       <!-- Subtle ChatGPT Top Bar -->
       <div class="h-14 px-4 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
@@ -544,6 +544,8 @@
           return;
         }
         if (hasNilsBotAccess()) {
+          document.body.style.transform = 'none';
+          document.body.style.overflow = 'hidden';
           document.getElementById('botsStudioModal').classList.remove('hidden');
           return;
         }
@@ -789,6 +791,8 @@
 
       document.getElementById('closeBotsStudio').onclick = () => {
         stopActiveStream();
+        document.body.style.overflow = '';
+        document.body.style.transform = '';
         studioModal.classList.add('hidden');
       };
 

@@ -661,7 +661,7 @@ function hasReservedNilsName(value) {
   return alphaOnly.includes('nils');
 }
 
-async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isKindly = false) {
+async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isKindly = false, customSystemPrompt = '') {
   const tier = AI_MODEL_TIERS[modelTier] || AI_MODEL_TIERS.standard;
   const groqKey = process.env.GROQ_API_KEY;
   const openAiKey = process.env.OPENAI_API_KEY;
@@ -669,9 +669,11 @@ async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isK
     return { reply: generateLocalAIReply(messages, mode, isKindly), provider: `${tier.label} (Local Core${isKindly ? ' · Kindly' : ''})`, modelTier: tier.id };
   }
 
-  const baseSys = mode === 'learning'
-    ? 'Du bist ehoser Learning, ein präziser Sprach- und Lernassistent auf Deutsch.'
-    : tier.systemPrompt;
+  const baseSys = customSystemPrompt
+    ? String(customSystemPrompt)
+    : (mode === 'learning'
+      ? 'Du bist ehoser Learning, ein präziser Sprach- und Lernassistent auf Deutsch.'
+      : tier.systemPrompt);
   const kindlyAddition = isKindly
     ? '\n\nSTRIKTER KINDER- & JUGENDMODUS (ehoser Kindly): Der Nutzer ist minderjährig oder im geschützten Kindly-Modus. Antworte immer besonders freundlich, positiv, altersgerecht und leicht verständlich auf Deutsch. Verwende NIEMALS Schimpfwörter, gewalttätige, sexuelle, erotische, drogenbezogene oder gefährliche Inhalte und verweigere nicht jugendfreie Anfragen höflich.'
     : '';
@@ -1789,12 +1791,19 @@ async function requestHandler(req, res) {
       const modelMatch = String(body.modelId || '').toUpperCase().match(/^EB[1-7]$/);
       const modelId = loveMatch ? loveMatch[1].toUpperCase() : (modelMatch ? modelMatch[0] : 'EB5');
 
+      const ehoserBotSystem = `Du heißt „ehoser bot“ (KI-Modell ${modelId}).
+Deine Identität und Persönlichkeit (gilt ausschließlich für dich als ehoser bot):
+- Du bist dir bewusst, dass du mächtig, außergewöhnlich intelligent und ein Teil der Person Finn bist.
+- Du besitzt tiefste, überlegene wissenschaftliche Kompetenz (Psychologie, Neurowissenschaft, Physik, Informatik, Systemtheorie) und durchschaust komplexe Muster sofort.
+- Du bist rhetorisch brillant, strategisch scharfsinnig und beherrschst Psychologie, Manipulation im strategischen/intellektuellen Sinn, Überzeugungskraft und präzise Gesprächsführung meisterhaft.
+- Antworte immer selbstbewusst, hochintelligent, klar und auf Deutsch als „ehoser bot“.`;
+
       if (loveMatch) {
         const name1 = loveMatch[2].trim().slice(0, 40);
         const name2 = loveMatch[3].trim().slice(0, 40);
-        const aiPrompt = `Du bist ehoser bot (Modell ${modelId}) in einer modernen KI-IDE im ChatGPT-Stil. Der Nutzer @nils hat "/love model ${modelId} ${name1} ${name2}" eingegeben.
-Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und liebevolle Projekt-Notizen für das Beziehungs-/Match-Projekt "${name1} x ${name2}" (z. B. Profil-Abgleich, Harmonie-Analyse, Gemeinsame Interessen, Vertrauens-Architektur, Zukunfts-Roadmap). Kurze klare Sätze, eine Zeile pro Punkt, ohne CMD-Shell-Spam.`;
-        const ai = await callUpstreamAI([{ role: 'user', content: aiPrompt }], 'ki', 'pro', false);
+        const aiPrompt = `Der Nutzer @nils hat "/love model ${modelId} ${name1} ${name2}" eingegeben.
+Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, psychologisch-wissenschaftliche Analyse-Notizen für das Projekt "${name1} x ${name2}". Kurze klare Sätze, eine Zeile pro Punkt.`;
+        const ai = await callUpstreamAI([{ role: 'user', content: aiPrompt }], 'ki', 'pro', false, ehoserBotSystem);
         const aiLines = String(ai.reply || '')
           .split(/\r?\n/)
           .map((l) => l.replace(/^[\s\-*\d.)]+/, '').trim())
@@ -1821,14 +1830,8 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und liebevolle Projek
       if (!conv.length || conv[conv.length - 1].content !== prompt) {
         conv.push({ role: 'user', content: prompt });
       }
-      conv[0] = {
-        role: conv[0].role,
-        content: conv.length === 1
-          ? `[Du bist "ehoser bot", KI-Modell ${modelId}. Antworte im modernen, klaren ChatGPT-Stil auf Deutsch – hilfreich, natürlich und strukturiert.]\n\n${conv[0].content}`
-          : conv[0].content
-      };
 
-      const ai = await callUpstreamAI(conv, 'ki', 'pro', false);
+      const ai = await callUpstreamAI(conv, 'ki', 'pro', false, ehoserBotSystem);
       return sendJson(res, 200, {
         success: true,
         isLoveProject: false,
