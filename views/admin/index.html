@@ -271,6 +271,48 @@
             <textarea id="admBotAiInput" rows="8" class="w-full p-3.5 rounded-xl bg-black/50 border border-primary/35 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary leading-relaxed font-mono"></textarea>
           </div>
         </div>
+
+        <!-- Geschützte Personen & Gemeldete ehoser bot Chats -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/35 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[20px]">shield_person</span>
+                <h3 class="text-sm font-bold text-primary">Geschützte Personen (Schutzliste)</h3>
+              </div>
+              <span id="admProtectedCount" class="text-[11px] font-semibold text-primary/80">0 Namen</span>
+            </div>
+            <p class="text-xs text-on-surface-variant">
+              Über Namen auf dieser Liste gibt <strong>ehoser bot</strong> kein Wort preis, bezeichnet sie als seinen <strong>Meister</strong> und meldet jede Anfrage mit Namen des Fragenden &amp; Chat-Verlauf an dich und die betroffene Person.
+            </p>
+            <div class="flex gap-2">
+              <input id="admProtectedNameInput" type="text" placeholder="Name hinzufügen (z.B. Finn, Nils Becker)..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/50 border border-primary/30 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary" />
+              <button id="admAddProtectedNameBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs font-extrabold whitespace-nowrap">Hinzufügen</button>
+            </div>
+            <div id="admProtectedNamesList" class="flex flex-wrap gap-2 pt-1 min-h-[44px]">
+              <span class="text-xs text-on-surface-variant">Lade Schutzliste...</span>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-error/30 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-error text-[20px]">notification_important</span>
+                <h3 class="text-sm font-bold text-error">Gemeldete ehoser bot Chats</h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="admReloadProtectedAlertsBtn" type="button" class="text-[11px] text-primary hover:underline font-semibold">Aktualisieren</button>
+                <button id="admClearProtectedAlertsBtn" type="button" class="text-[11px] text-error hover:underline font-semibold">Alle löschen</button>
+              </div>
+            </div>
+            <p class="text-xs text-on-surface-variant">
+              Hier siehst du, <strong>wer</strong> nach einer geschützten Person gefragt hat, inklusive dem komplett gespeicherten Chat-Verlauf.
+            </p>
+            <div id="admProtectedAlertsList" class="flex flex-col gap-3 max-h-[380px] overflow-y-auto pr-1">
+              <span class="text-xs text-on-surface-variant">Lade Meldungen...</span>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -987,9 +1029,117 @@
       document.getElementById('admReloadMsgsBtn').onclick = loadMessages;
       document.getElementById('admReloadSystemBtn').onclick = () => { loadOverview(); loadEvents(); };
       let defaultBotAiInstr = '';
+      let protectedNamesState = [];
+      let protectedAlertsState = [];
+
+      function renderProtectedNames() {
+        const listEl = document.getElementById('admProtectedNamesList');
+        const countEl = document.getElementById('admProtectedCount');
+        if (countEl) countEl.textContent = `${protectedNamesState.length} ${protectedNamesState.length === 1 ? 'Name' : 'Namen'}`;
+        if (!listEl) return;
+        if (!protectedNamesState.length) {
+          listEl.innerHTML = '<span class="text-xs text-on-surface-variant italic">Noch keine geschützten Namen eingetragen.</span>';
+          return;
+        }
+        listEl.innerHTML = protectedNamesState.map((name, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/15 border border-primary/35 text-xs font-semibold text-primary">
+            <span>🛡️ ${escapeHtml(name)}</span>
+            <button type="button" data-remove-protected="${idx}" class="ml-0.5 text-primary/70 hover:text-error font-bold leading-none" title="Entfernen">✕</button>
+          </span>
+        `).join('');
+        listEl.querySelectorAll('[data-remove-protected]').forEach((btn) => {
+          btn.onclick = async () => {
+            const idx = Number(btn.getAttribute('data-remove-protected'));
+            const next = protectedNamesState.filter((_, i) => i !== idx);
+            await saveProtectedNames(next);
+          };
+        });
+      }
+
+      function renderProtectedAlerts() {
+        const box = document.getElementById('admProtectedAlertsList');
+        if (!box) return;
+        if (!protectedAlertsState.length) {
+          box.innerHTML = '<span class="text-xs text-on-surface-variant italic">Keine gemeldeten Anfragen zu geschützten Personen vorhanden.</span>';
+          return;
+        }
+        box.innerHTML = protectedAlertsState.map((a) => {
+          const who = a.requesterDisplayName && a.requesterDisplayName.toLowerCase() !== String(a.requesterUsername || '').toLowerCase()
+            ? `${a.requesterDisplayName} (@${a.requesterUsername})`
+            : `@${a.requesterUsername || 'unbekannt'}`;
+          const when = a.createdAt ? new Date(a.createdAt).toLocaleString('de-DE') : '';
+          const targets = Array.isArray(a.matchedNames) ? a.matchedNames.join(', ') : '';
+          const histHtml = Array.isArray(a.chatHistory) && a.chatHistory.length
+            ? a.chatHistory.map((m) => `
+              <div class="text-[11px] leading-snug ${m.role === 'user' ? 'text-on-surface' : 'text-primary/90'}">
+                <span class="font-bold">${m.role === 'user' ? escapeHtml(who) : 'ehoser bot'}:</span>
+                <span class="whitespace-pre-wrap">${escapeHtml(m.content || '')}</span>
+              </div>
+            `).join('')
+            : `<div class="text-[11px] text-on-surface"><span class="font-bold">Anfrage:</span> ${escapeHtml(a.prompt || '')}</div>`;
+          return `
+            <div class="p-3.5 rounded-xl bg-black/45 border border-error/30 flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-on-surface">
+                  👤 ${escapeHtml(who)} <span class="text-on-surface-variant font-normal">fragte nach</span> <span class="text-primary">🛡️ ${escapeHtml(targets)}</span>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] text-on-surface-variant">
+                  <span>${escapeHtml(a.modelId || 'EB5')} · ${escapeHtml(when)}</span>
+                  <button type="button" data-del-alert="${escapeHtml(a.id || '')}" class="text-error hover:underline font-semibold">Löschen</button>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-black/50 border border-white/10 flex flex-col gap-1.5">
+                ${histHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+        box.querySelectorAll('[data-del-alert]').forEach((btn) => {
+          btn.onclick = async () => {
+            const id = btn.getAttribute('data-del-alert');
+            try {
+              const res = await ui.apiFetch(`/api/admin/bot-protection/alerts?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+              protectedAlertsState = res.alerts || [];
+              renderProtectedAlerts();
+            } catch (err) {
+              ui.showToast(err.message, 'error');
+            }
+          };
+        });
+      }
+
+      async function saveProtectedNames(nextList) {
+        try {
+          const res = await ui.apiFetch('/api/admin/bot-protection', {
+            method: 'PUT',
+            body: JSON.stringify({ protectedNames: nextList })
+          });
+          protectedNamesState = res.protectedNames || [];
+          renderProtectedNames();
+          ui.showToast('Schutzliste gespeichert!', 'success');
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      }
+
+      async function loadBotProtection() {
+        try {
+          const res = await ui.apiFetch('/api/admin/bot-protection');
+          protectedNamesState = res.protectedNames || [];
+          protectedAlertsState = res.alerts || [];
+          renderProtectedNames();
+          renderProtectedAlerts();
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      }
+
       async function loadAiInstructions() {
         try {
-          const data = await ui.apiFetch('/api/admin/ai-instructions');
+          const [data] = await Promise.all([
+            ui.apiFetch('/api/admin/ai-instructions'),
+            loadBotProtection()
+          ]);
           document.getElementById('admGlobalAiInput').value = data.globalInstructions || '';
           document.getElementById('admBotAiInput').value = data.botInstructions || '';
           defaultBotAiInstr = data.defaultBotInstructions || '';
@@ -997,6 +1147,42 @@
           ui.showToast(err.message, 'error');
         }
       }
+
+      document.getElementById('admAddProtectedNameBtn').onclick = async () => {
+        const inp = document.getElementById('admProtectedNameInput');
+        const raw = String(inp.value || '').trim();
+        if (!raw) return;
+        const parts = raw.split(/[,;\n]+/).map((s) => s.replace(/^@+/, '').trim()).filter((s) => s.length >= 2);
+        if (!parts.length) {
+          ui.showToast('Bitte mindestens 2 Zeichen eingeben.', 'error');
+          return;
+        }
+        const merged = [...protectedNamesState];
+        for (const p of parts) {
+          if (!merged.some((x) => x.toLowerCase() === p.toLowerCase())) merged.push(p);
+        }
+        inp.value = '';
+        await saveProtectedNames(merged);
+      };
+
+      document.getElementById('admProtectedNameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('admAddProtectedNameBtn').click();
+        }
+      });
+
+      document.getElementById('admReloadProtectedAlertsBtn').onclick = loadBotProtection;
+      document.getElementById('admClearProtectedAlertsBtn').onclick = async () => {
+        try {
+          const res = await ui.apiFetch('/api/admin/bot-protection/alerts', { method: 'DELETE' });
+          protectedAlertsState = res.alerts || [];
+          renderProtectedAlerts();
+          ui.showToast('Alle Schutzmeldungen gelöscht.', 'success');
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      };
 
       document.getElementById('admSaveAiBtn').onclick = async () => {
         try {

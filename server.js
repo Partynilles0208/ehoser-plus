@@ -702,6 +702,76 @@ async function saveAiSetting(key, val) {
   return clean;
 }
 
+function normalizeProtectedNamesList(input) {
+  const rawArr = Array.isArray(input)
+    ? input
+    : String(input || '').split(/[\r\n,;]+/);
+  const seen = new Set();
+  const out = [];
+  for (const item of rawArr) {
+    const clean = String(item || '').replace(/^@+/, '').trim().slice(0, 80);
+    if (!clean || clean.length < 2) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+    if (out.length >= 200) break;
+  }
+  return out;
+}
+
+async function getProtectedNamesList() {
+  const raw = await getAiSettingCached('ehoser_bot_protected_names');
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return normalizeProtectedNamesList(parsed);
+  } catch {}
+  return normalizeProtectedNamesList(raw);
+}
+
+function escapeRegExpStr(str) {
+  return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function findMatchedProtectedNames(text, protectedNames) {
+  const haystack = String(text || '');
+  if (!haystack || !Array.isArray(protectedNames) || !protectedNames.length) return [];
+  const matches = [];
+  for (const name of protectedNames) {
+    const clean = String(name || '').trim();
+    if (clean.length < 2) continue;
+    const rx = new RegExp(`(?:^|[^\\p{L}\\p{N}])@?${escapeRegExpStr(clean)}(?:$|[^\\p{L}\\p{N}])`, 'iu');
+    if (rx.test(haystack)) {
+      matches.push(clean);
+    }
+  }
+  return matches;
+}
+
+async function getProtectedBotAlerts() {
+  const raw = await db.settings.get('ehoser_bot_protected_alerts').catch(() => '');
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function appendProtectedBotAlert(entry) {
+  const existing = await getProtectedBotAlerts();
+  const next = [entry, ...existing].slice(0, 40);
+  let serialized = JSON.stringify(next);
+  while (serialized.length > 7800 && next.length > 1) {
+    next.pop();
+    serialized = JSON.stringify(next);
+  }
+  await saveAiSetting('ehoser_bot_protected_alerts', serialized);
+  return entry;
+}
+
 async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isKindly = false, customSystemPrompt = '', botModelId = 'EB5') {
   const tier = AI_MODEL_TIERS[modelTier] || AI_MODEL_TIERS.standard;
   const groqKey = process.env.GROQ_API_KEY;
@@ -1857,6 +1927,41 @@ async function ensureWaitlistUnlockedAndNotified() {
       return sendJson(res, 200, { success: true, globalInstructions, botInstructions });
     }
 
+    if (pathname === '/api/admin/bot-protection' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const [protectedNames, alerts] = await Promise.all([
+        getProtectedNamesList(),
+        getProtectedBotAlerts()
+      ]);
+      return sendJson(res, 200, { protectedNames, alerts });
+    }
+
+    if (pathname === '/api/admin/bot-protection' && method === 'PUT') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const body = await readJsonBody(req);
+      const protectedNames = normalizeProtectedNamesList(body.protectedNames ?? body.names ?? []);
+      await saveAiSetting('ehoser_bot_protected_names', JSON.stringify(protectedNames));
+      return sendJson(res, 200, { success: true, protectedNames });
+    }
+
+    if (pathname === '/api/admin/bot-protection/alerts' && method === 'DELETE') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const alertId = String(parsedUrl.searchParams.get('id') || '').trim();
+      if (!alertId) {
+        await saveAiSetting('ehoser_bot_protected_alerts', '[]');
+        return sendJson(res, 200, { success: true, alerts: [] });
+      }
+      const alerts = (await getProtectedBotAlerts()).filter((a) => a && a.id !== alertId);
+      await saveAiSetting('ehoser_bot_protected_alerts', JSON.stringify(alerts));
+      return sendJson(res, 200, { success: true, alerts });
+    }
+
     if (pathname === '/api/admin/cache/clear' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
@@ -1899,6 +2004,79 @@ async function ensureWaitlistUnlockedAndNotified() {
 
       const rawBotTemplate = (await getAiSettingCached('ehoser_bot_instructions')) || DEFAULT_EHOSER_BOT_SYSTEM;
       const ehoserBotSystem = rawBotTemplate.replace(/\{\{MODEL\}\}/g, modelId);
+
+      const protectedNames = await getProtectedNamesList();
+      const matchedProtected = findMatchedProtectedNames(prompt, protectedNames);
+      if (matchedProtected.length) {
+        const requesterLabel = user.display_name && user.display_name.toLowerCase() !== user.username.toLowerCase()
+          ? `${user.display_name} (@${user.username})`
+          : `@${user.username}`;
+        const protectedLabel = matchedProtected.join(', ');
+        const isSingle = matchedProtected.length === 1;
+        const botReply = `⛔ **Geschützte Person – Kein Zugriff**\n\n` +
+          `**${protectedLabel}** ${isSingle ? 'ist mein Meister' : 'sind meine Meister'}. Ich gebe **kein einziges Wort** über ${protectedLabel} preis.\n\n` +
+          `📢 **Meldung:** Dieser Chat wurde gespeichert und wird sofort an den **Admin** sowie an **${protectedLabel}** gemeldet – inklusive deines Namens (**${requesterLabel}**).`;
+
+        const savedChatHistory = [];
+        for (const m of history) {
+          if (m && (m.role === 'user' || m.role === 'assistant') && m.content) {
+            savedChatHistory.push({ role: m.role, content: String(m.content).slice(0, 400) });
+          }
+        }
+        savedChatHistory.push({ role: 'user', content: prompt.slice(0, 400) });
+        savedChatHistory.push({ role: 'assistant', content: botReply.slice(0, 400) });
+
+        await appendProtectedBotAlert({
+          id: `prot_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          createdAt: new Date().toISOString(),
+          requesterId: user.id,
+          requesterUsername: user.username,
+          requesterDisplayName: user.display_name || user.username,
+          matchedNames: matchedProtected,
+          modelId,
+          prompt: prompt.slice(0, 400),
+          chatHistory: savedChatHistory.slice(-10)
+        }).catch(() => {});
+
+        // Notify matching protected user(s) by email if registered
+        try {
+          const allUsers = await db.users.listSafe();
+          const loweredMatches = matchedProtected.map((n) => n.toLowerCase());
+          const targets = allUsers.filter((u) => {
+            if (!u || u.id === user.id || !u.email || !u.email.includes('@')) return false;
+            const uname = String(u.username || '').toLowerCase();
+            const dname = String(u.display_name || '').toLowerCase();
+            return loweredMatches.some((m) => uname === m || dname === m || dname.includes(m));
+          });
+          for (const t of targets.slice(0, 3)) {
+            await sendGoldenEmail({
+              to: t.email,
+              subject: `🛡️ ehoser bot Schutzmeldung: ${requesterLabel} hat nach dir gefragt`,
+              badge: 'EHOSER BOT · SCHUTZMELDUNG',
+              heading: `Anfrage über dich blockiert`,
+              intro: `${requesterLabel} hat im ehoser bot (${modelId}) nach einer geschützten Person (${protectedLabel}) gefragt. ehoser bot hat nichts preisgegeben und den kompletten Chat gespeichert.`,
+              details: [
+                ['Fragende Person', requesterLabel],
+                ['Geschützter Name', protectedLabel],
+                ['Modell', `ehoser bot ${modelId}`],
+                ['Anfrage', prompt.slice(0, 160)]
+              ],
+              ctaLabel: 'Admin-Meldungen ansehen',
+              ctaPath: '/admin/'
+            }).catch(() => {});
+          }
+        } catch {}
+
+        return sendJson(res, 200, {
+          success: true,
+          isLoveProject: false,
+          protectedBlocked: true,
+          matchedNames: matchedProtected,
+          modelId,
+          reply: botReply,
+          provider: `ehoser bot · ${modelId} · Schutzschild`
+        });
+      }
 
       if (loveMatch) {
         const name1 = loveMatch[2].trim().slice(0, 40);
