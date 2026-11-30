@@ -84,16 +84,16 @@
             <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400/25 to-amber-900/30 border border-primary/50 flex items-center justify-center text-primary shadow-[0_0_28px_rgba(245,158,11,0.35)]">
               <span class="material-symbols-outlined text-[30px]">smart_toy</span>
             </div>
-            <span id="botsStatusBadge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono text-[10px] uppercase font-bold">Early Access</span>
+            <span id="botsStatusBadge" class="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-500/30 to-emerald-500/25 border border-primary/60 text-primary font-mono text-[10px] uppercase font-bold">Sofortzugang</span>
           </div>
           <div>
-            <h2 class="font-headline-md text-2xl font-extrabold text-secondary group-hover:text-primary transition">ehoser bots</h2>
+            <h2 class="font-headline-md text-2xl font-extrabold text-secondary group-hover:text-primary transition">ehoser bot</h2>
             <p class="text-xs text-on-surface-variant mt-2 leading-relaxed">
-              Autonome, goldene Multi-Agenten-Bots für dein ehoser+ Ökosystem. Klicke hier, um Zugriff anzufordern.
+              Autonome KI-Modelle EB1–EB7 im ChatGPT- &amp; IDE-Design. Sofort für alle freigeschaltet – keine Warteliste mehr.
             </p>
           </div>
           <div class="flex items-center justify-between pt-3 border-t border-primary/15 text-xs font-semibold text-primary">
-            <span id="botsActionText">Zugriff anfordern</span>
+            <span id="botsActionText">ehoser bot öffnen</span>
             <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
           </div>
         </button>
@@ -152,97 +152,6 @@
       </div>
     </div>
   </main>
-
-  <!-- Animated Access Request Modal for ehoser bots -->
-  <div id="botsModal" class="hidden fixed inset-0 z-[150] bg-black/80 backdrop-blur-xl flex items-center justify-center p-4">
-    <div id="botsModalCard" class="w-full max-w-md rounded-3xl legend-halo-border legend-card p-6 sm:p-8 shadow-[0_30px_90px_rgba(0,0,0,0.95),0_0_60px_rgba(245,158,11,0.3)] flex flex-col gap-5 labs-pop-in">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-primary text-[24px]">smart_toy</span>
-          <h3 class="font-headline-sm text-xl font-extrabold gold-text-gradient">Zugriff anfordern</h3>
-        </div>
-        <button id="closeBotsModal" type="button" class="w-8 h-8 rounded-full bg-surface-container-high text-outline hover:text-primary flex items-center justify-center transition">
-          <span class="material-symbols-outlined text-[18px]">close</span>
-        </button>
-      </div>
-
-      <div id="botsStepGender" class="flex flex-col gap-4">
-        <p class="text-xs text-on-surface-variant leading-relaxed">
-          Wähle dein Geschlecht aus, um die Zugriffsbedingungen für <strong class="text-primary">ehoser bots</strong> zu laden:
-        </p>
-        <div class="grid grid-cols-2 gap-3">
-          <button id="botsPickMale" type="button" class="p-4 rounded-2xl bg-black/50 hover:bg-primary/15 border border-primary/35 hover:border-primary text-center flex flex-col items-center gap-2 transition group">
-            <span class="material-symbols-outlined text-primary text-[28px] group-hover:scale-110 transition-transform">male</span>
-            <span class="text-sm font-bold text-secondary">Männlich</span>
-          </button>
-          <button id="botsPickFemale" type="button" class="p-4 rounded-2xl bg-black/50 hover:bg-primary/15 border border-primary/35 hover:border-primary text-center flex flex-col items-center gap-2 transition group">
-            <span class="material-symbols-outlined text-primary text-[28px] group-hover:scale-110 transition-transform">female</span>
-            <span class="text-sm font-bold text-secondary">Weiblich</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="botsStepLoading" class="hidden flex-col items-center justify-center text-center gap-3 py-8">
-        <div class="w-12 h-12 rounded-full border-2 border-primary/25 border-t-primary animate-spin shadow-[0_0_20px_rgba(245,158,11,0.35)]"></div>
-        <div class="text-sm font-bold text-primary tracking-wide">Laden...</div>
-        <div class="text-[11px] font-mono text-outline">Zugriffsbeschreibung wird vorbereitet</div>
-      </div>
-
-      <div id="botsStepConfirm" class="hidden flex-col gap-4">
-        <p class="text-xs text-on-surface-variant leading-relaxed">
-          Bitte lies die Beschreibung und setze unten das Häkchen, um fortzufahren:
-        </p>
-
-        <div class="p-4 rounded-2xl bg-black/50 border border-primary/30 text-xs text-secondary leading-relaxed">
-          <div class="text-[10px] font-mono uppercase text-primary/80 mb-2">Beschreibung</div>
-          <label class="flex items-start gap-3 cursor-pointer select-none">
-            <input id="botsAgreeCheck" type="checkbox" class="w-4 h-4 mt-0.5 rounded bg-surface-container-lowest accent-primary cursor-pointer shrink-0" />
-            <span id="botsConfirmText" class="font-semibold text-amber-200 leading-snug"></span>
-          </label>
-        </div>
-
-        <button id="botsConfirmBtn" type="button" disabled class="w-full py-3 rounded-xl btn-legend-gold text-sm font-extrabold flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
-          <span class="material-symbols-outlined text-[18px]">check_circle</span> Bestätigen
-        </button>
-      </div>
-
-      <div id="botsStepProcessing" class="hidden flex-col items-center justify-center gap-4 py-4">
-        <div class="w-12 h-12 rounded-full border-2 border-primary/25 border-t-primary animate-spin shadow-[0_0_24px_rgba(245,158,11,0.4)]"></div>
-        <div class="w-full flex flex-col gap-2.5 text-left">
-          <div id="procStep1" class="opacity-0 translate-y-2 transition-all duration-500 flex items-center gap-2.5 p-2.5 rounded-xl bg-black/45 border border-primary/25 text-xs">
-            <span class="material-symbols-outlined text-emerald-400 text-[18px]">check_circle</span>
-            <span class="font-semibold text-secondary">Verifizieren abgeschlossen</span>
-          </div>
-          <div id="procStep2" class="opacity-0 translate-y-2 transition-all duration-500 flex items-center gap-2.5 p-2.5 rounded-xl bg-black/45 border border-primary/25 text-xs">
-            <span class="material-symbols-outlined text-primary text-[18px]">favorite</span>
-            <span id="procStep2Text" class="font-semibold text-amber-200">Sie stehen auf Jungs</span>
-          </div>
-          <div id="procStep3" class="opacity-0 translate-y-2 transition-all duration-500 flex items-center gap-2.5 p-2.5 rounded-xl bg-black/45 border border-primary/25 text-xs">
-            <span class="material-symbols-outlined text-primary text-[18px]">badge</span>
-            <span class="font-semibold text-secondary">Dies wird in Ihrem Account vermerkt (LGBTQIA+ Vorteile aktiv)</span>
-          </div>
-          <div id="procStep4" class="opacity-0 translate-y-2 transition-all duration-500 flex items-center gap-2.5 p-2.5 rounded-xl bg-black/45 border border-primary/25 text-xs">
-            <span class="material-symbols-outlined text-primary text-[18px]">hourglass_top</span>
-            <span class="font-semibold text-secondary">Sie werden der Warteliste hinzugefügt...</span>
-          </div>
-        </div>
-      </div>
-
-      <div id="botsStepWaitlist" class="hidden flex-col items-center text-center gap-4 py-2">
-        <div class="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400/60 flex items-center justify-center text-emerald-300 shadow-[0_0_30px_rgba(52,211,153,0.4)]">
-          <span class="material-symbols-outlined text-[34px]">verified</span>
-        </div>
-        <div>
-          <h4 class="font-headline-sm text-xl font-extrabold text-emerald-300">Sie wurden hinzugefügt!</h4>
-          <p id="botsWaitlistNote" class="text-[11px] font-mono text-primary mt-1"></p>
-          <p id="botsWaitlistDesc" class="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
-            Deine Bestätigung wurde gespeichert und eine E-Mail-Benachrichtigung wurde an deine hinterlegte Adresse gesendet.
-          </p>
-        </div>
-        <button id="botsDoneBtn" type="button" class="px-6 py-2.5 rounded-xl btn-legend-gold text-xs font-bold">Schließen</button>
-      </div>
-    </div>
-  </div>
 
   <!-- Exact ChatGPT-Style Dark UI for ehoser bot (Fullscreen with Left Sidebar + Centered Prompt Pill) -->
   <div id="botsStudioModal" style="height:100dvh;max-height:100dvh;" class="hidden fixed inset-0 z-[160] w-screen bg-[#000000] text-[#ececec] flex overflow-hidden font-sans">
@@ -315,13 +224,13 @@
       <!-- Bottom User Pill -->
       <div class="p-3 border-t border-white/[0.06] flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-full bg-[#e05252] text-white text-xs font-bold flex items-center justify-center shrink-0">N</div>
+          <div id="botSideAvatar" class="w-8 h-8 rounded-full bg-[#e05252] text-white text-xs font-bold flex items-center justify-center shrink-0">E</div>
           <div class="min-w-0">
-            <div class="text-xs font-semibold text-white truncate">@nils</div>
-            <div class="text-[11px] text-white/45 truncate">Founder</div>
+            <div id="botSideUsername" class="text-xs font-semibold text-white truncate">@user</div>
+            <div id="botSideTier" class="text-[11px] text-white/45 truncate">Mitglied</div>
           </div>
         </div>
-        <span class="px-2.5 py-1 rounded-full bg-[#1d1d1d] border border-white/15 text-[11px] font-medium text-white shrink-0">Vollzugriff</span>
+        <span class="px-2.5 py-1 rounded-full bg-[#1d1d1d] border border-white/15 text-[11px] font-medium text-white shrink-0">Sofortzugang</span>
       </div>
     </aside>
 
@@ -454,47 +363,22 @@
       let currentUser = null;
       let shellReady = false;
 
-      function getConfirmCopy(gender) {
-        if (gender === 'male') return 'Um fortzufahren bestätige ich, dass ich auf Jungs stehe.';
-        if (gender === 'female') return 'Ich bestätige, dass ich auf Mädchen stehe.';
-        return 'Bitte wähle oben dein Geschlecht (Männlich oder Weiblich), um die Bestätigung anzuzeigen.';
-      }
-
-      function hasNilsBotAccess() {
-        return Boolean(currentUser && (currentUser.labs_bots_full_access || String(currentUser.username || '').toLowerCase() === 'nils'));
-      }
-
       function updateWaitlistBadge() {
         const badge = document.getElementById('botsStatusBadge');
         const actionText = document.getElementById('botsActionText');
-        if (hasNilsBotAccess()) {
-          badge.textContent = 'Vollzugriff · @nils';
+        if (badge) {
+          badge.textContent = 'Sofortzugang';
           badge.className = 'px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-500/30 to-emerald-500/25 border border-primary/60 text-primary font-mono text-[10px] uppercase font-bold';
-          if (actionText) actionText.textContent = 'Bot Studio öffnen';
-        } else if (currentUser && currentUser.labs_bots_waitlist) {
-          badge.textContent = 'Auf der Warteliste';
-          badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono text-[10px] uppercase font-bold';
         }
-      }
-
-      const modal = document.getElementById('botsModal');
-      const stepGender = document.getElementById('botsStepGender');
-      const stepLoading = document.getElementById('botsStepLoading');
-      const stepConfirm = document.getElementById('botsStepConfirm');
-      const stepProcessing = document.getElementById('botsStepProcessing');
-      const stepWaitlist = document.getElementById('botsStepWaitlist');
-      const agreeCheck = document.getElementById('botsAgreeCheck');
-      const confirmText = document.getElementById('botsConfirmText');
-      const confirmBtn = document.getElementById('botsConfirmBtn');
-      let chosenGender = '';
-
-      function showStep(target) {
-        [stepGender, stepLoading, stepConfirm, stepProcessing, stepWaitlist].forEach((el) => {
-          el.classList.add('hidden');
-          el.classList.remove('flex');
-        });
-        target.classList.remove('hidden');
-        target.classList.add('flex');
+        if (actionText) actionText.textContent = 'ehoser bot öffnen';
+        if (currentUser) {
+          const av = document.getElementById('botSideAvatar');
+          const un = document.getElementById('botSideUsername');
+          const tr = document.getElementById('botSideTier');
+          if (av) av.textContent = String(currentUser.display_name || currentUser.username || 'E').slice(0, 1).toUpperCase();
+          if (un) un.textContent = '@' + (currentUser.username || 'user');
+          if (tr) tr.textContent = currentUser.tier || currentUser.role || 'Mitglied';
+        }
       }
 
       const shellPromise = initShell('labs').then((user) => {
@@ -525,17 +409,6 @@
         return null;
       });
 
-      function startLoadingForGender(g) {
-        chosenGender = g;
-        showStep(stepLoading);
-        setTimeout(() => {
-          confirmText.textContent = getConfirmCopy(g);
-          agreeCheck.checked = false;
-          confirmBtn.disabled = true;
-          showStep(stepConfirm);
-        }, 900);
-      }
-
       const openBotsModal = async () => {
         if (!shellReady) await shellPromise;
         if (!currentUser) {
@@ -543,37 +416,12 @@
           navigateTo('/login/?next=/labs/');
           return;
         }
-        if (hasNilsBotAccess()) {
-          document.body.style.transform = 'none';
-          document.body.style.overflow = 'hidden';
-          document.getElementById('botsStudioModal').classList.remove('hidden');
-          return;
-        }
-        if (currentUser.labs_bots_waitlist) {
-          showStep(stepWaitlist);
-        } else {
-          chosenGender = '';
-          agreeCheck.checked = false;
-          confirmBtn.disabled = true;
-          showStep(stepGender);
-        }
-        const card = document.getElementById('botsModalCard');
-        card.classList.remove('labs-pop-in');
-        void card.offsetWidth;
-        card.classList.add('labs-pop-in');
-        modal.classList.remove('hidden');
+        document.body.style.transform = 'none';
+        document.body.style.overflow = 'hidden';
+        document.getElementById('botsStudioModal').classList.remove('hidden');
       };
 
-      document.getElementById('botsPickMale').addEventListener('click', () => startLoadingForGender('male'));
-      document.getElementById('botsPickFemale').addEventListener('click', () => startLoadingForGender('female'));
-      agreeCheck.addEventListener('change', () => {
-        confirmBtn.disabled = !agreeCheck.checked;
-      });
-
       document.getElementById('cardEhoserBots').addEventListener('click', openBotsModal);
-      document.getElementById('closeBotsModal').addEventListener('click', () => modal.classList.add('hidden'));
-      document.getElementById('botsDoneBtn').addEventListener('click', () => modal.classList.add('hidden'));
-      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
 
       // Exact ChatGPT Dark UI + IDE Agent Studio wiring (@nils, ehoser bot, EB1-EB7)
       let activeEbModel = 'EB5';
@@ -1091,50 +939,6 @@
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
           executeStudioCommand();
-        }
-      });
-
-      confirmBtn.addEventListener('click', async () => {
-        if (!agreeCheck.checked) return;
-        const selectedGender = chosenGender || currentUser?.gender;
-        confirmBtn.disabled = true;
-        try {
-          const res = await apiFetch('/api/labs/bots/waitlist', {
-            method: 'POST',
-            body: JSON.stringify({ gender: selectedGender })
-          });
-          currentUser = res.user;
-          updateWaitlistBadge();
-          if (window.EhoserUI && window.EhoserUI.applyTheme && res.user?.active_theme) {
-            window.EhoserUI.applyTheme(res.user.active_theme);
-          }
-
-          document.getElementById('procStep2Text').textContent = selectedGender === 'male'
-            ? 'Sie stehen auf Jungs'
-            : 'Sie stehen auf Mädchen';
-          const procIds = ['procStep1', 'procStep2', 'procStep3', 'procStep4'];
-          procIds.forEach((id) => {
-            const el = document.getElementById(id);
-            el.classList.add('opacity-0', 'translate-y-2');
-          });
-          showStep(stepProcessing);
-
-          for (let i = 0; i < procIds.length; i++) {
-            await new Promise((r) => setTimeout(r, 650));
-            const el = document.getElementById(procIds[i]);
-            el.classList.remove('opacity-0', 'translate-y-2');
-          }
-          await new Promise((r) => setTimeout(r, 750));
-
-          document.getElementById('botsWaitlistNote').textContent = `${res.attractionNote || ''} · LGBTQIA+ Vorteile im Account vermerkt`;
-          document.getElementById('botsWaitlistDesc').textContent = res.emailSent
-            ? 'Deine Bestätigung wurde in deinem Account vermerkt und wir haben dir eine E-Mail-Bestätigung geschickt.'
-            : 'Deine Bestätigung und LGBTQIA+ Vorteile wurden in deinem Account vermerkt.';
-          showStep(stepWaitlist);
-          showToast('Sie wurden hinzugefügt!');
-        } catch (err) {
-          showToast(err.message, 'error');
-          confirmBtn.disabled = false;
         }
       });
     })();

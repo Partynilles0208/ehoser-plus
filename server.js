@@ -397,7 +397,7 @@ function isFounderNils(user) {
 }
 
 function hasBotsFullAccess(user) {
-  return isFounderNils(user);
+  return Boolean(user && !isKindlyUser(user));
 }
 
 function isAdminUser(user) {
@@ -586,8 +586,8 @@ async function getCurrentUser(req) {
     ...user,
     isAdmin: isAdminUser(user),
     isKindly: isKindlyUser(user),
-    labs_bots_waitlist: isNilsFounder ? true : Boolean(user.labs_bots_waitlist),
-    labs_bots_full_access: isNilsFounder,
+    labs_bots_waitlist: false,
+    labs_bots_full_access: !isKindlyUser(user),
     sessionId: decoded.sessionId || null
   };
 }
@@ -854,13 +854,66 @@ async function requestHandler(req, res) {
       return res.end();
     }
 
+let waitlistMigrationPromise = null;
+async function ensureWaitlistUnlockedAndNotified() {
+  if (waitlistMigrationPromise) return waitlistMigrationPromise;
+  waitlistMigrationPromise = (async () => {
+    try {
+      const already = await getAiSettingCached('bots_waitlist_migrated_v1');
+      if (already === 'done') return;
+      const allUsers = await db.users.listAllAdmin();
+      const waitlistUsers = allUsers.filter((u) => Boolean(u.labs_bots_waitlist));
+      await saveAiSetting('bots_waitlist_migrated_v1', 'done');
+      for (const u of waitlistUsers) {
+        if (u.email && u.email.includes('@')) {
+          await sendGoldenEmail({
+            to: u.email,
+            subject: '🚀 ehoser bots ist jetzt offen – Du kannst sofort loslegen!',
+            badge: 'EHOSER LABS · FREISCHALTUNG',
+            heading: `Du bist freigeschaltet, ${u.display_name || u.username}!`,
+            intro: 'Die Warteliste wurde entfernt! Du kannst ab sofort ohne Wartezeit direkt in ehoser bot (Chat & IDE) rein und alle KI-Modelle EB1–EB7 sofort nutzen.',
+            details: [
+              ['Konto', `@${u.username}`],
+              ['Status', 'Sofortzugang freigeschaltet'],
+              ['Bereich', 'ehoser Labs → ehoser bot']
+            ],
+            ctaLabel: 'ehoser bot jetzt öffnen',
+            ctaPath: '/labs/'
+          }).catch(() => {});
+        }
+        await db.users.adminUpdate(u.id, {
+          display_name: u.display_name,
+          email: u.email || '',
+          email_verified: Boolean(u.email_verified),
+          birthday: u.birthday || '',
+          role: u.role || 'Mitglied',
+          tier: u.tier || 'ehoser+ Standard',
+          active_theme: u.active_theme || 'golden',
+          account_type: u.account_type || 'standard',
+          lgbtqia_perks: Boolean(u.lgbtqia_perks),
+          unlocked_themes: typeof u.unlocked_themes === 'string' ? u.unlocked_themes : JSON.stringify(u.unlocked_themes || []),
+          gender: u.gender || '',
+          coins: Number(u.coins ?? 15),
+          labs_bots_waitlist: false,
+          parent_max_usk: Number(u.parent_max_usk ?? 12),
+          parent_block_shooters: Boolean(u.parent_block_shooters),
+          parent_pin_hash: ''
+        }).catch(() => {});
+      }
+    } catch {}
+  })();
+  return waitlistMigrationPromise;
+}
+
     // ── GEO LANGUAGE & AUTH ───────────────────────────────────────────────────
     if (pathname === '/api/geo/language' && method === 'GET') {
+      ensureWaitlistUnlockedAndNotified().catch(() => {});
       const geo = await resolveCountryAndLanguage(req);
       return sendJson(res, 200, geo);
     }
 
     if (pathname === '/api/auth/me' && method === 'GET') {
+      ensureWaitlistUnlockedAndNotified().catch(() => {});
       const [user, geo] = await Promise.all([getCurrentUser(req), resolveCountryAndLanguage(req)]);
       return sendJson(res, 200, {
         user,
@@ -1794,42 +1847,15 @@ async function requestHandler(req, res) {
     if (pathname === '/api/labs/bots/waitlist' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (isFounderNils(user)) {
-        return sendJson(res, 200, {
-          success: true,
-          fullAccess: true,
-          user: { ...user, labs_bots_waitlist: true, labs_bots_full_access: true },
-          attractionNote: 'Automatischer Founder-Vollzugriff'
-        });
-      }
       if (isKindlyUser(user)) {
         return sendJson(res, 403, { error: 'ehoser Labs ist für Kinder- & Jugendkonten komplett gesperrt.' });
       }
-      const body = await readJsonBody(req);
-      const gRaw = String(body.gender || user.gender || '').trim().toLowerCase();
-      if (gRaw !== 'male' && gRaw !== 'female') {
-        return sendJson(res, 400, { error: 'Bitte zuerst dein Geschlecht (Männlich oder Weiblich) wählen.' });
-      }
-      const attractionNote = gRaw === 'male' ? 'Steht auf Jungs' : 'Steht auf Mädchen';
-      const updated = await db.users.joinLabsBotsWaitlist(user.id, gRaw, attractionNote);
-      let emailSent = false;
-      if (updated.email && updated.email.includes('@')) {
-        const mail = await sendGoldenEmail({
-          to: updated.email,
-          subject: '🤖 ehoser Labs: Du wurdest zur Warteliste hinzugefügt!',
-          badge: 'EHOSER LABS · WARTELISTE',
-          heading: `Hallo ${updated.display_name}, du wurdest hinzugefügt!`,
-          intro: 'Deine Verifizierung ist abgeschlossen. Dein Status und deine LGBTQIA+ Vorteile wurden in deinem Account vermerkt und du stehst jetzt auf der ehoser bots Warteliste.',
-          details: [
-            ['Konto', `@${updated.username}`],
-            ['Vermerk', attractionNote],
-            ['Vorteile', 'LGBTQIA+ Vorteile vorgemerkt'],
-            ['Status', 'Zur Warteliste hinzugefügt']
-          ]
-        }).catch(() => ({ sent: false }));
-        emailSent = Boolean(mail.sent);
-      }
-      return sendJson(res, 200, { success: true, user: updated, emailSent, attractionNote });
+      return sendJson(res, 200, {
+        success: true,
+        fullAccess: true,
+        user: { ...user, labs_bots_waitlist: false, labs_bots_full_access: true },
+        attractionNote: 'Sofortzugang aktiv'
+      });
     }
 
     if (pathname === '/api/labs/bots/run' && method === 'POST') {

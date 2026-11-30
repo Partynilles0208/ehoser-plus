@@ -113,7 +113,6 @@
             <button type="button" data-filter="kindly" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Kindly</button>
             <button type="button" data-filter="standard" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Standard</button>
             <button type="button" data-filter="verified" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Verifiziert</button>
-            <button type="button" data-filter="waitlist" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Warteliste</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="admUserSearch" type="search" placeholder="Name, @handle oder E-Mail..." class="w-full sm:w-56 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs focus:outline-none focus:border-primary" />
@@ -472,7 +471,7 @@
         try {
           const { stats, platform } = await ui.apiFetch('/api/admin/overview');
           document.getElementById('kpiUsers').textContent = stats.totalUsers;
-          document.getElementById('kpiUsersSub').textContent = `${stats.adminUsers} Admin(s) · ${stats.waitlistCount} Warteliste`;
+          document.getElementById('kpiUsersSub').textContent = `${stats.adminUsers} Admin(s)`;
           document.getElementById('kpiKindly').textContent = stats.kindlyUsers;
           document.getElementById('kpiAdultsSub').textContent = `${stats.verifiedUsers} E-Mails verifiziert`;
           document.getElementById('kpiSessions').textContent = stats.activeSessions;
