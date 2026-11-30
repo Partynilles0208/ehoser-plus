@@ -650,7 +650,7 @@ const AI_MODEL_TIERS = {
   standard: {
     id: 'standard',
     label: 'ehoser AI Standard',
-    groqModels: ['llama-3.1-8b-instant', 'openai/gpt-oss-20b'],
+    groqModels: ['qwen/qwen3.8-27b', 'openai/gpt-oss-20b'],
     systemPrompt: 'Du bist ehoser AI Standard, der schnelle, präzise Alltags-Assistent von ehoser+. Antworte klar, hilfreich und meist auf Deutsch.'
   },
   thinking: {
@@ -663,7 +663,7 @@ const AI_MODEL_TIERS = {
   pro: {
     id: 'pro',
     label: 'ehoser AI Pro',
-    groqModels: ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
+    groqModels: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'],
     reasoningEffort: 'high',
     systemPrompt: 'Du bist ehoser AI Pro, das Flaggschiff-Expertenmodell von ehoser+. Liefere erstklassige Architektur-, Code-, Strategie- und Analyse-Antworten auf höchstem Niveau, bevorzugt auf Deutsch.'
   }
@@ -738,7 +738,9 @@ async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isK
     for (const model of tier.groqModels) {
       try {
         const bodyObj = { model, messages: payloadMsgs, max_tokens: tier.id === 'pro' ? 1400 : 900 };
-        if (tier.reasoningEffort && (model.startsWith('qwen/') || model.startsWith('openai/gpt-oss'))) {
+        if (model.startsWith('qwen/')) {
+          bodyObj.reasoning_effort = tier.reasoningEffort ? 'default' : 'none';
+        } else if (tier.reasoningEffort && model.startsWith('openai/gpt-oss')) {
           bodyObj.reasoning_effort = tier.reasoningEffort;
         }
         const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
