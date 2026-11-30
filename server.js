@@ -637,52 +637,12 @@ const AI_MODEL_TIERS = {
   }
 };
 
-const selfieAttemptStore = new Map();
-const GROQ_VISION_MODELS = [
-  'meta-llama/llama-4-scout-17b-16e-instruct',
-  'meta-llama/llama-4-maverick-17b-128e-instruct'
-];
-
-async function callGroqVisionJson(systemPrompt, userText, imageDataUrl) {
-  const groqKey = process.env.GROQ_API_KEY;
-  if (!groqKey) return null;
-  for (const model of GROQ_VISION_MODELS) {
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 9000);
-      const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        signal: ctrl.signal,
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${groqKey}` },
-        body: JSON.stringify({
-          model,
-          response_format: { type: 'json_object' },
-          temperature: 0.2,
-          max_tokens: 350,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            {
-              role: 'user',
-              content: [
-                { type: 'text', text: userText },
-                { type: 'image_url', image_url: { url: imageDataUrl } }
-              ]
-            }
-          ]
-        })
-      });
-      clearTimeout(timer);
-      if (!resp.ok) continue;
-      const data = await resp.json();
-      const raw = data?.choices?.[0]?.message?.content;
-      if (raw) return JSON.parse(raw);
-    } catch {}
-  }
-  return null;
-}
-
-function getSelfieAttemptKey(req, birthday) {
-  return `${getClientIp(req) || 'local'}:${String(birthday || '')}`;
+function hasReservedNilsName(value) {
+  const raw = String(value || '').toLowerCase();
+  if (!raw) return false;
+  if (raw.includes('nils')) return true;
+  const alphaOnly = raw.normalize('NFKD').replace(/[^a-z]/g, '');
+  return alphaOnly.includes('nils');
 }
 
 async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isKindly = false) {
@@ -939,181 +899,18 @@ async function requestHandler(req, res) {
       return sendJson(res, 200, { token, user: safeUser });
     }
 
-    if (pathname === '/api/auth/age-verify/selfie' && method === 'POST') {
-      const body = await readJsonBody(req);
-      const birthday = String(body.birthday || '').trim();
-      const claimedAge = calculateAge(birthday);
-      if (claimedAge === null) return sendJson(res, 400, { error: 'Bitte zuerst ein gültiges Geburtsdatum angeben.' });
-      if (claimedAge < 13) {
-        return sendJson(res, 403, { error: 'Du bist leider noch zu jung (unter 13 Jahre).', code: 'UNDERAGE_BLOCKED', age: claimedAge });
-      }
-      const img = String(body.imageDataUrl || '').trim();
-      if (!img.startsWith('data:image/') || img.length < 200 || img.length > 3000000) {
-        return sendJson(res, 400, { error: 'Ungültiges Selfie-Bild. Bitte Kameraaufnahme wiederholen.' });
-      }
-
-      const aKey = getSelfieAttemptKey(req, birthday);
-      const curState = selfieAttemptStore.get(aKey) || { count: 0, ts: Date.now() };
-      if (Date.now() - curState.ts > 30 * 60 * 1000) curState.count = 0;
-      if (curState.count >= 3) {
-        return sendJson(res, 200, {
-          verified: false,
-          attemptsUsed: 3,
-          attemptsLeft: 0,
-          requireIdFallback: true,
-          reason: 'Alle 3 Selfie-Versuche aufgebraucht. Bitte Ausweis-Prüfung als Fallback durchführen.'
-        });
-      }
-
-      let visionRes = null;
-      if (process.env.GROQ_API_KEY && !(!IS_PROD && body.simulateFail)) {
-        visionRes = await callGroqVisionJson(
-          'Du bist ein striktes Altersprüfungs-System. Prüfe, ob auf dem Foto eine echte lebende Person (Selfie) klar erkennbar ist und schätze das biologische Alter realistisch ein. Antworte NUR als JSON: {"faceDetected":true|false,"estimatedAge":number,"reason":"Kurzer deutscher Satz"}.',
-          `Geschätztes biologisches Alter ermitteln (angegebenes Alter zum Abgleich nicht blind glauben).`,
-          img
-        );
-      } else if (!IS_PROD) {
-        visionRes = body.simulateFail
-          ? { faceDetected: true, estimatedAge: claimedAge + 14, reason: 'Dev-Test: Alter weicht ab' }
-          : { faceDetected: true, estimatedAge: claimedAge, reason: 'Dev-Modus Selfie-Prüfung bestanden' };
-      }
-
-      if (!visionRes) {
-        return sendJson(res, 503, { error: 'KI-Bildprüfung momentan nicht erreichbar (GROQ_API_KEY prüfen).' });
-      }
-
-      const nextCount = curState.count + 1;
-      const faceDetected = Boolean(visionRes.faceDetected);
-      const estimatedAge = Number(visionRes.estimatedAge || 0);
-      const isUnder13Face = faceDetected && estimatedAge > 0 && estimatedAge < 12;
-      if (isUnder13Face) {
-        return sendJson(res, 403, {
-          error: 'Die KI schätzt dich unter 13 Jahre ein. Zugriff nicht möglich.',
-          code: 'UNDERAGE_BLOCKED',
-          age: estimatedAge
-        });
-      }
-
-      const bothYouth = claimedAge >= 13 && claimedAge < 18 && estimatedAge >= 12 && estimatedAge <= 20;
-      const bothAdult = claimedAge >= 18 && estimatedAge >= 17;
-      const closeEnough = faceDetected && estimatedAge >= 12 && Math.abs(estimatedAge - claimedAge) <= 5;
-      const matched = faceDetected && (bothYouth || bothAdult || closeEnough);
-
-      if (matched) {
-        selfieAttemptStore.delete(aKey);
-        const ageProofToken = signToken({
-          purpose: 'age_verified',
-          method: 'selfie',
-          birthday,
-          verifiedBirthday: birthday,
-          estimatedAge,
-          exp: Date.now() + 20 * 60 * 1000
-        });
-        return sendJson(res, 200, {
-          verified: true,
-          method: 'selfie',
-          estimatedAge,
-          attemptsUsed: nextCount,
-          ageProofToken,
-          reason: visionRes.reason || 'Selfie erfolgreich bestätigt!'
-        });
-      }
-
-      selfieAttemptStore.set(aKey, { count: nextCount, ts: Date.now() });
-      const attemptsLeft = Math.max(0, 3 - nextCount);
-      return sendJson(res, 200, {
-        verified: false,
-        faceDetected,
-        estimatedAge: faceDetected ? estimatedAge : null,
-        attemptsUsed: nextCount,
-        attemptsLeft,
-        requireIdFallback: attemptsLeft === 0,
-        reason: !faceDetected
-          ? (visionRes.reason || 'Kein klares Gesicht erkannt. Bitte gut beleuchtet in die Kamera schauen.')
-          : `KI-Schätzung (${estimatedAge} J.) passt nicht zum angegebenen Alter (${claimedAge} J.). ${attemptsLeft === 0 ? 'Bitte jetzt Ausweis-Prüfung nutzen.' : `Noch ${attemptsLeft} Versuch(e).`}`
-      });
-    }
-
-    if (pathname === '/api/auth/age-verify/id' && method === 'POST') {
-      const body = await readJsonBody(req);
-      const birthday = String(body.birthday || '').trim();
-      const img = String(body.imageDataUrl || '').trim();
-      if (!img.startsWith('data:image/') || img.length < 200 || img.length > 4000000) {
-        return sendJson(res, 400, { error: 'Ungültiges Ausweisbild. Bitte Foto aufnehmen oder hochladen.' });
-      }
-
-      let idRes = null;
-      if (process.env.GROQ_API_KEY && !(!IS_PROD && body.mockBirthday)) {
-        idRes = await callGroqVisionJson(
-          'Du bist ein Dokumenten-Altersprüfer. Prüfe ob das Bild einen amtlichen Ausweis, Reisepass, Führerschein oder Schülerausweis mit lesbarem Geburtsdatum zeigt. Lies das Geburtsdatum im Format YYYY-MM-DD aus. Antworte NUR als JSON: {"isValidDocument":true|false,"extractedBirthday":"YYYY-MM-DD oder leer","reason":"Kurzer deutscher Satz"}.',
-          'Lies das Geburtsdatum (DOB / Geburtsdatum) aus diesem Dokument aus.',
-          img
-        );
-      } else if (!IS_PROD) {
-        const mb = String(body.mockBirthday || birthday || '');
-        idRes = { isValidDocument: Boolean(calculateAge(mb) !== null), extractedBirthday: mb, reason: 'Dev-Modus Ausweisprüfung bestanden' };
-      }
-
-      if (!idRes) {
-        return sendJson(res, 503, { error: 'KI-Ausweisprüfung momentan nicht erreichbar (GROQ_API_KEY prüfen).' });
-      }
-
-      const extracted = String(idRes.extractedBirthday || '').trim();
-      const verifiedAge = calculateAge(extracted);
-      if (!idRes.isValidDocument || verifiedAge === null) {
-        return sendJson(res, 400, {
-          verified: false,
-          error: idRes.reason || 'Ausweis oder Geburtsdatum war nicht eindeutig lesbar. Bitte scharfes Foto bei gutem Licht hochladen.'
-        });
-      }
-
-      if (verifiedAge < 13) {
-        return sendJson(res, 403, {
-          verified: false,
-          code: 'UNDERAGE_BLOCKED',
-          age: verifiedAge,
-          verifiedBirthday: extracted,
-          error: `Laut Ausweis bist du unter 13 Jahre alt (${verifiedAge} Jahre). Zugang leider nicht erlaubt.`
-        });
-      }
-
-      selfieAttemptStore.delete(getSelfieAttemptKey(req, birthday));
-      const ageProofToken = signToken({
-        purpose: 'age_verified',
-        method: 'id',
-        birthday: extracted,
-        verifiedBirthday: extracted,
-        estimatedAge: verifiedAge,
-        exp: Date.now() + 20 * 60 * 1000
-      });
-      return sendJson(res, 200, {
-        verified: true,
-        method: 'id',
-        verifiedBirthday: extracted,
-        verifiedAge,
-        ageProofToken,
-        reason: idRes.reason || `Ausweis bestätigt (${verifiedAge} Jahre).`
-      });
-    }
-
     if (pathname === '/api/auth/register' && method === 'POST') {
       const body = await readJsonBody(req);
       const rawUsername = String(body.username || '').trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9_.-]/g, '');
       const displayName = String(body.displayName || body.display_name || rawUsername).trim().slice(0, 50);
+      if (hasReservedNilsName(rawUsername) || hasReservedNilsName(displayName)) {
+        return sendJson(res, 403, { error: 'Der Name „Nils“ ist für @nils reserviert und darf von keinem anderen Konto verwendet werden.' });
+      }
       const password = String(body.password || '');
       const email = String(body.email || '').trim();
       const genderRaw = String(body.gender || '').trim().toLowerCase();
       const gender = (genderRaw === 'male' || genderRaw === 'female') ? genderRaw : '';
-      let birthday = String(body.birthday || '').trim();
-      if (body.ageProofToken) {
-        const proof = verifyToken(String(body.ageProofToken));
-        if (!proof || proof.purpose !== 'age_verified') {
-          return sendJson(res, 403, { error: 'Altersprüfung abgelaufen oder ungültig. Bitte erneut prüfen.', code: 'AGE_PROOF_REQUIRED' });
-        }
-        if (proof.verifiedBirthday) birthday = proof.verifiedBirthday;
-      } else if (IS_PROD) {
-        return sendJson(res, 403, { error: 'Bitte schließe zuerst die Selfie- oder Ausweis-Altersprüfung ab.', code: 'AGE_PROOF_REQUIRED' });
-      }
+      const birthday = String(body.birthday || '').trim();
       const age = calculateAge(birthday);
       if (age === null) return sendJson(res, 400, { error: 'Bitte gib ein gültiges Geburtsdatum an.' });
       if (age < 13) {
@@ -1434,8 +1231,12 @@ async function requestHandler(req, res) {
       if (activeTheme === 'lgbtqia' && !hasAllPerks) {
         return sendJson(res, 403, { error: 'Das LGBTQIA+ Theme ist noch nicht freigeschaltet.' });
       }
+      const nextDisplayName = String(body.display_name || user.display_name).trim().slice(0, 40);
+      if (String(user.username || '').toLowerCase() !== 'nils' && hasReservedNilsName(nextDisplayName)) {
+        return sendJson(res, 403, { error: 'Der Name „Nils“ darf nicht als Name verwendet werden.' });
+      }
       const updated = await db.users.updateProfile(user.id, {
-        display_name: String(body.display_name || user.display_name).trim().slice(0, 40),
+        display_name: nextDisplayName,
         email: newEmail,
         status_text: String(body.status_text || user.status_text).trim().slice(0, 24),
         bio: String(body.bio ?? user.bio ?? '').trim().slice(0, 240),
@@ -1803,8 +1604,12 @@ async function requestHandler(req, res) {
       const existingPinHash = body.resetParentPin ? '' : await db.users.getParentalPinHash(targetId);
       const nextCoins = body.coins !== undefined && Number.isFinite(Number(body.coins)) ? Math.max(0, Math.min(999999, Math.round(Number(body.coins)))) : Number(target.coins ?? 15);
       const nextUsk = body.parent_max_usk !== undefined && Number.isFinite(Number(body.parent_max_usk)) ? Number(body.parent_max_usk) : Number(target.parent_max_usk ?? 12);
+      const nextAdminDispName = String(body.display_name || target.display_name).trim().slice(0, 50);
+      if (String(target.username || '').toLowerCase() !== 'nils' && hasReservedNilsName(nextAdminDispName)) {
+        return sendJson(res, 400, { error: 'Kein anderer Nutzer darf „Nils“ im Namen haben.' });
+      }
       const updated = await db.users.adminUpdate(targetId, {
-        display_name: String(body.display_name || target.display_name).trim().slice(0, 50),
+        display_name: nextAdminDispName,
         email: body.email !== undefined ? String(body.email || '').trim().slice(0, 120) : (target.email || ''),
         email_verified: body.email_verified !== undefined ? Boolean(body.email_verified) : Boolean(target.email_verified),
         birthday: validBirthday,

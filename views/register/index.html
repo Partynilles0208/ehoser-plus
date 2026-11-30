@@ -223,75 +223,6 @@
     </div>
   </main>
 
-  <!-- Age Verification Modal: Selfie (max 3x) -> ID Card Fallback -->
-  <div id="ageVerifyModal" class="hidden fixed inset-0 z-[150] bg-black/85 backdrop-blur-xl flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-3xl legend-halo-border legend-card p-6 sm:p-7 shadow-2xl flex flex-col gap-4">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary font-mono text-[10px] uppercase font-bold">ehoser+ KI-Altersprüfung</span>
-          <h3 id="ageModalTitle" class="font-headline-sm text-lg font-extrabold text-secondary mt-1">Selfie-Prüfung</h3>
-        </div>
-        <button id="closeAgeVerifyModal" type="button" class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-primary">
-          <span class="material-symbols-outlined text-[18px]">close</span>
-        </button>
-      </div>
-
-      <!-- Step A: Selfie (max 3 attempts) -->
-      <div id="ageStepSelfie" class="flex flex-col items-center gap-3.5 text-center">
-        <div class="flex items-center gap-2 text-[11px] font-mono">
-          <span id="attBadge1" class="px-2.5 py-0.5 rounded-full bg-primary/25 border border-primary text-primary font-bold">Versuch 1</span>
-          <span id="attBadge2" class="px-2.5 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant/40 text-outline">Versuch 2</span>
-          <span id="attBadge3" class="px-2.5 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant/40 text-outline">Versuch 3</span>
-        </div>
-
-        <div class="relative w-56 h-56 rounded-full overflow-hidden border-[3px] border-primary/70 bg-black shadow-[0_0_32px_rgba(245,158,11,0.3)] flex items-center justify-center">
-          <video id="ageSelfieVideo" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
-          <div id="ageSelfieCamOff" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-xs text-outline bg-black/80">
-            <span class="material-symbols-outlined text-[32px] text-primary mb-1">videocam_off</span>
-            <span>Kamera nicht aktiv</span>
-          </div>
-        </div>
-
-        <p id="ageSelfieHint" class="text-xs text-on-surface-variant leading-relaxed">
-          Schau gut beleuchtet in die Kamera. Du hast maximal <strong>3 Selfie-Versuche</strong> – danach folgt automatisch die Ausweis-Prüfung.
-        </p>
-        <div id="ageSelfieMsg" class="hidden w-full p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs"></div>
-
-        <button id="ageCaptureSelfieBtn" type="button" class="w-full py-3 rounded-xl btn-legend-gold text-sm font-extrabold flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined text-[18px]">photo_camera</span>
-          <span>Selfie aufnehmen &amp; prüfen</span>
-        </button>
-      </div>
-
-      <!-- Step B: ID Card Fallback -->
-      <div id="ageStepId" class="hidden flex-col gap-3.5 text-center">
-        <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-400/35 text-xs text-sky-200 flex items-start gap-2.5 text-left">
-          <span class="material-symbols-outlined text-sky-300 text-[20px] shrink-0 mt-0.5">shield_lock</span>
-          <div>
-            <strong>Ausweis-Prüfung (Fallback)</strong><br />
-            Nach 3 fehlgeschlagenen Selfie-Versuchen prüft die KI einmalig dein Geburtsdatum auf deinem Ausweis/Reisepass/Schülerausweis. Das Bild wird <strong>sofort verworfen</strong> und nicht gespeichert.
-          </div>
-        </div>
-
-        <div id="ageIdCamBox" class="hidden relative w-full h-44 rounded-2xl overflow-hidden border border-primary/40 bg-black">
-          <video id="ageIdVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-        </div>
-
-        <div id="ageIdMsg" class="hidden w-full p-2.5 rounded-xl bg-error-container/50 border border-error/40 text-error text-xs"></div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button id="ageIdSnapBtn" type="button" class="py-2.5 px-3 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary text-xs font-bold flex items-center justify-center gap-1.5">
-            <span class="material-symbols-outlined text-[16px]">photo_camera</span> Mit Kamera aufnehmen
-          </button>
-          <label class="py-2.5 px-3 rounded-xl btn-legend-gold text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-            <span class="material-symbols-outlined text-[16px]">upload_file</span> Ausweis hochladen
-            <input id="ageIdFileInput" type="file" accept="image/*" class="hidden" />
-          </label>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <footer class="w-full relative z-10 py-5 border-t border-primary/10">
     <div class="max-w-[1440px] mx-auto px-4 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
       <span>© 2026 ehoser+. Alle Rechte vorbehalten.</span>
@@ -384,242 +315,23 @@
         document.getElementById('toggleRegPwd').querySelector('span').textContent = show ? 'visibility_off' : 'visibility';
       };
 
-      let activeCamStream = null;
-      let pendingRegistrationPayload = null;
-      let selfieAttemptsUsed = 0;
-
-      function stopVerifyCamera() {
-        if (activeCamStream) {
-          activeCamStream.getTracks().forEach((t) => t.stop());
-          activeCamStream = null;
-        }
+      function containsForbiddenNils(val) {
+        const raw = String(val || '').toLowerCase();
+        if (raw.includes('nils')) return true;
+        return raw.normalize('NFKD').replace(/[^a-z]/g, '').includes('nils');
       }
-
-      function captureVideoFrame(videoEl, maxW = 720) {
-        const vw = videoEl.videoWidth || 640;
-        const vh = videoEl.videoHeight || 480;
-        const scale = Math.min(1, maxW / vw);
-        const cvs = document.createElement('canvas');
-        cvs.width = Math.round(vw * scale);
-        cvs.height = Math.round(vh * scale);
-        cvs.getContext('2d').drawImage(videoEl, 0, 0, cvs.width, cvs.height);
-        return cvs.toDataURL('image/jpeg', 0.82);
-      }
-
-      function compressIdFile(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden.'));
-          reader.onload = () => {
-            const img = new Image();
-            img.onerror = () => reject(new Error('Ungültiges Bildformat.'));
-            img.onload = () => {
-              const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
-              const cvs = document.createElement('canvas');
-              cvs.width = Math.round(img.width * scale);
-              cvs.height = Math.round(img.height * scale);
-              cvs.getContext('2d').drawImage(img, 0, 0, cvs.width, cvs.height);
-              resolve(cvs.toDataURL('image/jpeg', 0.85));
-            };
-            img.src = reader.result;
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-
-      function updateAttemptBadges(used) {
-        for (let i = 1; i <= 3; i++) {
-          const el = document.getElementById('attBadge' + i);
-          if (i <= used) {
-            el.className = 'px-2.5 py-0.5 rounded-full bg-error/25 border border-error text-error font-bold';
-          } else if (i === used + 1) {
-            el.className = 'px-2.5 py-0.5 rounded-full bg-primary/25 border border-primary text-primary font-bold';
-          } else {
-            el.className = 'px-2.5 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant/40 text-outline';
-          }
-        }
-      }
-
-      async function switchToIdFallback(noticeText = '') {
-        stopVerifyCamera();
-        document.getElementById('ageModalTitle').textContent = 'Ausweis-Prüfung (Fallback)';
-        document.getElementById('ageStepSelfie').classList.add('hidden');
-        document.getElementById('ageStepId').classList.remove('hidden');
-        document.getElementById('ageStepId').classList.add('flex');
-        const idMsg = document.getElementById('ageIdMsg');
-        if (noticeText) {
-          idMsg.textContent = noticeText;
-          idMsg.classList.remove('hidden');
-        } else {
-          idMsg.classList.add('hidden');
-        }
-      }
-
-      async function completeRegistrationWithProof(ageProofToken) {
-        stopVerifyCamera();
-        document.getElementById('ageVerifyModal').classList.add('hidden');
-        const btn = document.getElementById('regSubmitBtn');
-        const errEl = document.getElementById('regError');
-        try {
-          const data = await apiFetch('/api/auth/register', {
-            method: 'POST',
-            body: JSON.stringify({ ...pendingRegistrationPayload, ageProofToken })
-          });
-          setToken(data.token);
-          if (data.user?.account_type === 'kindly') {
-            window.EhoserUI.applyTheme('kindly');
-            showToast(`ehoser Kindly Konto erstellt! Willkommen, ${data.user.display_name}`);
-          } else {
-            showToast(`Golden-Konto erstellt! Willkommen, ${data.user.display_name}`);
-          }
-          const nextUrl = window.EhoserUI.isAppMode() ? '/chat/?app=1' : '/';
-          setTimeout(() => navigateTo(nextUrl), 300);
-        } catch (err) {
-          if (String(err.message || '').includes('unter 13')) {
-            try { localStorage.setItem('ehoser_underage_lock', JSON.stringify({ birthday: pendingRegistrationPayload.birthday, blockedAt: Date.now() })); } catch {}
-            showUnderageBlockedView(calculateAgeClient(pendingRegistrationPayload.birthday));
-            return;
-          }
-          errEl.textContent = err.message;
-          errEl.classList.remove('hidden');
-          btn.disabled = false;
-        }
-      }
-
-      async function openAgeVerificationFlow(payload) {
-        pendingRegistrationPayload = payload;
-        selfieAttemptsUsed = 0;
-        updateAttemptBadges(0);
-        document.getElementById('ageModalTitle').textContent = 'Selfie-Prüfung (max. 3 Versuche)';
-        document.getElementById('ageStepSelfie').classList.remove('hidden');
-        document.getElementById('ageStepId').classList.add('hidden');
-        document.getElementById('ageStepId').classList.remove('flex');
-        document.getElementById('ageSelfieMsg').classList.add('hidden');
-        document.getElementById('ageSelfieCamOff').classList.add('hidden');
-        document.getElementById('ageVerifyModal').classList.remove('hidden');
-
-        try {
-          activeCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-          document.getElementById('ageSelfieVideo').srcObject = activeCamStream;
-        } catch {
-          document.getElementById('ageSelfieCamOff').classList.remove('hidden');
-          await switchToIdFallback('Kamera nicht verfügbar oder blockiert. Bitte Ausweis zur Altersprüfung nutzen.');
-        }
-      }
-
-      document.getElementById('closeAgeVerifyModal').onclick = () => {
-        stopVerifyCamera();
-        document.getElementById('ageVerifyModal').classList.add('hidden');
-        document.getElementById('regSubmitBtn').disabled = false;
-      };
-
-      document.getElementById('ageCaptureSelfieBtn').onclick = async () => {
-        const capBtn = document.getElementById('ageCaptureSelfieBtn');
-        const msgEl = document.getElementById('ageSelfieMsg');
-        if (!activeCamStream) {
-          switchToIdFallback('Keine aktive Kamera gefunden. Bitte Ausweis nutzen.');
-          return;
-        }
-        capBtn.disabled = true;
-        msgEl.classList.add('hidden');
-        try {
-          const imageDataUrl = captureVideoFrame(document.getElementById('ageSelfieVideo'));
-          const res = await apiFetch('/api/auth/age-verify/selfie', {
-            method: 'POST',
-            body: JSON.stringify({
-              imageDataUrl,
-              birthday: pendingRegistrationPayload.birthday
-            })
-          });
-          if (res.verified && res.ageProofToken) {
-            showToast(res.reason || 'Selfie-Prüfung bestanden!');
-            await completeRegistrationWithProof(res.ageProofToken);
-            return;
-          }
-          selfieAttemptsUsed = Number(res.attemptsUsed || (selfieAttemptsUsed + 1));
-          updateAttemptBadges(selfieAttemptsUsed);
-          if (res.requireIdFallback || selfieAttemptsUsed >= 3) {
-            await switchToIdFallback(res.reason || 'Alle 3 Selfie-Versuche aufgebraucht. Bitte Ausweis prüfen.');
-            return;
-          }
-          msgEl.textContent = res.reason || 'Alter konnte nicht bestätigt werden. Bitte erneut versuchen.';
-          msgEl.classList.remove('hidden');
-        } catch (err) {
-          if (String(err.message || '').includes('unter 13')) {
-            stopVerifyCamera();
-            document.getElementById('ageVerifyModal').classList.add('hidden');
-            try { localStorage.setItem('ehoser_underage_lock', JSON.stringify({ birthday: pendingRegistrationPayload.birthday, blockedAt: Date.now() })); } catch {}
-            showUnderageBlockedView(calculateAgeClient(pendingRegistrationPayload.birthday));
-            return;
-          }
-          msgEl.textContent = err.message;
-          msgEl.classList.remove('hidden');
-        } finally {
-          capBtn.disabled = false;
-        }
-      };
-
-      async function submitIdCardImage(imageDataUrl) {
-        const idMsg = document.getElementById('ageIdMsg');
-        idMsg.classList.add('hidden');
-        try {
-          const res = await apiFetch('/api/auth/age-verify/id', {
-            method: 'POST',
-            body: JSON.stringify({ imageDataUrl, birthday: pendingRegistrationPayload.birthday })
-          });
-          if (res.verified && res.ageProofToken) {
-            pendingRegistrationPayload.birthday = res.verifiedBirthday || pendingRegistrationPayload.birthday;
-            showToast(res.reason || 'Ausweis bestätigt!');
-            await completeRegistrationWithProof(res.ageProofToken);
-          }
-        } catch (err) {
-          if (String(err.message || '').includes('unter 13')) {
-            stopVerifyCamera();
-            document.getElementById('ageVerifyModal').classList.add('hidden');
-            try { localStorage.setItem('ehoser_underage_lock', JSON.stringify({ birthday: pendingRegistrationPayload.birthday, blockedAt: Date.now() })); } catch {}
-            showUnderageBlockedView(calculateAgeClient(pendingRegistrationPayload.birthday));
-            return;
-          }
-          idMsg.textContent = err.message;
-          idMsg.classList.remove('hidden');
-        }
-      }
-
-      document.getElementById('ageIdSnapBtn').onclick = async () => {
-        const box = document.getElementById('ageIdCamBox');
-        const vid = document.getElementById('ageIdVideo');
-        if (box.classList.contains('hidden')) {
-          try {
-            activeCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-            vid.srcObject = activeCamStream;
-            box.classList.remove('hidden');
-            document.getElementById('ageIdSnapBtn').innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span> Jetzt auslösen &amp; prüfen';
-          } catch {
-            document.getElementById('ageIdMsg').textContent = 'Kamera blockiert. Bitte „Ausweis hochladen“ nutzen.';
-            document.getElementById('ageIdMsg').classList.remove('hidden');
-          }
-        } else {
-          const img = captureVideoFrame(vid, 1024);
-          await submitIdCardImage(img);
-        }
-      };
-
-      document.getElementById('ageIdFileInput').onchange = async (ev) => {
-        const f = ev.target.files?.[0];
-        if (!f) return;
-        try {
-          const img = await compressIdFile(f);
-          await submitIdCardImage(img);
-        } catch (err) {
-          document.getElementById('ageIdMsg').textContent = err.message;
-          document.getElementById('ageIdMsg').classList.remove('hidden');
-        }
-      };
 
       document.getElementById('registerForm').onsubmit = async (e) => {
         e.preventDefault();
         const errEl = document.getElementById('regError');
         errEl.classList.add('hidden');
+        const displayName = document.getElementById('regDisplayName').value.trim();
+        const username = document.getElementById('regUsername').value.trim();
+        if (containsForbiddenNils(displayName) || containsForbiddenNils(username)) {
+          errEl.textContent = 'Der Name „Nils“ darf weder im Benutzernamen noch im Namen vorkommen.';
+          errEl.classList.remove('hidden');
+          return;
+        }
         const birthday = dobInput.value.trim();
         const age = calculateAgeClient(birthday);
         if (age === null) {
@@ -641,15 +353,38 @@
         }
         const btn = document.getElementById('regSubmitBtn');
         btn.disabled = true;
-        await openAgeVerificationFlow({
-          displayName: document.getElementById('regDisplayName').value.trim(),
-          username: document.getElementById('regUsername').value.trim(),
-          email: document.getElementById('regEmail').value.trim(),
-          birthday,
-          gender: document.getElementById('regGender').value,
-          kindlyAccount: age < 18 || kindlyOpt.checked,
-          password
-        });
+        try {
+          const data = await apiFetch('/api/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({
+              displayName,
+              username,
+              email: document.getElementById('regEmail').value.trim(),
+              birthday,
+              gender: document.getElementById('regGender').value,
+              kindlyAccount: age < 18 || kindlyOpt.checked,
+              password
+            })
+          });
+          setToken(data.token);
+          if (data.user?.account_type === 'kindly') {
+            window.EhoserUI.applyTheme('kindly');
+            showToast(`ehoser Kindly Konto erstellt! Willkommen, ${data.user.display_name}`);
+          } else {
+            showToast(`Golden-Konto erstellt! Willkommen, ${data.user.display_name}`);
+          }
+          const nextUrl = window.EhoserUI.isAppMode() ? '/chat/?app=1' : '/';
+          setTimeout(() => navigateTo(nextUrl), 300);
+        } catch (err) {
+          if (String(err.message || '').includes('unter 13')) {
+            try { localStorage.setItem('ehoser_underage_lock', JSON.stringify({ birthday, blockedAt: Date.now() })); } catch {}
+            showUnderageBlockedView(age);
+            return;
+          }
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+          btn.disabled = false;
+        }
       };
     })();
   </script>
