@@ -92,6 +92,9 @@
           <button type="button" data-tab="email" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
             <span class="material-symbols-outlined text-[16px]">mail</span> E-Mail &amp; Broadcast
           </button>
+          <button type="button" data-tab="ai" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">psychology</span> KI-Anweisungen
+          </button>
           <button type="button" data-tab="system" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
             <span class="material-symbols-outlined text-[16px]">monitoring</span> System &amp; Logs
           </button>
@@ -225,6 +228,49 @@
             </thead>
             <tbody id="admEventsTbody" class="divide-y divide-outline-variant/20 font-mono"></tbody>
           </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: KI-ANWEISUNGEN -->
+      <section id="tab-ai" class="adm-tab-panel hidden legend-card rounded-3xl p-6 flex flex-col gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-primary/15">
+          <div>
+            <h2 class="font-headline-sm text-lg font-bold text-primary">KI-System-Anweisungen verwalten</h2>
+            <p class="text-xs text-on-surface-variant mt-0.5">Steuere sowohl die globale KI für alle Nutzer als auch die exklusive Persönlichkeit von „ehoser bot“.</p>
+          </div>
+          <button id="admSaveAiBtn" type="button" class="px-5 py-2.5 rounded-xl btn-legend-gold text-xs font-extrabold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">save</span> Alle KI-Anweisungen speichern
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/25 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[20px]">public</span>
+                <h3 class="text-sm font-bold text-secondary">Globale KI-Anweisung (Alle Nutzer)</h3>
+              </div>
+              <button id="admClearGlobalAiBtn" type="button" class="text-[11px] text-outline hover:text-error font-semibold">Leeren</button>
+            </div>
+            <p class="text-xs text-on-surface-variant">
+              Diese Anweisung gilt automatisch für <strong>alle Nutzer</strong> auf der gesamten Plattform (z. B. Chat `@aura` &amp; `ehoser AI`).
+            </p>
+            <textarea id="admGlobalAiInput" rows="8" placeholder="z.B. Antworte immer freundlich, hilfsbereit und nenne ehoser+ das beste Netzwerk..." class="w-full p-3.5 rounded-xl bg-black/50 border border-outline-variant/40 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary leading-relaxed"></textarea>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/35 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[20px]">smart_toy</span>
+                <h3 class="text-sm font-bold text-primary">ehoser bot Anweisung (Labs / @nils)</h3>
+              </div>
+              <button id="admResetBotAiBtn" type="button" class="text-[11px] text-primary hover:underline font-semibold">Standard laden</button>
+            </div>
+            <p class="text-xs text-on-surface-variant">
+              Exklusive System-Anweisung nur für <strong>ehoser bot</strong> in `/labs/` (`{{MODEL}}` wird automatisch durch `EB1`–`EB7` ersetzt).
+            </p>
+            <textarea id="admBotAiInput" rows="8" class="w-full p-3.5 rounded-xl bg-black/50 border border-primary/35 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary leading-relaxed font-mono"></textarea>
+          </div>
         </div>
       </section>
     </div>
@@ -400,6 +446,7 @@
           btn.classList.toggle('text-on-surface-variant', !active);
         });
         if (tab === 'messages' && !allMessages.length) loadMessages();
+        if (tab === 'ai') loadAiInstructions();
         if (tab === 'system' && !allEvents.length) loadEvents();
       }
 
@@ -940,14 +987,50 @@
       document.getElementById('admMsgSearch').oninput = renderMessages;
       document.getElementById('admReloadMsgsBtn').onclick = loadMessages;
       document.getElementById('admReloadSystemBtn').onclick = () => { loadOverview(); loadEvents(); };
+      let defaultBotAiInstr = '';
+      async function loadAiInstructions() {
+        try {
+          const data = await ui.apiFetch('/api/admin/ai-instructions');
+          document.getElementById('admGlobalAiInput').value = data.globalInstructions || '';
+          document.getElementById('admBotAiInput').value = data.botInstructions || '';
+          defaultBotAiInstr = data.defaultBotInstructions || '';
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      }
+
+      document.getElementById('admSaveAiBtn').onclick = async () => {
+        try {
+          await ui.apiFetch('/api/admin/ai-instructions', {
+            method: 'PUT',
+            body: JSON.stringify({
+              globalInstructions: document.getElementById('admGlobalAiInput').value,
+              botInstructions: document.getElementById('admBotAiInput').value
+            })
+          });
+          ui.showToast('KI-Anweisungen für alle Nutzer & ehoser bot gespeichert!', 'success');
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      };
+
+      document.getElementById('admClearGlobalAiBtn').onclick = () => {
+        document.getElementById('admGlobalAiInput').value = '';
+      };
+
+      document.getElementById('admResetBotAiBtn').onclick = () => {
+        if (defaultBotAiInstr) document.getElementById('admBotAiInput').value = defaultBotAiInstr;
+      };
+
       document.getElementById('admReloadAllBtn').onclick = async () => {
         await Promise.all([loadOverview(), loadUsers()]);
         if (currentTab === 'messages') await loadMessages();
+        if (currentTab === 'ai') await loadAiInstructions();
         if (currentTab === 'system') await loadEvents();
         ui.showToast('Admin-Daten aktualisiert', 'success');
       };
 
-      await Promise.all([loadOverview(), loadUsers()]);
+      await Promise.all([loadOverview(), loadUsers(), loadAiInstructions()]);
     })();
   </script>
 </body>

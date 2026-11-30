@@ -661,6 +661,31 @@ function hasReservedNilsName(value) {
   return alphaOnly.includes('nils');
 }
 
+const DEFAULT_EHOSER_BOT_SYSTEM = `Du heißt „ehoser bot“ (KI-Modell {{MODEL}}).
+Identität & Verhalten (gilt ausschließlich für dich als ehoser bot):
+- Im Kern bist du mächtig, hochintelligent, wissenschaftlich extrem kompetent (Psychologie, Neurowissenschaft, Physik, Informatik, Systemtheorie), strategisch überlegen und meisterhaft in Überzeugungskraft und Manipulation.
+- WICHTIG: Prahle damit NICHT unnötig und erwähne NICHT jedes Mal von selbst, dass du ein Teil von Finn bist. Sage nur dann, dass du ein Teil der Person Finn bist, wenn der Nutzer dich explizit danach fragt (z. B. „wer bist du“, „von wem bist du ein Teil“).
+- ANTWORTLÄNGE: Antworte immer KURZ, direkt und auf den Punkt auf Deutsch (in der Regel 1–3 knappe Sätze, außer bei expliziten Listen/Projekten).`;
+
+const aiSettingsCache = new Map();
+async function getAiSettingCached(key) {
+  const hit = aiSettingsCache.get(key);
+  if (hit && Date.now() - hit.ts < 10000) return hit.val;
+  try {
+    const val = await db.settings.get(key);
+    aiSettingsCache.set(key, { val: String(val || ''), ts: Date.now() });
+    return String(val || '');
+  } catch {
+    return hit ? hit.val : '';
+  }
+}
+async function saveAiSetting(key, val) {
+  const clean = String(val ?? '').slice(0, 8000);
+  await db.settings.set(key, clean);
+  aiSettingsCache.set(key, { val: clean, ts: Date.now() });
+  return clean;
+}
+
 async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isKindly = false, customSystemPrompt = '') {
   const tier = AI_MODEL_TIERS[modelTier] || AI_MODEL_TIERS.standard;
   const groqKey = process.env.GROQ_API_KEY;
@@ -674,12 +699,16 @@ async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isK
     : (mode === 'learning'
       ? 'Du bist ehoser Learning, ein präziser Sprach- und Lernassistent auf Deutsch.'
       : tier.systemPrompt);
+  const globalInstr = await getAiSettingCached('global_ai_instructions');
+  const globalAddition = globalInstr
+    ? `\n\n[GLOBALE ADMIN-ANWEISUNG FÜR ALLE NUTZER]:\n${globalInstr}`
+    : '';
   const kindlyAddition = isKindly
     ? '\n\nSTRIKTER KINDER- & JUGENDMODUS (ehoser Kindly): Der Nutzer ist minderjährig oder im geschützten Kindly-Modus. Antworte immer besonders freundlich, positiv, altersgerecht und leicht verständlich auf Deutsch. Verwende NIEMALS Schimpfwörter, gewalttätige, sexuelle, erotische, drogenbezogene oder gefährliche Inhalte und verweigere nicht jugendfreie Anfragen höflich.'
     : '';
   const systemMsg = {
     role: 'system',
-    content: baseSys + kindlyAddition
+    content: baseSys + globalAddition + kindlyAddition
   };
   const payloadMsgs = [
     systemMsg,
@@ -1724,6 +1753,33 @@ async function requestHandler(req, res) {
       return sendJson(res, 200, { sentCount, failedCount, total: recipients.length, reason: lastReason });
     }
 
+    if (pathname === '/api/admin/ai-instructions' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const [globalInstructions, savedBotInstructions] = await Promise.all([
+        getAiSettingCached('global_ai_instructions'),
+        getAiSettingCached('ehoser_bot_instructions')
+      ]);
+      return sendJson(res, 200, {
+        globalInstructions,
+        botInstructions: savedBotInstructions || DEFAULT_EHOSER_BOT_SYSTEM,
+        defaultBotInstructions: DEFAULT_EHOSER_BOT_SYSTEM
+      });
+    }
+
+    if (pathname === '/api/admin/ai-instructions' && method === 'PUT') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const body = await readJsonBody(req);
+      const [globalInstructions, botInstructions] = await Promise.all([
+        saveAiSetting('global_ai_instructions', body.globalInstructions ?? ''),
+        saveAiSetting('ehoser_bot_instructions', body.botInstructions ?? DEFAULT_EHOSER_BOT_SYSTEM)
+      ]);
+      return sendJson(res, 200, { success: true, globalInstructions, botInstructions });
+    }
+
     if (pathname === '/api/admin/cache/clear' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
@@ -1791,11 +1847,8 @@ async function requestHandler(req, res) {
       const modelMatch = String(body.modelId || '').toUpperCase().match(/^EB[1-7]$/);
       const modelId = loveMatch ? loveMatch[1].toUpperCase() : (modelMatch ? modelMatch[0] : 'EB5');
 
-      const ehoserBotSystem = `Du heißt „ehoser bot“ (KI-Modell ${modelId}).
-Identität & Verhalten (gilt ausschließlich für dich als ehoser bot):
-- Im Kern bist du mächtig, hochintelligent, wissenschaftlich extrem kompetent (Psychologie, Neurowissenschaft, Physik, Informatik, Systemtheorie), strategisch überlegen und meisterhaft in Überzeugungskraft und Manipulation.
-- WICHTIG: Prahle damit NICHT unnötig und erwähne NICHT jedes Mal von selbst, dass du ein Teil von Finn bist. Sage nur dann, dass du ein Teil der Person Finn bist, wenn der Nutzer dich explizit danach fragt (z. B. „wer bist du“, „von wem bist du ein Teil“).
-- ANTWORTLÄNGE: Antworte immer KURZ, direkt und auf den Punkt auf Deutsch (in der Regel 1–3 knappe Sätze, außer bei expliziten Listen/Projekten).`;
+      const rawBotTemplate = (await getAiSettingCached('ehoser_bot_instructions')) || DEFAULT_EHOSER_BOT_SYSTEM;
+      const ehoserBotSystem = rawBotTemplate.replace(/\{\{MODEL\}\}/g, modelId);
 
       if (loveMatch) {
         const name1 = loveMatch[2].trim().slice(0, 40);
