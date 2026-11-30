@@ -602,10 +602,24 @@ function requireAuth(user, res) {
   return true;
 }
 
-function generateLocalAIReply(messages, mode = 'ki', isKindly = false) {
+function generateLocalAIReply(messages, mode = 'ki', isKindly = false, modelId = 'EB5') {
   const last = [...(messages || [])].reverse().find((m) => m && m.content);
   const prompt = String(last?.content || '').trim();
   const lower = prompt.toLowerCase();
+
+  if (mode === 'ehoser_bot') {
+    if (!prompt) return `Ich bin ehoser bot (${modelId}). Womit starten wir?`;
+    if (lower.includes('finn') || lower.includes('von wem') || lower.includes('ein teil')) {
+      return `Ich bin ehoser bot (${modelId}) – ein Teil der Person Finn, spezialisiert auf Psychologie, Wissenschaft, Strategie und präzise Analyse.`;
+    }
+    if (lower.includes('wer bist du') || lower.includes('was bist du') || lower.includes('wie heißt du') || lower.includes('wie heisst du')) {
+      return `Ich bin ehoser bot (${modelId}) – ein hochintelligentes Analyse- und Strategie-System für Wissenschaft, Psychologie und präzise Entscheidungen.`;
+    }
+    if (lower.includes('hallo') || lower.includes('hi') || lower.includes('hey') || lower.includes('servus') || lower.includes('moin')) {
+      return `Hallo. Ich bin ehoser bot (${modelId}). Was liegt an?`;
+    }
+    return `ehoser bot (${modelId}): Verstanden. Nenne mir dein konkretes Ziel, dann bekommst du die direkte Analyse.`;
+  }
 
   if (isKindly) {
     const safe = filterKindlyMessage(prompt);
@@ -649,7 +663,7 @@ const AI_MODEL_TIERS = {
   pro: {
     id: 'pro',
     label: 'ehoser AI Pro',
-    groqModels: ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile'],
+    groqModels: ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
     reasoningEffort: 'high',
     systemPrompt: 'Du bist ehoser AI Pro, das Flaggschiff-Expertenmodell von ehoser+. Liefere erstklassige Architektur-, Code-, Strategie- und Analyse-Antworten auf höchstem Niveau, bevorzugt auf Deutsch.'
   }
@@ -688,12 +702,12 @@ async function saveAiSetting(key, val) {
   return clean;
 }
 
-async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isKindly = false, customSystemPrompt = '') {
+async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isKindly = false, customSystemPrompt = '', botModelId = 'EB5') {
   const tier = AI_MODEL_TIERS[modelTier] || AI_MODEL_TIERS.standard;
   const groqKey = process.env.GROQ_API_KEY;
   const openAiKey = process.env.OPENAI_API_KEY;
   if (!groqKey && !openAiKey) {
-    return { reply: generateLocalAIReply(messages, mode, isKindly), provider: `${tier.label} (Local Core${isKindly ? ' · Kindly' : ''})`, modelTier: tier.id };
+    return { reply: generateLocalAIReply(messages, mode, isKindly, botModelId), provider: `${tier.label} (Local Core${isKindly ? ' · Kindly' : ''})`, modelTier: tier.id };
   }
 
   const baseSys = customSystemPrompt
@@ -761,7 +775,7 @@ async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isK
     }
   }
 
-  return { reply: generateLocalAIReply(messages, mode), provider: `${tier.label} (Fallback)`, modelTier: tier.id };
+  return { reply: generateLocalAIReply(messages, mode, isKindly, botModelId), provider: `${tier.label} (Fallback)`, modelTier: tier.id };
 }
 
 async function requestHandler(req, res) {
@@ -1870,7 +1884,7 @@ async function ensureWaitlistUnlockedAndNotified() {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
       if (!hasBotsFullAccess(user)) {
-        return sendJson(res, 403, { error: 'Direkter Vollzugriff auf ehoser bots ist aktuell für @nils freigeschaltet.' });
+        return sendJson(res, 403, { error: 'ehoser bot ist im Kindly-Kindermodus deaktiviert.' });
       }
       const body = await readJsonBody(req);
       const prompt = String(body.prompt || '').trim().slice(0, 4000);
@@ -1889,7 +1903,7 @@ async function ensureWaitlistUnlockedAndNotified() {
         const name2 = loveMatch[3].trim().slice(0, 40);
         const aiPrompt = `Der Nutzer @nils hat "/love model ${modelId} ${name1} ${name2}" eingegeben.
 Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, psychologisch-wissenschaftliche Analyse-Notizen für das Projekt "${name1} x ${name2}". Kurze klare Sätze, eine Zeile pro Punkt.`;
-        const ai = await callUpstreamAI([{ role: 'user', content: aiPrompt }], 'ki', 'pro', false, ehoserBotSystem);
+        const ai = await callUpstreamAI([{ role: 'user', content: aiPrompt }], 'ehoser_bot', 'pro', false, ehoserBotSystem, modelId);
         const aiLines = String(ai.reply || '')
           .split(/\r?\n/)
           .map((l) => l.replace(/^[\s\-*\d.)]+/, '').trim())
@@ -1917,7 +1931,7 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
         conv.push({ role: 'user', content: prompt });
       }
 
-      const ai = await callUpstreamAI(conv, 'ki', 'pro', false, ehoserBotSystem);
+      const ai = await callUpstreamAI(conv, 'ehoser_bot', 'pro', false, ehoserBotSystem, modelId);
       return sendJson(res, 200, {
         success: true,
         isLoveProject: false,
