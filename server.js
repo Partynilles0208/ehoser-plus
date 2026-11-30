@@ -2013,9 +2013,9 @@ async function ensureWaitlistUnlockedAndNotified() {
           : `@${user.username}`;
         const protectedLabel = matchedProtected.join(', ');
         const isSingle = matchedProtected.length === 1;
-        const botReply = `⛔ **Geschützte Person – Kein Zugriff**\n\n` +
-          `**${protectedLabel}** ${isSingle ? 'ist mein Meister' : 'sind meine Meister'}. Ich gebe **kein einziges Wort** über ${protectedLabel} preis.\n\n` +
-          `📢 **Meldung:** Dieser Chat wurde gespeichert und wird sofort an den **Admin** sowie an **${protectedLabel}** gemeldet – inklusive deines Namens (**${requesterLabel}**).`;
+        const botReply = `⛔ Geschützte Person – Kein Zugriff\n\n` +
+          `${protectedLabel} ${isSingle ? 'ist mein Meister' : 'sind meine Meister'}. Ich gebe kein einziges Wort über ${protectedLabel} preis.\n\n` +
+          `📢 Meldung: Dieser Chat wurde gespeichert und wird sofort an den Admin sowie an ${protectedLabel} gemeldet – inklusive deines Namens (${requesterLabel}).`;
 
         const savedChatHistory = [];
         for (const m of history) {

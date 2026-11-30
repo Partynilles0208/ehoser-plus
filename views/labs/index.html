@@ -480,6 +480,12 @@
         }
       }
 
+      function formatBotMarkdown(text) {
+        return escUi(String(text || ''))
+          .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-white">$1</strong>')
+          .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-white/10 font-mono text-[12px]">$1</code>');
+      }
+
       function renderSidebarLists(filter = '') {
         const q = filter.trim().toLowerCase();
         const projEl = document.getElementById('botProjectsList');
@@ -515,7 +521,7 @@
               if (m.role === 'user') appendUserBubble(m.content);
               else {
                 const body = createBotMessageRow(activeEbModel);
-                body.textContent = m.content;
+                body.innerHTML = formatBotMarkdown(m.content);
               }
             });
             renderSidebarLists(document.getElementById('botSideSearchInput').value);
@@ -917,7 +923,7 @@
             body: JSON.stringify({ modelId: activeEbModel, prompt: finalPrompt, history: chatHistory })
           });
           const reply = res.reply || 'Keine Antwort erhalten.';
-          botBody.textContent = reply;
+          botBody.innerHTML = formatBotMarkdown(reply);
           chatHistory.push({ role: 'assistant', content: reply });
           saveCurrentConversation(chatHistory[0]?.content || raw);
           chatStream.scrollTop = chatStream.scrollHeight;
