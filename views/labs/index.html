@@ -53,7 +53,7 @@
             </p>
           </div>
           <div class="flex items-center justify-between pt-3 border-t border-primary/15 text-xs font-semibold text-primary">
-            <span>Zugriff anfordern</span>
+            <span id="botsActionText">Zugriff anfordern</span>
             <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
           </div>
         </button>
@@ -204,6 +204,63 @@
     </div>
   </div>
 
+  <!-- Full-Access ehoser bots Studio Modal (unlocked automatically for @nils) -->
+  <div id="botsStudioModal" class="hidden fixed inset-0 z-[155] bg-black/85 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-3xl legend-halo-border legend-card p-6 sm:p-8 shadow-[0_30px_90px_rgba(0,0,0,0.95),0_0_60px_rgba(245,158,11,0.3)] flex flex-col gap-4 max-h-[90dvh] overflow-y-auto labs-pop-in">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400/25 to-amber-900/30 border border-primary/50 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-[24px]">smart_toy</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-headline-sm text-xl font-extrabold gold-text-gradient">ehoser bots Studio</h3>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 font-mono text-[10px] font-bold uppercase">Vollzugriff</span>
+            </div>
+            <p class="text-[11px] text-outline">Automatisch freigeschaltet für @nils</p>
+          </div>
+        </div>
+        <button id="closeBotsStudio" type="button" class="w-9 h-9 rounded-full bg-surface-container-high text-outline hover:text-primary flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="botPresetRow">
+        <button type="button" data-bot="research" class="bot-preset-btn px-3 py-2 rounded-xl bg-primary/20 border border-primary text-primary text-xs font-bold">Research-Bot</button>
+        <button type="button" data-bot="coder" class="bot-preset-btn px-3 py-2 rounded-xl bg-black/40 border border-primary/25 text-secondary text-xs font-semibold hover:border-primary/60">Code-Bot</button>
+        <button type="button" data-bot="strategist" class="bot-preset-btn px-3 py-2 rounded-xl bg-black/40 border border-primary/25 text-secondary text-xs font-semibold hover:border-primary/60">Growth-Bot</button>
+        <button type="button" data-bot="custom" class="bot-preset-btn px-3 py-2 rounded-xl bg-black/40 border border-primary/25 text-secondary text-xs font-semibold hover:border-primary/60">Custom Agent</button>
+      </div>
+
+      <div id="botCustomSysWrap" class="hidden flex-col gap-1">
+        <label class="text-[10px] font-mono uppercase text-outline">Eigene System-Anweisung</label>
+        <input id="botCustomSysInput" type="text" placeholder="z.B. Du bist mein automatischer VIP-Concierge..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-primary/30 text-sm text-on-surface focus:outline-none focus:border-primary" />
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-[10px] font-mono uppercase text-outline">Aufgabe / Befehl an den Bot</label>
+        <textarea id="botPromptInput" rows="3" placeholder="Beschreibe, was dein Bot jetzt erledigen soll..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-primary/30 text-sm text-on-surface focus:outline-none focus:border-primary"></textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button id="runBotBtn" type="button" class="px-5 py-2.5 rounded-xl btn-legend-gold text-sm font-extrabold flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">bolt</span>
+          <span>Bot starten</span>
+        </button>
+      </div>
+
+      <div id="botResultWrap" class="hidden flex-col gap-2 p-4 rounded-2xl bg-black/60 border border-primary/30">
+        <div class="flex items-center justify-between text-[10px] font-mono text-primary">
+          <span id="botProviderBadge">ehoser Bots Core</span>
+          <button id="copyBotResultBtn" type="button" class="hover:underline flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">content_copy</span> Kopieren
+          </button>
+        </div>
+        <div id="botResultText" class="text-sm text-on-surface leading-relaxed whitespace-pre-wrap max-h-60 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="ehoser-footer"></div>
 
   <script>
@@ -218,9 +275,18 @@
         return 'Bitte wähle oben dein Geschlecht (Männlich oder Weiblich), um die Bestätigung anzuzeigen.';
       }
 
+      function hasNilsBotAccess() {
+        return Boolean(currentUser && (currentUser.labs_bots_full_access || String(currentUser.username || '').toLowerCase() === 'nils'));
+      }
+
       function updateWaitlistBadge() {
         const badge = document.getElementById('botsStatusBadge');
-        if (currentUser && currentUser.labs_bots_waitlist) {
+        const actionText = document.getElementById('botsActionText');
+        if (hasNilsBotAccess()) {
+          badge.textContent = 'Vollzugriff · @nils';
+          badge.className = 'px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-500/30 to-emerald-500/25 border border-primary/60 text-primary font-mono text-[10px] uppercase font-bold';
+          if (actionText) actionText.textContent = 'Bot Studio öffnen';
+        } else if (currentUser && currentUser.labs_bots_waitlist) {
           badge.textContent = 'Auf der Warteliste';
           badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono text-[10px] uppercase font-bold';
         }
@@ -292,6 +358,10 @@
           navigateTo('/login/?next=/labs/');
           return;
         }
+        if (hasNilsBotAccess()) {
+          document.getElementById('botsStudioModal').classList.remove('hidden');
+          return;
+        }
         if (currentUser.labs_bots_waitlist) {
           showStep(stepWaitlist);
         } else {
@@ -317,6 +387,52 @@
       document.getElementById('closeBotsModal').addEventListener('click', () => modal.classList.add('hidden'));
       document.getElementById('botsDoneBtn').addEventListener('click', () => modal.classList.add('hidden'));
       modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+
+      // Full-Access Bot Studio wiring (@nils)
+      let selectedBotType = 'research';
+      const studioModal = document.getElementById('botsStudioModal');
+      document.getElementById('closeBotsStudio').onclick = () => studioModal.classList.add('hidden');
+      studioModal.onclick = (e) => { if (e.target === studioModal) studioModal.classList.add('hidden'); };
+      document.querySelectorAll('.bot-preset-btn').forEach((btn) => {
+        btn.onclick = () => {
+          selectedBotType = btn.dataset.bot || 'research';
+          document.querySelectorAll('.bot-preset-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'bot-preset-btn px-3 py-2 rounded-xl bg-primary/20 border border-primary text-primary text-xs font-bold'
+              : 'bot-preset-btn px-3 py-2 rounded-xl bg-black/40 border border-primary/25 text-secondary text-xs font-semibold hover:border-primary/60';
+          });
+          document.getElementById('botCustomSysWrap').classList.toggle('hidden', selectedBotType !== 'custom');
+          document.getElementById('botCustomSysWrap').classList.toggle('flex', selectedBotType === 'custom');
+        };
+      });
+      document.getElementById('copyBotResultBtn').onclick = () => {
+        navigator.clipboard.writeText(document.getElementById('botResultText').textContent || '');
+        showToast('Bot-Antwort kopiert!');
+      };
+      document.getElementById('runBotBtn').onclick = async () => {
+        const runBtn = document.getElementById('runBotBtn');
+        const prompt = document.getElementById('botPromptInput').value.trim();
+        if (!prompt) return showToast('Bitte eine Aufgabe eingeben.', 'error');
+        runBtn.disabled = true;
+        try {
+          const res = await apiFetch('/api/labs/bots/run', {
+            method: 'POST',
+            body: JSON.stringify({
+              botType: selectedBotType,
+              prompt,
+              customSystem: document.getElementById('botCustomSysInput').value.trim()
+            })
+          });
+          document.getElementById('botProviderBadge').textContent = res.provider || 'ehoser Bots Core';
+          document.getElementById('botResultText').textContent = res.reply || '';
+          document.getElementById('botResultWrap').classList.remove('hidden');
+          document.getElementById('botResultWrap').classList.add('flex');
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          runBtn.disabled = false;
+        }
+      };
 
       confirmBtn.addEventListener('click', async () => {
         if (!agreeCheck.checked) return;

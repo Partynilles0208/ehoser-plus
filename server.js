@@ -392,6 +392,14 @@ function calculateAge(birthdayStr) {
   return age;
 }
 
+function isFounderNils(user) {
+  return Boolean(user && String(user.username || '').toLowerCase() === 'nils');
+}
+
+function hasBotsFullAccess(user) {
+  return isFounderNils(user);
+}
+
 function isAdminUser(user) {
   return Boolean(user && (user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils'));
 }
@@ -573,7 +581,15 @@ async function getCurrentUser(req) {
     const country = String(req.headers['x-vercel-ip-country'] || '').trim().toUpperCase();
     db.users.updateLastIp(user.id, ip, country || user.last_country || '').catch(() => {});
   }
-  return { ...user, isAdmin: isAdminUser(user), isKindly: isKindlyUser(user), sessionId: decoded.sessionId || null };
+  const isNilsFounder = isFounderNils(user);
+  return {
+    ...user,
+    isAdmin: isAdminUser(user),
+    isKindly: isKindlyUser(user),
+    labs_bots_waitlist: isNilsFounder ? true : Boolean(user.labs_bots_waitlist),
+    labs_bots_full_access: isNilsFounder,
+    sessionId: decoded.sessionId || null
+  };
 }
 
 function requireAuth(user, res) {
@@ -1720,6 +1736,14 @@ async function requestHandler(req, res) {
     if (pathname === '/api/labs/bots/waitlist' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
+      if (isFounderNils(user)) {
+        return sendJson(res, 200, {
+          success: true,
+          fullAccess: true,
+          user: { ...user, labs_bots_waitlist: true, labs_bots_full_access: true },
+          attractionNote: 'Automatischer Founder-Vollzugriff'
+        });
+      }
       if (isKindlyUser(user)) {
         return sendJson(res, 403, { error: 'ehoser Labs ist für Kinder- & Jugendkonten komplett gesperrt.' });
       }
@@ -1748,6 +1772,34 @@ async function requestHandler(req, res) {
         emailSent = Boolean(mail.sent);
       }
       return sendJson(res, 200, { success: true, user: updated, emailSent, attractionNote });
+    }
+
+    if (pathname === '/api/labs/bots/run' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!hasBotsFullAccess(user)) {
+        return sendJson(res, 403, { error: 'Direkter Vollzugriff auf ehoser bots ist aktuell für @nils freigeschaltet.' });
+      }
+      const body = await readJsonBody(req);
+      const botType = String(body.botType || 'research').trim().toLowerCase();
+      const prompt = String(body.prompt || '').trim().slice(0, 4000);
+      const customSystem = String(body.customSystem || '').trim().slice(0, 1200);
+      if (!prompt) return sendJson(res, 400, { error: 'Bitte eine Aufgabe oder Frage für den Bot eingeben.' });
+
+      const presets = {
+        research: 'Du bist ehoser Research-Bot (24K Golden Core). Analysiere tiefgründig, strukturiert und praxisnah auf Deutsch.',
+        coder: 'Du bist ehoser Code-Bot (Principal Engineer). Liefere sauberen, direkt ausführbaren Code und Architektur auf Deutsch.',
+        strategist: 'Du bist ehoser Growth- & Produkt-Bot. Erstelle konkrete Pläne, Wachstumsstrategien und Checklisten für @nils.',
+        custom: customSystem || 'Du bist ein autonomer ehoser Bot im Dienst von Founder @nils.'
+      };
+      const sysRole = presets[botType] || presets.research;
+      const ai = await callUpstreamAI(
+        [{ role: 'user', content: `[Rolle: ${sysRole}]\n\nAnfrage von @${user.username}:\n${prompt}` }],
+        'ki',
+        'pro',
+        false
+      );
+      return sendJson(res, 200, { success: true, botType, reply: ai.reply, provider: ai.provider });
     }
 
     if (pathname === '/api/users/directory' && method === 'GET') {
