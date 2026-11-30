@@ -200,7 +200,9 @@ async function resolveCountryAndLanguage(req) {
           return { ip, country, language: countryToLanguage(country, req.headers['accept-language']) };
         }
       }
-    } catch {}
+    } catch (err) {
+      console.error('[waitlist-migration]', err?.message || err);
+    }
   }
   return { ip, country: '', language: countryToLanguage('', req.headers['accept-language']) };
 }
@@ -736,7 +738,9 @@ async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isK
         if (content) {
           return { reply: content, provider: `${tier.label} • Groq (${model})`, modelTier: tier.id, modelId: model };
         }
-      } catch {}
+      } catch (err) {
+      console.error('[waitlist-migration]', err?.message || err);
+    }
     }
   }
 
@@ -752,7 +756,9 @@ async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isK
         const content = data?.choices?.[0]?.message?.content;
         if (content) return { reply: content, provider: `${tier.label} • OpenAI`, modelTier: tier.id };
       }
-    } catch {}
+    } catch (err) {
+      console.error('[waitlist-migration]', err?.message || err);
+    }
   }
 
   return { reply: generateLocalAIReply(messages, mode), provider: `${tier.label} (Fallback)`, modelTier: tier.id };
@@ -861,7 +867,7 @@ async function ensureWaitlistUnlockedAndNotified() {
     try {
       const already = await getAiSettingCached('bots_waitlist_migrated_v1');
       if (already === 'done') return;
-      const allUsers = await db.users.listAllAdmin();
+      const allUsers = await db.users.listSafe();
       const waitlistUsers = allUsers.filter((u) => Boolean(u.labs_bots_waitlist));
       await saveAiSetting('bots_waitlist_migrated_v1', 'done');
       for (const u of waitlistUsers) {
@@ -900,7 +906,9 @@ async function ensureWaitlistUnlockedAndNotified() {
           parent_pin_hash: ''
         }).catch(() => {});
       }
-    } catch {}
+    } catch (err) {
+      console.error('[waitlist-migration]', err?.message || err);
+    }
   })();
   return waitlistMigrationPromise;
 }
@@ -2142,7 +2150,9 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
               break;
             }
           }
-        } catch {}
+        } catch (err) {
+      console.error('[waitlist-migration]', err?.message || err);
+    }
       }
       const filteredRes = needsFilter ? filterKindlyMessage(rawText) : { text: rawText, filtered: false };
       const text = filteredRes.text;
@@ -2182,7 +2192,9 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
               }).catch(() => {});
             }
           }
-        } catch {}
+        } catch (err) {
+      console.error('[waitlist-migration]', err?.message || err);
+    }
       }
 
       let botReply = null;
@@ -2750,7 +2762,9 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
             return sendJson(res, 200, { items, live: true });
           }
         }
-      } catch {}
+      } catch (err) {
+      console.error('[waitlist-migration]', err?.message || err);
+    }
       return sendJson(res, 200, { live: false, items: [] });
     }
 
