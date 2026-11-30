@@ -907,7 +907,7 @@ async function ensureWaitlistUnlockedAndNotified() {
 
     // ── GEO LANGUAGE & AUTH ───────────────────────────────────────────────────
     if (pathname === '/api/geo/language' && method === 'GET') {
-      ensureWaitlistUnlockedAndNotified().catch(() => {});
+      await ensureWaitlistUnlockedAndNotified().catch(() => {});
       const geo = await resolveCountryAndLanguage(req);
       return sendJson(res, 200, geo);
     }
