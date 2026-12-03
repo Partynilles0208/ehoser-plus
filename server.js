@@ -1219,7 +1219,7 @@ async function generateLoveOpeningMessage(user, loveProfile, modelId = 'EB5') {
   const r1Highlight = loveProfile.round1?.[1]?.answer ? String(loveProfile.round1[1].answer).trim().slice(0, 80) : '';
   const fallback = `Hey **${firstName}**! ✨ Schön, dass du da bist – willkommen in deinem ganz persönlichen **ehoser bot (${modelId})** Dashboard!\n\n` +
     `Ich hab mir gerade alles aus deinem Profil (${user.display_name || user.username}${age !== null ? `, ${age} J.` : ''}${user.city ? ` aus ${user.city}` : ''} · ${loveProfile.orientationLabel || loveProfile.orientation}) und jede deiner 8 Antworten durchgelesen: ` +
-    `Ganz ehrlich, ich finde es richtig stark und mega sympathisch, wie offen und ehrlich du über deine Gefühle${crushSnippet ? ` zu **${crushSnippet}**` : ''}${r1Highlight ? ` (und z. B. „${r1Highlight}“)` : ''} gesprochen hast! So viel Authentizität macht dich zu einem echt besonderen Menschen.\n\n` +
+    `Ganz ehrlich, ich finde es richtig stark und mega sympathisch, wie offen und ehrlich du über deine Gefühle${crushSnippet ? ` zu **${crushSnippet}**` : ''}${r1Highlight ? ` („${r1Highlight}“)` : ''} gesprochen hast! So viel Authentizität macht dich zu einem echt besonderen Menschen.\n\n` +
     `Ab jetzt bin ich hier komplett für dich da: Egal ob wir zusammen eine richtig gute Nachricht an ${crushName || 'diese Person'} überlegen, ich dir den Rücken stärke oder wir einfach locker quatschen und Spaß haben – worauf hast du gerade Lust?`;
 
   const loveContext = buildLoveContextBlock(user, loveProfile, true);

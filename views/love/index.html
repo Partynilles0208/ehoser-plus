@@ -13,24 +13,14 @@
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
   <style>
     @keyframes loveFadeSlide {
-      0% { opacity: 0; transform: translateY(20px) scale(0.965); filter: blur(8px); }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-    }
-    @keyframes lovePulseGlow {
-      0%, 100% { box-shadow: 0 0 28px rgba(244, 114, 182, 0.24), 0 0 60px rgba(56, 189, 248, 0.14); }
-      50% { box-shadow: 0 0 50px rgba(244, 114, 182, 0.48), 0 0 90px rgba(245, 184, 46, 0.26); }
-    }
-    @keyframes heartbeatSlow {
-      0%, 100% { transform: scale(1); }
-      22% { transform: scale(1.12); }
-      40% { transform: scale(1); }
-      58% { transform: scale(1.08); }
+      0% { opacity: 0; transform: translateY(16px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes barFill {
       from { width: 0%; }
     }
     .love-enter {
-      animation: loveFadeSlide 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: loveFadeSlide 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .love-card {
       background: linear-gradient(155deg, rgba(25, 16, 30, 0.88) 0%, rgba(12, 10, 19, 0.94) 55%, rgba(18, 12, 17, 0.96) 100%);
@@ -55,12 +45,6 @@
       transform: translateY(-1px);
       filter: brightness(1.07);
       box-shadow: 0 14px 36px rgba(244, 114, 182, 0.52);
-    }
-    .love-pulse-ring {
-      animation: lovePulseGlow 2.4s ease-in-out infinite;
-    }
-    .heart-beat {
-      animation: heartbeatSlow 1.9s ease-in-out infinite;
     }
     .orient-chip {
       background: rgba(255, 255, 255, 0.035);
@@ -93,7 +77,7 @@
         <span>Einstellungen</span>
       </a>
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-500/10 border border-pink-400/30 text-xs font-semibold text-pink-200">
-        <span class="material-symbols-outlined text-[16px] text-pink-400 heart-beat" style="font-variation-settings:'FILL' 1;">favorite</span>
+        <span class="material-symbols-outlined text-[16px] text-pink-400">smart_toy</span>
         <span>ehoser bot</span>
       </div>
       <div id="loveProgressPill" class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 font-mono text-[11px] text-white/70">
@@ -111,8 +95,8 @@
     <!-- STAGE 0: INTRO + ACCOUNT GENDER CHECK + OK GATE -->
     <section id="stageIntro" class="love-card love-enter w-full rounded-[32px] p-6 sm:p-10 flex flex-col gap-6">
       <div class="flex flex-col items-center text-center gap-3">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500/25 via-rose-500/20 to-amber-500/20 border border-pink-400/40 flex items-center justify-center love-pulse-ring">
-          <span class="material-symbols-outlined text-[34px] text-pink-300 heart-beat" style="font-variation-settings:'FILL' 1;">favorite</span>
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500/25 via-rose-500/20 to-amber-500/20 border border-pink-400/40 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[32px] text-pink-300">smart_toy</span>
         </div>
         <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-300 font-mono text-[10px] uppercase tracking-[0.22em] font-bold">
           ehoser.de/love · powered by ehoser bot
@@ -187,7 +171,7 @@
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2">
-        <input id="orientSearchInput" type="search" placeholder="Orientierung suchen (z.B. Hetero, Bi, Pan, Demi, Aro, Schwul, Lesbisch...)" class="flex-1 px-4 py-2.5 rounded-xl bg-black/45 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-pink-400" />
+        <input id="orientSearchInput" type="search" placeholder="Orientierung suchen..." class="flex-1 px-4 py-2.5 rounded-xl bg-black/45 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-pink-400" />
         <div class="flex gap-1.5 shrink-0">
           <button type="button" data-orient-filter="all" class="orient-tab px-3 py-2 rounded-xl text-[11px] font-bold bg-pink-500/25 border border-pink-400/50 text-pink-200">Alle</button>
           <button type="button" data-orient-filter="romantic" class="orient-tab px-3 py-2 rounded-xl text-[11px] font-semibold bg-white/[0.04] border border-white/10 text-white/70">Romantisch</button>
@@ -234,8 +218,8 @@
 
     <!-- TRANSITION SCREEN -->
     <section id="stageTransition" class="hidden love-card love-enter w-full rounded-[32px] p-10 text-center flex flex-col items-center gap-5">
-      <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-pink-500/30 via-amber-400/25 to-sky-400/30 border border-pink-400/50 flex items-center justify-center love-pulse-ring">
-        <span class="material-symbols-outlined text-[38px] text-pink-200 heart-beat" style="font-variation-settings:'FILL' 1;">auto_awesome</span>
+      <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-pink-500/25 via-amber-400/20 to-sky-400/25 border border-pink-400/45 flex items-center justify-center">
+        <span class="material-symbols-outlined text-[36px] text-pink-200">auto_awesome</span>
       </div>
       <h2 id="transitionTitle" class="font-headline-md text-2xl sm:text-3xl font-extrabold love-gradient-text">Wunderbar…</h2>
       <p id="transitionSub" class="text-sm text-white/75 max-w-md">ehoser bot stimmt die nächsten Fragen genau auf dich ab.</p>
@@ -250,11 +234,11 @@
         <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-pink-300 font-semibold">Schritt 2 · Dein Herz</span>
         <h2 class="font-headline-md text-2xl sm:text-3xl font-extrabold text-white">In welche Person hast du dich verliebt?</h2>
         <p class="text-xs sm:text-sm text-white/70 leading-relaxed">
-          Du kannst hier komplett frei so reden und schreiben, wie du willst – z. B.: <span class="text-pink-200 italic">„Ein Mädchen das ich sehr liebe die Anna heißt…“</span>
+          Schreib hier komplett frei so, wie du es fühlst – in deinen ganz eigenen Worten.
         </p>
       </div>
 
-      <textarea id="crushTextInput" rows="4" maxlength="700" placeholder="Erzähl einfach frei, wer diese Person ist, wie sie heißt oder was genau du für sie fühlst…" class="w-full p-4 rounded-2xl bg-black/50 border border-white/15 text-sm sm:text-base text-white placeholder:text-white/35 focus:outline-none focus:border-pink-400 leading-relaxed resize-none"></textarea>
+      <textarea id="crushTextInput" rows="4" maxlength="700" placeholder="Schreib einfach frei drauf los…" class="w-full p-4 rounded-2xl bg-black/50 border border-white/15 text-sm sm:text-base text-white placeholder:text-white/35 focus:outline-none focus:border-pink-400 leading-relaxed resize-none"></textarea>
 
       <div class="flex flex-col gap-2">
         <span class="text-[11px] font-mono uppercase tracking-wider text-white/50">Wie fühlt sich das gerade an? (optional)</span>
@@ -320,7 +304,7 @@
       <div class="relative w-20 h-20 flex items-center justify-center">
         <div class="absolute inset-0 rounded-full border-2 border-pink-400/20 border-t-pink-400 animate-spin"></div>
         <div class="w-14 h-14 rounded-full bg-pink-500/15 flex items-center justify-center">
-          <span class="material-symbols-outlined text-[28px] text-pink-300 heart-beat" style="font-variation-settings:'FILL' 1;">neurology</span>
+          <span class="material-symbols-outlined text-[28px] text-pink-300">neurology</span>
         </div>
       </div>
       <h2 id="loadingTitle" class="font-headline-md text-2xl sm:text-3xl font-extrabold love-gradient-text">ehoser bot analysiert Antworten…</h2>
@@ -337,7 +321,7 @@
       <div class="h-14 px-3.5 flex items-center justify-between shrink-0">
         <button id="botBrandResetBtn" type="button" class="flex items-center gap-2 text-white hover:opacity-85 transition">
           <span class="w-7 h-7 rounded-full border border-pink-400/40 bg-pink-500/15 flex items-center justify-center text-pink-300">
-            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings:'FILL' 1;">favorite</span>
+            <span class="material-symbols-outlined text-[15px]">smart_toy</span>
           </span>
           <span class="text-sm font-semibold tracking-tight">ehoser bot</span>
         </button>
@@ -428,7 +412,7 @@
             <span class="material-symbols-outlined text-[16px] text-white/55 pointer-events-none -ml-6">expand_more</span>
           </div>
           <button id="topDossierPillBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pink-500/15 hover:bg-pink-500/25 border border-pink-400/30 text-[11px] font-medium text-pink-200 transition">
-            <span class="material-symbols-outlined text-[14px]">favorite</span>
+            <span class="material-symbols-outlined text-[14px]">auto_awesome</span>
             <span>Herzens-Dossier</span>
           </button>
         </div>
@@ -1105,7 +1089,7 @@
         row.className = 'w-full max-w-[720px] mx-auto flex items-start gap-3.5 group';
         row.innerHTML = `
           <div class="w-8 h-8 rounded-full border border-pink-400/40 bg-pink-500/15 flex items-center justify-center text-pink-300 shrink-0 mt-0.5">
-            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">favorite</span>
+            <span class="material-symbols-outlined text-[16px]">smart_toy</span>
           </div>
           <div class="flex-1 min-w-0 flex flex-col gap-1.5">
             <div class="flex items-center justify-between gap-2 text-xs text-white/55">
