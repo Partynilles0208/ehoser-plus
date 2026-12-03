@@ -126,7 +126,57 @@
     </section>
 
     <!-- Main Dashboard Grid -->
-    <main class="w-full max-w-[960px] mx-auto px-4 sm:px-6 pb-16 flex-1 flex flex-col justify-center">
+    <main class="w-full max-w-[960px] mx-auto px-4 sm:px-6 pb-16 flex-1 flex flex-col justify-center gap-6">
+      <!-- Personal Resonance & Adaptive Aura Strip -->
+      <section id="personalResonanceCard" class="hidden gold-glass-card rounded-3xl p-5 sm:p-6 border border-primary/25">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <div id="homeUserAvatar" class="shrink-0"></div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="homePersonalGreeting" class="text-base sm:text-lg font-extrabold text-white tracking-wide">Schön, dass du da bist</h2>
+                <span id="homeVisitBadge" class="px-2 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-primary font-mono text-[10px] font-semibold"></span>
+              </div>
+              <p id="homePersonalImpulse" class="text-xs text-on-surface-variant mt-1 leading-relaxed truncate sm:whitespace-normal">
+                Die Plattform &amp; KI passen sich deinem Stil und deinen früheren Gesprächen an.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="homeMemoryBtn" type="button" class="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/25 text-xs font-semibold text-primary flex items-center gap-1.5 transition">
+              <span class="material-symbols-outlined text-[15px]">psychology</span>
+              <span id="homeMemoryCount">0 Erinnerungen</span>
+            </button>
+            <a href="/labs/" class="px-3.5 py-1.5 rounded-xl btn-legend-gold text-xs font-extrabold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[15px]">auto_awesome</span>
+              <span>Mit KI weiterreden</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3.5 border-t border-primary/15 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-outline mr-1">Dein Vibe heute:</span>
+            <button type="button" data-mood="auto" class="home-mood-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-primary/25 bg-primary/15 text-primary transition">✨ Auto</button>
+            <button type="button" data-mood="focus" class="home-mood-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-outline-variant/30 bg-surface-container-lowest text-on-surface-variant hover:text-primary transition">🎯 Fokus</button>
+            <button type="button" data-mood="creative" class="home-mood-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-outline-variant/30 bg-surface-container-lowest text-on-surface-variant hover:text-primary transition">🎨 Kreativ</button>
+            <button type="button" data-mood="chill" class="home-mood-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-outline-variant/30 bg-surface-container-lowest text-on-surface-variant hover:text-primary transition">🌙 Entspannt</button>
+            <button type="button" data-mood="energy" class="home-mood-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-outline-variant/30 bg-surface-container-lowest text-on-surface-variant hover:text-primary transition">⚡ Energie</button>
+          </div>
+          <span id="homeActiveThemeLabel" class="text-[10px] font-mono text-outline"></span>
+        </div>
+
+        <!-- Inline Quick Memory Drawer -->
+        <div id="homeMemoryDrawer" class="hidden mt-4 pt-4 border-t border-primary/15 flex flex-col gap-3">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="homeMemoryInput" type="text" maxlength="140" placeholder="Was soll sich die KI über dich merken? (z.B. Ich liebe Sci-Fi & arbeite an einem Spiel)" class="flex-1 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs text-white focus:outline-none focus:border-primary" />
+            <button id="homeMemorySaveBtn" type="button" class="px-4 py-2 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary text-xs font-bold shrink-0">Merken</button>
+          </div>
+          <div id="homeMemoryChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </section>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- Card 1: Chat (inkl. Audio, Video & Gruppenanrufe) -->
           <a href="/chat/" class="gold-glass-card stagger-1 rounded-3xl p-6 flex items-center justify-between min-h-[158px] group">
@@ -231,10 +281,21 @@
           });
         }
         let rot = 0;
+        let currentMood = 'auto';
+        const mouse = { x: -9999, y: -9999, active: false };
+        window.addEventListener('mousemove', (e) => {
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+          mouse.active = true;
+        }, { passive: true });
+        window.addEventListener('mouseleave', () => { mouse.active = false; });
+        window.__setHomeMood = (m) => { currentMood = m || 'auto'; };
+
         const prideColors = ['#E40303', '#FF8C00', '#FFED00', '#008026', '#24408E', '#732982'];
         const prideRgba = ['228,3,3', '255,140,0', '255,237,0', '0,128,38', '36,64,142', '115,41,130'];
         function draw() {
-          rot += 0.0028;
+          const moodSpeed = currentMood === 'energy' ? 1.8 : (currentMood === 'chill' ? 0.55 : (currentMood === 'creative' ? 1.3 : 1));
+          rot += 0.0028 * moodSpeed;
           const theme = document.documentElement.getAttribute('data-ehoser-theme') || 'golden';
           const meta = (window.EhoserUI && window.EhoserUI.getThemeMeta) ? window.EhoserUI.getThemeMeta(theme) : { rgb: '245,184,46', bg1: '#2e1d06', bg2: '#0e0903', a: '#fff4c2', b: '#f5b82e' };
           const isPride = theme === 'lgbtqia';
@@ -249,7 +310,16 @@
             ctx.fillRect(0, 0, width, height);
             const bubbleRgba = ['56,189,248', '52,211,153', '251,191,36', '244,114,182'];
             particles.forEach((p, idx) => {
-              p.y -= p.speed * 1.4;
+              p.y -= p.speed * 1.4 * moodSpeed;
+              if (mouse.active) {
+                const dx = mouse.x - p.x;
+                const dy = mouse.y - p.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 8 && dist < 160) {
+                  p.x += (dx / dist) * 0.45;
+                  p.y += (dy / dist) * 0.45;
+                }
+              }
               if (p.y < -15) { p.y = height + 15; p.x = Math.random() * width; }
               ctx.fillStyle = `rgba(${bubbleRgba[idx % bubbleRgba.length]}, ${Math.min(0.45, p.alpha)})`;
               ctx.beginPath();
@@ -265,6 +335,16 @@
           bgGrad.addColorStop(1, '#040302');
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, width, height);
+
+          if (mouse.active) {
+            const cursorAura = ctx.createRadialGradient(mouse.x, mouse.y, 4, mouse.x, mouse.y, 220);
+            cursorAura.addColorStop(0, isPride ? 'rgba(255, 140, 0, 0.14)' : `rgba(${meta.rgb}, 0.14)`);
+            cursorAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = cursorAura;
+            ctx.beginPath();
+            ctx.arc(mouse.x, mouse.y, 220, 0, Math.PI * 2);
+            ctx.fill();
+          }
 
           const globeX = width * 0.5;
           const globeY = height * 0.34;
@@ -324,16 +404,28 @@
           ctx.restore();
 
           particles.forEach((p, idx) => {
-            p.y -= p.speed;
+            p.y -= p.speed * moodSpeed;
+            let boost = 1;
+            if (mouse.active) {
+              const dx = mouse.x - p.x;
+              const dy = mouse.y - p.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist > 6 && dist < 175) {
+                const pull = (1 - dist / 175) * 0.7;
+                p.x += (dx / dist) * pull;
+                p.y += (dy / dist) * pull;
+                boost = 1.85;
+              }
+            }
             if (p.y < 0) {
               p.y = height;
               p.x = Math.random() * width;
             }
             const twinkle = 0.7 + 0.3 * Math.sin(rot * 18 + p.x);
             const pRgb = isPride ? prideRgba[idx % prideRgba.length] : meta.rgb;
-            ctx.fillStyle = `rgba(${pRgb}, ${p.alpha * 0.45 * twinkle})`;
+            ctx.fillStyle = `rgba(${pRgb}, ${Math.min(0.9, p.alpha * 0.45 * twinkle * boost)})`;
             ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, p.r * (boost > 1 ? 1.3 : 1), 0, Math.PI * 2);
             ctx.fill();
           });
           requestAnimationFrame(draw);
@@ -349,6 +441,91 @@
           document.getElementById('kindlyUserName').textContent = user.display_name;
           document.getElementById('kindlyAvatarWrap').innerHTML = EhoserUI.renderAvatarHtml(user.display_name, user.avatar_url, 'w-14 h-14 text-base');
           return;
+        }
+
+        if (user) {
+          const card = document.getElementById('personalResonanceCard');
+          if (card) card.classList.remove('hidden');
+          const av = document.getElementById('homeUserAvatar');
+          if (av) av.innerHTML = EhoserUI.renderAvatarHtml(user.display_name, user.avatar_url, 'w-11 h-11 text-sm', 'border-primary/40');
+          const themeLabel = document.getElementById('homeActiveThemeLabel');
+          const tMeta = EhoserUI.getThemeMeta ? EhoserUI.getThemeMeta(user.active_theme || 'golden') : null;
+          if (themeLabel && tMeta) themeLabel.textContent = `Design: ${tMeta.name || user.active_theme}`;
+
+          function renderHomeMemoryChips(facts) {
+            const box = document.getElementById('homeMemoryChips');
+            const cnt = document.getElementById('homeMemoryCount');
+            const list = Array.isArray(facts) ? facts : [];
+            if (cnt) cnt.textContent = `${list.length} ${list.length === 1 ? 'Erinnerung' : 'Erinnerungen'}`;
+            if (!box) return;
+            if (!list.length) {
+              box.innerHTML = '<span class="text-[11px] text-outline italic">Noch keine Erinnerungen gespeichert – schreib oben rein, was dir wichtig ist.</span>';
+              return;
+            }
+            box.innerHTML = list.slice(0, 12).map((f) => `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-[11px] text-primary">
+                <span>${EhoserUI.escHtml(f.text)}</span>
+                <button type="button" data-del-home-mem="${EhoserUI.escHtml(f.id)}" class="text-primary/70 hover:text-error font-bold leading-none">✕</button>
+              </span>
+            `).join('');
+            box.querySelectorAll('[data-del-home-mem]').forEach((btn) => {
+              btn.onclick = async () => {
+                try {
+                  const res = await EhoserUI.apiFetch(`/api/ai/memory?id=${encodeURIComponent(btn.dataset.delHomeMem)}`, { method: 'DELETE' });
+                  renderHomeMemoryChips(res.memory?.facts || []);
+                } catch (err) { EhoserUI.showToast(err.message, 'error'); }
+              };
+            });
+          }
+
+          function applyMoodButtons(mood) {
+            if (window.__setHomeMood) window.__setHomeMood(mood);
+            document.querySelectorAll('.home-mood-btn').forEach((b) => {
+              const active = b.dataset.mood === mood;
+              b.className = active
+                ? 'home-mood-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-primary/40 bg-primary/20 text-primary transition'
+                : 'home-mood-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-outline-variant/30 bg-surface-container-lowest text-on-surface-variant hover:text-primary transition';
+            });
+          }
+
+          try {
+            const memRes = await EhoserUI.apiFetch('/api/ai/memory?visit=1');
+            const mem = memRes.memory || {};
+            document.getElementById('homePersonalGreeting').textContent = `${memRes.greeting} ✨`;
+            document.getElementById('homePersonalImpulse').textContent = memRes.impulse || '';
+            const vBadge = document.getElementById('homeVisitBadge');
+            if (vBadge && mem.visitCount > 1) vBadge.textContent = `${mem.visitCount}. Besuch`;
+            else if (vBadge) vBadge.classList.add('hidden');
+            applyMoodButtons(mem.mood || 'auto');
+            renderHomeMemoryChips(mem.facts || []);
+          } catch {}
+
+          document.getElementById('homeMemoryBtn').onclick = () => {
+            document.getElementById('homeMemoryDrawer').classList.toggle('hidden');
+          };
+
+          document.getElementById('homeMemorySaveBtn').onclick = async () => {
+            const inp = document.getElementById('homeMemoryInput');
+            const text = inp.value.trim();
+            if (!text) return;
+            try {
+              const res = await EhoserUI.apiFetch('/api/ai/memory', { method: 'POST', body: JSON.stringify({ text }) });
+              inp.value = '';
+              renderHomeMemoryChips(res.memory?.facts || []);
+              EhoserUI.showToast('Erinnerung gespeichert – die KI kennt dich jetzt noch besser!', 'success');
+            } catch (err) { EhoserUI.showToast(err.message, 'error'); }
+          };
+
+          document.querySelectorAll('.home-mood-btn').forEach((btn) => {
+            btn.onclick = async () => {
+              const mood = btn.dataset.mood;
+              applyMoodButtons(mood);
+              try {
+                await EhoserUI.apiFetch('/api/ai/memory', { method: 'POST', body: JSON.stringify({ mood }) });
+                EhoserUI.showToast('Stimmung & KI-Aura angepasst', 'success');
+              } catch {}
+            };
+          });
         }
 
         try {

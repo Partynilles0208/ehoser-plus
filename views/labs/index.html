@@ -256,7 +256,12 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="botMemoryBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-white/85 hover:text-white transition">
+            <span class="material-symbols-outlined text-[15px] text-primary">psychology</span>
+            <span>Gedächtnis</span>
+            <span id="botMemoryBadge" class="px-1.5 py-0.2 rounded-full bg-primary/20 text-primary font-mono text-[10px] font-bold">0</span>
+          </button>
           <button id="botTopModelBadge" type="button" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#7aa8ff] hover:text-white transition">
             <span class="material-symbols-outlined text-[15px]">auto_awesome</span>
             <span id="botTopModelText">EB5 aktiv</span>
@@ -264,6 +269,48 @@
           <button id="closeBotsStudio" type="button" title="Zurück zu ehoser Labs" class="w-8 h-8 rounded-full hover:bg-white/[0.1] text-white/70 hover:text-white flex items-center justify-center transition">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
+        </div>
+      </div>
+
+      <!-- Memory & Personalization Drawer Modal inside ehoser bot -->
+      <div id="botMemoryModal" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-3xl bg-[#121212] border border-white/15 p-5 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[85dvh] overflow-y-auto">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[20px]">psychology</span>
+                <span>Persönliches KI-Gedächtnis</span>
+              </h3>
+              <p class="text-[11px] text-white/55 mt-0.5">ehoser bot merkt sich deine Gespräche, Vorlieben und deinen Stil.</p>
+            </div>
+            <button id="botMemoryCloseBtn" type="button" class="w-8 h-8 rounded-full hover:bg-white/10 text-white/70 hover:text-white flex items-center justify-center">✕</button>
+          </div>
+
+          <div>
+            <label class="text-[10px] font-mono uppercase tracking-wider text-white/50 block mb-1.5">Gesprächs-Stil (Vibe)</label>
+            <div class="flex flex-wrap gap-1.5" id="botVibeButtons">
+              <button type="button" data-vibe="warm" class="bot-vibe-btn px-3 py-1 rounded-full text-xs border border-white/15 bg-white/5 text-white/80">✨ Herzlich</button>
+              <button type="button" data-vibe="direct" class="bot-vibe-btn px-3 py-1 rounded-full text-xs border border-white/15 bg-white/5 text-white/80">🎯 Direkt</button>
+              <button type="button" data-vibe="creative" class="bot-vibe-btn px-3 py-1 rounded-full text-xs border border-white/15 bg-white/5 text-white/80">🎨 Kreativ</button>
+              <button type="button" data-vibe="mentor" class="bot-vibe-btn px-3 py-1 rounded-full text-xs border border-white/15 bg-white/5 text-white/80">🧭 Mentor</button>
+              <button type="button" data-vibe="playful" class="bot-vibe-btn px-3 py-1 rounded-full text-xs border border-white/15 bg-white/5 text-white/80">😄 Locker</button>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="botMemoryAddInput" type="text" maxlength="140" placeholder="Neue Erinnerung hinzufügen (z.B. Ich mag Deep-Talks über Psychologie)" class="flex-1 px-3 py-2 rounded-xl bg-[#1c1c1c] border border-white/15 text-xs text-white focus:outline-none focus:border-primary" />
+            <button id="botMemoryAddBtn" type="button" class="px-3.5 py-2 rounded-xl bg-primary text-black text-xs font-bold shrink-0">Merken</button>
+          </div>
+
+          <div>
+            <div class="text-[10px] font-mono uppercase tracking-wider text-white/50 mb-1.5">Gespeicherte Erinnerungen</div>
+            <div id="botMemoryFactsList" class="flex flex-col gap-1.5 max-h-44 overflow-y-auto"></div>
+          </div>
+
+          <div>
+            <div class="text-[10px] font-mono uppercase tracking-wider text-white/50 mb-1.5">Frühere Gesprächsthemen</div>
+            <div id="botMemoryTopicsList" class="flex flex-col gap-1.5 max-h-32 overflow-y-auto"></div>
+          </div>
         </div>
       </div>
 
@@ -464,7 +511,105 @@
           localStorage.setItem('ehoser_bot_recent_chats', JSON.stringify(savedChats.slice(0, 20)));
           localStorage.setItem('ehoser_bot_projects', JSON.stringify(savedProjects.slice(0, 12)));
         } catch {}
+        apiFetch('/api/ai/chats', {
+          method: 'PUT',
+          body: JSON.stringify({ chats: savedChats.slice(0, 25) })
+        }).catch(() => {});
       }
+
+      let botMemoryState = { facts: [], recentTopics: [], vibe: 'warm' };
+      function renderBotMemoryModal() {
+        const badge = document.getElementById('botMemoryBadge');
+        if (badge) badge.textContent = String((botMemoryState.facts || []).length);
+        document.querySelectorAll('.bot-vibe-btn').forEach((b) => {
+          const on = b.dataset.vibe === (botMemoryState.vibe || 'warm');
+          b.className = on
+            ? 'bot-vibe-btn px-3 py-1 rounded-full text-xs border border-primary bg-primary/20 text-primary font-semibold'
+            : 'bot-vibe-btn px-3 py-1 rounded-full text-xs border border-white/15 bg-white/5 text-white/75 hover:text-white';
+        });
+        const factsBox = document.getElementById('botMemoryFactsList');
+        const facts = botMemoryState.facts || [];
+        if (factsBox) {
+          factsBox.innerHTML = facts.length
+            ? facts.map((f) => `
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#1a1a1a] border border-white/10 text-xs text-white/90">
+                <span>• ${escUi(f.text)}</span>
+                <button type="button" data-del-bot-mem="${escUi(f.id)}" class="text-white/45 hover:text-red-400 font-bold shrink-0">✕</button>
+              </div>
+            `).join('')
+            : '<div class="text-xs text-white/40 italic">Noch keine Erinnerungen – erzähl mir etwas über dich oder füge oben eine Erinnerung hinzu.</div>';
+          factsBox.querySelectorAll('[data-del-bot-mem]').forEach((btn) => {
+            btn.onclick = async () => {
+              try {
+                const res = await apiFetch(`/api/ai/memory?id=${encodeURIComponent(btn.dataset.delBotMem)}`, { method: 'DELETE' });
+                botMemoryState = res.memory || botMemoryState;
+                renderBotMemoryModal();
+              } catch (err) { showToast(err.message, 'error'); }
+            };
+          });
+        }
+        const topicsBox = document.getElementById('botMemoryTopicsList');
+        const topics = botMemoryState.recentTopics || [];
+        if (topicsBox) {
+          topicsBox.innerHTML = topics.length
+            ? topics.map((t) => `<div class="px-3 py-1.5 rounded-lg bg-[#181818] border border-white/5 text-[11px] text-white/70 truncate">💬 ${escUi(t.title)}</div>`).join('')
+            : '<div class="text-xs text-white/40 italic">Noch keine früheren Themen gespeichert.</div>';
+        }
+      }
+
+      async function syncMemoryAndChats() {
+        try {
+          const [memRes, chatsRes] = await Promise.all([
+            apiFetch('/api/ai/memory'),
+            apiFetch('/api/ai/chats')
+          ]);
+          if (memRes?.memory) {
+            botMemoryState = memRes.memory;
+            renderBotMemoryModal();
+            if (memRes.greeting && chatHistory.length === 0) {
+              welcomeTitle.textContent = `${memRes.greeting} — worüber sprechen wir heute?`;
+            }
+          }
+          if (Array.isArray(chatsRes?.chats) && chatsRes.chats.length) {
+            const seen = new Set(chatsRes.chats.map((c) => c.id));
+            const merged = [...chatsRes.chats, ...savedChats.filter((c) => !seen.has(c.id))].slice(0, 25);
+            savedChats = merged;
+            try { localStorage.setItem('ehoser_bot_recent_chats', JSON.stringify(savedChats)); } catch {}
+            renderSidebarLists(document.getElementById('botSideSearchInput').value);
+          }
+        } catch {}
+      }
+
+      document.getElementById('botMemoryBtn').onclick = () => {
+        renderBotMemoryModal();
+        document.getElementById('botMemoryModal').classList.remove('hidden');
+      };
+      document.getElementById('botMemoryCloseBtn').onclick = () => {
+        document.getElementById('botMemoryModal').classList.add('hidden');
+      };
+      document.getElementById('botMemoryAddBtn').onclick = async () => {
+        const inp = document.getElementById('botMemoryAddInput');
+        const text = inp.value.trim();
+        if (!text) return;
+        try {
+          const res = await apiFetch('/api/ai/memory', { method: 'POST', body: JSON.stringify({ text }) });
+          inp.value = '';
+          botMemoryState = res.memory || botMemoryState;
+          renderBotMemoryModal();
+          showToast('Erinnerung gespeichert!');
+        } catch (err) { showToast(err.message, 'error'); }
+      };
+      document.querySelectorAll('.bot-vibe-btn').forEach((btn) => {
+        btn.onclick = async () => {
+          try {
+            const res = await apiFetch('/api/ai/memory', { method: 'POST', body: JSON.stringify({ vibe: btn.dataset.vibe }) });
+            botMemoryState = res.memory || botMemoryState;
+            renderBotMemoryModal();
+            showToast('Gesprächs-Stil aktualisiert!');
+          } catch (err) { showToast(err.message, 'error'); }
+        };
+      });
+      syncMemoryAndChats();
 
       function setCenteredMode(isCentered) {
         if (isCentered) {
@@ -926,6 +1071,10 @@
           botBody.innerHTML = formatBotMarkdown(reply);
           chatHistory.push({ role: 'assistant', content: reply });
           saveCurrentConversation(chatHistory[0]?.content || raw);
+          if (typeof res.memoryCount === 'number') {
+            const badge = document.getElementById('botMemoryBadge');
+            if (badge) badge.textContent = String(res.memoryCount);
+          }
           chatStream.scrollTop = chatStream.scrollHeight;
         } catch (err) {
           botBody.innerHTML = `<span class="text-error text-sm">${escUi(err.message)}</span>`;

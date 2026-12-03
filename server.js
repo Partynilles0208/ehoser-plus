@@ -602,13 +602,24 @@ function requireAuth(user, res) {
   return true;
 }
 
-function generateLocalAIReply(messages, mode = 'ki', isKindly = false, modelId = 'EB5') {
+function generateLocalAIReply(messages, mode = 'ki', isKindly = false, modelId = 'EB5', userCtx = null) {
   const last = [...(messages || [])].reverse().find((m) => m && m.content);
   const prompt = String(last?.content || '').trim();
   const lower = prompt.toLowerCase();
+  const uName = userCtx?.memory?.nickname || userCtx?.user?.display_name?.split(' ')[0] || userCtx?.user?.username || '';
+  const memFacts = Array.isArray(userCtx?.memory?.facts) ? userCtx.memory.facts : [];
+  const lastTopic = Array.isArray(userCtx?.memory?.recentTopics) && userCtx.memory.recentTopics[0] ? userCtx.memory.recentTopics[0].title : '';
+
+  if (/(was weißt du über mich|was weisst du über mich|woran erinnerst du dich|meine erinnerungen)/i.test(lower)) {
+    if (!memFacts.length && !lastTopic) {
+      return `${uName ? `Hey ${uName}! ` : ''}Ich habe mir bisher noch keine persönlichen Details gemerkt – schreib mir einfach „Merke dir ...“ oder erzähl mir von deinen Interessen, Zielen oder Projekten!`;
+    }
+    const lines = memFacts.slice(0, 8).map((f) => `• ${f.text}`).join('\n');
+    return `${uName ? `${uName}, daran` : 'Daran'} erinnere ich mich über dich:\n${lines}${lastTopic ? `\n\nLetztes Gesprächsthema: ${lastTopic}` : ''}`;
+  }
 
   if (mode === 'ehoser_bot') {
-    if (!prompt) return `Ich bin ehoser bot (${modelId}). Womit starten wir?`;
+    if (!prompt) return `Ich bin ehoser bot (${modelId}).${uName ? ` Schön, dich zu sehen, ${uName}.` : ''} Womit starten wir?`;
     if (lower.includes('finn') || lower.includes('von wem') || lower.includes('ein teil')) {
       return `Ich bin ehoser bot (${modelId}) – ein Teil der Person Finn, spezialisiert auf Psychologie, Wissenschaft, Strategie und präzise Analyse.`;
     }
@@ -616,9 +627,10 @@ function generateLocalAIReply(messages, mode = 'ki', isKindly = false, modelId =
       return `Ich bin ehoser bot (${modelId}) – ein hochintelligentes Analyse- und Strategie-System für Wissenschaft, Psychologie und präzise Entscheidungen.`;
     }
     if (lower.includes('hallo') || lower.includes('hi') || lower.includes('hey') || lower.includes('servus') || lower.includes('moin')) {
-      return `Hallo. Ich bin ehoser bot (${modelId}). Was liegt an?`;
+      const memHint = memFacts[0] ? ` Ich habe noch im Kopf: ${memFacts[0].text}.` : (lastTopic ? ` Wollen wir an „${lastTopic}“ anknüpfen?` : '');
+      return `Hallo${uName ? ` ${uName}` : ''}. Ich bin ehoser bot (${modelId}).${memHint} Was liegt heute an?`;
     }
-    return `ehoser bot (${modelId}): Verstanden. Nenne mir dein konkretes Ziel, dann bekommst du die direkte Analyse.`;
+    return `ehoser bot (${modelId}): Verstanden${uName ? `, ${uName}` : ''}. Nenne mir dein konkretes Ziel, dann bekommst du die direkte Analyse.`;
   }
 
   if (isKindly) {
@@ -626,9 +638,9 @@ function generateLocalAIReply(messages, mode = 'ki', isKindly = false, modelId =
     if (safe.filtered) {
       return 'Hallo! Im ehoser Kindly Bereich achten wir auf eine freundliche Sprache. Stell mir gerne eine liebe oder spannende Frage zu Schule, Hobbys oder Technik!';
     }
-    if (!prompt) return 'Hallo! Ich bin dein ehoser Kindly Freund. Wie kann ich dir heute beim Lernen, Basteln oder bei deinen Ideen helfen?';
+    if (!prompt) return `Hallo${uName ? ` ${uName}` : ''}! Ich bin dein ehoser Kindly Freund. Wie kann ich dir heute beim Lernen, Basteln oder bei deinen Ideen helfen?`;
     if (lower.includes('hallo') || lower.includes('hi') || lower.includes('hey')) {
-      return 'Hey! Schön, dass du da bist! Frag mich alles über Schule, Spiele, Natur oder Programmieren – ich erkläre es dir ganz einfach!';
+      return `Hey${uName ? ` ${uName}` : ''}! Schön, dass du da bist! Frag mich alles über Schule, Spiele, Natur oder Programmieren – ich erkläre es dir ganz einfach!`;
     }
     return `ehoser Kindly Assistent:\n\nDas ist eine tolle Frage zu "${prompt.slice(0, 140)}"! Ich helfe dir im geschützten Kinder- & Jugendmodus immer freundlich und verständlich weiter.`;
   }
@@ -636,9 +648,10 @@ function generateLocalAIReply(messages, mode = 'ki', isKindly = false, modelId =
   if (mode === 'learning') {
     return `Ehoser Learning Assistent:\n\nDeine Anfrage: "${prompt}"\n\nTipp: Nutze klare Beispielsätze und achte auf Zeitform & Artikel.`;
   }
-  if (!prompt) return 'Wie kann ich dir heute im ehoser+ Workspace helfen?';
+  if (!prompt) return `Wie kann ich dir heute${uName ? `, ${uName},` : ''} im ehoser+ Workspace helfen?`;
   if (lower.includes('hallo') || lower.includes('hi') || lower.includes('servus') || lower.includes('moin')) {
-    return 'Willkommen bei ehoser+! Ich bin Aura AI. Frag mich gerne zu Code, Texten, Zusammenfassungen oder Ideen.';
+    const memHint = memFacts[0] ? ` Schön, wieder mit dir zu sprechen – ich erinnere mich noch an: ${memFacts[0].text}.` : '';
+    return `Willkommen zurück${uName ? `, ${uName}` : ''}! Ich bin Aura AI.${memHint} Frag mich gerne zu Code, Texten, Zusammenfassungen oder Ideen.`;
   }
   if (lower.includes('code') || lower.includes('javascript') || lower.includes('api') || lower.includes('fetch')) {
     return `Hier ist ein direkt nutzbares Snippet für die ehoser+ API:\n\n\`\`\`js\nconst res = await fetch('/api/v1/messages', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json', 'x-api-key': 'DEIN_API_KEY' },\n  body: JSON.stringify({ recipient_id: 'THREAD_ID', payload: 'Hallo!' })\n});\nconsole.log(await res.json());\n\`\`\``;
@@ -772,12 +785,253 @@ async function appendProtectedBotAlert(entry) {
   return entry;
 }
 
-async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isKindly = false, customSystemPrompt = '', botModelId = 'EB5') {
+const AI_VIBES = {
+  warm: 'Herzlich, aufmerksam, einfühlsam und persönlich.',
+  direct: 'Klar, strukturiert, präzise und ohne Umschweife.',
+  creative: 'Inspirierend, bildhaft, ideenreich und voller kreativer Impulse.',
+  mentor: 'Tiefgründig, strategisch, weise und vorausschauend.',
+  playful: 'Locker, charmant, humorvoll und lebendig.'
+};
+
+const AI_MOODS = {
+  auto: 'Ausgeglichen & adaptiv zur Tageszeit',
+  focus: 'Tiefer Fokus & Produktivität',
+  creative: 'Kreative Entfaltung & Inspiration',
+  chill: 'Ruhig, entspannt & wohlfühlend',
+  energy: 'Dynamisch, motivierend & tatkräftig'
+};
+
+function defaultUserMemory() {
+  return {
+    nickname: '',
+    vibe: 'warm',
+    mood: 'auto',
+    interests: [],
+    facts: [],
+    recentTopics: [],
+    visitCount: 0,
+    lastSeenAt: ''
+  };
+}
+
+async function getUserAiMemory(userId) {
+  const base = defaultUserMemory();
+  if (!userId) return base;
+  try {
+    const raw = await db.settings.get(`ai_memory_u_${userId}`);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return base;
+    return {
+      nickname: String(parsed.nickname || '').slice(0, 40),
+      vibe: AI_VIBES[parsed.vibe] ? parsed.vibe : 'warm',
+      mood: AI_MOODS[parsed.mood] ? parsed.mood : 'auto',
+      interests: Array.isArray(parsed.interests) ? parsed.interests.map((x) => String(x).slice(0, 40)).filter(Boolean).slice(0, 15) : [],
+      facts: Array.isArray(parsed.facts) ? parsed.facts.filter((f) => f && f.text).slice(0, 40) : [],
+      recentTopics: Array.isArray(parsed.recentTopics) ? parsed.recentTopics.filter((t) => t && t.title).slice(0, 10) : [],
+      visitCount: Number(parsed.visitCount || 0),
+      lastSeenAt: String(parsed.lastSeenAt || '')
+    };
+  } catch {
+    return base;
+  }
+}
+
+async function saveUserAiMemory(userId, mem) {
+  if (!userId) return mem;
+  const clean = {
+    nickname: String(mem.nickname || '').trim().slice(0, 40),
+    vibe: AI_VIBES[mem.vibe] ? mem.vibe : 'warm',
+    mood: AI_MOODS[mem.mood] ? mem.mood : 'auto',
+    interests: Array.isArray(mem.interests) ? [...new Set(mem.interests.map((x) => String(x).trim().slice(0, 40)).filter(Boolean))].slice(0, 15) : [],
+    facts: Array.isArray(mem.facts) ? mem.facts.filter((f) => f && String(f.text || '').trim()).slice(0, 40) : [],
+    recentTopics: Array.isArray(mem.recentTopics) ? mem.recentTopics.filter((t) => t && String(t.title || '').trim()).slice(0, 10) : [],
+    visitCount: Number(mem.visitCount || 0),
+    lastSeenAt: String(mem.lastSeenAt || new Date().toISOString())
+  };
+  await db.settings.set(`ai_memory_u_${userId}`, JSON.stringify(clean));
+  return clean;
+}
+
+async function getUserSavedAiChats(userId) {
+  if (!userId) return [];
+  try {
+    const raw = await db.settings.get(`ai_chats_u_${userId}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(0, 30) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function saveUserSavedAiChats(userId, chats) {
+  if (!userId) return [];
+  const clean = (Array.isArray(chats) ? chats : [])
+    .filter((c) => c && c.id)
+    .slice(0, 30)
+    .map((c) => ({
+      id: String(c.id).slice(0, 64),
+      title: String(c.title || 'Gespräch').slice(0, 60),
+      updatedAt: String(c.updatedAt || new Date().toISOString()),
+      messages: Array.isArray(c.messages)
+        ? c.messages
+            .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && m.content)
+            .slice(-30)
+            .map((m) => ({ role: m.role, content: String(m.content).slice(0, 2500) }))
+        : []
+    }));
+  await db.settings.set(`ai_chats_u_${userId}`, JSON.stringify(clean));
+  return clean;
+}
+
+function buildPersonalizedContextBlock(user, mem) {
+  if (!user) return '';
+  const name = mem?.nickname || user.display_name || user.username;
+  const lines = [
+    `\n\n[PERSÖNLICHES GEDÄCHTNIS & ANPASSUNG FÜR ${String(name).toUpperCase()}]:`,
+    `- Name/Anrede: ${name} (@${user.username})`,
+    user.city ? `- Wohnort: ${user.city}` : '',
+    user.bio ? `- Über sich: ${String(user.bio).slice(0, 180)}` : '',
+    user.tagline ? `- Motto: ${String(user.tagline).slice(0, 120)}` : '',
+    `- Bevorzugter KI-Stil (Vibe): ${AI_VIBES[mem?.vibe] || AI_VIBES.warm}`,
+    `- Aktuelle Stimmung/Fokus auf der Plattform: ${AI_MOODS[mem?.mood] || AI_MOODS.auto}`
+  ].filter(Boolean);
+
+  if (mem?.interests?.length) {
+    lines.push(`- Interessen: ${mem.interests.join(', ')}`);
+  }
+  if (mem?.facts?.length) {
+    lines.push('- Gespeicherte Erinnerungen über diese Person:');
+    mem.facts.slice(0, 20).forEach((f) => lines.push(`  • ${f.text}`));
+  }
+  if (mem?.recentTopics?.length) {
+    lines.push('- Frühere Gespräche & Themen (woran du dich erinnerst):');
+    mem.recentTopics.slice(0, 6).forEach((t) => {
+      lines.push(`  • ${t.title}${t.summary ? `: ${t.summary}` : ''}`);
+    });
+  }
+  lines.push('Nutze diese Erinnerungen und früheren Gespräche natürlich, warm und aufmerksam, damit sich die Person verstanden und willkommen fühlt. Wenn die Person sagt „Merke dir ...“ oder etwas Persönliches teilt, bestätige kurz, dass du es dir gemerkt hast.');
+  return lines.join('\n');
+}
+
+function extractHeuristicMemories(prompt) {
+  const txt = String(prompt || '').trim();
+  if (!txt || txt.length < 4) return [];
+  const found = [];
+
+  const explicit = txt.match(/(?:merk(?:e)? dir(?: bitte)?|erinnere dich(?: bitte)?(?: daran)?|nicht vergessen)[:\s,]+(.{4,160})/i);
+  if (explicit && explicit[1]) {
+    found.push(explicit[1].replace(/[.!?]+$/, '').trim());
+  }
+
+  const patterns = [
+    /\b(?:ich heiße|ich heisse|mein name ist|nenn mich)\s+([A-ZÄÖÜa-zäöüß][A-ZÄÖÜa-zäöüß0-9\s\-]{1,28})/i,
+    /\b(?:ich wohne in|ich lebe in|ich komme aus)\s+([A-ZÄÖÜa-zäöüß][A-ZÄÖÜa-zäöüß\s\-]{1,35})/i,
+    /\b(?:ich arbeite als|ich bin beruflich|mein job ist|ich studiere)\s+([^.!?\n]{3,60})/i,
+    /\b(?:ich liebe|ich mag total|mein lieblings[a-zäöüß]+ ist|mein hobby ist|meine hobbys sind)\s+([^.!?\n]{3,70})/i,
+    /\b(?:ich arbeite gerade an|mein projekt ist|mein ziel ist)\s+([^.!?\n]{4,80})/i
+  ];
+  for (const re of patterns) {
+    const m = txt.match(re);
+    if (m && m[0]) {
+      found.push(m[0].trim().replace(/[.!?]+$/, ''));
+    }
+  }
+  return [...new Set(found.map((s) => s.slice(0, 140)))];
+}
+
+async function extractAndStoreMemories(user, prompt, reply, currentMem) {
+  if (!user || !user.id) return currentMem;
+  const mem = currentMem ? { ...currentMem } : await getUserAiMemory(user.id);
+  mem.facts = Array.isArray(mem.facts) ? [...mem.facts] : [];
+  mem.recentTopics = Array.isArray(mem.recentTopics) ? [...mem.recentTopics] : [];
+
+  const addFact = (text, source = 'auto') => {
+    const clean = String(text || '').trim().slice(0, 140);
+    if (clean.length < 4) return;
+    const norm = clean.toLowerCase();
+    if (mem.facts.some((f) => String(f.text || '').toLowerCase() === norm || String(f.text || '').toLowerCase().includes(norm))) return;
+    mem.facts.unshift({
+      id: `mem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      text: clean,
+      source,
+      createdAt: new Date().toISOString()
+    });
+    mem.facts = mem.facts.slice(0, 40);
+  };
+
+  extractHeuristicMemories(prompt).forEach((f) => addFact(f, 'auto'));
+
+  const cleanTopic = String(prompt || '').replace(/\s+/g, ' ').trim().slice(0, 58);
+  if (cleanTopic.length >= 6 && !/^(hi|hallo|hey|moin|servus|ok|danke|ja|nein)[!.]*$/i.test(cleanTopic)) {
+    const summary = String(reply || '').replace(/\s+/g, ' ').trim().slice(0, 110);
+    mem.recentTopics = mem.recentTopics.filter((t) => String(t.title || '').toLowerCase() !== cleanTopic.toLowerCase());
+    mem.recentTopics.unshift({
+      title: cleanTopic,
+      summary,
+      at: new Date().toISOString()
+    });
+    mem.recentTopics = mem.recentTopics.slice(0, 10);
+  }
+  mem.lastSeenAt = new Date().toISOString();
+
+  await saveUserAiMemory(user.id, mem).catch(() => {});
+
+  // Non-blocking LLM memory extraction when Groq or OpenAI key is active
+  const groqKey = process.env.GROQ_API_KEY;
+  if (groqKey && String(prompt || '').length >= 12) {
+    (async () => {
+      try {
+        const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${groqKey}` },
+          body: JSON.stringify({
+            model: 'llama-3.1-8b-instant',
+            max_tokens: 120,
+            messages: [
+              {
+                role: 'system',
+                content: 'Extrahiere höchstens 2 dauerhafte persönliche Fakten, Vorlieben, Ziele oder Projekte über den Nutzer aus seiner Nachricht (auf Deutsch, kurz, je max 80 Zeichen). Wenn nichts Persönliches enthalten ist, antworte exakt mit NONE. Format: JSON-Array von Strings, z.B. ["Mag Sci-Fi Filme", "Lernt Python"].'
+              },
+              { role: 'user', content: String(prompt).slice(0, 500) }
+            ]
+          })
+        });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const raw = String(data?.choices?.[0]?.message?.content || '').trim();
+        if (!raw || raw === 'NONE') return;
+        const match = raw.match(/\[[\s\S]*\]/);
+        if (!match) return;
+        const arr = JSON.parse(match[0]);
+        if (!Array.isArray(arr) || !arr.length) return;
+        const latest = await getUserAiMemory(user.id);
+        let changed = false;
+        for (const item of arr.slice(0, 2)) {
+          const clean = String(item || '').trim().slice(0, 120);
+          if (clean.length >= 5 && !latest.facts.some((f) => f.text.toLowerCase() === clean.toLowerCase())) {
+            latest.facts.unshift({ id: `mem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, text: clean, source: 'auto', createdAt: new Date().toISOString() });
+            changed = true;
+          }
+        }
+        if (changed) {
+          latest.facts = latest.facts.slice(0, 40);
+          await saveUserAiMemory(user.id, latest);
+        }
+      } catch {}
+    })();
+  }
+
+  return mem;
+}
+
+async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isKindly = false, customSystemPrompt = '', botModelId = 'EB5', userContextPrompt = '', userCtx = null) {
   const tier = AI_MODEL_TIERS[modelTier] || AI_MODEL_TIERS.standard;
   const groqKey = process.env.GROQ_API_KEY;
   const openAiKey = process.env.OPENAI_API_KEY;
   if (!groqKey && !openAiKey) {
-    return { reply: generateLocalAIReply(messages, mode, isKindly, botModelId), provider: `${tier.label} (Local Core${isKindly ? ' · Kindly' : ''})`, modelTier: tier.id };
+    return { reply: generateLocalAIReply(messages, mode, isKindly, botModelId, userCtx), provider: `${tier.label} (Local Core${isKindly ? ' · Kindly' : ''})`, modelTier: tier.id };
   }
 
   const baseSys = customSystemPrompt
@@ -794,7 +1048,7 @@ async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isK
     : '';
   const systemMsg = {
     role: 'system',
-    content: baseSys + globalAddition + kindlyAddition
+    content: baseSys + globalAddition + (userContextPrompt || '') + kindlyAddition
   };
   const payloadMsgs = [
     systemMsg,
@@ -847,7 +1101,7 @@ async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isK
     }
   }
 
-  return { reply: generateLocalAIReply(messages, mode, isKindly, botModelId), provider: `${tier.label} (Fallback)`, modelTier: tier.id };
+  return { reply: generateLocalAIReply(messages, mode, isKindly, botModelId, userCtx), provider: `${tier.label} (Fallback)`, modelTier: tier.id };
 }
 
 async function requestHandler(req, res) {
@@ -2078,12 +2332,16 @@ async function ensureWaitlistUnlockedAndNotified() {
         });
       }
 
+      const userMem = await getUserAiMemory(user.id);
+      const userContextPrompt = buildPersonalizedContextBlock(user, userMem);
+      const userCtx = { user, memory: userMem };
+
       if (loveMatch) {
         const name1 = loveMatch[2].trim().slice(0, 40);
         const name2 = loveMatch[3].trim().slice(0, 40);
         const aiPrompt = `Der Nutzer @nils hat "/love model ${modelId} ${name1} ${name2}" eingegeben.
 Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, psychologisch-wissenschaftliche Analyse-Notizen für das Projekt "${name1} x ${name2}". Kurze klare Sätze, eine Zeile pro Punkt.`;
-        const ai = await callUpstreamAI([{ role: 'user', content: aiPrompt }], 'ehoser_bot', 'pro', false, ehoserBotSystem, modelId);
+        const ai = await callUpstreamAI([{ role: 'user', content: aiPrompt }], 'ehoser_bot', 'pro', false, ehoserBotSystem, modelId, userContextPrompt, userCtx);
         const aiLines = String(ai.reply || '')
           .split(/\r?\n/)
           .map((l) => l.replace(/^[\s\-*\d.)]+/, '').trim())
@@ -2111,13 +2369,15 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
         conv.push({ role: 'user', content: prompt });
       }
 
-      const ai = await callUpstreamAI(conv, 'ehoser_bot', 'pro', false, ehoserBotSystem, modelId);
+      const ai = await callUpstreamAI(conv, 'ehoser_bot', 'pro', false, ehoserBotSystem, modelId, userContextPrompt, userCtx);
+      const updatedMem = await extractAndStoreMemories(user, prompt, ai.reply, userMem);
       return sendJson(res, 200, {
         success: true,
         isLoveProject: false,
         modelId,
         reply: ai.reply,
-        provider: `ehoser bot · ${modelId}`
+        provider: `ehoser bot · ${modelId}`,
+        memoryCount: updatedMem?.facts?.length || 0
       });
     }
 
@@ -2807,6 +3067,96 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       }
     }
 
+    // ── PERSONAL AI MEMORY & CHAT SYNC ───────────────────────────────────────
+    if (pathname === '/api/ai/memory' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      let mem = await getUserAiMemory(user.id);
+      if (parsedUrl.searchParams.get('visit') === '1') {
+        mem = await saveUserAiMemory(user.id, {
+          ...mem,
+          visitCount: Number(mem.visitCount || 0) + 1,
+          lastSeenAt: new Date().toISOString()
+        });
+      }
+      const hour = new Date().getHours();
+      const firstName = mem.nickname || (user.display_name || user.username || '').split(' ')[0];
+      const timeGreeting = hour < 11 ? 'Guten Morgen' : (hour < 17 ? 'Schön, dass du da bist' : (hour < 22 ? 'Guten Abend' : 'Späte Runde'));
+      const lastTopic = mem.recentTopics?.[0]?.title || '';
+      const lastFact = mem.facts?.[0]?.text || '';
+      const impulse = lastTopic
+        ? `Letztes Gesprächsthema: „${lastTopic}“ — sollen wir dort anknüpfen?`
+        : (lastFact
+          ? `Ich erinnere mich: ${lastFact}.`
+          : 'Erzähl der KI etwas über dich oder wähle deine Stimmung — die Plattform passt sich dir an.');
+      return sendJson(res, 200, {
+        memory: mem,
+        greeting: `${timeGreeting}, ${firstName}`,
+        impulse,
+        vibes: Object.keys(AI_VIBES),
+        moods: Object.keys(AI_MOODS)
+      });
+    }
+
+    if (pathname === '/api/ai/memory' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const body = await readJsonBody(req);
+      const mem = await getUserAiMemory(user.id);
+      if (body.nickname !== undefined) mem.nickname = String(body.nickname || '').trim().slice(0, 40);
+      if (body.vibe && AI_VIBES[body.vibe]) mem.vibe = body.vibe;
+      if (body.mood && AI_MOODS[body.mood]) mem.mood = body.mood;
+      if (Array.isArray(body.interests)) {
+        mem.interests = body.interests.map((x) => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 15);
+      }
+      const factText = String(body.text || body.fact || '').trim().slice(0, 140);
+      if (factText.length >= 3) {
+        const norm = factText.toLowerCase();
+        if (!mem.facts.some((f) => String(f.text || '').toLowerCase() === norm)) {
+          mem.facts.unshift({
+            id: `mem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            text: factText,
+            source: 'manual',
+            createdAt: new Date().toISOString()
+          });
+          mem.facts = mem.facts.slice(0, 40);
+        }
+      }
+      const saved = await saveUserAiMemory(user.id, mem);
+      return sendJson(res, 200, { success: true, memory: saved });
+    }
+
+    if (pathname === '/api/ai/memory' && method === 'DELETE') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const mem = await getUserAiMemory(user.id);
+      const id = String(parsedUrl.searchParams.get('id') || '').trim();
+      if (parsedUrl.searchParams.get('all') === '1') {
+        mem.facts = [];
+        mem.recentTopics = [];
+      } else if (id) {
+        mem.facts = mem.facts.filter((f) => f && f.id !== id);
+        mem.recentTopics = mem.recentTopics.filter((t) => String(t.at || '') !== id);
+      }
+      const saved = await saveUserAiMemory(user.id, mem);
+      return sendJson(res, 200, { success: true, memory: saved });
+    }
+
+    if (pathname === '/api/ai/chats' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const chats = await getUserSavedAiChats(user.id);
+      return sendJson(res, 200, { chats });
+    }
+
+    if (pathname === '/api/ai/chats' && method === 'PUT') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const body = await readJsonBody(req);
+      const chats = await saveUserSavedAiChats(user.id, body.chats);
+      return sendJson(res, 200, { success: true, chats });
+    }
+
     // ── CONTROL CENTER APPS ──────────────────────────────────────────────────
     if (pathname === '/api/ki' && method === 'POST') {
       const user = await getCurrentUser(req);
@@ -2815,7 +3165,13 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       const messages = Array.isArray(body.messages) ? body.messages : [];
       if (!messages.length) return sendJson(res, 400, { error: 'Nachricht erforderlich' });
       const modelTier = ['standard', 'thinking', 'pro'].includes(body.modelTier) ? body.modelTier : 'standard';
-      const result = await callUpstreamAI(messages, body.mode || 'ki', modelTier, isKindlyUser(user));
+      const userMem = await getUserAiMemory(user.id);
+      const userContextPrompt = buildPersonalizedContextBlock(user, userMem);
+      const result = await callUpstreamAI(messages, body.mode || 'ki', modelTier, isKindlyUser(user), '', 'EB5', userContextPrompt, { user, memory: userMem });
+      const lastUserMsg = [...messages].reverse().find((m) => m && m.role === 'user');
+      if (lastUserMsg?.content) {
+        await extractAndStoreMemories(user, lastUserMsg.content, result.reply, userMem).catch(() => {});
+      }
       return sendJson(res, 200, result);
     }
 

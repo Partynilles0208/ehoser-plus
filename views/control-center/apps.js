@@ -211,7 +211,15 @@
           <button class="ki-q px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-primary text-xs flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-primary">menu_book</span> Thema erklären</button>
           <button class="ki-q px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-primary text-xs flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-primary">summarize</span> Text zusammenfassen</button>
           <button class="ki-q px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-primary text-xs flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-primary">code</span> Code-Architektur</button>
+          <button id="kiMemToggleBtn" class="px-3 py-1.5 rounded-lg bg-primary/15 border border-primary/30 text-primary text-xs font-semibold flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px]">psychology</span> <span id="kiMemCount">Gedächtnis</span></button>
           <button id="kiClearBtn" class="ml-auto px-3 py-1.5 rounded-lg bg-surface-container-highest text-error text-xs flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">delete_sweep</span> Verlauf leeren</button>
+        </div>
+        <div id="kiMemPanel" class="hidden p-3 rounded-xl bg-surface-container-lowest border border-primary/25 flex flex-col gap-2">
+          <div class="flex gap-2">
+            <input id="kiMemInput" type="text" maxlength="140" placeholder="Was soll sich ehoser AI merken?" class="flex-1 px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/30 text-xs focus:outline-none focus:border-primary" />
+            <button id="kiMemAddBtn" type="button" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-bold">Merken</button>
+          </div>
+          <div id="kiMemChips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
         </div>
         <div id="kiChatBox" class="flex-1 overflow-y-auto bg-surface-container-lowest rounded-2xl p-4 flex flex-col gap-3 border border-primary/20"></div>
         <div class="flex gap-2">
@@ -297,6 +305,37 @@
     });
     renderModelTabs();
     render();
+
+    function renderKiMemories(facts) {
+      const list = Array.isArray(facts) ? facts : [];
+      const cnt = root.querySelector('#kiMemCount');
+      if (cnt) cnt.textContent = `Gedächtnis (${list.length})`;
+      const chips = root.querySelector('#kiMemChips');
+      if (!chips) return;
+      chips.innerHTML = list.length
+        ? list.slice(0, 10).map((f) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-[11px] text-primary">${escHtml(f.text)} <button type="button" data-del-ki-mem="${escHtml(f.id)}" class="hover:text-error font-bold">✕</button></span>`).join('')
+        : '<span class="text-[11px] text-outline italic">Noch keine Erinnerungen gespeichert.</span>';
+      chips.querySelectorAll('[data-del-ki-mem]').forEach((b) => {
+        b.onclick = async () => {
+          try {
+            const res = await apiFetch(`/api/ai/memory?id=${encodeURIComponent(b.dataset.delKiMem)}`, { method: 'DELETE' });
+            renderKiMemories(res.memory?.facts || []);
+          } catch {}
+        };
+      });
+    }
+    apiFetch('/api/ai/memory').then((r) => renderKiMemories(r.memory?.facts || [])).catch(() => {});
+    root.querySelector('#kiMemToggleBtn').onclick = () => root.querySelector('#kiMemPanel').classList.toggle('hidden');
+    root.querySelector('#kiMemAddBtn').onclick = async () => {
+      const inp = root.querySelector('#kiMemInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      try {
+        const res = await apiFetch('/api/ai/memory', { method: 'POST', body: JSON.stringify({ text }) });
+        inp.value = '';
+        renderKiMemories(res.memory?.facts || []);
+      } catch {}
+    };
   }
 
   // ── 2. WELTKARTE (LEAFLET) ────────────────────────────────────────────────
