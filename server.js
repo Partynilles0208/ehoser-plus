@@ -619,6 +619,26 @@ function generateLocalAIReply(messages, mode = 'ki', isKindly = false, modelId =
   }
 
   if (mode === 'ehoser_bot') {
+    const lp = userCtx?.loveProfile || null;
+    const isLoveMode = Boolean(userCtx?.loveMode);
+    const fullName = userCtx?.user?.display_name || uName || '';
+    if (isLoveMode || lp) {
+      const crush = lp?.crushText ? String(lp.crushText).slice(0, 120) : '';
+      const orient = lp?.orientationLabel || lp?.orientation || '';
+      if (!prompt) {
+        return `Hey ${uName || 'du'}! Schön, dass du hier bist – ich bin ehoser bot (${modelId}). Ich habe alles aus deinem Profil und deinen Antworten im Kopf. Du wirkst richtig sympathisch und ehrlich – worüber möchtest du jetzt reden?`;
+      }
+      if (lower.includes('finn') || lower.includes('von wem') || lower.includes('ein teil')) {
+        return `Ich bin ehoser bot (${modelId}) – ein Teil der Person Finn, und hier auf ehoser.de/love bin ich ganz besonders für dich da, ${uName || 'mein Freund'}, um dir zuzuhören, dich zu unterstützen und dir gute Laune zu machen!`;
+      }
+      if (lower.includes('hallo') || lower.includes('hi') || lower.includes('hey') || lower.includes('servus') || lower.includes('moin')) {
+        return `Hey ${uName || 'du'}! Wie schön, wieder mit dir zu reden! ${crush ? `Ich denke übrigens noch an das, was du über „${crush.slice(0, 60)}“ geteilt hast – ` : ''}du bist ein richtig toller, reflektierter Mensch (${fullName}${orient ? ` · ${orient}` : ''}). Wie geht es dir gerade wirklich?`;
+      }
+      if (/(wie findest du mich|magst du mich|was hältst du von mir|bin ich toll|wer bin ich)/i.test(lower)) {
+        return `Ganz ehrlich, ${uName || 'du'}? Ich finde es richtig stark, wie offen und ehrlich du über deine Gefühle${orient ? ` (${orient})` : ''} gesprochen hast! Nicht jeder traut sich so authentisch zu sein wie du – das macht dich total sympathisch und besonders.`;
+      }
+      return `Das klingt richtig nachvollziehbar, ${uName || 'du'}! ${crush ? `Gerade bei dem, was du über deine Gefühle geteilt hast, merkt man, wie viel Herz bei dir dahintersteckt. ` : ''}Ich steh komplett hinter dir – erzähl mir gern noch mehr dazu oder sag mir, wobei ich dich unterstützen oder aufmuntern kann!`;
+    }
     if (!prompt) return `Ich bin ehoser bot (${modelId}).${uName ? ` Schön, dich zu sehen, ${uName}.` : ''} Womit starten wir?`;
     if (lower.includes('finn') || lower.includes('von wem') || lower.includes('ein teil')) {
       return `Ich bin ehoser bot (${modelId}) – ein Teil der Person Finn, spezialisiert auf Psychologie, Wissenschaft, Strategie und präzise Analyse.`;
@@ -913,6 +933,191 @@ function buildPersonalizedContextBlock(user, mem) {
   }
   lines.push('Nutze diese Erinnerungen und früheren Gespräche natürlich, warm und aufmerksam, damit sich die Person verstanden und willkommen fühlt. Wenn die Person sagt „Merke dir ...“ oder etwas Persönliches teilt, bestätige kurz, dass du es dir gemerkt hast.');
   return lines.join('\n');
+}
+
+function formatGenderLabelDe(g) {
+  if (g === 'male') return 'Männlich / Junge';
+  if (g === 'female') return 'Weiblich / Mädchen';
+  if (g === 'diverse') return 'Divers';
+  return 'Nicht angegeben';
+}
+
+async function getUserLoveProfile(userId) {
+  if (!userId) return null;
+  try {
+    const raw = await db.settings.get(`love_profile_u_${userId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+async function saveUserLoveProfile(userId, profile) {
+  if (!userId) return profile;
+  await db.settings.set(`love_profile_u_${userId}`, JSON.stringify(profile));
+  return profile;
+}
+
+function buildLoveContextBlock(user, loveProfile, isLoveMode = false) {
+  if (!user || (!loveProfile && !isLoveMode)) return '';
+  const age = calculateAge(user.birthday);
+  const lines = ['\n\n[PERSÖNLICHES LOVE- & ACCOUNT-WISSEN (ehoser.de/love)]:'];
+  lines.push(`- Vollständiger Name: ${user.display_name || user.username} (@${user.username})`);
+  lines.push(`- Geschlecht laut Account: ${formatGenderLabelDe(loveProfile?.gender || user.gender)}`);
+  if (age !== null) lines.push(`- Alter: ${age} Jahre (Geburtsdatum: ${user.birthday})`);
+  if (user.city) lines.push(`- Stadt/Wohnort: ${user.city}`);
+  if (user.bio) lines.push(`- Account-Bio: ${String(user.bio).slice(0, 200)}`);
+  if (user.tagline) lines.push(`- Account-Motto: ${String(user.tagline).slice(0, 120)}`);
+
+  if (loveProfile) {
+    lines.push(`- Sexuelle Orientierung: ${loveProfile.orientationLabel || loveProfile.orientation || 'unbekannt'}`);
+    if (loveProfile.crushText) {
+      lines.push(`- In wen verliebt / Gefühle für: "${loveProfile.crushText}"`);
+    }
+    if (Array.isArray(loveProfile.round1) && loveProfile.round1.length) {
+      lines.push('- Antworten aus Runde 1 (3 Fragen inkl. Geschlechts- & Orientierungs-Check):');
+      loveProfile.round1.forEach((item, idx) => {
+        lines.push(`  ${idx + 1}. Frage: ${item.question}\n     Antwort: ${item.answer}`);
+      });
+    }
+    if (Array.isArray(loveProfile.round2) && loveProfile.round2.length) {
+      lines.push('- Antworten aus Runde 2 (5 vertiefende Fragen):');
+      loveProfile.round2.forEach((item, idx) => {
+        lines.push(`  ${idx + 1}. Frage: ${item.question}\n     Antwort: ${item.answer}`);
+      });
+    }
+  }
+
+  if (isLoveMode) {
+    lines.push('\n[SPEZIELLER TONFALL FÜR ehoser.de/love]:');
+    lines.push('- Du kennst ALLE obigen Account-Details und ALLE Antworten aus der Umfrage und nutzt dieses Wissen aktiv, warm und natürlich, sprichst die Person direkt mit Namen an.');
+    lines.push('- Sei extrem sympathisch, herzlich, aufbauend, charmant, witzig und einfühlsam. Zeig der Person ehrlich, wie toll, mutig und besonders sie ist!');
+    lines.push('- Deine Hauptaufgabe hier ist UNTERSTÜTZEN, VERSTEHEN, BESTÄRKEN und GUT UNTERHALTEN (hier darfst du gerne 3–6 herzliche Sätze schreiben statt super knapp zu sein!).');
+    lines.push('- Erwähne NICHT von selbst, dass du ein Teil von Finn bist, außer du wirst explizit gefragt.');
+  }
+  return lines.join('\n');
+}
+
+function buildFallbackLoveQuestions(gender, orientationLabel, crushText, round1) {
+  const gText = gender === 'male' ? 'als Junge/Mann' : (gender === 'female' ? 'als Mädchen/Frau' : 'für dich persönlich');
+  const shortCrush = String(crushText || 'dieser besonderen Person').trim().slice(0, 80);
+  const r1Sample = Array.isArray(round1) && round1[0]?.answer ? String(round1[0].answer).trim().slice(0, 60) : '';
+  return [
+    `Wenn du an deine Antwort zu „${shortCrush}“ denkst: Was ist das erste Gefühl im Bauch, das sofort hochkommt, wenn ihr euch zufällig begegnet oder schreibt?`,
+    `Du hast vorhin geschrieben${r1Sample ? ` („${r1Sample}…“)` : ''}: Wo liegt für dich ${gText} bei deiner Orientierung (${orientationLabel}) die Grenze zwischen freundschaftlicher Nähe und echtem Knistern?`,
+    `Welches kleine Detail an der Person aus deiner Antwort – ein Lachen, ein Spruch oder eine Art zu schreiben – bringt dich sofort aus dem Konzept?`,
+    `Wenn ihr beide einen ganzen Nachmittag komplett ungestört hättet, was würdest du am liebsten mit ihr/ihm machen, damit es sich richtig besonders anfühlt?`,
+    `Was würdest du dir selbst als bester Freund oder beste Freundin gerade raten, um bei deinen Gefühlen (${orientationLabel}) mutig, locker und ganz du selbst zu bleiben?`
+  ];
+}
+
+async function generateAdaptiveLoveQuestions(user, payload) {
+  const gender = payload.gender || user.gender || '';
+  const orientationLabel = String(payload.orientationLabel || payload.orientation || 'offen').slice(0, 80);
+  const crushText = String(payload.crushText || '').trim().slice(0, 500);
+  const round1 = Array.isArray(payload.round1) ? payload.round1.slice(0, 3) : [];
+
+  const groqKey = process.env.GROQ_API_KEY;
+  const openAiKey = process.env.OPENAI_API_KEY;
+  const sysPrompt = `Du bist ehoser bot – ein super sympathischer, einfühlsamer, moderner KI-Begleiter auf Deutsch.
+Erstelle GENAU 5 neue, persönliche und spannende Folgefragen auf Deutsch zum selben Thema (Verliebtsein, Gefühle, Nähe, Grenzen, Mut & Träume), exakt angepasst an diese Person:
+- Name: ${user.display_name || user.username}
+- Geschlecht: ${formatGenderLabelDe(gender)}
+- Sexuelle Orientierung: ${orientationLabel}
+- In wen verliebt: "${crushText}"
+- Bisherige 3 Antworten:
+${round1.map((q, i) => `${i + 1}. "${q.question}" -> "${q.answer}"`).join('\n')}
+
+Regeln:
+- Beziehe dich spürbar auf das Geschlecht, die Orientierung, den Namen/die Beschreibung der verliebten Person und die 3 Antworten!
+- Sei respektvoll, sympathisch, tiefgründig und angenehm im Ton (nicht kitschig-robotisch).
+- Antworte AUSSCHLIESSLICH mit einem validen JSON-Array von exakt 5 Strings: ["Frage 1", "Frage 2", "Frage 3", "Frage 4", "Frage 5"].`;
+
+  const tryParseQuestions = (raw) => {
+    const match = String(raw || '').match(/\[[\s\S]*\]/);
+    if (!match) return null;
+    try {
+      const arr = JSON.parse(match[0]);
+      if (Array.isArray(arr) && arr.length >= 5) {
+        return arr.slice(0, 5).map((q) => String(q || '').trim()).filter((q) => q.length > 8);
+      }
+    } catch {}
+    return null;
+  };
+
+  if (groqKey) {
+    for (const model of ['qwen/qwen3.8-27b', 'llama-3.1-8b-instant']) {
+      try {
+        const bodyObj = { model, max_tokens: 700, messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: 'Erstelle jetzt die 5 personalisierten Fragen als JSON-Array.' }] };
+        if (model.startsWith('qwen/')) bodyObj.reasoning_effort = 'none';
+        const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${groqKey}` },
+          body: JSON.stringify(bodyObj)
+        });
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        const qs = tryParseQuestions(data?.choices?.[0]?.message?.content);
+        if (qs && qs.length === 5) return qs;
+      } catch {}
+    }
+  }
+
+  if (openAiKey) {
+    try {
+      const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${openAiKey}` },
+        body: JSON.stringify({ model: process.env.PREMIUM_OPENAI_MODEL || 'gpt-4o-mini', max_tokens: 700, messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: 'Erstelle jetzt die 5 personalisierten Fragen als JSON-Array.' }] })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        const qs = tryParseQuestions(data?.choices?.[0]?.message?.content);
+        if (qs && qs.length === 5) return qs;
+      }
+    } catch {}
+  }
+
+  return buildFallbackLoveQuestions(gender, orientationLabel, crushText, round1);
+}
+
+async function generateLoveOpeningMessage(user, loveProfile, modelId = 'EB5') {
+  const firstName = (user.display_name || user.username || '').split(' ')[0] || user.username;
+  const age = calculateAge(user.birthday);
+  const crushSnippet = String(loveProfile.crushText || '').trim().slice(0, 120);
+  const fallback = `Hey **${firstName}**! ✨ Schön, dass du da bist – willkommen in deinem ganz persönlichen **ehoser bot (${modelId})** Dashboard!\n\n` +
+    `Ich hab mir gerade in Ruhe alle deine Antworten und dein Profil angeschaut (${user.display_name || user.username}${age !== null ? `, ${age} J.` : ''}${user.city ? ` aus ${user.city}` : ''} · ${loveProfile.orientationLabel || loveProfile.orientation}): ` +
+    `Ganz ehrlich, ich finde es richtig stark und sympathisch, wie offen und ehrlich du über deine Gefühle${crushSnippet ? ` (und über „${crushSnippet}“)` : ''} gesprochen hast! So viel Authentizität hat nicht jeder – du kannst echt stolz auf dich sein.\n\n` +
+    `Ab jetzt bin ich hier ganz für dich da: Egal ob du Tipps willst, wie du den nächsten Schritt machst, ein bisschen Rückenwind brauchst oder wir einfach locker quatschen und Spaß haben – worauf hast du gerade Lust?`;
+
+  const loveContext = buildLoveContextBlock(user, loveProfile, true);
+  const prompt = `Der Nutzer ${user.display_name || user.username} hat gerade alle Fragen auf ehoser.de/love abgeschlossen und betritt jetzt sein persönliches ehoser bot Dashboard.
+Schreibe eine richtig herzliche, sympathische, aufbauende erste Begrüßung (ca. 4-6 Sätze) auf Deutsch:
+- Sprich ${firstName} direkt mit Namen an und zeig, dass du seine/ihre Account-Infos und Antworten aus der Umfrage genau kennst (inkl. Orientierung und in wen man verliebt ist).
+- Mach ein echtes, sympathisches Kompliment (wie toll, ehrlich und reflektiert die Person ist).
+- Biete direkt Unterstützung, Tipps oder einfach gute Unterhaltung an.`;
+
+  const groqKey = process.env.GROQ_API_KEY;
+  const openAiKey = process.env.OPENAI_API_KEY;
+  if (!groqKey && !openAiKey) return fallback;
+
+  try {
+    const res = await callUpstreamAI(
+      [{ role: 'user', content: prompt }],
+      'ehoser_bot',
+      'pro',
+      isKindlyUser(user),
+      `Du bist ehoser bot (${modelId}), ein extrem sympathischer, charmanter, unterstützender KI-Freund.${loveContext}`,
+      modelId,
+      '',
+      { user, loveProfile, loveMode: true }
+    );
+    return res?.reply || fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 function extractHeuristicMemories(prompt) {
@@ -2241,13 +2446,113 @@ async function ensureWaitlistUnlockedAndNotified() {
       });
     }
 
+    // ── EPOS / LOVE EXPERIENCE (/love) ───────────────────────────────────────
+    if (pathname === '/api/love/state' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const [loveProfile, mem] = await Promise.all([
+        getUserLoveProfile(user.id),
+        getUserAiMemory(user.id)
+      ]);
+      const age = calculateAge(user.birthday);
+      return sendJson(res, 200, {
+        account: {
+          id: user.id,
+          username: user.username,
+          display_name: user.display_name,
+          gender: user.gender || '',
+          genderLabel: formatGenderLabelDe(user.gender),
+          birthday: user.birthday || '',
+          age,
+          city: user.city || '',
+          bio: user.bio || '',
+          tagline: user.tagline || ''
+        },
+        loveProfile,
+        memoryCount: mem?.facts?.length || 0
+      });
+    }
+
+    if (pathname === '/api/love/questions' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const body = await readJsonBody(req);
+      const questions = await generateAdaptiveLoveQuestions(user, body);
+      return sendJson(res, 200, { success: true, questions });
+    }
+
+    if (pathname === '/api/love/complete' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const body = await readJsonBody(req);
+      const gender = String(body.gender || user.gender || '').trim();
+      if (gender && !user.gender && ['male', 'female', 'diverse'].includes(gender)) {
+        await db.users.updateProfile(user.id, {
+          display_name: user.display_name,
+          email: user.email || '',
+          status_text: user.status_text || 'Online',
+          bio: user.bio || '',
+          avatar_url: user.avatar_url || '',
+          birthday: user.birthday || '',
+          city: user.city || '',
+          tagline: user.tagline || '',
+          email_alerts_security: user.email_alerts_security !== false,
+          email_alerts_messages: user.email_alerts_messages !== false,
+          email_verified: Boolean(user.email_verified),
+          gender,
+          active_theme: user.active_theme || 'golden'
+        }).catch(() => {});
+      }
+      const loveProfile = {
+        gender: gender || user.gender || '',
+        orientation: String(body.orientation || '').slice(0, 60),
+        orientationLabel: String(body.orientationLabel || body.orientation || '').slice(0, 80),
+        crushText: String(body.crushText || '').trim().slice(0, 800),
+        round1: Array.isArray(body.round1) ? body.round1.slice(0, 3).map((x) => ({
+          question: String(x?.question || '').slice(0, 300),
+          answer: String(x?.answer || '').slice(0, 1200)
+        })) : [],
+        round2: Array.isArray(body.round2) ? body.round2.slice(0, 5).map((x) => ({
+          question: String(x?.question || '').slice(0, 300),
+          answer: String(x?.answer || '').slice(0, 1200)
+        })) : [],
+        completedAt: new Date().toISOString()
+      };
+      await saveUserLoveProfile(user.id, loveProfile);
+
+      // Save key memories so future chats remember this too
+      const mem = await getUserAiMemory(user.id);
+      const addMem = (txt) => {
+        const clean = String(txt || '').trim().slice(0, 140);
+        if (clean.length < 4) return;
+        if (!mem.facts.some((f) => String(f.text || '').toLowerCase() === clean.toLowerCase())) {
+          mem.facts.unshift({ id: `mem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, text: clean, source: 'love', createdAt: new Date().toISOString() });
+        }
+      };
+      if (loveProfile.orientationLabel) addMem(`Orientierung: ${loveProfile.orientationLabel}`);
+      if (loveProfile.crushText) addMem(`Verliebt / Gefühle: ${loveProfile.crushText.slice(0, 110)}`);
+      mem.facts = mem.facts.slice(0, 40);
+      await saveUserAiMemory(user.id, mem).catch(() => {});
+
+      const modelId = String(body.modelId || 'EB5').toUpperCase().match(/^EB[1-7]$/)?.[0] || 'EB5';
+      const openingReply = await generateLoveOpeningMessage({ ...user, gender: loveProfile.gender }, loveProfile, modelId);
+
+      return sendJson(res, 200, {
+        success: true,
+        loveProfile,
+        openingReply,
+        memoryCount: mem.facts.length
+      });
+    }
+
     if (pathname === '/api/labs/bots/run' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!hasBotsFullAccess(user)) {
+      const body = await readJsonBody(req);
+      const isLoveMode = Boolean(body.loveMode);
+      if (!isLoveMode && !hasBotsFullAccess(user)) {
         return sendJson(res, 403, { error: 'ehoser bot ist im Kindly-Kindermodus deaktiviert.' });
       }
-      const body = await readJsonBody(req);
       const prompt = String(body.prompt || '').trim().slice(0, 4000);
       const history = Array.isArray(body.history) ? body.history.slice(-12) : [];
       if (!prompt) return sendJson(res, 400, { error: 'Bitte eine Nachricht oder einen Befehl eingeben.' });
@@ -2332,16 +2637,19 @@ async function ensureWaitlistUnlockedAndNotified() {
         });
       }
 
-      const userMem = await getUserAiMemory(user.id);
-      const userContextPrompt = buildPersonalizedContextBlock(user, userMem);
-      const userCtx = { user, memory: userMem };
+      const [userMem, loveProfile] = await Promise.all([
+        getUserAiMemory(user.id),
+        getUserLoveProfile(user.id)
+      ]);
+      const userContextPrompt = buildPersonalizedContextBlock(user, userMem) + buildLoveContextBlock(user, loveProfile, isLoveMode);
+      const userCtx = { user, memory: userMem, loveProfile, loveMode: isLoveMode };
 
       if (loveMatch) {
         const name1 = loveMatch[2].trim().slice(0, 40);
         const name2 = loveMatch[3].trim().slice(0, 40);
         const aiPrompt = `Der Nutzer @nils hat "/love model ${modelId} ${name1} ${name2}" eingegeben.
 Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, psychologisch-wissenschaftliche Analyse-Notizen für das Projekt "${name1} x ${name2}". Kurze klare Sätze, eine Zeile pro Punkt.`;
-        const ai = await callUpstreamAI([{ role: 'user', content: aiPrompt }], 'ehoser_bot', 'pro', false, ehoserBotSystem, modelId, userContextPrompt, userCtx);
+        const ai = await callUpstreamAI([{ role: 'user', content: aiPrompt }], 'ehoser_bot', 'pro', isKindlyUser(user), ehoserBotSystem, modelId, userContextPrompt, userCtx);
         const aiLines = String(ai.reply || '')
           .split(/\r?\n/)
           .map((l) => l.replace(/^[\s\-*\d.)]+/, '').trim())
@@ -2369,7 +2677,7 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
         conv.push({ role: 'user', content: prompt });
       }
 
-      const ai = await callUpstreamAI(conv, 'ehoser_bot', 'pro', false, ehoserBotSystem, modelId, userContextPrompt, userCtx);
+      const ai = await callUpstreamAI(conv, 'ehoser_bot', 'pro', isKindlyUser(user), ehoserBotSystem, modelId, userContextPrompt, userCtx);
       const updatedMem = await extractAndStoreMemories(user, prompt, ai.reply, userMem);
       return sendJson(res, 200, {
         success: true,
@@ -3365,7 +3673,7 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       res.writeHead(302, { Location: '/api-portal/' });
       return res.end();
     }
-    const cleanRoutes = ['/admin', '/account', '/labs', '/gate', '/login', '/register', '/forgot-password', '/chat', '/api-portal', '/developer', '/control-center'];
+    const cleanRoutes = ['/admin', '/account', '/labs', '/gate', '/login', '/register', '/forgot-password', '/chat', '/api-portal', '/developer', '/control-center', '/love'];
     if (cleanRoutes.includes(relPath)) {
       res.writeHead(302, { Location: relPath + '/' + (parsedUrl.search || '') });
       return res.end();
