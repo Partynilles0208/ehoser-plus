@@ -13,28 +13,31 @@
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
   <style>
     @keyframes loveFadeSlide {
-      0% { opacity: 0; transform: translateY(18px) scale(0.97); filter: blur(6px); }
+      0% { opacity: 0; transform: translateY(20px) scale(0.965); filter: blur(8px); }
       100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
     @keyframes lovePulseGlow {
-      0%, 100% { box-shadow: 0 0 28px rgba(244, 114, 182, 0.22), 0 0 60px rgba(56, 189, 248, 0.14); }
-      50% { box-shadow: 0 0 46px rgba(244, 114, 182, 0.42), 0 0 85px rgba(245, 184, 46, 0.25); }
+      0%, 100% { box-shadow: 0 0 28px rgba(244, 114, 182, 0.24), 0 0 60px rgba(56, 189, 248, 0.14); }
+      50% { box-shadow: 0 0 50px rgba(244, 114, 182, 0.48), 0 0 90px rgba(245, 184, 46, 0.26); }
     }
     @keyframes heartbeatSlow {
       0%, 100% { transform: scale(1); }
-      25% { transform: scale(1.1); }
+      22% { transform: scale(1.12); }
       40% { transform: scale(1); }
-      60% { transform: scale(1.07); }
+      58% { transform: scale(1.08); }
+    }
+    @keyframes barFill {
+      from { width: 0%; }
     }
     .love-enter {
-      animation: loveFadeSlide 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: loveFadeSlide 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .love-card {
-      background: linear-gradient(155deg, rgba(24, 16, 28, 0.88) 0%, rgba(12, 10, 18, 0.94) 55%, rgba(18, 12, 16, 0.96) 100%);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      background: linear-gradient(155deg, rgba(25, 16, 30, 0.88) 0%, rgba(12, 10, 19, 0.94) 55%, rgba(18, 12, 17, 0.96) 100%);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border: 1px solid rgba(244, 114, 182, 0.24);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     .love-gradient-text {
       background: linear-gradient(110deg, #fff5f8 0%, #f9a8d4 35%, #f5b82e 70%, #7dd3fc 100%);
@@ -45,13 +48,13 @@
       background: linear-gradient(135deg, #f472b6 0%, #fb7185 45%, #f59e0b 100%);
       color: #14090f;
       font-weight: 800;
-      box-shadow: 0 10px 28px rgba(244, 114, 182, 0.35);
+      box-shadow: 0 10px 28px rgba(244, 114, 182, 0.36);
       transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
     }
     .love-btn-primary:hover {
       transform: translateY(-1px);
       filter: brightness(1.07);
-      box-shadow: 0 14px 36px rgba(244, 114, 182, 0.5);
+      box-shadow: 0 14px 36px rgba(244, 114, 182, 0.52);
     }
     .love-pulse-ring {
       animation: lovePulseGlow 2.4s ease-in-out infinite;
@@ -72,71 +75,83 @@
     .orient-chip.selected {
       background: linear-gradient(135deg, rgba(244, 114, 182, 0.28), rgba(245, 158, 11, 0.2));
       border-color: #f472b6;
-      box-shadow: 0 0 22px rgba(244, 114, 182, 0.28);
+      box-shadow: 0 0 22px rgba(244, 114, 182, 0.3);
+    }
+    .meter-fill {
+      animation: barFill 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
 <body class="bg-[#07050a] font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
   <canvas id="love-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
-  <!-- Subtle Top Floating Header (during survey stages) -->
-  <header id="loveTopHeader" class="relative z-20 w-full max-w-[920px] mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between">
-    <a href="/account/" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs text-white/75 hover:text-white transition">
-      <span class="material-symbols-outlined text-[15px]">arrow_back</span>
-      <span>Einstellungen</span>
-    </a>
-    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-500/10 border border-pink-400/30 text-xs font-semibold text-pink-200">
-      <span class="material-symbols-outlined text-[16px] text-pink-400 heart-beat" style="font-variation-settings:'FILL' 1;">favorite</span>
-      <span>ehoser bot</span>
+  <!-- Floating Header during Survey -->
+  <header id="loveTopHeader" class="relative z-20 w-full max-w-[920px] mx-auto px-4 sm:px-6 pt-5 flex flex-col gap-3">
+    <div class="flex items-center justify-between">
+      <a href="/account/" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs text-white/75 hover:text-white transition">
+        <span class="material-symbols-outlined text-[15px]">arrow_back</span>
+        <span>Einstellungen</span>
+      </a>
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-500/10 border border-pink-400/30 text-xs font-semibold text-pink-200">
+        <span class="material-symbols-outlined text-[16px] text-pink-400 heart-beat" style="font-variation-settings:'FILL' 1;">favorite</span>
+        <span>ehoser bot</span>
+      </div>
+      <div id="loveProgressPill" class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 font-mono text-[11px] text-white/70">
+        Start
+      </div>
     </div>
-    <div id="loveProgressPill" class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 font-mono text-[11px] text-white/65">
-      Start
+    <div class="w-full h-1 rounded-full bg-white/[0.06] overflow-hidden">
+      <div id="loveTopProgressBar" class="h-full w-[8%] bg-gradient-to-r from-pink-400 via-amber-300 to-sky-400 transition-all duration-500 rounded-full"></div>
     </div>
   </header>
 
   <!-- SURVEY FLOW CONTAINER -->
-  <main id="loveSurveyStage" class="relative z-10 flex-1 w-full max-w-[760px] mx-auto px-4 sm:px-6 py-8 flex items-center justify-center">
+  <main id="loveSurveyStage" class="relative z-10 flex-1 w-full max-w-[780px] mx-auto px-4 sm:px-6 py-7 flex items-center justify-center">
 
-    <!-- STAGE 0: INTRO + ACCOUNT GENDER CHECK + OK BUTTON -->
+    <!-- STAGE 0: INTRO + ACCOUNT GENDER CHECK + OK GATE -->
     <section id="stageIntro" class="love-card love-enter w-full rounded-[32px] p-6 sm:p-10 flex flex-col gap-6">
       <div class="flex flex-col items-center text-center gap-3">
         <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500/25 via-rose-500/20 to-amber-500/20 border border-pink-400/40 flex items-center justify-center love-pulse-ring">
           <span class="material-symbols-outlined text-[34px] text-pink-300 heart-beat" style="font-variation-settings:'FILL' 1;">favorite</span>
         </div>
         <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-300 font-mono text-[10px] uppercase tracking-[0.22em] font-bold">
-          ehoser.de/love · ehoser bot
+          ehoser.de/love · powered by ehoser bot
         </span>
         <h1 class="font-headline-xl text-3xl sm:text-4xl font-extrabold love-gradient-text">
           Willkommen bei ehoser bot
         </h1>
         <p id="introGreetingText" class="text-sm sm:text-base text-white/80 max-w-xl leading-relaxed">
-          Schön, dass du diesen geheimen Ort gefunden hast. Gleich stellt dir <strong class="text-pink-300">ehoser bot</strong> ein paar ganz persönliche Fragen – ehrlich, warm und ohne Druck.
+          Schön, dass du hier bist. Dieser Bereich gehört ganz dir und <strong class="text-pink-300">ehoser bot</strong> – sympathisch, persönlich und komplett auf dich abgestimmt.
         </p>
       </div>
 
       <!-- Account Gender Check Box -->
-      <div class="rounded-2xl bg-black/40 border border-white/10 p-4 sm:p-5 flex flex-col gap-3">
+      <div class="rounded-2xl bg-black/45 border border-white/10 p-4 sm:p-5 flex flex-col gap-3.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 text-xs font-semibold text-white/90">
             <span class="material-symbols-outlined text-[18px] text-sky-400">verified_user</span>
-            <span>Account-Check beim Betreten</span>
+            <span>Account-Informationen &amp; Geschlechts-Check</span>
           </div>
           <span id="introCheckStatus" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-mono text-[10px] font-bold">Prüfe…</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10">
             <div class="text-[10px] font-mono uppercase text-white/45">Dein Account</div>
-            <div id="introAccountName" class="text-sm font-bold text-white mt-0.5">—</div>
+            <div id="introAccountName" class="text-sm font-bold text-white mt-0.5 truncate">—</div>
           </div>
           <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10">
-            <div class="text-[10px] font-mono uppercase text-white/45">Registriertes Geschlecht</div>
+            <div class="text-[10px] font-mono uppercase text-white/45">Profil-Details</div>
+            <div id="introAccountMeta" class="text-xs font-semibold text-white/80 mt-1 truncate">—</div>
+          </div>
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-pink-400/25">
+            <div class="text-[10px] font-mono uppercase text-pink-200/70">Registriertes Geschlecht</div>
             <div id="introAccountGender" class="text-sm font-bold text-pink-300 mt-0.5">—</div>
           </div>
         </div>
 
         <div id="introMissingGenderWrap" class="hidden pt-1 flex flex-col gap-2">
-          <label class="text-xs text-amber-200">In deinem Account ist noch kein Geschlecht hinterlegt – wähle es kurz für die Umfrage aus:</label>
+          <label class="text-xs text-amber-200">In deinem Account steht noch kein Geschlecht – wähle es bitte kurz aus, damit die Fragen perfekt passen:</label>
           <div class="grid grid-cols-3 gap-2">
             <button type="button" data-pick-gender="male" class="pick-gender-btn py-2 px-3 rounded-xl bg-white/[0.04] border border-white/15 text-xs font-semibold hover:border-pink-400 transition">Männlich</button>
             <button type="button" data-pick-gender="female" class="pick-gender-btn py-2 px-3 rounded-xl bg-white/[0.04] border border-white/15 text-xs font-semibold hover:border-pink-400 transition">Weiblich</button>
@@ -146,15 +161,15 @@
       </div>
 
       <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
-        <p class="text-xs text-white/55 text-center sm:text-left">
-          Erst wenn du auf <strong class="text-white">OK</strong> klickst, startet die Umfrage mit ehoser bot.
+        <p class="text-xs text-white/60 text-center sm:text-left">
+          Diese Experience heißt <strong class="text-pink-200">ehoser bot</strong>. Erst wenn du auf <strong class="text-white">OK</strong> drückst, starten die Umfragen.
         </p>
         <div class="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
           <button id="loveJumpSavedDashBtn" type="button" class="hidden px-4 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-white transition">
-            Zum Dashboard
+            Direkt zum Dashboard
           </button>
           <button id="loveStartOkBtn" type="button" class="love-btn-primary px-8 py-3 rounded-2xl text-sm flex items-center gap-2 cursor-pointer">
-            <span>OK, los geht’s</span>
+            <span>OK</span>
             <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
           </button>
         </div>
@@ -164,16 +179,23 @@
     <!-- STAGE 1: SEXUAL ORIENTATION (ALL OPTIONS) -->
     <section id="stageOrientation" class="hidden love-card love-enter w-full rounded-[32px] p-6 sm:p-9 flex flex-col gap-5">
       <div class="flex flex-col gap-1.5">
-        <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-pink-300 font-semibold">Schritt 1 · Orientierung</span>
+        <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-pink-300 font-semibold">Schritt 1 · Sexuelle Orientierung</span>
         <h2 class="font-headline-md text-2xl sm:text-3xl font-extrabold text-white">Was ist deine sexuelle Orientierung?</h2>
         <p class="text-xs sm:text-sm text-white/65">
-          Hier sind wirklich alle Richtungen vertreten – such einfach aus, was sich für dich am besten anfühlt.
+          Hier gibt es wirklich alle Richtungen – wähle einfach das aus, was zu dir passt.
         </p>
       </div>
 
-      <input id="orientSearchInput" type="search" placeholder="Schnell suchen (z.B. Hetero, Bi, Pan, Demi, Aro...)" class="w-full px-4 py-2.5 rounded-xl bg-black/45 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-pink-400" />
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="orientSearchInput" type="search" placeholder="Orientierung suchen (z.B. Hetero, Bi, Pan, Demi, Aro, Schwul, Lesbisch...)" class="flex-1 px-4 py-2.5 rounded-xl bg-black/45 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-pink-400" />
+        <div class="flex gap-1.5 shrink-0">
+          <button type="button" data-orient-filter="all" class="orient-tab px-3 py-2 rounded-xl text-[11px] font-bold bg-pink-500/25 border border-pink-400/50 text-pink-200">Alle</button>
+          <button type="button" data-orient-filter="romantic" class="orient-tab px-3 py-2 rounded-xl text-[11px] font-semibold bg-white/[0.04] border border-white/10 text-white/70">Romantisch</button>
+          <button type="button" data-orient-filter="ace" class="orient-tab px-3 py-2 rounded-xl text-[11px] font-semibold bg-white/[0.04] border border-white/10 text-white/70">Aro / Ace</button>
+        </div>
+      </div>
 
-      <div id="orientGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-[320px] overflow-y-auto pr-1"></div>
+      <div id="orientGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-[330px] overflow-y-auto pr-1"></div>
 
       <div id="orientCustomWrap" class="hidden flex flex-col gap-1.5">
         <label class="text-xs text-pink-200 font-semibold">Deine eigene Beschreibung:</label>
@@ -197,7 +219,7 @@
       <div class="flex flex-col gap-2 max-w-lg">
         <h2 class="font-headline-md text-2xl font-extrabold text-white">Dann macht diese Seite so keinen Sinn</h2>
         <p id="noSenseDesc" class="text-sm text-white/75 leading-relaxed">
-          Da man sich bei dieser Orientierung eher nicht romantisch in andere Personen verliebt, passt diese spezielle „Verliebtsein“-Reise von ehoser.de/love für dich so leider nicht. Und das ist völlig fein und genauso richtig, wie du bist!
+          Bei dieser Orientierung verliebt man sich eher nicht romantisch in andere Menschen — deshalb macht diese spezielle „Verliebtsein“-Umfrage von ehoser.de/love für dich so leider keinen Sinn. Und das ist völlig okay und genauso richtig, wie du bist!
         </p>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -217,6 +239,9 @@
       </div>
       <h2 id="transitionTitle" class="font-headline-md text-2xl sm:text-3xl font-extrabold love-gradient-text">Wunderbar…</h2>
       <p id="transitionSub" class="text-sm text-white/75 max-w-md">ehoser bot stimmt die nächsten Fragen genau auf dich ab.</p>
+      <div class="w-48 h-1 rounded-full bg-white/10 overflow-hidden">
+        <div class="h-full bg-gradient-to-r from-pink-400 to-amber-300 meter-fill" style="width:100%"></div>
+      </div>
     </section>
 
     <!-- STAGE 2: WHO DID YOU FALL IN LOVE WITH? -->
@@ -225,11 +250,22 @@
         <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-pink-300 font-semibold">Schritt 2 · Dein Herz</span>
         <h2 class="font-headline-md text-2xl sm:text-3xl font-extrabold text-white">In welche Person hast du dich verliebt?</h2>
         <p class="text-xs sm:text-sm text-white/70 leading-relaxed">
-          Schreib einfach genau so, wie du es fühlst – völlig frei und ohne feste Form. Zum Beispiel: <span class="text-pink-200 italic">„In ein Mädchen, das ich sehr liebe und das Anna heißt…“</span>
+          Du kannst hier komplett frei so reden und schreiben, wie du willst – z. B.: <span class="text-pink-200 italic">„Ein Mädchen das ich sehr liebe die Anna heißt…“</span>
         </p>
       </div>
 
-      <textarea id="crushTextInput" rows="4" maxlength="700" placeholder="Erzähl hier ganz frei, wer diese Person ist, wie sie heißt oder was du für sie fühlst…" class="w-full p-4 rounded-2xl bg-black/50 border border-white/15 text-sm sm:text-base text-white placeholder:text-white/35 focus:outline-none focus:border-pink-400 leading-relaxed resize-none"></textarea>
+      <textarea id="crushTextInput" rows="4" maxlength="700" placeholder="Erzähl einfach frei, wer diese Person ist, wie sie heißt oder was genau du für sie fühlst…" class="w-full p-4 rounded-2xl bg-black/50 border border-white/15 text-sm sm:text-base text-white placeholder:text-white/35 focus:outline-none focus:border-pink-400 leading-relaxed resize-none"></textarea>
+
+      <div class="flex flex-col gap-2">
+        <span class="text-[11px] font-mono uppercase tracking-wider text-white/50">Wie fühlt sich das gerade an? (optional)</span>
+        <div class="flex flex-wrap gap-1.5" id="crushMoodChips">
+          <button type="button" data-cmood="Schmetterlinge im Bauch" class="cmood-chip px-3 py-1 rounded-full text-xs bg-white/[0.04] border border-white/10 text-white/75 hover:border-pink-400/50 transition">🦋 Schmetterlinge</button>
+          <button type="button" data-cmood="Heimlich verliebt" class="cmood-chip px-3 py-1 rounded-full text-xs bg-white/[0.04] border border-white/10 text-white/75 hover:border-pink-400/50 transition">🤫 Heimlich verliebt</button>
+          <button type="button" data-cmood="Schon gut befreundet" class="cmood-chip px-3 py-1 rounded-full text-xs bg-white/[0.04] border border-white/10 text-white/75 hover:border-pink-400/50 transition">🤝 Schon befreundet</button>
+          <button type="button" data-cmood="Ganz frisch & aufregend" class="cmood-chip px-3 py-1 rounded-full text-xs bg-white/[0.04] border border-white/10 text-white/75 hover:border-pink-400/50 transition">✨ Ganz frisch</button>
+          <button type="button" data-cmood="Etwas nervös & unsicher" class="cmood-chip px-3 py-1 rounded-full text-xs bg-white/[0.04] border border-white/10 text-white/75 hover:border-pink-400/50 transition">💭 Etwas nervös</button>
+        </div>
+      </div>
 
       <div class="flex items-center justify-between pt-2 border-t border-white/10">
         <button id="crushBackBtn" type="button" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-white/80">Zurück</button>
@@ -242,14 +278,14 @@
 
     <!-- STAGE 3: 3 ROUND-1 QUESTIONS (INCLUDING GENDER + ORIENTATION CHECK) -->
     <section id="stageRound1" class="hidden love-card love-enter w-full rounded-[32px] p-6 sm:p-9 flex flex-col gap-5">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <span id="r1StepTag" class="text-[11px] font-mono uppercase tracking-[0.2em] text-pink-300 font-semibold">Runde 1 · Frage 1 von 3</span>
         <span id="r1ContextBadge" class="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[10px] font-mono text-white/70"></span>
       </div>
       <h2 id="r1QuestionTitle" class="font-headline-md text-xl sm:text-2xl font-extrabold text-white leading-snug"></h2>
       <p id="r1QuestionHint" class="text-xs text-white/60"></p>
 
-      <textarea id="r1AnswerInput" rows="4" maxlength="1000" placeholder="Schreib einfach ehrlich, was dir dazu durch den Kopf geht…" class="w-full p-4 rounded-2xl bg-black/50 border border-white/15 text-sm sm:text-base text-white placeholder:text-white/35 focus:outline-none focus:border-pink-400 leading-relaxed resize-none"></textarea>
+      <textarea id="r1AnswerInput" rows="4" maxlength="1000" placeholder="Antworte ganz ehrlich und frei, wie du wirklich denkst und fühlst…" class="w-full p-4 rounded-2xl bg-black/50 border border-white/15 text-sm sm:text-base text-white placeholder:text-white/35 focus:outline-none focus:border-pink-400 leading-relaxed resize-none"></textarea>
 
       <div class="flex items-center justify-between pt-2 border-t border-white/10">
         <button id="r1BackBtn" type="button" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-white/80">Zurück</button>
@@ -262,13 +298,13 @@
 
     <!-- STAGE 4: 5 ADAPTIVE ROUND-2 QUESTIONS GENERATED BY EHOSER BOT -->
     <section id="stageRound2" class="hidden love-card love-enter w-full rounded-[32px] p-6 sm:p-9 flex flex-col gap-5">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <span id="r2StepTag" class="text-[11px] font-mono uppercase tracking-[0.2em] text-amber-300 font-semibold">Vertiefung · Frage 1 von 5</span>
         <span class="px-2.5 py-1 rounded-full bg-pink-500/15 border border-pink-400/35 text-[10px] font-mono text-pink-200">Von ehoser bot für dich erstellt</span>
       </div>
       <h2 id="r2QuestionTitle" class="font-headline-md text-xl sm:text-2xl font-extrabold text-white leading-snug"></h2>
 
-      <textarea id="r2AnswerInput" rows="4" maxlength="1000" placeholder="Antworte ganz so, wie du es wirklich empfindest…" class="w-full p-4 rounded-2xl bg-black/50 border border-white/15 text-sm sm:text-base text-white placeholder:text-white/35 focus:outline-none focus:border-pink-400 leading-relaxed resize-none"></textarea>
+      <textarea id="r2AnswerInput" rows="4" maxlength="1000" placeholder="Schreib hier frei weiter – je ehrlicher, desto besser versteht dich ehoser bot…" class="w-full p-4 rounded-2xl bg-black/50 border border-white/15 text-sm sm:text-base text-white placeholder:text-white/35 focus:outline-none focus:border-pink-400 leading-relaxed resize-none"></textarea>
 
       <div class="flex items-center justify-between pt-2 border-t border-white/10">
         <button id="r2BackBtn" type="button" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-white/80">Zurück</button>
@@ -280,35 +316,43 @@
     </section>
 
     <!-- ANALYSIS / DASHBOARD PREPARATION SCREEN -->
-    <section id="stageLoading" class="hidden love-card love-enter w-full rounded-[32px] p-10 text-center flex flex-col items-center gap-5">
+    <section id="stageLoading" class="hidden love-card love-enter w-full rounded-[32px] p-8 sm:p-10 text-center flex flex-col items-center gap-5">
       <div class="relative w-20 h-20 flex items-center justify-center">
         <div class="absolute inset-0 rounded-full border-2 border-pink-400/20 border-t-pink-400 animate-spin"></div>
         <div class="w-14 h-14 rounded-full bg-pink-500/15 flex items-center justify-center">
           <span class="material-symbols-outlined text-[28px] text-pink-300 heart-beat" style="font-variation-settings:'FILL' 1;">neurology</span>
         </div>
       </div>
-      <h2 id="loadingTitle" class="font-headline-md text-2xl font-extrabold love-gradient-text">ehoser bot analysiert Antworten…</h2>
-      <p id="loadingSub" class="text-sm text-white/70 max-w-md">Einen kleinen Moment – alles wird persönlich auf dich abgestimmt.</p>
+      <h2 id="loadingTitle" class="font-headline-md text-2xl sm:text-3xl font-extrabold love-gradient-text">ehoser bot analysiert Antworten…</h2>
+      <p id="loadingSub" class="text-sm text-white/75 max-w-md">Einen kleinen Moment – alles wird persönlich auf dich abgestimmt.</p>
+      <div id="loadingStepsBox" class="w-full max-w-md flex flex-col gap-2 text-left pt-2"></div>
     </section>
 
   </main>
 
-  <!-- STAGE 6: FULLSCREEN EHOSER BOT DASHBOARD (Same sleek Studio UI as Labs, personalized with all Love & Account knowledge!) -->
+  <!-- STAGE 6: FULLSCREEN EHOSER BOT DASHBOARD (Same Studio UI as Labs, enriched with Love Dossier & full personal knowledge) -->
   <div id="loveBotDashboard" style="height:100dvh;max-height:100dvh;" class="hidden fixed inset-0 z-[160] w-screen bg-[#000000] text-[#ececec] flex overflow-hidden font-sans">
     <!-- Left Sidebar -->
-    <aside id="botSidebar" class="hidden md:flex fixed md:static inset-y-0 left-0 z-30 w-[260px] bg-[#0d0d0d] border-r border-white/[0.06] flex-col shrink-0">
+    <aside id="botSidebar" class="hidden md:flex fixed md:static inset-y-0 left-0 z-30 w-[268px] bg-[#0d0d0d] border-r border-white/[0.06] flex-col shrink-0">
       <div class="h-14 px-3.5 flex items-center justify-between shrink-0">
         <button id="botBrandResetBtn" type="button" class="flex items-center gap-2 text-white hover:opacity-85 transition">
-          <span class="w-7 h-7 rounded-full border border-pink-400/40 bg-pink-500/10 flex items-center justify-center text-pink-300">
+          <span class="w-7 h-7 rounded-full border border-pink-400/40 bg-pink-500/15 flex items-center justify-center text-pink-300">
             <span class="material-symbols-outlined text-[15px]" style="font-variation-settings:'FILL' 1;">favorite</span>
           </span>
           <span class="text-sm font-semibold tracking-tight">ehoser bot</span>
         </button>
         <div class="flex items-center gap-1">
+          <button id="botSideSearchBtn" type="button" title="Chats durchsuchen" class="w-8 h-8 rounded-lg hover:bg-white/[0.08] text-white/70 hover:text-white flex items-center justify-center transition">
+            <span class="material-symbols-outlined text-[18px]">search</span>
+          </button>
           <button id="botSideToggleBtn" type="button" title="Seitenleiste einklappen" class="w-8 h-8 rounded-lg hover:bg-white/[0.08] text-white/70 hover:text-white flex items-center justify-center transition">
             <span class="material-symbols-outlined text-[18px]">dock_to_left</span>
           </button>
         </div>
+      </div>
+
+      <div id="botSideSearchWrap" class="hidden px-3 pb-2">
+        <input id="botSideSearchInput" type="text" placeholder="Chats suchen..." class="w-full px-3 py-1.5 rounded-lg bg-[#1a1a1a] border border-white/10 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-white/30" />
       </div>
 
       <div class="px-2 py-1 flex flex-col gap-0.5 text-[13px] shrink-0">
@@ -316,21 +360,29 @@
           <span class="material-symbols-outlined text-[17px]">edit_square</span>
           <span>Neuer Chat</span>
         </button>
-        <button type="button" data-quick-prompt="Gib mir ein bisschen Rückenwind und Tipps, wie ich bei meiner verliebten Person den nächsten Schritt machen kann." class="bot-nav-quick w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/85 flex items-center gap-2.5 text-left transition">
-          <span class="material-symbols-outlined text-[17px] text-pink-300">favorite</span>
-          <span>Tipps &amp; Mut</span>
+        <button id="openDossierBtn" type="button" class="w-full px-3 py-1.5 rounded-lg bg-pink-500/10 hover:bg-pink-500/20 border border-pink-400/25 text-pink-200 flex items-center gap-2.5 text-left transition mt-0.5">
+          <span class="material-symbols-outlined text-[17px] text-pink-300">auto_awesome</span>
+          <span>Mein Herzens-Dossier</span>
+        </button>
+        <button id="quickCraftMsgBtn" type="button" class="w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/85 flex items-center gap-2.5 text-left transition">
+          <span class="material-symbols-outlined text-[17px] text-pink-300">mail</span>
+          <span>Nachricht entwerfen</span>
         </button>
         <button type="button" data-quick-prompt="Sag mir ehrlich, was du anhand meiner Antworten besonders toll und sympathisch an mir findest!" class="bot-nav-quick w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/85 flex items-center gap-2.5 text-left transition">
-          <span class="material-symbols-outlined text-[17px] text-amber-300">auto_awesome</span>
+          <span class="material-symbols-outlined text-[17px] text-amber-300">stars</span>
           <span>Kompliment &amp; Boost</span>
         </button>
-        <button type="button" data-quick-prompt="Lass uns einfach ein bisschen unterhalten oder ein lockeres Gedanken-Spiel starten!" class="bot-nav-quick w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/85 flex items-center gap-2.5 text-left transition">
+        <button type="button" data-quick-prompt="Gib mir einen coolen Tipp für den nächsten Moment, wenn wir uns sehen oder schreiben." class="bot-nav-quick w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/85 flex items-center gap-2.5 text-left transition">
+          <span class="material-symbols-outlined text-[17px] text-emerald-300">psychology</span>
+          <span>Situations-Coach</span>
+        </button>
+        <button type="button" data-quick-prompt="Lass uns einfach locker quatschen oder ein unterhaltsames „Was wäre wenn“-Spiel spielen!" class="bot-nav-quick w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/85 flex items-center gap-2.5 text-left transition">
           <span class="material-symbols-outlined text-[17px] text-sky-300">sentiment_satisfied</span>
           <span>Unterhaltung</span>
         </button>
-        <button id="retakeLoveSurveyBtn" type="button" class="w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/65 flex items-center gap-2.5 text-left transition">
-          <span class="material-symbols-outlined text-[17px] text-white/50">restart_alt</span>
-          <span>Umfrage neu starten</span>
+        <button id="retakeLoveSurveyBtn" type="button" class="w-full px-3 py-1.5 rounded-lg hover:bg-white/[0.06] text-white/60 flex items-center gap-2.5 text-left transition">
+          <span class="material-symbols-outlined text-[17px] text-white/45">restart_alt</span>
+          <span>Umfrage neu machen</span>
         </button>
       </div>
 
@@ -346,7 +398,7 @@
       <!-- Bottom User Pill -->
       <div class="p-3 border-t border-white/[0.06] flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div id="botSideAvatar" class="w-8 h-8 rounded-full bg-pink-500 text-white text-xs font-bold flex items-center justify-center shrink-0">E</div>
+          <div id="botSideAvatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-amber-500 text-white text-xs font-bold flex items-center justify-center shrink-0">E</div>
           <div class="min-w-0">
             <div id="botSideUsername" class="text-xs font-semibold text-white truncate">@user</div>
             <div id="botSideSub" class="text-[11px] text-pink-300/80 truncate">Love Edition</div>
@@ -375,27 +427,54 @@
             </select>
             <span class="material-symbols-outlined text-[16px] text-white/55 pointer-events-none -ml-6">expand_more</span>
           </div>
-          <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pink-500/15 border border-pink-400/30 text-[10px] font-mono text-pink-200">
-            Personalisiert · Herzlich
-          </span>
+          <button id="topDossierPillBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pink-500/15 hover:bg-pink-500/25 border border-pink-400/30 text-[11px] font-medium text-pink-200 transition">
+            <span class="material-symbols-outlined text-[14px]">favorite</span>
+            <span>Herzens-Dossier</span>
+          </button>
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="botTopModelBadge" type="button" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-pink-300 hover:text-white transition">
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-pink-300">
             <span class="material-symbols-outlined text-[15px]">auto_awesome</span>
             <span id="botTopModelText">EB5 aktiv</span>
-          </button>
+          </span>
           <a href="/" title="Zur Startseite" class="w-8 h-8 rounded-full hover:bg-white/[0.1] text-white/70 hover:text-white flex items-center justify-center transition">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </a>
         </div>
       </div>
 
+      <!-- Herzens-Dossier Overlay Modal -->
+      <div id="dossierModal" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-xl rounded-3xl bg-[#110e15] border border-pink-400/30 p-6 shadow-2xl flex flex-col gap-4 max-h-[86dvh] overflow-y-auto">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-mono uppercase tracking-[0.2em] text-pink-300 font-bold">Persönliche Analyse · ehoser bot</div>
+              <h3 id="dossierArchetypeTitle" class="text-lg font-extrabold text-white mt-0.5">Dein Herzens-Dossier</h3>
+            </div>
+            <button id="dossierCloseBtn" type="button" class="w-8 h-8 rounded-full hover:bg-white/10 text-white/70 hover:text-white flex items-center justify-center">✕</button>
+          </div>
+
+          <div id="dossierProfileSummary" class="grid grid-cols-2 gap-2.5 text-xs"></div>
+
+          <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-2.5">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-white/50">Deine Resonanz-Werte</div>
+            <div id="dossierMeters" class="flex flex-col gap-2.5"></div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-pink-500/5 border border-pink-400/20 flex flex-col gap-2">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-pink-300">Was ehoser bot an dir schätzt</div>
+            <div id="dossierStrengths" class="flex flex-col gap-1.5 text-xs text-white/85"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Conversation Stream -->
       <div id="botChatStream" class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 flex flex-col gap-6 min-h-0"></div>
 
-      <!-- Composer -->
-      <div class="w-full flex flex-col items-center px-4 pb-4 pt-2 shrink-0">
+      <!-- Starter Chips + Composer -->
+      <div class="w-full flex flex-col items-center px-4 pb-4 pt-2 shrink-0 gap-2.5">
+        <div id="loveStarterChips" class="w-full max-w-[720px] flex flex-wrap gap-1.5 justify-center"></div>
         <div class="w-full max-w-[720px] rounded-[28px] bg-[#212121] border border-white/[0.08] px-3 py-2.5 flex flex-col gap-2 shadow-[0_8px_36px_rgba(0,0,0,0.6)]">
           <div class="flex items-end gap-2">
             <textarea id="botPromptInput" rows="1" placeholder="Schreib mir alles, was dich bewegt…" class="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/45 px-2.5 py-1.5 focus:outline-none resize-none max-h-36 leading-relaxed"></textarea>
@@ -404,7 +483,7 @@
             </button>
           </div>
           <div class="flex items-center justify-between px-1 text-[11px] text-white/45">
-            <span>ehoser bot kennt dein Profil &amp; alle deine Antworten aus ehoser.de/love</span>
+            <span>ehoser bot kennt deinen Namen, Account &amp; alle deine Antworten</span>
             <button id="botThinkBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full hover:bg-white/[0.08] text-white/70 transition">
               <span class="material-symbols-outlined text-[14px]">lightbulb</span>
               <span>Intensiv</span>
@@ -432,32 +511,33 @@
         };
         window.addEventListener('resize', resize);
         resize();
-        const dots = Array.from({ length: 85 }, () => ({
+        const dots = Array.from({ length: 95 }, () => ({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: Math.random() * 1.9 + 0.4,
-          s: Math.random() * 0.25 + 0.05,
-          a: Math.random() * 0.5 + 0.18,
+          r: Math.random() * 2.0 + 0.4,
+          s: Math.random() * 0.28 + 0.05,
+          a: Math.random() * 0.55 + 0.16,
           c: ['244,114,182', '245,184,46', '56,189,248'][Math.floor(Math.random() * 3)]
         }));
         const mouse = { x: -999, y: -999, active: false };
         window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; }, { passive: true });
+        window.addEventListener('mouseleave', () => { mouse.active = false; });
         function tick() {
           ctx.clearRect(0, 0, w, h);
           const bg = ctx.createRadialGradient(w * 0.5, h * 0.25, 20, w * 0.5, h * 0.45, w * 0.85);
-          bg.addColorStop(0, 'rgba(72, 22, 54, 0.45)');
-          bg.addColorStop(0.5, 'rgba(18, 12, 28, 0.72)');
+          bg.addColorStop(0, 'rgba(72, 22, 54, 0.46)');
+          bg.addColorStop(0.5, 'rgba(18, 12, 28, 0.74)');
           bg.addColorStop(1, '#07050a');
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, w, h);
 
           if (mouse.active) {
-            const g = ctx.createRadialGradient(mouse.x, mouse.y, 4, mouse.x, mouse.y, 200);
-            g.addColorStop(0, 'rgba(244, 114, 182, 0.14)');
+            const g = ctx.createRadialGradient(mouse.x, mouse.y, 4, mouse.x, mouse.y, 210);
+            g.addColorStop(0, 'rgba(244, 114, 182, 0.15)');
             g.addColorStop(1, 'rgba(0, 0, 0, 0)');
             ctx.fillStyle = g;
             ctx.beginPath();
-            ctx.arc(mouse.x, mouse.y, 200, 0, Math.PI * 2);
+            ctx.arc(mouse.x, mouse.y, 210, 0, Math.PI * 2);
             ctx.fill();
           }
 
@@ -467,9 +547,9 @@
               const dx = mouse.x - d.x;
               const dy = mouse.y - d.y;
               const dist = Math.hypot(dx, dy);
-              if (dist > 6 && dist < 150) {
-                d.x += (dx / dist) * 0.5;
-                d.y += (dy / dist) * 0.5;
+              if (dist > 6 && dist < 160) {
+                d.x += (dx / dist) * 0.55;
+                d.y += (dy / dist) * 0.55;
               }
             }
             if (d.y < -10) { d.y = h + 10; d.x = Math.random() * w; }
@@ -492,36 +572,49 @@
       function formatBotMarkdown(text) {
         return escUi(String(text || ''))
           .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-white">$1</strong>')
+          .replace(/\*([^*\n]+)\*/g, '<em class="italic text-pink-200/95">$1</em>')
           .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-white/10 font-mono text-[12px]">$1</code>');
       }
 
       const ORIENTATIONS = [
-        { id: 'hetero', label: 'Heterosexuell (Hetero)', desc: 'Anziehung zum anderen Geschlecht', noSense: false },
-        { id: 'homo', label: 'Homosexuell (Schwul / Lesbisch)', desc: 'Anziehung zum gleichen Geschlecht', noSense: false },
-        { id: 'bi', label: 'Bisexuell (Bi)', desc: 'Anziehung zu zwei oder mehr Geschlechtern', noSense: false },
-        { id: 'pan', label: 'Pansexuell', desc: 'Anziehung unabhängig vom Geschlecht', noSense: false },
-        { id: 'omni', label: 'Omnisexuell', desc: 'Anziehung zu allen Geschlechtern (mit Bewusstsein dafür)', noSense: false },
-        { id: 'poly', label: 'Polysexuell', desc: 'Anziehung zu mehreren, nicht allen Geschlechtern', noSense: false },
-        { id: 'demi', label: 'Demisexuell', desc: 'Anziehung entsteht erst bei tiefer emotionaler Bindung', noSense: false },
-        { id: 'gray', label: 'Graysexuell / Grau-romantisch', desc: 'Seltene oder situative romantische/sexuelle Anziehung', noSense: false },
-        { id: 'biromantic', label: 'Biromantisch / Panromantisch', desc: 'Romantische Gefühle für mehrere/alle Geschlechter', noSense: false },
-        { id: 'queer', label: 'Queer', desc: 'Offene, nicht-normative Anziehung & Identität', noSense: false },
-        { id: 'bicurious', label: 'Neugierig / Bicurious', desc: 'Offen fürs Entdecken neuer Gefühle', noSense: false },
-        { id: 'questioning', label: 'Noch unsicher / In Findung', desc: 'Noch am Herausfinden, was genau passt', noSense: false },
-        { id: 'asexual_romantic', label: 'Asexuell (mit Verlieben)', desc: 'Wenig sexuelle Anziehung, aber romantisches Verlieben', noSense: false },
-        { id: 'aromantic', label: 'Aromantisch', desc: 'Kein oder kaum romantisches Verlieben in andere', noSense: true },
-        { id: 'aroace', label: 'Aroace (Aromantisch & Asexuell)', desc: 'Weder romantisches Verlieben noch sexuelle Anziehung', noSense: true },
-        { id: 'asexual_nonromantic', label: 'Asexuell (ohne Verlieben)', desc: 'Kein Verlangen nach romantischer/sexueller Beziehung', noSense: true },
-        { id: 'custom', label: 'Andere / Eigene Angabe', desc: 'Selbst in eigenen Worten beschreiben', noSense: false }
+        { id: 'hetero', cat: 'romantic', label: 'Heterosexuell (Hetero)', desc: 'Anziehung zum anderen Geschlecht', noSense: false },
+        { id: 'homo', cat: 'romantic', label: 'Homosexuell (Schwul / Lesbisch)', desc: 'Anziehung zum gleichen Geschlecht', noSense: false },
+        { id: 'gay', cat: 'romantic', label: 'Schwul (Gay)', desc: 'Männer/Jungs, die auf Männer/Jungs stehen', noSense: false, mapTo: 'homo' },
+        { id: 'lesbian', cat: 'romantic', label: 'Lesbisch', desc: 'Frauen/Mädchen, die auf Frauen/Mädchen stehen', noSense: false, mapTo: 'homo' },
+        { id: 'bi', cat: 'romantic', label: 'Bisexuell (Bi)', desc: 'Anziehung zu zwei oder mehr Geschlechtern', noSense: false },
+        { id: 'pan', cat: 'romantic', label: 'Pansexuell', desc: 'Anziehung unabhängig vom Geschlecht', noSense: false },
+        { id: 'omni', cat: 'romantic', label: 'Omnisexuell', desc: 'Anziehung zu allen Geschlechtern (mit Bewusstsein dafür)', noSense: false },
+        { id: 'poly', cat: 'romantic', label: 'Polysexuell', desc: 'Anziehung zu mehreren, nicht allen Geschlechtern', noSense: false },
+        { id: 'demi', cat: 'romantic', label: 'Demisexuell', desc: 'Anziehung entsteht erst bei tiefer emotionaler Bindung', noSense: false },
+        { id: 'gray', cat: 'romantic', label: 'Graysexuell / Grau-romantisch', desc: 'Seltene oder situative romantische/sexuelle Anziehung', noSense: false },
+        { id: 'heteroromantic', cat: 'romantic', label: 'Heteroromantisch', desc: 'Romantische Verliebtheit ins andere Geschlecht', noSense: false, mapTo: 'hetero' },
+        { id: 'homoromantic', cat: 'romantic', label: 'Homoromantisch', desc: 'Romantische Verliebtheit ins gleiche Geschlecht', noSense: false, mapTo: 'homo' },
+        { id: 'biromantic', cat: 'romantic', label: 'Biromantisch / Panromantisch', desc: 'Romantische Gefühle für mehrere oder alle Geschlechter', noSense: false },
+        { id: 'demiromantic', cat: 'romantic', label: 'Demiromantisch', desc: 'Verlieben erst nach starker Freundschaft & Vertrauen', noSense: false },
+        { id: 'queer', cat: 'romantic', label: 'Queer', desc: 'Offene, nicht-normative Anziehung & Identität', noSense: false },
+        { id: 'fluid', cat: 'romantic', label: 'Fluid / Abrosexuell', desc: 'Anziehung kann sich mit der Zeit verändern', noSense: false },
+        { id: 'bicurious', cat: 'romantic', label: 'Neugierig / Bicurious', desc: 'Offen fürs Entdecken neuer Gefühle', noSense: false },
+        { id: 'questioning', cat: 'romantic', label: 'Noch unsicher / In Findung', desc: 'Noch am Herausfinden, was genau passt', noSense: false },
+        { id: 'asexual_romantic', cat: 'ace', label: 'Asexuell (mit Verlieben)', desc: 'Wenig sexuelle Anziehung, aber romantisches Verlieben', noSense: false },
+        { id: 'aromantic', cat: 'ace', label: 'Aromantisch', desc: 'Kein oder kaum romantisches Verlieben in andere', noSense: true },
+        { id: 'aroace', cat: 'ace', label: 'Aroace (Aromantisch & Asexuell)', desc: 'Weder romantisches Verlieben noch sexuelle Anziehung', noSense: true },
+        { id: 'gray_aromantic_none', cat: 'ace', label: 'Aromantisch-Spektrum (ohne Verlieben)', desc: 'Keine romantische Verliebtheit in andere Personen', noSense: true },
+        { id: 'asexual_nonromantic', cat: 'ace', label: 'Asexuell (ohne Verlieben)', desc: 'Kein Verlangen nach romantischer/sexueller Beziehung', noSense: true },
+        { id: 'custom', cat: 'romantic', label: 'Andere / Eigene Angabe', desc: 'Selbst in eigenen Worten beschreiben', noSense: false }
       ];
 
       let account = null;
       let existingLoveProfile = null;
+      let currentInsights = null;
+      let orientCatFilter = 'all';
+
       let state = {
         gender: '',
         orientation: '',
         orientationLabel: '',
         crushText: '',
+        crushName: '',
+        crushMood: '',
         round1Questions: [],
         round1Answers: ['', '', ''],
         r1Idx: 0,
@@ -531,15 +624,18 @@
       };
 
       const sections = ['stageIntro', 'stageOrientation', 'stageNoSense', 'stageTransition', 'stageCrush', 'stageRound1', 'stageRound2', 'stageLoading'];
-      function showStage(id, progressText) {
+      function showStage(id, progressText, pct = 10) {
         sections.forEach((s) => document.getElementById(s).classList.toggle('hidden', s !== id));
         document.getElementById('loveProgressPill').textContent = progressText || '';
+        document.getElementById('loveTopProgressBar').style.width = `${pct}%`;
       }
 
       try {
         const res = await apiFetch('/api/love/state');
         account = res.account;
         existingLoveProfile = res.loveProfile;
+        currentInsights = res.insights;
+        if (Array.isArray(res.chats) && res.chats.length) savedChats = res.chats;
       } catch (err) {
         if (err.status === 401) {
           window.location.href = '/login/';
@@ -552,10 +648,14 @@
       // Fill Stage 0 Intro with account check
       state.gender = account.gender || '';
       const firstName = (account.display_name || account.username || '').split(' ')[0];
-      document.getElementById('introGreetingText').innerHTML = `Hey <strong class="text-white">${escUi(firstName)}</strong>, schön, dass du diesen besonderen Ort gefunden hast. Gleich stellt dir <strong class="text-pink-300">ehoser bot</strong> ein paar ganz persönliche Fragen – sympathisch, ehrlich und nur für dich.`;
+      document.getElementById('introGreetingText').innerHTML = `Hey <strong class="text-white">${escUi(firstName)}</strong>, schön, dass du hier bist! Gleich begleitet dich <strong class="text-pink-300">ehoser bot</strong> durch ein paar persönliche Fragen – sympathisch, ehrlich und nur für dich.`;
       document.getElementById('introAccountName').textContent = `${account.display_name || account.username} (@${account.username})`;
+      const metaParts = [];
+      if (account.age !== null && account.age !== undefined) metaParts.push(`${account.age} Jahre`);
+      if (account.city) metaParts.push(account.city);
+      document.getElementById('introAccountMeta').textContent = metaParts.length ? metaParts.join(' · ') : 'Profil verifiziert';
       document.getElementById('introAccountGender').textContent = account.genderLabel || 'Nicht hinterlegt';
-      document.getElementById('introCheckStatus').textContent = account.gender ? '✓ Geprüft' : 'Bitte wählen';
+      document.getElementById('introCheckStatus').textContent = account.gender ? '✓ Account geprüft' : 'Geschlecht wählen';
 
       if (!account.gender) {
         document.getElementById('introMissingGenderWrap').classList.remove('hidden');
@@ -578,27 +678,44 @@
         document.getElementById('loveJumpSavedDashBtn').classList.remove('hidden');
       }
 
-      // Stage 0 -> OK button
+      // Stage 0 -> OK button (surveys only start after OK!)
       document.getElementById('loveStartOkBtn').onclick = () => {
         if (!state.gender) {
-          showToast('Bitte wähle kurz dein Geschlecht für die Auswertung aus.', 'error');
+          showToast('Bitte wähle kurz dein Geschlecht aus.', 'error');
           return;
         }
         renderOrientations();
-        showStage('stageOrientation', '1 / 4 · Orientierung');
+        showStage('stageOrientation', '1 / 4 · Orientierung', 20);
       };
 
       document.getElementById('loveJumpSavedDashBtn').onclick = () => {
-        const welcome = `Hey **${firstName}**! ✨ Schön, dass du wieder hier in deinem persönlichen **ehoser bot** Dashboard bist! Ich habe natürlich noch alles aus deinem Profil (${account.display_name}${account.city ? ` aus ${account.city}` : ''}) und deinen früheren Antworten im Kopf (${existingLoveProfile.orientationLabel || ''}). Wie geht es dir heute – wollen wir direkt anknüpfen oder über etwas Neues quatschen?`;
-        openDashboard(welcome);
+        const target = existingLoveProfile.crushName || (existingLoveProfile.crushText ? `„${existingLoveProfile.crushText.slice(0, 50)}“` : 'deinen Schwarm');
+        const welcome = `Hey **${firstName}**! ✨ Schön, dass du wieder in deinem persönlichen **ehoser bot** Dashboard bist!\n\nIch hab natürlich noch alle Infos aus deinem Account (${account.display_name}${account.city ? ` aus ${account.city}` : ''}) und deinen früheren Antworten im Kopf (${existingLoveProfile.orientationLabel || ''} · ${target}). Wie geht’s dir heute – worauf hast du Lust?`;
+        openDashboard(welcome, existingLoveProfile, currentInsights);
       };
 
       // Stage 1: Orientation Picker
       let pickedOrient = null;
+      document.querySelectorAll('.orient-tab').forEach((tab) => {
+        tab.onclick = () => {
+          orientCatFilter = tab.dataset.orientFilter;
+          document.querySelectorAll('.orient-tab').forEach((t) => {
+            const on = t.dataset.orientFilter === orientCatFilter;
+            t.className = on
+              ? 'orient-tab px-3 py-2 rounded-xl text-[11px] font-bold bg-pink-500/25 border border-pink-400/50 text-pink-200'
+              : 'orient-tab px-3 py-2 rounded-xl text-[11px] font-semibold bg-white/[0.04] border border-white/10 text-white/70';
+          });
+          renderOrientations(document.getElementById('orientSearchInput').value);
+        };
+      });
+
       function renderOrientations(filter = '') {
         const q = filter.trim().toLowerCase();
         const grid = document.getElementById('orientGrid');
-        const list = ORIENTATIONS.filter((o) => !q || o.label.toLowerCase().includes(q) || o.desc.toLowerCase().includes(q));
+        const list = ORIENTATIONS.filter((o) => {
+          if (orientCatFilter !== 'all' && o.cat !== orientCatFilter) return false;
+          return !q || o.label.toLowerCase().includes(q) || o.desc.toLowerCase().includes(q);
+        });
         grid.innerHTML = list.map((o) => {
           const sel = pickedOrient && pickedOrient.id === o.id;
           return `
@@ -620,12 +737,12 @@
         });
       }
       document.getElementById('orientSearchInput').oninput = (e) => renderOrientations(e.target.value);
-      document.getElementById('orientBackBtn').onclick = () => showStage('stageIntro', 'Start');
+      document.getElementById('orientBackBtn').onclick = () => showStage('stageIntro', 'Start', 8);
 
       document.getElementById('orientNextBtn').onclick = () => {
         if (!pickedOrient) return;
         if (pickedOrient.noSense) {
-          showStage('stageNoSense', 'Hinweis');
+          showStage('stageNoSense', 'Hinweis', 25);
           return;
         }
         if (pickedOrient.id === 'custom') {
@@ -637,71 +754,94 @@
           state.orientation = 'custom';
           state.orientationLabel = customVal;
         } else {
-          state.orientation = pickedOrient.id;
+          state.orientation = pickedOrient.mapTo || pickedOrient.id;
           state.orientationLabel = pickedOrient.label;
         }
 
-        // Smooth transition screen before Stage 2
-        document.getElementById('transitionTitle').textContent = `${state.orientationLabel} — perfekt!`;
-        document.getElementById('transitionSub').textContent = `Schön, dass du das so klar für dich weißt, ${firstName}. Jetzt geht’s um deine Gefühle…`;
-        showStage('stageTransition', 'Übergang');
+        // Smooth animated transition before Stage 2
+        document.getElementById('transitionTitle').textContent = `${state.orientationLabel} — schön, das zu wissen!`;
+        document.getElementById('transitionSub').textContent = `${firstName}, jetzt geht es um die Person, bei der dein Herz schneller schlägt…`;
+        showStage('stageTransition', 'Übergang', 32);
         setTimeout(() => {
-          showStage('stageCrush', '2 / 4 · Dein Herz');
+          showStage('stageCrush', '2 / 4 · Dein Herz', 40);
           document.getElementById('crushTextInput').focus();
-        }, 1450);
+        }, 1500);
       };
 
       document.getElementById('noSenseBackBtn').onclick = () => {
-        showStage('stageOrientation', '1 / 4 · Orientierung');
+        showStage('stageOrientation', '1 / 4 · Orientierung', 20);
       };
 
-      // Stage 2: Crush Input -> Build 3 Round-1 Questions (with Gender + Orientation cross-check)
-      document.getElementById('crushBackBtn').onclick = () => showStage('stageOrientation', '1 / 4 · Orientierung');
+      // Stage 2: Crush Input + Mood Chips
+      document.querySelectorAll('.cmood-chip').forEach((chip) => {
+        chip.onclick = () => {
+          state.crushMood = state.crushMood === chip.dataset.cmood ? '' : chip.dataset.cmood;
+          document.querySelectorAll('.cmood-chip').forEach((c) => {
+            const on = c.dataset.cmood === state.crushMood;
+            c.className = on
+              ? 'cmood-chip px-3 py-1 rounded-full text-xs bg-pink-500/25 border border-pink-400 text-pink-200 font-semibold transition'
+              : 'cmood-chip px-3 py-1 rounded-full text-xs bg-white/[0.04] border border-white/10 text-white/75 hover:border-pink-400/50 transition';
+          });
+        };
+      });
+
+      document.getElementById('crushBackBtn').onclick = () => showStage('stageOrientation', '1 / 4 · Orientierung', 20);
 
       function buildRound1Questions() {
         const g = state.gender;
         const o = state.orientation;
+        const cRef = state.crushName || 'diese Person';
         let q1 = '';
         let q1Hint = '';
 
         if (g === 'male' && o === 'hetero') {
           q1 = 'Wie würdest du dich fühlen, wenn dich ein Junge umarmt, obwohl du auf Mädchen stehst?';
-          q1Hint = 'Abgleich mit deinem Account-Geschlecht (Männlich) & deiner Orientierung (Hetero)';
+          q1Hint = 'Abgleich: Account-Geschlecht (Männlich) & Orientierung (Hetero)';
         } else if (g === 'female' && o === 'hetero') {
           q1 = 'Wie würdest du dich fühlen, wenn dich ein Mädchen umarmt, obwohl du auf Jungs stehst?';
-          q1Hint = 'Abgleich mit deinem Account-Geschlecht (Weiblich) & deiner Orientierung (Hetero)';
+          q1Hint = 'Abgleich: Account-Geschlecht (Weiblich) & Orientierung (Hetero)';
         } else if (g === 'male' && o === 'homo') {
           q1 = 'Wie würdest du dich fühlen, wenn dich ein Mädchen romantisch umarmt, obwohl du auf Jungs stehst?';
-          q1Hint = 'Abgleich mit deinem Account-Geschlecht (Männlich) & deiner Orientierung (Homosexuell)';
+          q1Hint = 'Abgleich: Account-Geschlecht (Männlich) & Orientierung (Homosexuell)';
         } else if (g === 'female' && o === 'homo') {
           q1 = 'Wie würdest du dich fühlen, wenn dich ein Junge romantisch umarmt, obwohl du auf Mädchen stehst?';
-          q1Hint = 'Abgleich mit deinem Account-Geschlecht (Weiblich) & deiner Orientierung (Homosexuell)';
+          q1Hint = 'Abgleich: Account-Geschlecht (Weiblich) & Orientierung (Homosexuell)';
         } else {
           q1 = `Wenn dir jemand (passend oder nicht passend zu deiner Orientierung „${state.orientationLabel}“) unerwartet ganz nah kommt oder dich plötzlich umarmt: Wie fühlst du dich in so einem Moment?`;
-          q1Hint = 'Abgleich mit deinem Account-Geschlecht & deiner Orientierung';
+          q1Hint = 'Abgleich: Account-Geschlecht & Orientierung';
         }
 
-        const q2 = 'Was genau bringt dein Herz bei dieser Person sofort zum Lächeln – gibt es einen kleinen Moment, einen Blick oder eine Eigenschaft, die dir nicht mehr aus dem Kopf geht?';
-        const q3 = 'Wenn morgen alle Zweifel und jede Nervosität für einen kurzen Augenblick weg wären: Was würdest du dieser Person sagen oder mit ihr erleben wollen?';
+        const q2 = state.crushName
+          ? `Was genau bringt dein Herz bei ${cRef} sofort zum Lächeln – gibt es einen kleinen Moment, einen Blick oder eine Eigenschaft, die du nicht mehr vergisst?`
+          : 'Was genau bringt dein Herz bei dieser Person sofort zum Lächeln – gibt es einen kleinen Moment, einen Blick oder eine Eigenschaft, die dir nicht mehr aus dem Kopf geht?';
+        const q3 = state.crushName
+          ? `Wenn morgen jede Nervosität für einen Augenblick verschwinden würde: Was würdest du ${cRef} am liebsten sagen oder mit ihr/ihm erleben?`
+          : 'Wenn morgen jede Nervosität und jeder Zweifel für einen Moment weg wären: Was würdest du dieser Person sagen oder mit ihr erleben wollen?';
 
         return [
           { q: q1, hint: q1Hint },
-          { q: q2, hint: 'Erzähl ganz entspannt in deinen eigenen Worten.' },
-          { q: q3, hint: 'Kein Richtig oder Falsch – nur das, was du wirklich fühlst.' }
+          { q: q2, hint: 'Schreib einfach ganz entspannt so, wie es für dich stimmt.' },
+          { q: q3, hint: 'Kein Richtig oder Falsch – nur deine ehrlichen Gedanken.' }
         ];
       }
 
-      document.getElementById('crushNextBtn').onclick = () => {
+      document.getElementById('crushNextBtn').onclick = async () => {
         const val = document.getElementById('crushTextInput').value.trim();
         if (val.length < 3) {
           showToast('Schreib bitte kurz etwas über die Person, in die du verliebt bist.', 'error');
           return;
         }
         state.crushText = val;
+        try {
+          const parsed = await apiFetch('/api/love/parse-crush', { method: 'POST', body: JSON.stringify({ crushText: val }) });
+          state.crushName = parsed.crushName || '';
+        } catch {
+          state.crushName = '';
+        }
         state.round1Questions = buildRound1Questions();
         state.r1Idx = 0;
         renderRound1Step();
-        showStage('stageRound1', '3 / 4 · Fragen');
+        showStage('stageRound1', '3 / 4 · Fragen (1/3)', 50);
       };
 
       function renderRound1Step() {
@@ -720,10 +860,26 @@
         if (state.r1Idx > 0) {
           state.r1Idx -= 1;
           renderRound1Step();
+          showStage('stageRound1', `3 / 4 · Fragen (${state.r1Idx + 1}/3)`, 50 + state.r1Idx * 4);
         } else {
-          showStage('stageCrush', '2 / 4 · Dein Herz');
+          showStage('stageCrush', '2 / 4 · Dein Herz', 40);
         }
       };
+
+      function renderLoadingSteps(steps, activeIdx) {
+        const box = document.getElementById('loadingStepsBox');
+        if (!box) return;
+        box.innerHTML = steps.map((txt, i) => {
+          const done = i < activeIdx;
+          const cur = i === activeIdx;
+          return `
+            <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl border ${done ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-200' : (cur ? 'bg-pink-500/15 border-pink-400/40 text-white' : 'bg-white/[0.02] border-white/10 text-white/40')} text-xs">
+              <span class="material-symbols-outlined text-[16px]">${done ? 'check_circle' : (cur ? 'sync' : 'radio_button_unchecked')}</span>
+              <span>${escUi(txt)}</span>
+            </div>
+          `;
+        }).join('');
+      }
 
       document.getElementById('r1NextBtn').onclick = async () => {
         const val = document.getElementById('r1AnswerInput').value.trim();
@@ -735,13 +891,23 @@
         if (state.r1Idx < 2) {
           state.r1Idx += 1;
           renderRound1Step();
+          showStage('stageRound1', `3 / 4 · Fragen (${state.r1Idx + 1}/3)`, 50 + state.r1Idx * 5);
           return;
         }
 
         // All 3 Round-1 answers done -> "ehoser bot analysiert Antworten" -> Generate 5 new personalized questions!
-        document.getElementById('loadingTitle').textContent = 'ehoser bot analysiert deine Antworten…';
-        document.getElementById('loadingSub').textContent = 'Basierend auf deinen Antworten werden jetzt 5 neue, genau auf dich zugeschnittene Fragen erstellt.';
-        showStage('stageLoading', 'Analyse…');
+        const steps = [
+          'Account-Infos & Orientierung abgleichen',
+          'Deine 3 Antworten emotional verstehen',
+          '5 maßgeschneiderte Folgefragen entwickeln'
+        ];
+        document.getElementById('loadingTitle').textContent = 'ehoser bot analysiert Antworten…';
+        document.getElementById('loadingSub').textContent = `Gleich bekommst du 5 neue Fragen – exakt abgestimmt auf dich, ${firstName}.`;
+        renderLoadingSteps(steps, 0);
+        showStage('stageLoading', 'Analyse…', 65);
+
+        setTimeout(() => renderLoadingSteps(steps, 1), 700);
+        setTimeout(() => renderLoadingSteps(steps, 2), 1400);
 
         const r1Payload = state.round1Questions.map((item, i) => ({ question: item.q, answer: state.round1Answers[i] || '' }));
         try {
@@ -753,18 +919,20 @@
                 orientation: state.orientation,
                 orientationLabel: state.orientationLabel,
                 crushText: state.crushText,
+                crushName: state.crushName,
+                crushMood: state.crushMood,
                 round1: r1Payload
               })
             }),
-            new Promise((r) => setTimeout(r, 1800))
+            new Promise((r) => setTimeout(r, 2100))
           ]);
           state.round2Questions = Array.isArray(qRes.questions) ? qRes.questions : [];
           state.r2Idx = 0;
           renderRound2Step();
-          showStage('stageRound2', '4 / 4 · Vertiefung');
+          showStage('stageRound2', '4 / 4 · Vertiefung (1/5)', 72);
         } catch (err) {
           showToast(err.message || 'Fehler bei der Analyse', 'error');
-          showStage('stageRound1', '3 / 4 · Fragen');
+          showStage('stageRound1', '3 / 4 · Fragen (3/3)', 60);
         }
       };
 
@@ -781,10 +949,11 @@
         if (state.r2Idx > 0) {
           state.r2Idx -= 1;
           renderRound2Step();
+          showStage('stageRound2', `4 / 4 · Vertiefung (${state.r2Idx + 1}/5)`, 72 + state.r2Idx * 4);
         } else {
           state.r1Idx = 2;
           renderRound1Step();
-          showStage('stageRound1', '3 / 4 · Fragen');
+          showStage('stageRound1', '3 / 4 · Fragen (3/3)', 60);
         }
       };
 
@@ -798,13 +967,20 @@
         if (state.r2Idx < state.round2Questions.length - 1) {
           state.r2Idx += 1;
           renderRound2Step();
+          showStage('stageRound2', `4 / 4 · Vertiefung (${state.r2Idx + 1}/5)`, 72 + state.r2Idx * 4);
           return;
         }
 
         // Phase 1: "ehoser bot analysiert Antworten"
-        document.getElementById('loadingTitle').textContent = 'ehoser bot analysiert deine Antworten…';
-        document.getElementById('loadingSub').textContent = 'Alle deine Gedanken, Gefühle & Account-Infos werden liebevoll verknüpft.';
-        showStage('stageLoading', 'Abschluss-Analyse');
+        const finalSteps = [
+          'Alle 8 Antworten & Account-Details verknüpfen',
+          'Herzens-Dossier & Stärken auswerten',
+          'Persönliches ehoser bot Dashboard kalibrieren'
+        ];
+        document.getElementById('loadingTitle').textContent = 'ehoser bot analysiert Antworten…';
+        document.getElementById('loadingSub').textContent = 'Deine Offenheit und Gedanken werden gerade zu deinem persönlichen Profil zusammengefügt.';
+        renderLoadingSteps(finalSteps, 0);
+        showStage('stageLoading', 'Abschluss-Analyse', 92);
 
         const r1Payload = state.round1Questions.map((item, i) => ({ question: item.q, answer: state.round1Answers[i] || '' }));
         const r2Payload = state.round2Questions.map((q, i) => ({ question: q, answer: state.round2Answers[i] || '' }));
@@ -816,26 +992,36 @@
             orientation: state.orientation,
             orientationLabel: state.orientationLabel,
             crushText: state.crushText,
+            crushName: state.crushName,
+            crushMood: state.crushMood,
             round1: r1Payload,
             round2: r2Payload,
             modelId: activeEbModel
           })
         });
 
-        await new Promise((r) => setTimeout(r, 1700));
+        await new Promise((r) => setTimeout(r, 1500));
+        renderLoadingSteps(finalSteps, 1);
+
         // Phase 2: "Dashboard wird vorbereitet"
-        document.getElementById('loadingTitle').textContent = 'Dein ehoser bot Dashboard wird vorbereitet…';
-        document.getElementById('loadingSub').textContent = `Gleich erwartet dich ehoser bot – ganz persönlich für dich, ${firstName}.`;
+        document.getElementById('loadingTitle').textContent = 'Dashboard wird vorbereitet…';
+        document.getElementById('loadingSub').textContent = `Gleich öffnet sich dein ganz eigenes ehoser bot Dashboard, ${firstName}.`;
+        document.getElementById('loveTopProgressBar').style.width = '100%';
+
+        await new Promise((r) => setTimeout(r, 900));
+        renderLoadingSteps(finalSteps, 2);
 
         try {
           const [res] = await Promise.all([
             completePromise,
-            new Promise((r) => setTimeout(r, 1600))
+            new Promise((r) => setTimeout(r, 900))
           ]);
-          openDashboard(res.openingReply);
+          existingLoveProfile = res.loveProfile;
+          currentInsights = res.insights;
+          openDashboard(res.openingReply, res.loveProfile, res.insights);
         } catch (err) {
           showToast(err.message || 'Fehler beim Vorbereiten', 'error');
-          showStage('stageRound2', '4 / 4 · Vertiefung');
+          showStage('stageRound2', '4 / 4 · Vertiefung (5/5)', 88);
         }
       };
 
@@ -847,7 +1033,8 @@
       let activeChatId = null;
 
       try {
-        savedChats = JSON.parse(localStorage.getItem('ehoser_love_bot_chats') || '[]') || [];
+        const localSaved = JSON.parse(localStorage.getItem('ehoser_love_bot_chats') || '[]') || [];
+        if (!savedChats.length && localSaved.length) savedChats = localSaved;
       } catch {}
 
       const dashboard = document.getElementById('loveBotDashboard');
@@ -862,13 +1049,15 @@
       const avEl = document.getElementById('botSideAvatar');
       avEl.textContent = (account.display_name || account.username || 'E').trim().charAt(0).toUpperCase();
 
-      function renderSidebarChats() {
+      function renderSidebarChats(filter = '') {
+        const q = filter.trim().toLowerCase();
         const box = document.getElementById('botHistoryList');
-        if (!savedChats.length) {
+        const list = savedChats.filter((c) => !q || String(c.title || '').toLowerCase().includes(q));
+        if (!list.length) {
           box.innerHTML = '<div class="px-3 py-1.5 text-xs text-white/35">Noch keine Chats</div>';
           return;
         }
-        box.innerHTML = savedChats.map((c) => `
+        box.innerHTML = list.map((c) => `
           <button type="button" data-chat-id="${escUi(c.id)}" class="w-full px-3 py-1.5 rounded-lg ${c.id === activeChatId ? 'bg-white/[0.08] text-white' : 'hover:bg-white/[0.06] text-white/75'} text-left truncate transition">${escUi(c.title)}</button>
         `).join('');
         box.querySelectorAll('[data-chat-id]').forEach((b) => {
@@ -880,9 +1069,9 @@
             chatStream.innerHTML = '';
             chatHistory.forEach((m) => {
               if (m.role === 'user') appendUserBubble(m.content);
-              else createBotMessageRow(activeEbModel).innerHTML = formatBotMarkdown(m.content);
+              else createBotMessageRow(activeEbModel, m.content).innerHTML = formatBotMarkdown(m.content);
             });
-            renderSidebarChats();
+            renderSidebarChats(document.getElementById('botSideSearchInput').value);
           };
         });
       }
@@ -890,11 +1079,17 @@
       function saveConversation(title) {
         if (!activeChatId) activeChatId = 'love-' + Date.now();
         const idx = savedChats.findIndex((c) => c.id === activeChatId);
-        const entry = { id: activeChatId, title: String(title || 'Love Gespräch').slice(0, 44), messages: [...chatHistory] };
+        const entry = {
+          id: activeChatId,
+          title: String(title || 'Love Gespräch').slice(0, 48),
+          updatedAt: new Date().toISOString(),
+          messages: [...chatHistory]
+        };
         if (idx >= 0) savedChats[idx] = entry;
         else savedChats.unshift(entry);
         try { localStorage.setItem('ehoser_love_bot_chats', JSON.stringify(savedChats.slice(0, 20))); } catch {}
-        renderSidebarChats();
+        apiFetch('/api/love/chats', { method: 'PUT', body: JSON.stringify({ chats: savedChats.slice(0, 20) }) }).catch(() => {});
+        renderSidebarChats(document.getElementById('botSideSearchInput').value);
       }
 
       function appendUserBubble(text) {
@@ -905,39 +1100,117 @@
         chatStream.scrollTop = chatStream.scrollHeight;
       }
 
-      function createBotMessageRow(modelId) {
+      function createBotMessageRow(modelId, rawTextForCopy = '') {
         const row = document.createElement('div');
-        row.className = 'w-full max-w-[720px] mx-auto flex items-start gap-3.5';
+        row.className = 'w-full max-w-[720px] mx-auto flex items-start gap-3.5 group';
         row.innerHTML = `
           <div class="w-8 h-8 rounded-full border border-pink-400/40 bg-pink-500/15 flex items-center justify-center text-pink-300 shrink-0 mt-0.5">
             <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">favorite</span>
           </div>
           <div class="flex-1 min-w-0 flex flex-col gap-1.5">
-            <div class="flex items-center gap-2 text-xs text-white/55">
-              <span class="font-semibold text-white">ehoser bot</span>
-              <span class="font-mono text-[10px] text-pink-300/80">${escUi(modelId)}</span>
+            <div class="flex items-center justify-between gap-2 text-xs text-white/55">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-white">ehoser bot</span>
+                <span class="font-mono text-[10px] text-pink-300/80">${escUi(modelId)}</span>
+              </div>
+              <button type="button" class="bot-copy-btn opacity-0 group-hover:opacity-100 text-[11px] text-white/45 hover:text-white transition flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                <span>Kopieren</span>
+              </button>
             </div>
             <div class="bot-msg-body text-[15px] text-[#ececec] leading-relaxed whitespace-pre-wrap break-words"></div>
           </div>
         `;
+        const copyBtn = row.querySelector('.bot-copy-btn');
+        const bodyEl = row.querySelector('.bot-msg-body');
+        copyBtn.onclick = () => {
+          const txt = rawTextForCopy || bodyEl.textContent || '';
+          navigator.clipboard?.writeText(txt).then(() => showToast('Kopiert!')).catch(() => {});
+        };
         chatStream.appendChild(row);
         chatStream.scrollTop = chatStream.scrollHeight;
-        return row.querySelector('.bot-msg-body');
+        return bodyEl;
       }
 
-      function openDashboard(openingText) {
+      function populateDossier(profile, insights) {
+        if (!profile && !insights) return;
+        document.getElementById('dossierArchetypeTitle').textContent = insights?.archetype || 'Dein Herzens-Dossier';
+        const summaryBox = document.getElementById('dossierProfileSummary');
+        summaryBox.innerHTML = [
+          ['Name', `${account.display_name || account.username}${account.age !== null ? ` (${account.age} J.)` : ''}`],
+          ['Geschlecht', account.genderLabel || '—'],
+          ['Orientierung', profile?.orientationLabel || '—'],
+          ['Herz schlägt für', insights?.crushName || (profile?.crushText || '—').slice(0, 48)]
+        ].map(([k, v]) => `
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10">
+            <div class="text-[10px] font-mono uppercase text-white/45">${escUi(k)}</div>
+            <div class="text-xs font-bold text-white mt-0.5 truncate">${escUi(v)}</div>
+          </div>
+        `).join('');
+
+        const meters = insights?.meters || { warmth: 92, authenticity: 90, courage: 87, depth: 89 };
+        const meterLabels = [
+          ['Herzlichkeit', meters.warmth, 'from-pink-400 to-rose-400'],
+          ['Echtheit & Offenheit', meters.authenticity, 'from-amber-400 to-yellow-300'],
+          ['Mut & Haltung', meters.courage, 'from-sky-400 to-cyan-300'],
+          ['Emotionale Tiefe', meters.depth, 'from-purple-400 to-pink-400']
+        ];
+        document.getElementById('dossierMeters').innerHTML = meterLabels.map(([lbl, val, grad]) => `
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-white/80 font-medium">${escUi(lbl)}</span>
+              <span class="font-mono text-pink-300 font-bold">${Number(val)}%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r ${grad} meter-fill" style="width:${Number(val)}%"></div>
+            </div>
+          </div>
+        `).join('');
+
+        const strengths = insights?.strengths || [];
+        document.getElementById('dossierStrengths').innerHTML = strengths.map((s) => `
+          <div class="flex items-center gap-2"><span class="text-pink-300">✦</span><span>${escUi(s)}</span></div>
+        `).join('');
+
+        const chipsBox = document.getElementById('loveStarterChips');
+        const starters = insights?.starterPrompts || [];
+        chipsBox.innerHTML = starters.map((p) => `
+          <button type="button" data-starter="${escUi(p)}" class="px-3 py-1 rounded-full bg-white/[0.05] hover:bg-pink-500/20 border border-white/10 hover:border-pink-400/40 text-[11px] text-white/75 hover:text-white transition truncate max-w-[260px]">
+            ${escUi(p)}
+          </button>
+        `).join('');
+        chipsBox.querySelectorAll('[data-starter]').forEach((b) => {
+          b.onclick = () => {
+            promptInput.value = b.dataset.starter;
+            sendBotMessage();
+          };
+        });
+      }
+
+      function openDashboard(openingText, profile, insights) {
         document.getElementById('loveTopHeader').classList.add('hidden');
         document.getElementById('loveSurveyStage').classList.add('hidden');
         dashboard.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
 
+        populateDossier(profile, insights);
         activeChatId = 'love-' + Date.now();
         chatHistory = [{ role: 'assistant', content: openingText }];
         chatStream.innerHTML = '';
-        createBotMessageRow(activeEbModel).innerHTML = formatBotMarkdown(openingText);
+        createBotMessageRow(activeEbModel, openingText).innerHTML = formatBotMarkdown(openingText);
         saveConversation(`Für ${firstName} ✨`);
         promptInput.focus();
       }
+
+      document.getElementById('openDossierBtn').onclick = () => document.getElementById('dossierModal').classList.remove('hidden');
+      document.getElementById('topDossierPillBtn').onclick = () => document.getElementById('dossierModal').classList.remove('hidden');
+      document.getElementById('dossierCloseBtn').onclick = () => document.getElementById('dossierModal').classList.add('hidden');
+
+      document.getElementById('quickCraftMsgBtn').onclick = () => {
+        const target = currentInsights?.crushName || 'meinen Schwarm';
+        promptInput.value = `Hilf mir, eine lockere, ehrliche und überhaupt nicht kitschige Nachricht an ${target} zu schreiben!`;
+        sendBotMessage();
+      };
 
       modelSelect.onchange = () => {
         activeEbModel = modelSelect.value;
@@ -951,6 +1224,13 @@
           ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pink-500/20 border border-pink-400/50 text-pink-200 transition'
           : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full hover:bg-white/[0.08] text-white/70 transition';
       };
+
+      document.getElementById('botSideSearchBtn').onclick = () => {
+        const wrap = document.getElementById('botSideSearchWrap');
+        wrap.classList.toggle('hidden');
+        if (!wrap.classList.contains('hidden')) document.getElementById('botSideSearchInput').focus();
+      };
+      document.getElementById('botSideSearchInput').oninput = (e) => renderSidebarChats(e.target.value);
 
       function toggleSidebar(forceOpen) {
         const isDesktop = window.innerWidth >= 768;
@@ -971,18 +1251,20 @@
         activeChatId = null;
         chatHistory = [];
         chatStream.innerHTML = '';
-        const fresh = `Hey **${firstName}**! Neues Gespräch, frischer Kopf ✨ Ich weiß natürlich immer noch alles über dich – worüber möchtest du jetzt reden?`;
+        const fresh = `Hey **${firstName}**! Neues Gespräch, frischer Kopf ✨ Ich weiß natürlich immer noch alles über dich und deine Antworten – worauf hast du jetzt Lust?`;
         chatHistory.push({ role: 'assistant', content: fresh });
-        createBotMessageRow(activeEbModel).innerHTML = formatBotMarkdown(fresh);
+        createBotMessageRow(activeEbModel, fresh).innerHTML = formatBotMarkdown(fresh);
         saveConversation('Neues Gespräch');
       };
+
+      document.getElementById('botBrandResetBtn').onclick = () => document.getElementById('newBotChatBtn').click();
 
       document.getElementById('retakeLoveSurveyBtn').onclick = () => {
         dashboard.classList.add('hidden');
         document.body.style.overflow = '';
         document.getElementById('loveTopHeader').classList.remove('hidden');
         document.getElementById('loveSurveyStage').classList.remove('hidden');
-        showStage('stageIntro', 'Start');
+        showStage('stageIntro', 'Start', 8);
       };
 
       document.querySelectorAll('.bot-nav-quick').forEach((btn) => {
@@ -1006,7 +1288,7 @@
         runBtn.disabled = true;
 
         try {
-          const finalPrompt = thinkingMode ? `[Besonders einfühlsam und ausführlich antworten] ${raw}` : raw;
+          const finalPrompt = thinkingMode ? `[Besonders einfühlsam, aufbauend und ausführlich antworten] ${raw}` : raw;
           const res = await apiFetch('/api/labs/bots/run', {
             method: 'POST',
             body: JSON.stringify({
@@ -1018,6 +1300,8 @@
           });
           const reply = res.reply || 'Keine Antwort erhalten.';
           botBody.innerHTML = formatBotMarkdown(reply);
+          const copyBtn = botBody.closest('.group')?.querySelector('.bot-copy-btn');
+          if (copyBtn) copyBtn.onclick = () => navigator.clipboard?.writeText(reply).then(() => showToast('Kopiert!')).catch(() => {});
           chatHistory.push({ role: 'assistant', content: reply });
           saveConversation(chatHistory.find((m) => m.role === 'user')?.content || `Für ${firstName}`);
           chatStream.scrollTop = chatStream.scrollHeight;

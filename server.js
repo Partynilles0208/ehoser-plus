@@ -623,21 +623,40 @@ function generateLocalAIReply(messages, mode = 'ki', isKindly = false, modelId =
     const isLoveMode = Boolean(userCtx?.loveMode);
     const fullName = userCtx?.user?.display_name || uName || '';
     if (isLoveMode || lp) {
-      const crush = lp?.crushText ? String(lp.crushText).slice(0, 120) : '';
+      const crushName = lp?.crushName || extractCrushName(lp?.crushText || '');
+      const crushLabel = crushName || (lp?.crushText ? `„${String(lp.crushText).slice(0, 50)}“` : 'deine besondere Person');
       const orient = lp?.orientationLabel || lp?.orientation || '';
+      const cityInfo = userCtx?.user?.city ? ` aus ${userCtx.user.city}` : '';
+      const ageVal = userCtx?.user?.birthday ? calculateAge(userCtx.user.birthday) : null;
+      const ageInfo = ageVal !== null ? `, ${ageVal} Jahre` : '';
       if (!prompt) {
-        return `Hey ${uName || 'du'}! Schön, dass du hier bist – ich bin ehoser bot (${modelId}). Ich habe alles aus deinem Profil und deinen Antworten im Kopf. Du wirkst richtig sympathisch und ehrlich – worüber möchtest du jetzt reden?`;
+        return `Hey ${uName || 'du'}! Schön, dass du hier bist – ich bin ehoser bot (${modelId}). Ich habe alles aus deinem Profil (${fullName}${ageInfo}${cityInfo}) und deinen Antworten im Kopf. Du wirkst richtig sympathisch und ehrlich – worüber möchtest du jetzt reden?`;
       }
       if (lower.includes('finn') || lower.includes('von wem') || lower.includes('ein teil')) {
         return `Ich bin ehoser bot (${modelId}) – ein Teil der Person Finn, und hier auf ehoser.de/love bin ich ganz besonders für dich da, ${uName || 'mein Freund'}, um dir zuzuhören, dich zu unterstützen und dir gute Laune zu machen!`;
       }
+      if (/(was weißt du|was weisst du|account|profil|über mich|ueber mich)/i.test(lower)) {
+        return `Klar weiß ich das alles noch, ${uName || 'du'}! Du bist **${fullName}** (@${userCtx?.user?.username || ''}${ageInfo}${cityInfo}), deine Orientierung ist **${orient || 'offen'}**, und dein Herz schlägt gerade für **${crushLabel}**.\n\nUnd noch wichtiger: Aus deinen 8 Antworten merkt man sofort, wie ehrlich, warmherzig und reflektiert du bist. Wenn du willst, schauen wir uns direkt an, was du als Nächstes machen kannst!`;
+      }
+      if (/(nachricht|schreiben|anschreiben|texten|dm|chat|whatsapp|snap)/i.test(lower)) {
+        return `Sehr gerne, ${uName || 'du'}! Für **${crushLabel}** passt etwas Lockeres, Echtes ohne Kitsch am besten:\n\n` +
+          `1. *„Hey${crushName ? ` ${crushName}` : ''}, ich musste gerade an unser letztes Gespräch denken und irgendwie direkt grinsen – wie läuft dein Tag so?“*\n` +
+          `2. *„Hey${crushName ? ` ${crushName}` : ''}! Kurze Frage: Hast du diese Woche mal Lust, ganz entspannt was zusammen zu machen?“*\n\n` +
+          `Sag mir, ob ihr schon viel schreibt oder eher noch nicht – dann feile ich es exakt auf euch beide zu!`;
+      }
+      if (/(nervös|nervoes|angst|unsicher|trau mich|mut|schüchtern|schuechtern|korb)/i.test(lower)) {
+        return `Hey ${uName || 'du'}, atme einmal tief durch – das, was du fühlst, zeigt nur, dass es dir wirklich wichtig ist, und das macht dich unglaublich sympathisch! Du musst bei **${crushLabel}** überhaupt nichts vorspielen: Deine ehrliche, ruhige Art reicht völlig. Sollen wir zusammen einen kleinen, entspannten ersten Schritt ohne Druck überlegen?`;
+      }
+      if (/(kompliment|wie findest du mich|magst du mich|was hältst du von mir|bin ich toll|boost|aufmunter)/i.test(lower)) {
+        return `Ganz ehrlich, ${uName || 'du'}? Ich finde es richtig stark, wie authentisch und mutig du hier über deine Gefühle${orient ? ` (${orient})` : ''} und über **${crushLabel}** gesprochen hast! Viele verstecken sich hinter coolen Sprüchen – du dagegen stehst zu dem, was du fühlst. Genau diese Mischung aus Herz und Ehrlichkeit macht dich zu einem richtig besonderen Menschen.`;
+      }
+      if (/(unterhalt|langweilig|spiel|witz|ab lenken|ablenken|spaß|spass|fragen)/i.test(lower)) {
+        return `Na klar, ${uName || 'du'}! Lass uns ein kleines Spiel machen oder locker quatschen: Stell dir vor, **${crushLabel}** und du landen zufällig im selben Aufzug für 60 Sekunden und es läuft dein Lieblingssong – was wäre dein erster Spruch oder Blick? 😄 Oder sag mir ein Thema, auf das du gerade Lust hast!`;
+      }
       if (lower.includes('hallo') || lower.includes('hi') || lower.includes('hey') || lower.includes('servus') || lower.includes('moin')) {
-        return `Hey ${uName || 'du'}! Wie schön, wieder mit dir zu reden! ${crush ? `Ich denke übrigens noch an das, was du über „${crush.slice(0, 60)}“ geteilt hast – ` : ''}du bist ein richtig toller, reflektierter Mensch (${fullName}${orient ? ` · ${orient}` : ''}). Wie geht es dir gerade wirklich?`;
+        return `Hey ${uName || 'du'}! Wie schön, wieder mit dir zu reden! Ich denke noch an deine Antworten zu **${crushLabel}** – du bist echt ein toller, reflektierter Mensch (${fullName}${orient ? ` · ${orient}` : ''}). Wie geht es dir gerade wirklich?`;
       }
-      if (/(wie findest du mich|magst du mich|was hältst du von mir|bin ich toll|wer bin ich)/i.test(lower)) {
-        return `Ganz ehrlich, ${uName || 'du'}? Ich finde es richtig stark, wie offen und ehrlich du über deine Gefühle${orient ? ` (${orient})` : ''} gesprochen hast! Nicht jeder traut sich so authentisch zu sein wie du – das macht dich total sympathisch und besonders.`;
-      }
-      return `Das klingt richtig nachvollziehbar, ${uName || 'du'}! ${crush ? `Gerade bei dem, was du über deine Gefühle geteilt hast, merkt man, wie viel Herz bei dir dahintersteckt. ` : ''}Ich steh komplett hinter dir – erzähl mir gern noch mehr dazu oder sag mir, wobei ich dich unterstützen oder aufmuntern kann!`;
+      return `Das klingt richtig nachvollziehbar, ${uName || 'du'}! Gerade wenn man spürt, wie viel Gefühl bei dir für **${crushLabel}** dahintersteckt, merkt man, was für ein herzlicher Mensch du bist. Erzähl mir gern noch mehr dazu – oder sollen wir zusammen überlegen, was der beste nächste Schritt für dich wäre?`;
     }
     if (!prompt) return `Ich bin ehoser bot (${modelId}).${uName ? ` Schön, dich zu sehen, ${uName}.` : ''} Womit starten wir?`;
     if (lower.includes('finn') || lower.includes('von wem') || lower.includes('ein teil')) {
@@ -942,6 +961,36 @@ function formatGenderLabelDe(g) {
   return 'Nicht angegeben';
 }
 
+function extractCrushName(crushText) {
+  const txt = String(crushText || '').trim();
+  if (!txt) return '';
+  const patterns = [
+    /(?:der|die|das)\s+([A-ZÄÖÜ][a-zäöüß]{2,20})\s+(?:heißt|heisst)/i,
+    /(?:heißt|heisst|namens)\s+([A-ZÄÖÜ][a-zäöüß]{2,20})/i,
+    /(?:in|auf)\s+(?:den|die)?\s*([A-ZÄÖÜ][a-zäöüß]{2,20})\b/,
+    /(?:freund(?:in)?|mädchen|junge|person|schwarm|crush)\s+([A-ZÄÖÜ][a-zäöüß]{2,20})/i
+  ];
+  const stop = new Set([
+    'ein', 'eine', 'einen', 'einem', 'mädchen', 'maedchen', 'junge', 'mann', 'frau', 'person',
+    'mensch', 'liebe', 'sehr', 'freund', 'freundin', 'schule', 'klasse', 'arbeit', 'stadt',
+    'ich', 'mein', 'meine', 'heißt', 'heisst', 'aber', 'oder', 'und', 'schon', 'seit'
+  ]);
+  for (const re of patterns) {
+    const m = txt.match(re);
+    if (m && m[1] && !stop.has(m[1].toLowerCase())) {
+      return m[1].charAt(0).toUpperCase() + m[1].slice(1);
+    }
+  }
+  const words = txt.split(/[\s,.;!?]+/).filter(Boolean);
+  for (let i = 1; i < words.length; i++) {
+    const w = words[i].replace(/[^A-ZÄÖÜa-zäöüß-]/g, '');
+    if (w.length >= 3 && w.length <= 20 && /^[A-ZÄÖÜ]/.test(w) && !stop.has(w.toLowerCase())) {
+      return w;
+    }
+  }
+  return '';
+}
+
 async function getUserLoveProfile(userId) {
   if (!userId) return null;
   try {
@@ -960,9 +1009,84 @@ async function saveUserLoveProfile(userId, profile) {
   return profile;
 }
 
+async function getUserLoveChats(userId) {
+  if (!userId) return [];
+  try {
+    const raw = await db.settings.get(`love_chats_u_${userId}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(0, 25) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function saveUserLoveChats(userId, chats) {
+  if (!userId) return [];
+  const clean = (Array.isArray(chats) ? chats : [])
+    .filter((c) => c && c.id)
+    .slice(0, 25)
+    .map((c) => ({
+      id: String(c.id).slice(0, 64),
+      title: String(c.title || 'Love Gespräch').slice(0, 60),
+      updatedAt: String(c.updatedAt || new Date().toISOString()),
+      messages: Array.isArray(c.messages)
+        ? c.messages
+            .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && m.content)
+            .slice(-40)
+            .map((m) => ({ role: m.role, content: String(m.content).slice(0, 3000) }))
+        : []
+    }));
+  await db.settings.set(`love_chats_u_${userId}`, JSON.stringify(clean));
+  return clean;
+}
+
+function buildLoveInsights(user, loveProfile) {
+  if (!loveProfile) return null;
+  const firstName = (user.display_name || user.username || '').split(' ')[0] || user.username;
+  const crushName = loveProfile.crushName || extractCrushName(loveProfile.crushText || '');
+  const allAnswers = [
+    loveProfile.crushText || '',
+    ...(loveProfile.round1 || []).map((x) => x?.answer || ''),
+    ...(loveProfile.round2 || []).map((x) => x?.answer || '')
+  ].join(' ');
+  const lenScore = Math.min(18, Math.floor(allAnswers.length / 26));
+  const heartWords = (allAnswers.match(/liebe|herz|lächel|vertrau|ehrlich|glück|gefüh|träum|lachen|besonders|gern|wärme|schön/gi) || []).length;
+  const warmth = Math.min(99, 82 + Math.min(14, heartWords * 3) + Math.floor(lenScore / 4));
+  const authenticity = Math.min(99, 84 + Math.floor(lenScore * 0.7));
+  const courage = Math.min(98, 79 + Math.floor(lenScore * 0.65) + (crushName ? 4 : 0));
+  const depth = Math.min(99, 81 + Math.floor(lenScore * 0.75));
+
+  const archetype = warmth >= 93
+    ? 'Warmherziger Romantiker mit Tiefgang'
+    : (courage >= 90 ? 'Mutiger Herzmensch mit klarer Haltung' : 'Authentischer & feinfühliger Charakter');
+
+  const crushRef = crushName || 'deiner besonderen Person';
+  return {
+    firstName,
+    crushName,
+    crushMood: loveProfile.crushMood || '',
+    archetype,
+    meters: { warmth, authenticity, courage, depth },
+    strengths: [
+      'Spricht offen & ehrlich über echte Gefühle',
+      'Reflektiert eigene Grenzen & Wünsche sehr klar',
+      crushName ? `Trägt echte Wertschätzung für ${crushName} im Herzen` : 'Bringt tiefe Wärme & Empathie mit',
+      'Bleibt authentisch statt sich zu verstellen'
+    ],
+    starterPrompts: [
+      `Hilf mir eine lockere, ehrliche erste Nachricht an ${crushRef} zu schreiben.`,
+      `Was soll ich machen, wenn ich ${crushRef} zufällig treffe und etwas nervös bin?`,
+      `Sag mir ehrlich, was anhand meiner Antworten meine größten Stärken sind!`,
+      `Lass uns ein bisschen quatschen oder ein lustiges „Was wäre wenn“-Spiel spielen!`
+    ]
+  };
+}
+
 function buildLoveContextBlock(user, loveProfile, isLoveMode = false) {
   if (!user || (!loveProfile && !isLoveMode)) return '';
   const age = calculateAge(user.birthday);
+  const crushName = loveProfile?.crushName || extractCrushName(loveProfile?.crushText || '');
   const lines = ['\n\n[PERSÖNLICHES LOVE- & ACCOUNT-WISSEN (ehoser.de/love)]:'];
   lines.push(`- Vollständiger Name: ${user.display_name || user.username} (@${user.username})`);
   lines.push(`- Geschlecht laut Account: ${formatGenderLabelDe(loveProfile?.gender || user.gender)}`);
@@ -973,8 +1097,9 @@ function buildLoveContextBlock(user, loveProfile, isLoveMode = false) {
 
   if (loveProfile) {
     lines.push(`- Sexuelle Orientierung: ${loveProfile.orientationLabel || loveProfile.orientation || 'unbekannt'}`);
+    if (loveProfile.crushMood) lines.push(`- Aktuelles Gefühl dabei: ${loveProfile.crushMood}`);
     if (loveProfile.crushText) {
-      lines.push(`- In wen verliebt / Gefühle für: "${loveProfile.crushText}"`);
+      lines.push(`- In wen verliebt / Gefühle für${crushName ? ` (${crushName})` : ''}: "${loveProfile.crushText}"`);
     }
     if (Array.isArray(loveProfile.round1) && loveProfile.round1.length) {
       lines.push('- Antworten aus Runde 1 (3 Fragen inkl. Geschlechts- & Orientierungs-Check):');
@@ -1000,16 +1125,17 @@ function buildLoveContextBlock(user, loveProfile, isLoveMode = false) {
   return lines.join('\n');
 }
 
-function buildFallbackLoveQuestions(gender, orientationLabel, crushText, round1) {
+function buildFallbackLoveQuestions(gender, orientationLabel, crushText, round1, crushName = '') {
   const gText = gender === 'male' ? 'als Junge/Mann' : (gender === 'female' ? 'als Mädchen/Frau' : 'für dich persönlich');
-  const shortCrush = String(crushText || 'dieser besonderen Person').trim().slice(0, 80);
+  const target = crushName || String(crushText || 'dieser besonderen Person').trim().slice(0, 65);
   const r1Sample = Array.isArray(round1) && round1[0]?.answer ? String(round1[0].answer).trim().slice(0, 60) : '';
+  const r2Sample = Array.isArray(round1) && round1[1]?.answer ? String(round1[1].answer).trim().slice(0, 55) : '';
   return [
-    `Wenn du an deine Antwort zu „${shortCrush}“ denkst: Was ist das erste Gefühl im Bauch, das sofort hochkommt, wenn ihr euch zufällig begegnet oder schreibt?`,
-    `Du hast vorhin geschrieben${r1Sample ? ` („${r1Sample}…“)` : ''}: Wo liegt für dich ${gText} bei deiner Orientierung (${orientationLabel}) die Grenze zwischen freundschaftlicher Nähe und echtem Knistern?`,
-    `Welches kleine Detail an der Person aus deiner Antwort – ein Lachen, ein Spruch oder eine Art zu schreiben – bringt dich sofort aus dem Konzept?`,
-    `Wenn ihr beide einen ganzen Nachmittag komplett ungestört hättet, was würdest du am liebsten mit ihr/ihm machen, damit es sich richtig besonders anfühlt?`,
-    `Was würdest du dir selbst als bester Freund oder beste Freundin gerade raten, um bei deinen Gefühlen (${orientationLabel}) mutig, locker und ganz du selbst zu bleiben?`
+    `Wenn du an ${target} denkst: Was ist genau das erste Gefühl, das sofort in dir hochkommt, wenn ihr euch zufällig begegnet oder schreibt?`,
+    `Du hast vorhin auf die erste Frage geantwortet${r1Sample ? ` („${r1Sample}…“)` : ''}: Wo liegt für dich ${gText} bei deiner Orientierung (${orientationLabel}) die klare Grenze zwischen normaler Freundschaft und echtem Knistern?`,
+    `Bezugnehmend auf das, was dir aufgefallen ist${r2Sample ? ` („${r2Sample}…“)` : ''}: Welche kleine Geste oder Eigenart von ${target} würdest du niemals vergessen?`,
+    `Stell dir vor, du und ${target} hättet einen ganzen Nachmittag komplett für euch allein ohne Stress: Was würdest du am liebsten mit ihr/ihm unternehmen?`,
+    `Was würdest du dir selbst wie ein richtig guter Freund raten, damit du bei deinen Gefühlen für ${target} locker, selbstbewusst und ganz du selbst bleibst?`
   ];
 }
 
@@ -1017,6 +1143,8 @@ async function generateAdaptiveLoveQuestions(user, payload) {
   const gender = payload.gender || user.gender || '';
   const orientationLabel = String(payload.orientationLabel || payload.orientation || 'offen').slice(0, 80);
   const crushText = String(payload.crushText || '').trim().slice(0, 500);
+  const crushName = String(payload.crushName || extractCrushName(crushText) || '').slice(0, 40);
+  const crushMood = String(payload.crushMood || '').slice(0, 60);
   const round1 = Array.isArray(payload.round1) ? payload.round1.slice(0, 3) : [];
 
   const groqKey = process.env.GROQ_API_KEY;
@@ -1026,12 +1154,12 @@ Erstelle GENAU 5 neue, persönliche und spannende Folgefragen auf Deutsch zum se
 - Name: ${user.display_name || user.username}
 - Geschlecht: ${formatGenderLabelDe(gender)}
 - Sexuelle Orientierung: ${orientationLabel}
-- In wen verliebt: "${crushText}"
+- In wen verliebt: "${crushText}"${crushName ? ` (Name: ${crushName})` : ''}${crushMood ? `\n- Aktuelle Stimmung dazu: ${crushMood}` : ''}
 - Bisherige 3 Antworten:
 ${round1.map((q, i) => `${i + 1}. "${q.question}" -> "${q.answer}"`).join('\n')}
 
 Regeln:
-- Beziehe dich spürbar auf das Geschlecht, die Orientierung, den Namen/die Beschreibung der verliebten Person und die 3 Antworten!
+- Beziehe dich spürbar auf das Geschlecht, die Orientierung, ${crushName ? `den Namen "${crushName}"` : 'die beschriebene Person'} und konkrete Inhalte aus den 3 Antworten!
 - Sei respektvoll, sympathisch, tiefgründig und angenehm im Ton (nicht kitschig-robotisch).
 - Antworte AUSSCHLIESSLICH mit einem validen JSON-Array von exakt 5 Strings: ["Frage 1", "Frage 2", "Frage 3", "Frage 4", "Frage 5"].`;
 
@@ -1050,7 +1178,7 @@ Regeln:
   if (groqKey) {
     for (const model of ['qwen/qwen3.8-27b', 'llama-3.1-8b-instant']) {
       try {
-        const bodyObj = { model, max_tokens: 700, messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: 'Erstelle jetzt die 5 personalisierten Fragen als JSON-Array.' }] };
+        const bodyObj = { model, max_tokens: 750, messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: 'Erstelle jetzt die 5 personalisierten Fragen als JSON-Array.' }] };
         if (model.startsWith('qwen/')) bodyObj.reasoning_effort = 'none';
         const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
@@ -1070,7 +1198,7 @@ Regeln:
       const resp = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${openAiKey}` },
-        body: JSON.stringify({ model: process.env.PREMIUM_OPENAI_MODEL || 'gpt-4o-mini', max_tokens: 700, messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: 'Erstelle jetzt die 5 personalisierten Fragen als JSON-Array.' }] })
+        body: JSON.stringify({ model: process.env.PREMIUM_OPENAI_MODEL || 'gpt-4o-mini', max_tokens: 750, messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: 'Erstelle jetzt die 5 personalisierten Fragen als JSON-Array.' }] })
       });
       if (resp.ok) {
         const data = await resp.json();
@@ -1080,23 +1208,25 @@ Regeln:
     } catch {}
   }
 
-  return buildFallbackLoveQuestions(gender, orientationLabel, crushText, round1);
+  return buildFallbackLoveQuestions(gender, orientationLabel, crushText, round1, crushName);
 }
 
 async function generateLoveOpeningMessage(user, loveProfile, modelId = 'EB5') {
   const firstName = (user.display_name || user.username || '').split(' ')[0] || user.username;
   const age = calculateAge(user.birthday);
-  const crushSnippet = String(loveProfile.crushText || '').trim().slice(0, 120);
+  const crushName = loveProfile.crushName || extractCrushName(loveProfile.crushText || '');
+  const crushSnippet = crushName || String(loveProfile.crushText || '').trim().slice(0, 100);
+  const r1Highlight = loveProfile.round1?.[1]?.answer ? String(loveProfile.round1[1].answer).trim().slice(0, 80) : '';
   const fallback = `Hey **${firstName}**! ✨ Schön, dass du da bist – willkommen in deinem ganz persönlichen **ehoser bot (${modelId})** Dashboard!\n\n` +
-    `Ich hab mir gerade in Ruhe alle deine Antworten und dein Profil angeschaut (${user.display_name || user.username}${age !== null ? `, ${age} J.` : ''}${user.city ? ` aus ${user.city}` : ''} · ${loveProfile.orientationLabel || loveProfile.orientation}): ` +
-    `Ganz ehrlich, ich finde es richtig stark und sympathisch, wie offen und ehrlich du über deine Gefühle${crushSnippet ? ` (und über „${crushSnippet}“)` : ''} gesprochen hast! So viel Authentizität hat nicht jeder – du kannst echt stolz auf dich sein.\n\n` +
-    `Ab jetzt bin ich hier ganz für dich da: Egal ob du Tipps willst, wie du den nächsten Schritt machst, ein bisschen Rückenwind brauchst oder wir einfach locker quatschen und Spaß haben – worauf hast du gerade Lust?`;
+    `Ich hab mir gerade alles aus deinem Profil (${user.display_name || user.username}${age !== null ? `, ${age} J.` : ''}${user.city ? ` aus ${user.city}` : ''} · ${loveProfile.orientationLabel || loveProfile.orientation}) und jede deiner 8 Antworten durchgelesen: ` +
+    `Ganz ehrlich, ich finde es richtig stark und mega sympathisch, wie offen und ehrlich du über deine Gefühle${crushSnippet ? ` zu **${crushSnippet}**` : ''}${r1Highlight ? ` (und z. B. „${r1Highlight}“)` : ''} gesprochen hast! So viel Authentizität macht dich zu einem echt besonderen Menschen.\n\n` +
+    `Ab jetzt bin ich hier komplett für dich da: Egal ob wir zusammen eine richtig gute Nachricht an ${crushName || 'diese Person'} überlegen, ich dir den Rücken stärke oder wir einfach locker quatschen und Spaß haben – worauf hast du gerade Lust?`;
 
   const loveContext = buildLoveContextBlock(user, loveProfile, true);
   const prompt = `Der Nutzer ${user.display_name || user.username} hat gerade alle Fragen auf ehoser.de/love abgeschlossen und betritt jetzt sein persönliches ehoser bot Dashboard.
 Schreibe eine richtig herzliche, sympathische, aufbauende erste Begrüßung (ca. 4-6 Sätze) auf Deutsch:
-- Sprich ${firstName} direkt mit Namen an und zeig, dass du seine/ihre Account-Infos und Antworten aus der Umfrage genau kennst (inkl. Orientierung und in wen man verliebt ist).
-- Mach ein echtes, sympathisches Kompliment (wie toll, ehrlich und reflektiert die Person ist).
+- Sprich ${firstName} direkt mit Namen an und zeig, dass du seine/ihre Account-Infos (z. B. Name, Wohnort/Alter falls vorhanden, Geschlecht) und konkrete Details aus der Umfrage genau kennst (Orientierung, in wen man verliebt ist${crushName ? ` – besonders "${crushName}"` : ''}, und Gedanken aus den Fragen).
+- Mach ein echtes, sympathisches Kompliment (wie toll, ehrlich und besonders die Person ist).
 - Biete direkt Unterstützung, Tipps oder einfach gute Unterhaltung an.`;
 
   const groqKey = process.env.GROQ_API_KEY;
@@ -2450,11 +2580,13 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/love/state' && method === 'GET') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      const [loveProfile, mem] = await Promise.all([
+      const [loveProfile, mem, chats] = await Promise.all([
         getUserLoveProfile(user.id),
-        getUserAiMemory(user.id)
+        getUserAiMemory(user.id),
+        getUserLoveChats(user.id)
       ]);
       const age = calculateAge(user.birthday);
+      const insights = buildLoveInsights(user, loveProfile);
       return sendJson(res, 200, {
         account: {
           id: user.id,
@@ -2469,8 +2601,33 @@ async function ensureWaitlistUnlockedAndNotified() {
           tagline: user.tagline || ''
         },
         loveProfile,
+        insights,
+        chats,
         memoryCount: mem?.facts?.length || 0
       });
+    }
+
+    if (pathname === '/api/love/parse-crush' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const body = await readJsonBody(req);
+      const crushText = String(body.crushText || '').trim().slice(0, 800);
+      const crushName = extractCrushName(crushText);
+      return sendJson(res, 200, { crushName });
+    }
+
+    if (pathname === '/api/love/chats' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      return sendJson(res, 200, { chats: await getUserLoveChats(user.id) });
+    }
+
+    if (pathname === '/api/love/chats' && method === 'PUT') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const body = await readJsonBody(req);
+      const chats = await saveUserLoveChats(user.id, body.chats);
+      return sendJson(res, 200, { success: true, chats });
     }
 
     if (pathname === '/api/love/questions' && method === 'POST') {
@@ -2503,11 +2660,15 @@ async function ensureWaitlistUnlockedAndNotified() {
           active_theme: user.active_theme || 'golden'
         }).catch(() => {});
       }
+      const crushText = String(body.crushText || '').trim().slice(0, 800);
+      const crushName = String(body.crushName || extractCrushName(crushText) || '').slice(0, 40);
       const loveProfile = {
         gender: gender || user.gender || '',
         orientation: String(body.orientation || '').slice(0, 60),
         orientationLabel: String(body.orientationLabel || body.orientation || '').slice(0, 80),
-        crushText: String(body.crushText || '').trim().slice(0, 800),
+        crushText,
+        crushName,
+        crushMood: String(body.crushMood || '').trim().slice(0, 60),
         round1: Array.isArray(body.round1) ? body.round1.slice(0, 3).map((x) => ({
           question: String(x?.question || '').slice(0, 300),
           answer: String(x?.answer || '').slice(0, 1200)
@@ -2535,11 +2696,16 @@ async function ensureWaitlistUnlockedAndNotified() {
       await saveUserAiMemory(user.id, mem).catch(() => {});
 
       const modelId = String(body.modelId || 'EB5').toUpperCase().match(/^EB[1-7]$/)?.[0] || 'EB5';
-      const openingReply = await generateLoveOpeningMessage({ ...user, gender: loveProfile.gender }, loveProfile, modelId);
+      const userWithGender = { ...user, gender: loveProfile.gender };
+      const [openingReply, insights] = await Promise.all([
+        generateLoveOpeningMessage(userWithGender, loveProfile, modelId),
+        Promise.resolve(buildLoveInsights(userWithGender, loveProfile))
+      ]);
 
       return sendJson(res, 200, {
         success: true,
         loveProfile,
+        insights,
         openingReply,
         memoryCount: mem.facts.length
       });
