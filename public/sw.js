@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ehoser-plus-offline-v1';
+const CACHE_NAME = 'ehoser-plus-offline-v2';
 const APP_SHELL_URLS = [
   '/chat/?app=1',
   '/chat/',

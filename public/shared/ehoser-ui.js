@@ -713,9 +713,23 @@
     if (token && !headers.Authorization) {
       headers.Authorization = 'Bearer ' + token;
     }
+    const fetchOptions = Object.assign({}, options, { headers });
+    if (
+      fetchOptions.body !== undefined &&
+      fetchOptions.body !== null &&
+      typeof fetchOptions.body === 'object' &&
+      !(typeof FormData !== 'undefined' && fetchOptions.body instanceof FormData) &&
+      !(typeof Blob !== 'undefined' && fetchOptions.body instanceof Blob) &&
+      !(typeof URLSearchParams !== 'undefined' && fetchOptions.body instanceof URLSearchParams) &&
+      !(fetchOptions.body instanceof ArrayBuffer) &&
+      !ArrayBuffer.isView(fetchOptions.body) &&
+      !(typeof ReadableStream !== 'undefined' && fetchOptions.body instanceof ReadableStream)
+    ) {
+      fetchOptions.body = JSON.stringify(fetchOptions.body);
+    }
     let res;
     try {
-      res = await fetch(url, Object.assign({}, options, { headers }));
+      res = await fetch(url, fetchOptions);
     } catch (netErr) {
       const err = new Error('Keine Internetverbindung.');
       err.offline = true;

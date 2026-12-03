@@ -644,20 +644,20 @@
           openEditModal(u);
         } else if (action === 'grant-coins') {
           try {
-            await ui.apiFetch(`/api/admin/users/${id}`, { method: 'PATCH', body: { coins: Number(u.coins ?? 0) + 50 } });
+            await ui.apiFetch(`/api/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify({ coins: Number(u.coins ?? 0) + 50 }) });
             ui.showToast(`+50 Coins an @${u.username} gutgeschrieben`, 'success');
             await Promise.all([loadUsers(), loadOverview()]);
           } catch (err) { ui.showToast(err.message, 'error'); }
         } else if (action === 'unlock-themes') {
           try {
-            await ui.apiFetch(`/api/admin/users/${id}`, { method: 'PATCH', body: { unlocked_themes: ['all'], lgbtqia_perks: true } });
+            await ui.apiFetch(`/api/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify({ unlocked_themes: ['all'], lgbtqia_perks: true }) });
             ui.showToast(`Alle 52+ Themes für @${u.username} freigeschaltet`, 'success');
             await loadUsers();
           } catch (err) { ui.showToast(err.message, 'error'); }
         } else if (action === 'revoke') {
           if (!confirm(`Alle aktiven Sitzungen von @${u.username} sofort beenden?`)) return;
           try {
-            const res = await ui.apiFetch(`/api/admin/users/${id}/revoke-sessions`, { method: 'POST', body: {} });
+            const res = await ui.apiFetch(`/api/admin/users/${id}/revoke-sessions`, { method: 'POST', body: JSON.stringify({}) });
             ui.showToast(res.message || 'Sitzungen beendet', 'success');
             await loadOverview();
           } catch (err) { ui.showToast(err.message, 'error'); }
@@ -729,7 +729,7 @@
         try {
           await ui.apiFetch(`/api/admin/users/${id}`, {
             method: 'PATCH',
-            body: {
+            body: JSON.stringify({
               display_name: document.getElementById('admMName').value,
               email: document.getElementById('admMEmail').value,
               birthday: document.getElementById('admMBirthday').value,
@@ -746,7 +746,7 @@
               labs_bots_waitlist: document.getElementById('admMWaitlist').checked,
               parent_block_shooters: document.getElementById('admMBlockShooters').checked,
               resetParentPin: document.getElementById('admMResetPin').checked
-            }
+            })
           });
           document.getElementById('admEditModal').classList.add('hidden');
           ui.showToast('Nutzerdaten gespeichert!', 'success');
@@ -777,7 +777,7 @@
         const reason = currentlyBanned ? '' : (prompt('Grund für die Kontosperre (optional):', 'Verstoß gegen Nutzungsbedingungen') ?? '');
         if (!currentlyBanned && reason === null) return;
         try {
-          await ui.apiFetch(`/api/admin/users/${id}/ban`, { method: 'POST', body: { banned: !currentlyBanned, reason } });
+          await ui.apiFetch(`/api/admin/users/${id}/ban`, { method: 'POST', body: JSON.stringify({ banned: !currentlyBanned, reason }) });
           document.getElementById('admEditModal').classList.add('hidden');
           ui.showToast(!currentlyBanned ? 'Konto gesperrt' : 'Konto entsperrt', 'success');
           await Promise.all([loadUsers(), loadOverview()]);
@@ -793,7 +793,7 @@
         const reason = prompt(`IP ${ip} inkl. Konto sperren? Grund:`, 'IP-Bann durch Admin');
         if (reason === null) return;
         try {
-          await ui.apiFetch(`/api/admin/users/${id}/ban`, { method: 'POST', body: { banned: true, banIp: true, reason } });
+          await ui.apiFetch(`/api/admin/users/${id}/ban`, { method: 'POST', body: JSON.stringify({ banned: true, banIp: true, reason }) });
           document.getElementById('admEditModal').classList.add('hidden');
           ui.showToast(`Konto & IP ${ip} gesperrt`, 'success');
           await Promise.all([loadUsers(), loadOverview(), loadEvents()]);
@@ -820,7 +820,7 @@
         const id = document.getElementById('admMId').value;
         const password = document.getElementById('admMNewPass').value;
         try {
-          const res = await ui.apiFetch(`/api/admin/users/${id}/reset-password`, { method: 'POST', body: { password } });
+          const res = await ui.apiFetch(`/api/admin/users/${id}/reset-password`, { method: 'POST', body: JSON.stringify({ password }) });
           document.getElementById('admMNewPass').value = '';
           ui.showToast(res.message || 'Passwort geändert', 'success');
         } catch (err) {
@@ -832,7 +832,7 @@
         const id = document.getElementById('admMId').value;
         if (!confirm('Alle aktiven Sitzungen dieses Nutzers beenden?')) return;
         try {
-          const res = await ui.apiFetch(`/api/admin/users/${id}/revoke-sessions`, { method: 'POST', body: {} });
+          const res = await ui.apiFetch(`/api/admin/users/${id}/revoke-sessions`, { method: 'POST', body: JSON.stringify({}) });
           ui.showToast(res.message || 'Sitzungen beendet', 'success');
           await loadOverview();
         } catch (err) {
@@ -928,7 +928,7 @@
         const reason = document.getElementById('admManualBanReason').value.trim();
         if (!ip) return;
         try {
-          await ui.apiFetch('/api/admin/bans', { method: 'POST', body: { ip, reason } });
+          await ui.apiFetch('/api/admin/bans', { method: 'POST', body: JSON.stringify({ ip, reason }) });
           document.getElementById('admManualBanIp').value = '';
           document.getElementById('admManualBanReason').value = '';
           ui.showToast(`IP ${ip} gesperrt`, 'success');
@@ -978,12 +978,12 @@
         try {
           const res = await ui.apiFetch('/api/admin/email', {
             method: 'POST',
-            body: {
+            body: JSON.stringify({
               mode,
               to: document.getElementById('admEmailTo').value,
               subject: document.getElementById('admEmailSubject').value,
               message: document.getElementById('admEmailBody').value
-            }
+            })
           });
           resultEl.textContent = `Gesendet: ${res.sentCount}/${res.total} (Fehlgeschlagen: ${res.failedCount}${res.reason ? ' – ' + res.reason : ''})`;
           ui.showToast(`E-Mail-Lauf abgeschlossen (${res.sentCount}/${res.total} gesendet)`, res.sentCount > 0 ? 'success' : 'error');
@@ -995,7 +995,7 @@
 
       document.getElementById('admClearCacheBtn').onclick = async () => {
         try {
-          const res = await ui.apiFetch('/api/admin/cache/clear', { method: 'POST', body: {} });
+          const res = await ui.apiFetch('/api/admin/cache/clear', { method: 'POST', body: JSON.stringify({}) });
           ui.showToast(`Caches geleert (Feed: ${res.feedCleared}, KI: ${res.aiCleared})`, 'success');
           await loadOverview();
         } catch (err) {
