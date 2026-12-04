@@ -127,129 +127,130 @@
 
     <!-- Main Dashboard Grid -->
     <main class="w-full max-w-[960px] mx-auto px-4 sm:px-6 pb-16 flex-1 flex flex-col justify-center gap-6">
-      <!-- Personal Resonance & Adaptive Aura Strip -->
-      <section id="personalResonanceCard" class="hidden gold-glass-card rounded-3xl p-5 sm:p-6 border border-primary/25">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="flex items-start gap-3.5 min-w-0">
+      <!-- Slim Personal Greeting Bar (logged-in users) -->
+      <section id="personalResonanceCard" class="hidden gold-glass-card rounded-3xl px-5 py-4 sm:px-6 sm:py-5 border border-primary/20">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
             <div id="homeUserAvatar" class="shrink-0"></div>
             <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 id="homePersonalGreeting" class="text-base sm:text-lg font-extrabold text-white tracking-wide">Schön, dass du da bist</h2>
-                <span id="homeVisitBadge" class="px-2 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-primary font-mono text-[10px] font-semibold"></span>
-              </div>
-              <p id="homePersonalImpulse" class="text-xs text-on-surface-variant mt-1 leading-relaxed truncate sm:whitespace-normal">
-                Die Plattform &amp; KI passen sich deinem Stil und deinen früheren Gesprächen an.
+              <h2 id="homePersonalGreeting" class="text-base sm:text-lg font-bold text-white truncate">Willkommen zurück</h2>
+              <p id="homePersonalImpulse" class="text-xs text-on-surface-variant mt-0.5 truncate sm:whitespace-normal">
+                Schön, dass du da bist. Wähle einfach einen Bereich aus.
               </p>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button id="homeMemoryBtn" type="button" class="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/25 text-xs font-semibold text-primary flex items-center gap-1.5 transition">
+            <button id="homeMemoryBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-primary/15 border border-white/10 hover:border-primary/30 text-xs font-semibold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
               <span class="material-symbols-outlined text-[15px]">psychology</span>
-              <span id="homeMemoryCount">0 Erinnerungen</span>
+              <span id="homeMemoryCount">Erinnerungen</span>
             </button>
-            <a href="/labs/" class="px-3.5 py-1.5 rounded-xl btn-legend-gold text-xs font-extrabold flex items-center gap-1.5">
+            <a href="/labs/" class="px-4 py-2 rounded-xl btn-legend-gold text-xs font-extrabold flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[15px]">auto_awesome</span>
-              <span>Mit KI weiterreden</span>
+              <span>ehoser bot</span>
             </a>
           </div>
-        </div>
-
-        <div class="mt-4 pt-3.5 border-t border-primary/15 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[10px] font-mono uppercase tracking-wider text-outline mr-1">Dein Vibe heute:</span>
-            <button type="button" data-mood="auto" class="home-mood-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-primary/25 bg-primary/15 text-primary transition">✨ Auto</button>
-            <button type="button" data-mood="focus" class="home-mood-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-outline-variant/30 bg-surface-container-lowest text-on-surface-variant hover:text-primary transition">🎯 Fokus</button>
-            <button type="button" data-mood="creative" class="home-mood-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-outline-variant/30 bg-surface-container-lowest text-on-surface-variant hover:text-primary transition">🎨 Kreativ</button>
-            <button type="button" data-mood="chill" class="home-mood-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-outline-variant/30 bg-surface-container-lowest text-on-surface-variant hover:text-primary transition">🌙 Entspannt</button>
-            <button type="button" data-mood="energy" class="home-mood-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-outline-variant/30 bg-surface-container-lowest text-on-surface-variant hover:text-primary transition">⚡ Energie</button>
-          </div>
-          <span id="homeActiveThemeLabel" class="text-[10px] font-mono text-outline"></span>
         </div>
 
         <!-- Inline Quick Memory Drawer -->
         <div id="homeMemoryDrawer" class="hidden mt-4 pt-4 border-t border-primary/15 flex flex-col gap-3">
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="homeMemoryInput" type="text" maxlength="140" placeholder="Was soll sich die KI über dich merken? (z.B. Ich liebe Sci-Fi & arbeite an einem Spiel)" class="flex-1 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs text-white focus:outline-none focus:border-primary" />
+            <input id="homeMemoryInput" type="text" maxlength="140" placeholder="Was soll sich die KI über dich merken?" class="flex-1 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs text-white focus:outline-none focus:border-primary" />
             <button id="homeMemorySaveBtn" type="button" class="px-4 py-2 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary text-xs font-bold shrink-0">Merken</button>
           </div>
           <div id="homeMemoryChips" class="flex flex-wrap gap-1.5"></div>
         </div>
       </section>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- Card 1: Chat (inkl. Audio, Video & Gruppenanrufe) -->
-          <a href="/chat/" class="gold-glass-card stagger-1 rounded-3xl p-6 flex items-center justify-between min-h-[158px] group">
-            <div class="flex items-center gap-4">
-              <div class="rounded-2xl border border-primary/25 shrink-0 overflow-hidden group-hover:border-primary/55 transition">
-                <img src="/shared/assets/app-notes.jpg" alt="Chat" class="w-[52px] h-[52px] object-cover bg-[#141008]" />
-              </div>
-              <div>
-                <div class="flex items-baseline gap-2">
-                  <h2 class="text-lg font-extrabold text-white tracking-wide group-hover:text-primary transition">Chat &amp; Calls</h2>
-                  <span id="badgeChatCount" class="font-mono text-[10px] text-outline"></span>
-                </div>
-                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">Aureus Messenger, Video- &amp; Gruppenanrufe</p>
-              </div>
+      <!-- Main User Areas -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Card 1: Chat & Calls -->
+        <a href="/chat/" class="gold-glass-card stagger-1 rounded-3xl p-6 flex items-center justify-between min-h-[146px] group">
+          <div class="flex items-center gap-4">
+            <div class="rounded-2xl border border-primary/25 shrink-0 overflow-hidden group-hover:border-primary/55 transition">
+              <img src="/shared/assets/app-notes.jpg" alt="Chat &amp; Anrufe" class="w-[54px] h-[54px] object-cover bg-[#141008]" />
             </div>
-            <span class="self-end w-8 h-8 rounded-full border border-primary/35 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition">
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-            </span>
-          </a>
+            <div>
+              <h2 class="text-lg font-extrabold text-white tracking-wide group-hover:text-primary transition">Chat &amp; Anrufe</h2>
+              <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">Nachrichten, Sprach- &amp; Videoanrufe und Gruppenchats</p>
+            </div>
+          </div>
+          <span class="self-end w-9 h-9 rounded-full border border-primary/35 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
+          </span>
+        </a>
 
-          <!-- Card 2: API -->
-          <a href="/api-portal/" class="gold-glass-card stagger-4 rounded-3xl p-6 flex items-center justify-between min-h-[158px] group">
-            <div class="flex items-center gap-4">
-              <div class="rounded-2xl border border-primary/25 shrink-0 overflow-hidden group-hover:border-primary/55 transition">
-                <img src="/shared/assets/app-sandbox.jpg" alt="API" class="w-[52px] h-[52px] object-cover bg-[#141008]" />
-              </div>
-              <div>
-                <h2 class="text-lg font-extrabold text-white tracking-wide group-hover:text-primary transition">API</h2>
-                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">Aureate Docs, Keys &amp; Sandbox</p>
-              </div>
+        <!-- Card 2: Control Center -->
+        <a href="/control-center/" class="gold-glass-card stagger-2 rounded-3xl p-6 flex items-center justify-between min-h-[146px] group border-primary/30">
+          <div class="flex items-center gap-4">
+            <div class="rounded-2xl border border-primary/40 shrink-0 overflow-hidden group-hover:border-primary/70 transition">
+              <img src="/shared/assets/app-ki.jpg" alt="Control Center" class="w-[54px] h-[54px] object-cover bg-[#141008]" />
             </div>
-            <span class="self-end w-8 h-8 rounded-full border border-primary/35 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition">
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-            </span>
-          </a>
+            <div>
+              <h2 class="text-lg font-extrabold gold-text-gradient tracking-wide">Control Center</h2>
+              <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">Alle Apps an einem Ort: KI, Weltkarte, Spiele &amp; mehr</p>
+            </div>
+          </div>
+          <span class="self-end w-9 h-9 rounded-full bg-primary/90 text-black flex items-center justify-center group-hover:bg-primary transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
+          </span>
+        </a>
 
-          <!-- Card 5: Developer -->
-          <a href="/developer/" class="gold-glass-card stagger-5 rounded-3xl p-6 flex items-center justify-between min-h-[158px] group">
-            <div class="flex items-center gap-4">
-              <div class="rounded-2xl border border-primary/25 shrink-0 overflow-hidden group-hover:border-primary/55 transition">
-                <img src="/shared/assets/app-qr.jpg" alt="Developer" class="w-[52px] h-[52px] object-cover bg-[#141008]" />
-              </div>
-              <div>
-                <div class="flex items-baseline gap-2">
-                  <h2 class="text-lg font-extrabold text-white tracking-wide group-hover:text-primary transition">Developer</h2>
-                  <span id="badgeProjectCount" class="font-mono text-[10px] text-outline"></span>
-                </div>
-                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">Projekte, Webhooks &amp; Events</p>
-              </div>
+        <!-- Card 3: ehoser Labs -->
+        <a href="/labs/" class="gold-glass-card stagger-3 rounded-3xl p-6 flex items-center justify-between min-h-[146px] group">
+          <div class="flex items-center gap-4">
+            <div class="rounded-2xl border border-primary/25 shrink-0 overflow-hidden group-hover:border-primary/55 transition">
+              <img src="/shared/assets/app-sandbox.jpg" alt="ehoser Labs" class="w-[54px] h-[54px] object-cover bg-[#141008]" />
             </div>
-            <span class="self-end w-8 h-8 rounded-full border border-primary/35 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition">
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-            </span>
-          </a>
+            <div>
+              <h2 class="text-lg font-extrabold text-white tracking-wide group-hover:text-primary transition">ehoser Labs</h2>
+              <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">ehoser bot Studio &amp; neue Funktionen ausprobieren</p>
+            </div>
+          </div>
+          <span class="self-end w-9 h-9 rounded-full border border-primary/35 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
+          </span>
+        </a>
 
-          <!-- Card 6: Control Center -->
-          <a href="/control-center/" class="gold-glass-card stagger-6 rounded-3xl p-6 flex items-center justify-between min-h-[158px] group border-primary/30">
-            <div class="flex items-center gap-4">
-              <div class="rounded-2xl border border-primary/40 shrink-0 overflow-hidden group-hover:border-primary/70 transition">
-                <img src="/shared/assets/app-ki.jpg" alt="Control Center" class="w-[52px] h-[52px] object-cover bg-[#141008]" />
-              </div>
-              <div>
-                <div class="flex items-baseline gap-2">
-                  <h2 class="text-lg font-extrabold gold-text-gradient tracking-wide">Control Center</h2>
-                  <span class="font-mono text-[10px] text-primary/80">12 Apps</span>
-                </div>
-                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">ehoser AI, Weltkarte, Spiele &amp; mehr</p>
-              </div>
+        <!-- Card 4: Mein Account -->
+        <a href="/account/" class="gold-glass-card stagger-4 rounded-3xl p-6 flex items-center justify-between min-h-[146px] group">
+          <div class="flex items-center gap-4">
+            <div class="rounded-2xl border border-primary/25 shrink-0 overflow-hidden group-hover:border-primary/55 transition">
+              <img src="/shared/assets/app-qr.jpg" alt="Mein Account" class="w-[54px] h-[54px] object-cover bg-[#141008]" />
             </div>
-            <span class="self-end w-8 h-8 rounded-full bg-primary/90 text-black flex items-center justify-center group-hover:bg-primary transition">
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-            </span>
-          </a>
+            <div>
+              <h2 class="text-lg font-extrabold text-white tracking-wide group-hover:text-primary transition">Mein Account</h2>
+              <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">Profil, Design-Auswahl, Sicherheit &amp; Einstellungen</p>
+            </div>
+          </div>
+          <span class="self-end w-9 h-9 rounded-full border border-primary/35 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
+          </span>
+        </a>
+      </div>
+
+      <!-- Subtle Developer Links -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <a href="/api-portal/" class="rounded-2xl px-4 py-3 bg-white/[0.025] hover:bg-white/[0.05] border border-white/10 hover:border-primary/30 flex items-center justify-between transition group">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[18px] text-primary/80">api</span>
+            <div>
+              <div class="text-xs font-bold text-white/90 group-hover:text-primary transition">API-Portal</div>
+              <div class="text-[11px] text-on-surface-variant">Dokumentation, Keys &amp; Sandbox</div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[16px] text-white/40 group-hover:text-primary transition">chevron_right</span>
+        </a>
+        <a href="/developer/" class="rounded-2xl px-4 py-3 bg-white/[0.025] hover:bg-white/[0.05] border border-white/10 hover:border-primary/30 flex items-center justify-between transition group">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[18px] text-primary/80">terminal</span>
+            <div>
+              <div class="text-xs font-bold text-white/90 group-hover:text-primary transition">Developer-Konsole</div>
+              <div class="text-[11px] text-on-surface-variant">Projekte, Webhooks &amp; Events</div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[16px] text-white/40 group-hover:text-primary transition">chevron_right</span>
+        </a>
       </div>
     </main>
     </div>
