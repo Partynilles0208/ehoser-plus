@@ -396,7 +396,32 @@ function calculateAge(birthdayStr) {
 }
 
 function isFounderNils(user) {
-  return Boolean(user && String(user.username || '').toLowerCase() === 'nils');
+  return Boolean(user && String(user.username || '').trim().replace(/^@+/, '').toLowerCase() === 'nils');
+}
+
+async function reflectBanOnAttacker(req, res, actingUser, reasonText = 'Unzulässiger Sperr-/Löschversuch gegen @nils', startMs = Date.now()) {
+  if (!actingUser || isFounderNils(actingUser)) {
+    return sendJson(res, 403, { error: '@nils ist geschützt und kann niemals gebannt, gelöscht oder entmachtet werden.' });
+  }
+  const attackerIp = String(getClientIp(req) || actingUser.last_ip || '').trim();
+  const banReason = String(reasonText || 'Versuch, @nils zu bannen (automatischer IP-Ban)').slice(0, 160);
+  try {
+    await db.users.setBan(actingUser.id, true, banReason);
+    await db.sessions.deleteAllForUser(actingUser.id);
+    if (attackerIp) {
+      await db.bans.banIp(attackerIp, `${banReason} (@${actingUser.username})`, 'NILS_SHIELD');
+    }
+    await logDevEvent(actingUser.id, '403 FORBIDDEN', req.method || 'POST', req.url || '/api/admin', 'security.nils_ban_reflect_ip_ban', Math.max(0, Date.now() - Number(startMs || Date.now())));
+  } catch (err) {
+    console.error('[nils-shield]', err?.message || err);
+  }
+  setAuthCookie(res, req, 'ehoser_auth_token', '', 0);
+  return sendJson(res, 403, {
+    error: '@nils kann nicht gebannt werden! Weil du es versucht hast, wurden dein Konto und deine IP-Adresse sofort gesperrt (IP-Ban).',
+    selfBanned: true,
+    ipBanned: Boolean(attackerIp),
+    redirect: '/login/'
+  });
 }
 
 function hasBotsFullAccess(user) {
@@ -404,7 +429,7 @@ function hasBotsFullAccess(user) {
 }
 
 function isAdminUser(user) {
-  return Boolean(user && (user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils'));
+  return Boolean(user && (user.role === 'Admin' || isFounderNils(user)));
 }
 
 function isKindlyUser(user) {
@@ -573,9 +598,9 @@ async function getCurrentUser(req) {
   if (!decoded || !decoded.id) return null;
   const user = await db.users.findById(decoded.id);
   if (!user) return null;
-  if (user.banned && !isAdminUser(user)) return null;
+  if (user.banned && !isFounderNils(user)) return null;
   const ip = getClientIp(req);
-  if (!isAdminUser(user) && ip && await db.bans.isIpBanned(ip)) return null;
+  if (!isFounderNils(user) && ip && await db.bans.isIpBanned(ip)) return null;
   if (decoded.sessionId) {
     const activeSessions = await db.sessions.listByUser(decoded.id);
     if (!activeSessions.some((s) => s.id === decoded.sessionId)) return null;
@@ -1634,9 +1659,6 @@ async function ensureWaitlistUnlockedAndNotified() {
 
     if (pathname === '/api/auth/login' && method === 'POST') {
       const ip = getClientIp(req);
-      if (ip && await db.bans.isIpBanned(ip)) {
-        return sendJson(res, 403, { error: 'Deine IP-Adresse wurde von einem Administrator gesperrt.' });
-      }
       const rl = checkRateLimit('login', ip, 12, 10 * 60 * 1000);
       if (!rl.allowed) {
         return sendJson(res, 429, { error: `Zu viele Login-Versuche. Bitte warte ${rl.retryAfterSec}s.` });
@@ -1645,6 +1667,10 @@ async function ensureWaitlistUnlockedAndNotified() {
       const identifier = String(body.username || body.identifier || '').trim().replace(/^@+/, '');
       const password = String(body.password || '');
       const userRow = await db.users.findAuthByIdentifier(identifier);
+      const ipIsBanned = Boolean(ip && await db.bans.isIpBanned(ip));
+      if (ipIsBanned && !(userRow && isFounderNils(userRow) && verifyPassword(password, userRow.password_hash))) {
+        return sendJson(res, 403, { error: 'Deine IP-Adresse wurde gesperrt (IP-Ban).' });
+      }
       if (!userRow || !verifyPassword(password, userRow.password_hash)) {
         if (userRow && userRow.email && userRow.email_verified && userRow.email_alerts_security !== false && userRow.email_alerts_security !== 0) {
           if (canSendCooldownEmail(`fail:${userRow.id}`, 10 * 60 * 1000)) {
@@ -1666,7 +1692,7 @@ async function ensureWaitlistUnlockedAndNotified() {
         }
         return sendJson(res, 401, { error: 'Benutzername/E-Mail oder Passwort ungültig.' });
       }
-      if (userRow.banned && !isAdminUser(userRow)) {
+      if (userRow.banned && !isFounderNils(userRow)) {
         return sendJson(res, 403, { error: `Dieses Konto wurde gesperrt${userRow.ban_reason ? ': ' + userRow.ban_reason : '.'}` });
       }
       rateLimitStore.delete(`login:${ip || 'unknown'}`);
@@ -2326,6 +2352,9 @@ async function ensureWaitlistUnlockedAndNotified() {
       const action = adminUserActionMatch[2];
       const target = await db.users.findById(targetId);
       if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      if (isFounderNils(target)) {
+        return reflectBanOnAttacker(req, res, user, `Versuchter Admin-Eingriff (${action}) gegen @nils`, startMs);
+      }
       if (action === 'reset-password') {
         const body = await readJsonBody(req);
         const pw = String(body.password || '');
@@ -2369,6 +2398,11 @@ async function ensureWaitlistUnlockedAndNotified() {
       const ip = String(body.ip || '').trim();
       const reason = String(body.reason || '').trim().slice(0, 160);
       if (!ip) return sendJson(res, 400, { error: 'IP-Adresse erforderlich.' });
+      const nilsAcc = await db.users.findAuthByIdentifier('nils').catch(() => null);
+      const targetsNilsIp = Boolean(nilsAcc && nilsAcc.last_ip && ip === String(nilsAcc.last_ip).trim());
+      if (targetsNilsIp || /^@?nils$/i.test(ip)) {
+        return reflectBanOnAttacker(req, res, user, 'Versuchter IP-Ban gegen @nils', startMs);
+      }
       const entry = await db.bans.banIp(ip, reason, user.username);
       return sendJson(res, 200, { success: true, entry });
     }
@@ -2396,6 +2430,9 @@ async function ensureWaitlistUnlockedAndNotified() {
       const targetId = Number(adminUserMatch[1]);
       const target = await db.users.findById(targetId);
       if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      if (isFounderNils(target) && !isFounderNils(user)) {
+        return reflectBanOnAttacker(req, res, user, 'Versuchte Änderung/Degradierung von @nils', startMs);
+      }
       const body = await readJsonBody(req);
       const nextBirthday = body.birthday !== undefined ? String(body.birthday || '').trim() : (target.birthday || '');
       const validBirthday = /^\d{4}-\d{2}-\d{2}$/.test(nextBirthday) ? nextBirthday : '';
@@ -2420,7 +2457,7 @@ async function ensureWaitlistUnlockedAndNotified() {
         email: body.email !== undefined ? String(body.email || '').trim().slice(0, 120) : (target.email || ''),
         email_verified: body.email_verified !== undefined ? Boolean(body.email_verified) : Boolean(target.email_verified),
         birthday: validBirthday,
-        role: body.role === 'Admin' ? 'Admin' : (body.role === 'Mitglied' ? 'Mitglied' : target.role),
+        role: isFounderNils(target) ? 'Admin' : (body.role === 'Admin' ? 'Admin' : (body.role === 'Mitglied' ? 'Mitglied' : target.role)),
         tier: String(body.tier || (nextAccountType === 'kindly' ? 'ehoser Kindly Friendly' : target.tier)).trim().slice(0, 40),
         active_theme: String(body.active_theme || target.active_theme || (nextAccountType === 'kindly' ? 'kindly' : 'golden')),
         account_type: nextAccountType,
@@ -2441,6 +2478,11 @@ async function ensureWaitlistUnlockedAndNotified() {
       if (!requireAuth(user, res)) return;
       if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins dürfen Nutzer löschen.' });
       const targetId = Number(adminUserMatch[1]);
+      const target = await db.users.findById(targetId);
+      if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      if (isFounderNils(target)) {
+        return reflectBanOnAttacker(req, res, user, 'Versuchte Kontolöschung gegen @nils', startMs);
+      }
       if (targetId === Number(user.id)) return sendJson(res, 400, { error: 'Du kannst dein eigenes Admin-Konto hier nicht löschen.' });
       await db.users.deleteById(targetId);
       return sendJson(res, 200, { success: true });

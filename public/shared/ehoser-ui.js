@@ -744,8 +744,14 @@
       throw err;
     }
     if (!res.ok) {
+      if (res.status === 403 && (data.selfBanned || data.ipBanned)) {
+        setToken('');
+        try { localStorage.removeItem('ehoser_cached_user'); } catch {}
+        setTimeout(() => { window.location.href = data.redirect || '/login/'; }, 1200);
+      }
       const err = new Error(data.error || `HTTP ${res.status}`);
       err.status = res.status;
+      err.data = data;
       throw err;
     }
     return data;
