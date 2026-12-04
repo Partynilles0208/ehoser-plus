@@ -1219,11 +1219,15 @@
 
       document.getElementById('botBrandResetBtn').onclick = () => document.getElementById('newBotChatBtn').click();
 
-      document.getElementById('retakeLoveSurveyBtn').onclick = () => {
+      document.getElementById('retakeLoveSurveyBtn').onclick = async () => {
+        try { await apiFetch('/api/love/reset', { method: 'POST', body: JSON.stringify({}) }); } catch {}
+        existingLoveProfile = null;
+        serverReadyAt = 0;
         dashboard.classList.add('hidden');
         document.body.style.overflow = '';
         document.getElementById('loveTopHeader').classList.remove('hidden');
         document.getElementById('loveSurveyStage').classList.remove('hidden');
+        document.getElementById('loveJumpSavedDashBtn').classList.add('hidden');
         showStage('stageIntro', 'Start', 8);
       };
 
