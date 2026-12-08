@@ -45,6 +45,9 @@
           <h1 class="font-headline-lg text-2xl sm:text-3xl font-extrabold gold-text-gradient mt-1">Command Center</h1>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button id="admCreateUserOpenBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[15px]">person_add</span> Nutzer anlegen
+          </button>
           <button id="admReloadAllBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs font-bold flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[15px]">refresh</span> Aktualisieren
           </button>
@@ -83,20 +86,26 @@
       <!-- Tab Bar -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-surface-container-low/90 border border-primary/15">
-          <button type="button" data-tab="users" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold nav-active-pill flex items-center gap-1.5 transition">
+          <button type="button" data-tab="users" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold nav-active-pill flex items-center gap-1.5 transition">
             <span class="material-symbols-outlined text-[16px]">group</span> Nutzer
           </button>
-          <button type="button" data-tab="messages" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
+          <button type="button" data-tab="platform" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">tune</span> Plattform &amp; Steuerung
+          </button>
+          <button type="button" data-tab="messages" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
             <span class="material-symbols-outlined text-[16px]">forum</span> Chat-Moderation
           </button>
-          <button type="button" data-tab="email" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
+          <button type="button" data-tab="email" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
             <span class="material-symbols-outlined text-[16px]">mail</span> E-Mail &amp; Broadcast
           </button>
-          <button type="button" data-tab="ai" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
+          <button type="button" data-tab="ai" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
             <span class="material-symbols-outlined text-[16px]">psychology</span> KI-Anweisungen
           </button>
-          <button type="button" data-tab="system" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
+          <button type="button" data-tab="system" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
             <span class="material-symbols-outlined text-[16px]">monitoring</span> System &amp; Logs
+          </button>
+          <button type="button" data-tab="audit" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">history</span> Audit-Log
           </button>
         </div>
         <a href="/account/" class="text-xs font-semibold text-outline hover:text-primary flex items-center gap-1 transition">
@@ -113,6 +122,7 @@
             <button type="button" data-filter="kindly" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Kindly</button>
             <button type="button" data-filter="standard" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Standard</button>
             <button type="button" data-filter="verified" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Verifiziert</button>
+            <button type="button" data-filter="banned" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Gesperrt</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="admUserSearch" type="search" placeholder="Name, @handle oder E-Mail..." class="w-full sm:w-56 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs focus:outline-none focus:border-primary" />
@@ -126,8 +136,139 @@
           </div>
         </div>
 
-        <div id="admUsersCountBar" class="text-[11px] font-mono text-outline">Lade Nutzer...</div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 text-xs text-outline cursor-pointer select-none">
+              <input id="admSelectAllVisible" type="checkbox" class="accent-amber-400" />
+              <span>Alle sichtbaren auswählen</span>
+            </label>
+            <span id="admUsersCountBar" class="text-[11px] font-mono text-outline">Lade Nutzer...</span>
+          </div>
+        </div>
+
+        <!-- Bulk Actions Bar -->
+        <div id="admBulkBar" class="hidden p-3 rounded-2xl bg-primary/10 border border-primary/35 flex flex-wrap items-center justify-between gap-2.5">
+          <span id="admBulkCountTxt" class="text-xs font-bold text-primary">0 ausgewählt</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input id="admBulkCoinsAmt" type="number" value="50" min="-10000" max="100000" class="w-20 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-primary/30 text-xs font-mono" />
+            <button type="button" data-bulk="grant-coins" class="px-3 py-1.5 rounded-lg btn-legend-gold text-xs font-bold">+ Coins</button>
+            <button type="button" data-bulk="unlock-themes" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-primary text-xs font-semibold">Alle Themes</button>
+            <button type="button" data-bulk="revoke-sessions" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-amber-300 text-xs font-semibold">Sitzungen kicken</button>
+            <button type="button" data-bulk="ban" class="px-3 py-1.5 rounded-lg bg-error/15 hover:bg-error/25 text-error text-xs font-bold">Sperren</button>
+            <button type="button" data-bulk="unban" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold">Entsperren</button>
+            <button type="button" id="admBulkClearBtn" class="px-2.5 py-1.5 rounded-lg text-xs text-outline hover:text-on-surface">Aufheben</button>
+          </div>
+        </div>
         <div id="admUsersGrid" class="divide-y divide-outline-variant/20 rounded-2xl border border-outline-variant/25 bg-surface-container-lowest/70 overflow-hidden"></div>
+      </section>
+
+      <!-- TAB: PLATTFORM & STEUERUNG -->
+      <section id="tab-platform" class="hidden adm-tab-panel legend-card rounded-3xl p-6 flex flex-col gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-primary/20">
+          <div>
+            <h2 class="font-headline-sm text-lg font-bold text-primary">Plattform-Steuerung, Wartung &amp; Banner</h2>
+            <p class="text-xs text-outline">Steuere Wartungsmodus, globale Live-Ankündigungen, Registrierungen, Zugangscode und aktive Rate-Limits.</p>
+          </div>
+          <button id="admSavePlatformBtn" type="button" class="px-5 py-2.5 rounded-xl btn-legend-gold text-xs font-extrabold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">save</span> Einstellungen speichern
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Maintenance & Registration & Gate -->
+          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/25 flex flex-col gap-4">
+            <h3 class="text-sm font-bold text-secondary flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-[19px]">engineering</span> Wartungsmodus &amp; Zugang
+            </h3>
+            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-black/35 border border-outline-variant/30 cursor-pointer">
+              <div>
+                <div class="text-xs font-bold text-on-surface">Wartungsmodus aktivieren</div>
+                <div class="text-[11px] text-outline">Sperrt reguläre Nutzer vorübergehend aus; Admins behalten vollen Zugriff.</div>
+              </div>
+              <input id="admPlatMaintOn" type="checkbox" class="w-4 h-4 accent-amber-400" />
+            </label>
+            <div>
+              <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Wartungs-Nachricht</label>
+              <textarea id="admPlatMaintMsg" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs focus:outline-none focus:border-primary"></textarea>
+            </div>
+            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-black/35 border border-outline-variant/30 cursor-pointer">
+              <div>
+                <div class="text-xs font-bold text-on-surface">Neue Registrierungen erlauben</div>
+                <div class="text-[11px] text-outline">Wenn deaktiviert, können keine neuen Konten registriert werden.</div>
+              </div>
+              <input id="admPlatRegOn" type="checkbox" class="w-4 h-4 accent-amber-400" />
+            </label>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-label-xs text-[10px] uppercase text-outline">Zugangscode (Access Gate Override)</label>
+                <span id="admPlatActiveGateHint" class="text-[10px] font-mono text-primary">Aktiv: ...</span>
+              </div>
+              <div class="flex gap-2">
+                <input id="admPlatGateCode" type="text" maxlength="32" placeholder="Leer lassen = Standardcode" class="flex-1 px-3.5 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs font-mono focus:outline-none focus:border-primary" />
+                <button id="admPlatGateResetBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-container-high text-xs font-semibold hover:text-primary">Standard</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Global Announcement Banner -->
+          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/25 flex flex-col gap-4">
+            <h3 class="text-sm font-bold text-secondary flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-[19px]">campaign</span> Globales Plattform-Banner
+            </h3>
+            <div>
+              <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Banner-Typ / Status</label>
+              <select id="admPlatAnnType" class="w-full px-3.5 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs focus:outline-none focus:border-primary">
+                <option value="off">Aus (Kein Banner)</option>
+                <option value="info">Info (Blau)</option>
+                <option value="promo">Highlight / Promo (Gold)</option>
+                <option value="success">Erfolg / Update (Grün)</option>
+                <option value="warning">Warnung (Bernstein)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Ankündigungs-Text</label>
+              <textarea id="admPlatAnnText" rows="3" maxlength="240" placeholder="z.B. Neu: Probiert jetzt ehoser Secrets im Control Center aus!" class="w-full px-3.5 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs focus:outline-none focus:border-primary"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Button-Text (optional)</label>
+                <input id="admPlatAnnCtaLabel" type="text" maxlength="40" placeholder="z.B. Jetzt öffnen" class="w-full px-3 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs" />
+              </div>
+              <div>
+                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Button-Ziel (interner Pfad)</label>
+                <input id="admPlatAnnCtaHref" type="text" maxlength="120" placeholder="z.B. /secrets/" class="w-full px-3 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs font-mono" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Emergency Actions & Rate Limits -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-error/30 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-error flex items-center gap-2">
+                <span class="material-symbols-outlined text-[19px]">emergency_home</span> Notfall-Sitzungsabbruch
+              </h3>
+              <p class="text-xs text-on-surface-variant mt-1">Beendet alle aktiven Sitzungen aller Nutzer (deine eigene aktuelle Sitzung bleibt erhalten).</p>
+            </div>
+            <button id="admGlobalLogoutBtn" type="button" class="self-start px-4 py-2.5 rounded-xl bg-error/20 hover:bg-error/30 border border-error/40 text-error text-xs font-extrabold">
+              Alle fremden Sitzungen beenden
+            </button>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-outline-variant/30 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[19px]">speed</span> Aktive Rate-Limits
+              </h3>
+              <div class="flex gap-2">
+                <button id="admReloadRateLimitsBtn" type="button" class="text-[11px] text-primary hover:underline font-semibold">Aktualisieren</button>
+                <button id="admClearAllRateLimitsBtn" type="button" class="text-[11px] text-error hover:underline font-semibold">Alle freigeben</button>
+              </div>
+            </div>
+            <div id="admRateLimitsList" class="flex flex-col gap-1.5 max-h-[150px] overflow-y-auto text-xs"></div>
+          </div>
+        </div>
       </section>
 
       <!-- TAB 2: CHAT MODERATION -->
@@ -314,8 +455,89 @@
           </div>
         </div>
       </section>
+
+      <!-- TAB: ADMIN AUDIT LOG -->
+      <section id="tab-audit" class="hidden adm-tab-panel legend-card rounded-3xl p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-primary/20">
+          <div>
+            <h2 class="font-headline-sm text-lg font-bold text-on-surface">Admin Audit-Protokoll</h2>
+            <p class="text-xs text-outline">Lückenlose Übersicht über alle administrativen Änderungen, Sperren, Resets und Plattform-Updates.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="admAuditSearch" type="search" placeholder="Aktion, Admin oder Ziel filtern..." class="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs focus:outline-none focus:border-primary" />
+            <button id="admReloadAuditBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface-container-high border border-primary/30 text-primary text-xs font-bold">Aktualisieren</button>
+            <button id="admClearAuditBtn" type="button" class="px-3.5 py-2 rounded-xl bg-error/15 hover:bg-error/25 text-error text-xs font-bold">Protokoll leeren</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-outline-variant/30 bg-surface-container-lowest">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-surface-container-high/80 font-mono text-[10px] uppercase text-outline border-b border-outline-variant/30">
+              <tr>
+                <th class="px-3 py-2.5">Zeit</th>
+                <th class="px-3 py-2.5">Admin</th>
+                <th class="px-3 py-2.5">Aktion</th>
+                <th class="px-3 py-2.5">Ziel</th>
+                <th class="px-3 py-2.5">Details</th>
+              </tr>
+            </thead>
+            <tbody id="admAuditTbody" class="divide-y divide-outline-variant/20 font-mono"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </main>
+
+  <!-- Create User Modal -->
+  <div id="admCreateUserModal" class="hidden fixed inset-0 z-[165] bg-black/80 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg rounded-3xl legend-halo-border legend-card p-6 shadow-2xl flex flex-col gap-4 my-auto">
+      <div class="flex items-center justify-between pb-2 border-b border-primary/20">
+        <h3 class="font-headline-sm text-lg font-bold gold-text-gradient">Neuen Nutzer direkt anlegen</h3>
+        <button id="admCloseCreateModal" type="button" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-primary">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <form id="admCreateUserForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Benutzername</label>
+          <input id="admCUsername" required minlength="3" placeholder="max_muster" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
+          <input id="admCDisplayName" placeholder="Max Mustermann" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">E-Mail (optional)</label>
+          <input id="admCEmail" type="email" placeholder="max@ehoser.de" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Passwort (min. 6 Zeichen)</label>
+          <input id="admCPassword" type="text" required minlength="6" placeholder="Startpasswort..." class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm font-mono" />
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Rolle</label>
+          <select id="admCRole" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
+            <option value="Mitglied">Mitglied</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Konto-Typ</label>
+          <select id="admCAccountType" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
+            <option value="standard">Standard (Erwachsene)</option>
+            <option value="kindly">ehoser Kindly Friendly</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Start-Coins</label>
+          <input id="admCCoins" type="number" value="15" min="0" max="999999" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm font-mono" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+          <button id="admCancelCreateBtn" type="button" class="px-4 py-2 rounded-xl bg-surface-container-high text-xs font-semibold">Abbrechen</button>
+          <button type="submit" class="px-5 py-2 rounded-xl btn-legend-gold text-xs font-extrabold">Konto erstellen</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Full Admin User Edit Modal -->
   <div id="admEditModal" class="hidden fixed inset-0 z-[160] bg-black/80 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
@@ -431,6 +653,7 @@
           <button id="admMQuickCoinsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 text-primary text-xs font-semibold">+50 Coins</button>
           <button id="admMQuickMailBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/15 text-xs font-semibold">Direkt-Mail senden</button>
           <button id="admMRevokeSessBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-error text-xs font-semibold">Sitzungen kicken</button>
+          <button id="admMDeleteMsgsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-error text-xs font-semibold">Chat-Msgs löschen</button>
           <button id="admMBanBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold">Konto sperren</button>
           <button id="admMBanIpBtn" type="button" class="px-3 py-1.5 rounded-lg bg-error/15 hover:bg-error/25 text-error text-xs font-bold">IP sperren</button>
           <button id="admMDeleteBtn" type="button" class="ml-auto px-3 py-1.5 rounded-lg bg-error/15 hover:bg-error/25 text-error text-xs font-bold">Nutzer löschen</button>
@@ -441,6 +664,22 @@
             <input id="admMNewPass" type="text" placeholder="Neues Passwort vergeben..." class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-mono" />
           </div>
           <button id="admMResetPassBtn" type="button" class="px-3.5 py-2 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary text-xs font-bold shrink-0">Passwort setzen</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="p-3 rounded-xl bg-black/35 border border-outline-variant/30 flex flex-col gap-2">
+            <div class="text-[11px] font-bold text-on-surface flex items-center justify-between">
+              <span>Aktive Sitzungen</span>
+              <span id="admMSessCount" class="font-mono text-primary">...</span>
+            </div>
+            <div id="admMSessionsList" class="flex flex-col gap-1.5 max-h-[120px] overflow-y-auto text-[11px]"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-black/35 border border-outline-variant/30 flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold text-on-surface">ehoser Secrets Tresor</div>
+              <div id="admMSecretsInfo" class="text-[11px] text-outline mt-1 font-mono">Lade Status...</div>
+            </div>
+            <button id="admMResetSecretsBtn" type="button" class="self-start px-3 py-1 rounded-lg bg-error/15 hover:bg-error/25 text-error text-[11px] font-bold">Tresor zurücksetzen</button>
+          </div>
         </div>
       </div>
     </div>
@@ -465,8 +704,19 @@
       let allUsers = [];
       let allMessages = [];
       let allEvents = [];
+      let allAuditLogs = [];
+      let selectedUserIds = new Set();
       let currentTab = 'users';
       let currentFilter = 'all';
+
+      function updateBulkBar() {
+        const bar = document.getElementById('admBulkBar');
+        const txt = document.getElementById('admBulkCountTxt');
+        if (!bar || !txt) return;
+        const cnt = selectedUserIds.size;
+        bar.classList.toggle('hidden', cnt === 0);
+        txt.textContent = `${cnt} Nutzer ausgewählt`;
+      }
 
       // Populate Theme Select inside Modal
       const themeSelect = document.getElementById('admMActiveTheme');
@@ -486,9 +736,11 @@
           btn.classList.toggle('nav-active-pill', active);
           btn.classList.toggle('text-on-surface-variant', !active);
         });
+        if (tab === 'platform') { loadPlatformConfig(); loadRateLimits(); }
         if (tab === 'messages' && !allMessages.length) loadMessages();
         if (tab === 'ai') loadAiInstructions();
         if (tab === 'system' && !allEvents.length) loadEvents();
+        if (tab === 'audit') loadAuditLogs();
       }
 
       document.querySelectorAll('.adm-tab-btn').forEach((btn) => {
@@ -570,6 +822,7 @@
           if (currentFilter === 'kindly' && u.account_type !== 'kindly' && !(u.age !== null && u.age < 18)) return false;
           if (currentFilter === 'standard' && (u.account_type === 'kindly' || (u.age !== null && u.age < 18))) return false;
           if (currentFilter === 'verified' && !u.email_verified) return false;
+          if (currentFilter === 'banned' && !u.banned) return false;
           if (currentFilter === 'waitlist' && !u.labs_bots_waitlist) return false;
           if (!q) return true;
           return [u.username, u.display_name, u.email, u.city, u.active_theme, u.last_ip, u.last_country].some((v) => String(v || '').toLowerCase().includes(q));
@@ -584,6 +837,11 @@
         });
 
         document.getElementById('admUsersCountBar').textContent = `Zeige ${list.length} von ${allUsers.length} Konten`;
+        const allVisChecked = list.length > 0 && list.every((u) => selectedUserIds.has(Number(u.id)));
+        const selAllEl = document.getElementById('admSelectAllVisible');
+        if (selAllEl) selAllEl.checked = allVisChecked;
+        updateBulkBar();
+
         const grid = document.getElementById('admUsersGrid');
         if (!list.length) {
           grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-outline">Keine passenden Nutzer gefunden.</div>';
@@ -599,9 +857,11 @@
               ? '<span class="px-1.5 py-0.5 rounded bg-primary/15 text-primary text-[10px] font-mono font-semibold">Admin</span>'
               : (isKindly ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-mono">Kindly</span>' : ''));
           const ipLabel = u.last_ip ? `${u.last_ip}${u.last_country ? ' (' + u.last_country + ')' : ''}` : 'keine IP';
+          const checked = selectedUserIds.has(Number(u.id));
           return `
             <div class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-primary/5 transition">
               <div class="flex items-center gap-3 min-w-0">
+                <input type="checkbox" data-sel-user="${u.id}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-amber-400 shrink-0 cursor-pointer" />
                 ${ui.renderAvatarHtml(u.display_name, u.avatar_url, 'w-10 h-10 text-xs', 'border-primary/30')}
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
@@ -615,14 +875,67 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-4 shrink-0 self-end sm:self-center">
-                <span class="font-mono text-xs text-primary font-semibold">${Number(u.coins ?? 0)} Coins</span>
+              <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <span class="font-mono text-xs text-primary font-semibold mr-1">${Number(u.coins ?? 0)} Coins</span>
+                <button type="button" data-action="grant-coins" data-id="${u.id}" class="px-2.5 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-bold transition" title="+50 Coins schenken">+50</button>
                 <button type="button" data-action="edit" data-id="${u.id}" class="px-3.5 py-1.5 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/25 text-primary text-xs font-bold transition">Verwalten</button>
               </div>
             </div>
           `;
         }).join('');
       }
+
+      document.getElementById('admSelectAllVisible').onchange = (e) => {
+        const boxes = document.querySelectorAll('#admUsersGrid input[data-sel-user]');
+        boxes.forEach((cb) => {
+          const uid = Number(cb.dataset.selUser);
+          cb.checked = e.target.checked;
+          if (e.target.checked) selectedUserIds.add(uid);
+          else selectedUserIds.delete(uid);
+        });
+        updateBulkBar();
+      };
+
+      document.getElementById('admUsersGrid').addEventListener('change', (e) => {
+        const cb = e.target.closest('input[data-sel-user]');
+        if (!cb) return;
+        const uid = Number(cb.dataset.selUser);
+        if (cb.checked) selectedUserIds.add(uid);
+        else selectedUserIds.delete(uid);
+        updateBulkBar();
+      });
+
+      document.getElementById('admBulkClearBtn').onclick = () => {
+        selectedUserIds.clear();
+        renderUsers();
+      };
+
+      document.querySelectorAll('#admBulkBar button[data-bulk]').forEach((btn) => {
+        btn.onclick = async () => {
+          const action = btn.dataset.bulk;
+          const userIds = Array.from(selectedUserIds);
+          if (!userIds.length) return;
+          const amount = Number(document.getElementById('admBulkCoinsAmt').value || 50);
+          let reason = '';
+          if (action === 'ban') {
+            reason = prompt(`Wirklich ${userIds.length} Nutzer sperren? Grund:`, 'Moderation durch Admin');
+            if (reason === null) return;
+          } else if (action === 'revoke-sessions') {
+            if (!confirm(`Alle Sitzungen für ${userIds.length} ausgewählte Nutzer beenden?`)) return;
+          }
+          try {
+            const res = await ui.apiFetch('/api/admin/users/bulk', {
+              method: 'POST',
+              body: JSON.stringify({ userIds, action, amount, reason })
+            });
+            ui.showToast(`Massen-Aktion ausgeführt (${res.affected} aktualisiert)`, 'success');
+            selectedUserIds.clear();
+            await Promise.all([loadUsers(), loadOverview()]);
+          } catch (err) {
+            ui.showToast(err.message, 'error');
+          }
+        };
+      });
 
       document.getElementById('admUsersGrid').addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-action]');
@@ -702,6 +1015,48 @@
         document.getElementById('admMBanIpBtn').dataset.ip = u.last_ip || '';
         document.getElementById('admMQuickMailBtn').classList.toggle('hidden', !(u.email && u.email.includes('@')));
         document.getElementById('admEditModal').classList.remove('hidden');
+        loadUserSessionsAndSecrets(u.id);
+      }
+
+      async function loadUserSessionsAndSecrets(uid) {
+        const sessListEl = document.getElementById('admMSessionsList');
+        const sessCntEl = document.getElementById('admMSessCount');
+        const secInfoEl = document.getElementById('admMSecretsInfo');
+        const secResetBtn = document.getElementById('admMResetSecretsBtn');
+        sessListEl.innerHTML = '<span class="text-outline">Lade Sitzungen...</span>';
+        secInfoEl.textContent = 'Lade Status...';
+        try {
+          const data = await ui.apiFetch(`/api/admin/users/${uid}/sessions`);
+          const sessions = data.sessions || [];
+          sessCntEl.textContent = `${sessions.length} aktiv`;
+          sessListEl.innerHTML = sessions.length ? sessions.map((s) => `
+            <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-black/40 border border-white/5">
+              <div class="min-w-0 truncate">
+                <div class="text-on-surface truncate">${esc(s.device || 'Web')}</div>
+                <div class="text-[10px] text-outline font-mono truncate">${esc(s.ip || 'Web')} · ${esc(s.last_active || '')}</div>
+              </div>
+              <button type="button" data-kick-sess="${esc(s.id)}" class="px-2 py-0.5 rounded bg-error/15 hover:bg-error/25 text-error text-[10px] font-bold shrink-0">Beenden</button>
+            </div>
+          `).join('') : '<span class="text-outline">Keine aktiven Sitzungen.</span>';
+
+          sessListEl.querySelectorAll('[data-kick-sess]').forEach((b) => {
+            b.onclick = async () => {
+              try {
+                await ui.apiFetch(`/api/admin/users/${uid}/sessions/${encodeURIComponent(b.dataset.kickSess)}`, { method: 'DELETE' });
+                ui.showToast('Sitzung beendet', 'success');
+                await Promise.all([loadUserSessionsAndSecrets(uid), loadOverview()]);
+              } catch (err) { ui.showToast(err.message, 'error'); }
+            };
+          });
+
+          const sm = data.secretsMeta || {};
+          secInfoEl.textContent = sm.hasPasscode
+            ? `Passcode aktiv · ${sm.secretsCount || 0} Geheimnis(se) · ${sm.trustedCount || 0} Vertraute`
+            : 'Noch kein Passcode eingerichtet';
+          secResetBtn.classList.toggle('hidden', !sm.hasPasscode);
+        } catch (err) {
+          sessListEl.innerHTML = `<span class="text-error">${esc(err.message)}</span>`;
+        }
       }
 
       document.getElementById('admCloseModal').onclick = () => document.getElementById('admEditModal').classList.add('hidden');
@@ -834,7 +1189,64 @@
         try {
           const res = await ui.apiFetch(`/api/admin/users/${id}/revoke-sessions`, { method: 'POST', body: JSON.stringify({}) });
           ui.showToast(res.message || 'Sitzungen beendet', 'success');
-          await loadOverview();
+          await Promise.all([loadUserSessionsAndSecrets(id), loadOverview()]);
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      };
+
+      document.getElementById('admMResetSecretsBtn').onclick = async () => {
+        const id = document.getElementById('admMId').value;
+        const handle = document.getElementById('admMHandle').textContent;
+        if (!confirm(`Secrets-Tresor von ${handle} wirklich zurücksetzen? (Passcode & verschlüsselte Geheimnisse werden gelöscht)`)) return;
+        try {
+          await ui.apiFetch(`/api/admin/users/${id}/reset-secrets`, { method: 'POST', body: JSON.stringify({}) });
+          ui.showToast(`Secrets-Tresor von ${handle} zurückgesetzt`, 'success');
+          await loadUserSessionsAndSecrets(id);
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      };
+
+      document.getElementById('admMDeleteMsgsBtn').onclick = async () => {
+        const id = document.getElementById('admMId').value;
+        const handle = document.getElementById('admMHandle').textContent;
+        if (!confirm(`Wirklich ALLE Chat-Nachrichten von ${handle} löschen?`)) return;
+        try {
+          await ui.apiFetch(`/api/admin/users/${id}/messages`, { method: 'DELETE' });
+          ui.showToast(`Alle Chat-Nachrichten von ${handle} gelöscht`, 'success');
+          if (allMessages.length) await loadMessages();
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      };
+
+      // Create User Modal
+      document.getElementById('admCreateUserOpenBtn').onclick = () => {
+        document.getElementById('admCreateUserForm').reset();
+        document.getElementById('admCCoins').value = 15;
+        document.getElementById('admCreateUserModal').classList.remove('hidden');
+      };
+      document.getElementById('admCloseCreateModal').onclick = () => document.getElementById('admCreateUserModal').classList.add('hidden');
+      document.getElementById('admCancelCreateBtn').onclick = () => document.getElementById('admCreateUserModal').classList.add('hidden');
+      document.getElementById('admCreateUserForm').onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          const res = await ui.apiFetch('/api/admin/users', {
+            method: 'POST',
+            body: JSON.stringify({
+              username: document.getElementById('admCUsername').value,
+              display_name: document.getElementById('admCDisplayName').value,
+              email: document.getElementById('admCEmail').value,
+              password: document.getElementById('admCPassword').value,
+              role: document.getElementById('admCRole').value,
+              account_type: document.getElementById('admCAccountType').value,
+              coins: Number(document.getElementById('admCCoins').value || 15)
+            })
+          });
+          document.getElementById('admCreateUserModal').classList.add('hidden');
+          ui.showToast(`Nutzer @${res.user?.username || ''} angelegt!`, 'success');
+          await Promise.all([loadUsers(), loadOverview()]);
         } catch (err) {
           ui.showToast(err.message, 'error');
         }
@@ -870,12 +1282,27 @@
               <p class="text-xs text-on-surface mt-1 whitespace-pre-wrap break-words">${esc(m.body || '')}</p>
               ${m.code_snippet ? `<div class="mt-1.5 px-2.5 py-1.5 rounded bg-black/50 border border-outline-variant/30 font-mono text-[10px] text-amber-200 truncate">📄 ${esc(m.code_filename || 'snippet')}: ${esc(m.code_snippet.slice(0, 140))}</div>` : ''}
             </div>
-            <button type="button" data-del-msg="${m.id}" class="px-2.5 py-1.5 rounded-lg bg-error/15 hover:bg-error/30 text-error text-[11px] font-bold shrink-0">Löschen</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${m.sender_user_id ? `<button type="button" data-del-user-msgs="${m.sender_user_id}" data-sender="${esc(m.sender || '')}" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[11px] font-semibold">Alle von Nutzer</button>` : ''}
+              <button type="button" data-del-msg="${m.id}" class="px-2.5 py-1.5 rounded-lg bg-error/15 hover:bg-error/30 text-error text-[11px] font-bold">Löschen</button>
+            </div>
           </div>
         `).join('');
       }
 
       document.getElementById('admMessagesList').addEventListener('click', async (e) => {
+        const delAllBtn = e.target.closest('button[data-del-user-msgs]');
+        if (delAllBtn) {
+          const uid = delAllBtn.dataset.delUserMsgs;
+          const who = delAllBtn.dataset.sender || ('ID ' + uid);
+          if (!confirm(`Alle Chat-Nachrichten von ${who} wirklich löschen?`)) return;
+          try {
+            await ui.apiFetch(`/api/admin/users/${uid}/messages`, { method: 'DELETE' });
+            ui.showToast(`Alle Nachrichten von ${who} gelöscht`, 'success');
+            await Promise.all([loadMessages(), loadOverview()]);
+          } catch (err) { ui.showToast(err.message, 'error'); }
+          return;
+        }
         const btn = e.target.closest('button[data-del-msg]');
         if (!btn) return;
         const msgId = btn.dataset.delMsg;
@@ -1207,11 +1634,126 @@
         if (defaultBotAiInstr) document.getElementById('admBotAiInput').value = defaultBotAiInstr;
       };
 
+      // Platform Control, Rate Limits & Audit Log
+      async function loadPlatformConfig() {
+        try {
+          const data = await ui.apiFetch('/api/admin/platform');
+          const cfg = data.config || {};
+          document.getElementById('admPlatMaintOn').checked = Boolean(cfg.maintenanceMode);
+          document.getElementById('admPlatMaintMsg').value = cfg.maintenanceMessage || '';
+          document.getElementById('admPlatRegOn').checked = cfg.registrationEnabled !== false;
+          document.getElementById('admPlatGateCode').value = cfg.gateCodeOverride || '';
+          document.getElementById('admPlatActiveGateHint').textContent = `Aktiv: ${data.activeGateCode || '—'}`;
+          document.getElementById('admPlatAnnType').value = cfg.announcement?.type || 'off';
+          document.getElementById('admPlatAnnText').value = cfg.announcement?.text || '';
+          document.getElementById('admPlatAnnCtaLabel').value = cfg.announcement?.ctaLabel || '';
+          document.getElementById('admPlatAnnCtaHref').value = cfg.announcement?.ctaHref || '';
+        } catch (err) { ui.showToast(err.message, 'error'); }
+      }
+
+      document.getElementById('admPlatGateResetBtn').onclick = () => {
+        document.getElementById('admPlatGateCode').value = '';
+      };
+
+      document.getElementById('admSavePlatformBtn').onclick = async () => {
+        try {
+          const res = await ui.apiFetch('/api/admin/platform', {
+            method: 'PUT',
+            body: JSON.stringify({
+              maintenanceMode: document.getElementById('admPlatMaintOn').checked,
+              maintenanceMessage: document.getElementById('admPlatMaintMsg').value,
+              registrationEnabled: document.getElementById('admPlatRegOn').checked,
+              gateCodeOverride: document.getElementById('admPlatGateCode').value,
+              announcement: {
+                type: document.getElementById('admPlatAnnType').value,
+                text: document.getElementById('admPlatAnnText').value,
+                ctaLabel: document.getElementById('admPlatAnnCtaLabel').value,
+                ctaHref: document.getElementById('admPlatAnnCtaHref').value
+              }
+            })
+          });
+          document.getElementById('admPlatActiveGateHint').textContent = `Aktiv: ${res.activeGateCode || '—'}`;
+          ui.showToast('Plattform-Einstellungen gespeichert!', 'success');
+        } catch (err) { ui.showToast(err.message, 'error'); }
+      };
+
+      document.getElementById('admGlobalLogoutBtn').onclick = async () => {
+        if (!confirm('Wirklich ALLE fremden Nutzer-Sitzungen auf der gesamten Plattform sofort beenden?')) return;
+        try {
+          const res = await ui.apiFetch('/api/admin/sessions/revoke-all', { method: 'POST', body: JSON.stringify({}) });
+          ui.showToast(`Globaler Logout für ${res.affected} Konten durchgeführt`, 'success');
+          await loadOverview();
+        } catch (err) { ui.showToast(err.message, 'error'); }
+      };
+
+      async function loadRateLimits() {
+        const box = document.getElementById('admRateLimitsList');
+        if (!box) return;
+        try {
+          const data = await ui.apiFetch('/api/admin/rate-limits');
+          const entries = data.entries || [];
+          box.innerHTML = entries.length ? entries.map((e) => `
+            <div class="px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/10 flex items-center justify-between gap-2">
+              <div class="font-mono text-[11px] truncate">
+                <span class="text-primary font-bold">${esc(e.key)}</span> · ${e.count} Versuche (${e.retryAfterSec}s)
+              </div>
+              <button type="button" data-clear-rl="${esc(e.key)}" class="text-[11px] text-emerald-300 hover:underline font-bold shrink-0">Freigeben</button>
+            </div>
+          `).join('') : '<div class="text-outline">Keine aktiven Rate-Limit-Sperren.</div>';
+          box.querySelectorAll('[data-clear-rl]').forEach((b) => {
+            b.onclick = async () => {
+              await ui.apiFetch(`/api/admin/rate-limits?key=${encodeURIComponent(b.dataset.clearRl)}`, { method: 'DELETE' });
+              loadRateLimits();
+            };
+          });
+        } catch (err) { box.innerHTML = `<div class="text-error">${esc(err.message)}</div>`; }
+      }
+      document.getElementById('admReloadRateLimitsBtn').onclick = loadRateLimits;
+      document.getElementById('admClearAllRateLimitsBtn').onclick = async () => {
+        await ui.apiFetch('/api/admin/rate-limits', { method: 'DELETE' });
+        ui.showToast('Alle Rate-Limits zurückgesetzt', 'success');
+        loadRateLimits();
+      };
+
+      function renderAuditLogs() {
+        const q = (document.getElementById('admAuditSearch').value || '').trim().toLowerCase();
+        const filtered = allAuditLogs.filter((l) => !q || [l.adminUsername, l.action, l.target, l.details].some((v) => String(v || '').toLowerCase().includes(q)));
+        const tbody = document.getElementById('admAuditTbody');
+        tbody.innerHTML = filtered.length ? filtered.map((l) => `
+          <tr>
+            <td class="px-3 py-2 text-outline whitespace-nowrap">${esc(String(l.ts || '').slice(0, 19).replace('T', ' '))}</td>
+            <td class="px-3 py-2 text-primary font-bold">@${esc(l.adminUsername || 'admin')}</td>
+            <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-primary/15 text-primary text-[10px]">${esc(l.action)}</span></td>
+            <td class="px-3 py-2 text-on-surface">${esc(l.target || '—')}</td>
+            <td class="px-3 py-2 text-on-surface-variant">${esc(l.details || '')}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="5" class="px-3 py-6 text-center text-outline">Noch keine Einträge im Audit-Protokoll.</td></tr>';
+      }
+
+      async function loadAuditLogs() {
+        try {
+          const data = await ui.apiFetch('/api/admin/audit');
+          allAuditLogs = data.logs || [];
+          renderAuditLogs();
+        } catch (err) { ui.showToast(err.message, 'error'); }
+      }
+      document.getElementById('admAuditSearch').oninput = renderAuditLogs;
+      document.getElementById('admReloadAuditBtn').onclick = loadAuditLogs;
+      document.getElementById('admClearAuditBtn').onclick = async () => {
+        if (!confirm('Admin Audit-Protokoll wirklich leeren?')) return;
+        const res = await ui.apiFetch('/api/admin/audit', { method: 'DELETE' });
+        allAuditLogs = res.logs || [];
+        renderAuditLogs();
+        ui.showToast('Audit-Protokoll geleert', 'success');
+      };
+
       document.getElementById('admReloadAllBtn').onclick = async () => {
         await Promise.all([loadOverview(), loadUsers()]);
+        if (currentTab === 'platform') { await loadPlatformConfig(); await loadRateLimits(); }
         if (currentTab === 'messages') await loadMessages();
         if (currentTab === 'ai') await loadAiInstructions();
         if (currentTab === 'system') await loadEvents();
+        if (currentTab === 'audit') await loadAuditLogs();
         ui.showToast('Admin-Daten aktualisiert', 'success');
       };
 

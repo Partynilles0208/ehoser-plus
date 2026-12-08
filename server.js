@@ -746,6 +746,73 @@ async function saveAiSetting(key, val) {
   return clean;
 }
 
+async function getPlatformConfig() {
+  const raw = await getAiSettingCached('platform_config_v1');
+  let parsed = {};
+  if (raw) {
+    try { parsed = JSON.parse(raw) || {}; } catch { parsed = {}; }
+  }
+  const annType = ['off', 'info', 'warning', 'success', 'promo'].includes(parsed?.announcement?.type)
+    ? parsed.announcement.type
+    : 'off';
+  return {
+    maintenanceMode: Boolean(parsed?.maintenanceMode),
+    maintenanceMessage: String(parsed?.maintenanceMessage || 'ehoser+ wird gerade gewartet. Wir sind gleich wieder für dich da.').slice(0, 300),
+    registrationEnabled: parsed?.registrationEnabled !== false,
+    gateCodeOverride: String(parsed?.gateCodeOverride || '').trim().slice(0, 32),
+    announcement: {
+      type: annType,
+      text: String(parsed?.announcement?.text || '').trim().slice(0, 240),
+      ctaLabel: String(parsed?.announcement?.ctaLabel || '').trim().slice(0, 40),
+      ctaHref: String(parsed?.announcement?.ctaHref || '').trim().slice(0, 120)
+    }
+  };
+}
+
+async function savePlatformConfig(cfg) {
+  const clean = {
+    maintenanceMode: Boolean(cfg.maintenanceMode),
+    maintenanceMessage: String(cfg.maintenanceMessage || 'ehoser+ wird gerade gewartet. Wir sind gleich wieder für dich da.').trim().slice(0, 300),
+    registrationEnabled: cfg.registrationEnabled !== false,
+    gateCodeOverride: String(cfg.gateCodeOverride || '').trim().slice(0, 32),
+    announcement: {
+      type: ['off', 'info', 'warning', 'success', 'promo'].includes(cfg?.announcement?.type) ? cfg.announcement.type : 'off',
+      text: String(cfg?.announcement?.text || '').trim().slice(0, 240),
+      ctaLabel: String(cfg?.announcement?.ctaLabel || '').trim().slice(0, 40),
+      ctaHref: String(cfg?.announcement?.ctaHref || '').trim().slice(0, 120)
+    }
+  };
+  await saveAiSetting('platform_config_v1', JSON.stringify(clean));
+  return clean;
+}
+
+async function getAdminAuditLog() {
+  try {
+    const raw = await db.settings.get('admin_audit_log_v1');
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function appendAdminAuditLog(actorUser, action, target = '', details = '') {
+  try {
+    const list = await getAdminAuditLog();
+    list.unshift({
+      id: 'aud_' + crypto.randomBytes(4).toString('hex'),
+      ts: new Date().toISOString(),
+      adminId: Number(actorUser?.id || 0),
+      adminUsername: String(actorUser?.username || 'system'),
+      action: String(action || '').slice(0, 60),
+      target: String(target || '').slice(0, 80),
+      details: String(details || '').slice(0, 200)
+    });
+    await db.settings.set('admin_audit_log_v1', JSON.stringify(list.slice(0, 150)));
+  } catch {}
+}
+
 function normalizeProtectedNamesList(input) {
   const rawArr = Array.isArray(input)
     ? input
@@ -1759,8 +1826,10 @@ async function requestHandler(req, res) {
         return sendJson(res, 429, { error: `Zu viele Fehlversuche. Bitte warte ${rl.retryAfterSec}s.` });
       }
       const body = await readJsonBody(req);
+      const platformCfg = await getPlatformConfig();
+      const activeGateCode = platformCfg.gateCodeOverride || ACCESS_GATE_CODE;
       const submitted = Buffer.from(String(body.code || '').trim(), 'utf8');
-      const expected = Buffer.from(ACCESS_GATE_CODE, 'utf8');
+      const expected = Buffer.from(activeGateCode, 'utf8');
       const match = submitted.length === expected.length && crypto.timingSafeEqual(submitted, expected);
       if (!match) {
         return sendJson(res, 403, { error: 'Zugangscode ungültig.' });
@@ -1810,6 +1879,22 @@ async function requestHandler(req, res) {
       const nextTarget = pathname && pathname !== '/' ? `?next=${encodeURIComponent(pathname)}` : '';
       res.writeHead(302, { Location: `/gate/${nextTarget}`, 'Cache-Control': 'no-store' });
       return res.end();
+    }
+
+    if (
+      pathname.startsWith('/api/') &&
+      !pathname.startsWith('/api/auth/') &&
+      !pathname.startsWith('/api/gate/') &&
+      !pathname.startsWith('/api/admin/') &&
+      pathname !== '/api/geo/language'
+    ) {
+      const platCfg = await getPlatformConfig();
+      if (platCfg.maintenanceMode) {
+        const curUser = await getCurrentUser(req);
+        if (!isAdminUser(curUser)) {
+          return sendJson(res, 503, { error: platCfg.maintenanceMessage, code: 'MAINTENANCE_MODE' });
+        }
+      }
     }
 
 let waitlistMigrationPromise = null;
@@ -1874,14 +1959,20 @@ async function ensureWaitlistUnlockedAndNotified() {
 
     if (pathname === '/api/auth/me' && method === 'GET') {
       ensureWaitlistUnlockedAndNotified().catch(() => {});
-      const [user, geo] = await Promise.all([getCurrentUser(req), resolveCountryAndLanguage(req)]);
+      const [user, geo, platCfg] = await Promise.all([getCurrentUser(req), resolveCountryAndLanguage(req), getPlatformConfig()]);
       return sendJson(res, 200, {
         user,
         authenticated: Boolean(user),
         gateUnlocked: true,
         dbDriver: db.driver,
         detectedLanguage: geo.language,
-        detectedCountry: geo.country
+        detectedCountry: geo.country,
+        platformConfig: {
+          maintenanceMode: platCfg.maintenanceMode,
+          maintenanceMessage: platCfg.maintenanceMessage,
+          registrationEnabled: platCfg.registrationEnabled,
+          announcement: platCfg.announcement
+        }
       });
     }
 
@@ -1961,6 +2052,10 @@ async function ensureWaitlistUnlockedAndNotified() {
     }
 
     if (pathname === '/api/auth/register' && method === 'POST') {
+      const platCfg = await getPlatformConfig();
+      if (!platCfg.registrationEnabled) {
+        return sendJson(res, 403, { error: 'Neue Registrierungen sind vom Administrator vorübergehend pausiert.' });
+      }
       const body = await readJsonBody(req);
       const rawUsername = String(body.username || '').trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9_.-]/g, '');
       const displayName = String(body.displayName || body.display_name || rawUsername).trim().slice(0, 50);
@@ -2571,6 +2666,203 @@ async function ensureWaitlistUnlockedAndNotified() {
       return sendJson(res, 200, { users });
     }
 
+    if (pathname === '/api/admin/users' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins dürfen Nutzer anlegen.' });
+      const body = await readJsonBody(req);
+      const rawUsername = String(body.username || '').trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9_.-]/g, '');
+      const displayName = String(body.display_name || rawUsername).trim().slice(0, 50);
+      const email = String(body.email || '').trim().slice(0, 120);
+      const password = String(body.password || '');
+      if (rawUsername.length < 3) return sendJson(res, 400, { error: 'Benutzername muss mindestens 3 Zeichen haben.' });
+      if (password.length < 6) return sendJson(res, 400, { error: 'Passwort muss mindestens 6 Zeichen lang sein.' });
+      if (hasReservedNilsName(rawUsername) || hasReservedNilsName(displayName)) {
+        return sendJson(res, 403, { error: 'Der Name „Nils“ ist für @nils reserviert.' });
+      }
+      const conflict = await db.users.findByUsernameOrEmail(rawUsername, email || null);
+      if (conflict?.conflict === 'username') return sendJson(res, 409, { error: 'Benutzername ist bereits vergeben.' });
+      if (conflict?.conflict === 'email') return sendJson(res, 409, { error: 'Diese E-Mail-Adresse ist bereits registriert.' });
+      const isKindly = body.account_type === 'kindly';
+      const role = body.role === 'Admin' ? 'Admin' : 'Mitglied';
+      const tier = String(body.tier || (role === 'Admin' ? 'ehoser+ Admin' : (isKindly ? 'ehoser Kindly Friendly' : 'ehoser+ Standard'))).trim().slice(0, 40);
+      const created = await db.users.create({
+        username: rawUsername,
+        display_name: displayName || rawUsername,
+        email: email || `${rawUsername}@ehoser.de`,
+        password_hash: hashPassword(password),
+        role,
+        tier,
+        status_text: 'Online',
+        bio: '',
+        birthday: /^\d{4}-\d{2}-\d{2}$/.test(String(body.birthday || '')) ? String(body.birthday) : '',
+        gender: '',
+        account_type: isKindly ? 'kindly' : 'standard',
+        active_theme: isKindly ? 'kindly' : 'golden',
+        unlocked_themes: role === 'Admin' ? '["all"]' : '[]'
+      });
+      const targetCoins = Math.max(0, Math.min(999999, Math.round(Number(body.coins ?? 15))));
+      if (targetCoins !== 15) {
+        await db.users.updateCoinsAndGames(created.id, targetCoins, '[]').catch(() => {});
+      }
+      const codes = Array.from({ length: 6 }, () => `EHO-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`);
+      await db.backupCodes.replaceForUser(created.id, codes).catch(() => {});
+      await db.chat.createThread({
+        id: `aura-ai-${created.id}`,
+        owner_user_id: created.id,
+        name: 'Aura AI Assistent',
+        category: 'channels',
+        badge: 'AI Core',
+        subtitle: 'Dein persönlicher ehoser+ KI-Kanal',
+        is_bot: true,
+        encryption_key: '0x' + crypto.randomBytes(2).toString('hex').toUpperCase() + '...' + crypto.randomBytes(2).toString('hex').toUpperCase(),
+        memberIds: [created.id]
+      }).catch(() => {});
+      await appendAdminAuditLog(user, 'user.create', `@${created.username}`, `Rolle: ${role}, Typ: ${isKindly ? 'kindly' : 'standard'}, Coins: ${targetCoins}`);
+      return sendJson(res, 201, { user: created });
+    }
+
+    if (pathname === '/api/admin/users/bulk' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const body = await readJsonBody(req);
+      const ids = Array.from(new Set((Array.isArray(body.userIds) ? body.userIds : []).map(Number).filter((n) => Number.isFinite(n) && n > 0)));
+      const action = String(body.action || '');
+      if (!ids.length) return sendJson(res, 400, { error: 'Keine Nutzer ausgewählt.' });
+      let affected = 0;
+      let skipped = 0;
+      for (const tid of ids) {
+        const target = await db.users.findById(tid);
+        if (!target) continue;
+        if (isFounderNils(target) && ['ban', 'revoke-sessions'].includes(action)) {
+          skipped += 1;
+          continue;
+        }
+        if (action === 'grant-coins') {
+          const amount = Math.max(-10000, Math.min(100000, Math.round(Number(body.amount ?? 50))));
+          const nextCoins = Math.max(0, Math.min(999999, Number(target.coins ?? 0) + amount));
+          await db.users.updateCoinsAndGames(tid, nextCoins, typeof target.owned_games === 'string' ? target.owned_games : JSON.stringify(target.owned_games || []));
+          affected += 1;
+        } else if (action === 'unlock-themes') {
+          const pinHash = await db.users.getParentalPinHash(tid);
+          await db.users.adminUpdate(tid, {
+            display_name: target.display_name,
+            email: target.email || '',
+            email_verified: Boolean(target.email_verified),
+            birthday: target.birthday || '',
+            role: target.role,
+            tier: target.tier,
+            active_theme: target.active_theme || 'golden',
+            account_type: target.account_type || 'standard',
+            lgbtqia_perks: true,
+            unlocked_themes: JSON.stringify(['all']),
+            gender: target.gender || '',
+            coins: Number(target.coins ?? 0),
+            labs_bots_waitlist: Boolean(target.labs_bots_waitlist),
+            parent_max_usk: Number(target.parent_max_usk ?? 12),
+            parent_block_shooters: Boolean(target.parent_block_shooters),
+            parent_pin_hash: pinHash
+          });
+          affected += 1;
+        } else if (action === 'revoke-sessions') {
+          if (tid === Number(user.id)) {
+            await db.sessions.deleteAllExcept(tid, user.sessionId || '');
+          } else {
+            await db.sessions.deleteAllForUser(tid);
+          }
+          affected += 1;
+        } else if (action === 'ban' || action === 'unban') {
+          if (tid === Number(user.id)) { skipped += 1; continue; }
+          const shouldBan = action === 'ban';
+          const reason = String(body.reason || 'Bulk-Moderation durch Admin').trim().slice(0, 160);
+          await db.users.setBan(tid, shouldBan, shouldBan ? reason : '');
+          if (shouldBan) await db.sessions.deleteAllForUser(tid);
+          affected += 1;
+        }
+      }
+      await appendAdminAuditLog(user, `users.bulk.${action}`, `${affected} Nutzer`, body.amount !== undefined ? `Betrag: ${body.amount}` : (skipped ? `${skipped} übersprungen` : ''));
+      return sendJson(res, 200, { success: true, affected, skipped });
+    }
+
+    const adminUserSessionsMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/sessions$/);
+    if (adminUserSessionsMatch && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const targetId = Number(adminUserSessionsMatch[1]);
+      const [sessions, vault] = await Promise.all([
+        db.sessions.listByUser(targetId),
+        getSecretsVault(targetId)
+      ]);
+      return sendJson(res, 200, {
+        sessions,
+        secretsMeta: {
+          hasPasscode: Boolean(vault.passcodeHash),
+          secretsCount: vault.secrets.length,
+          trustedCount: vault.trustedUsers.length
+        }
+      });
+    }
+
+    const adminUserSingleSessMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/sessions\/([^/]+)$/);
+    if (adminUserSingleSessMatch && method === 'DELETE') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const targetId = Number(adminUserSingleSessMatch[1]);
+      const sessId = decodeURIComponent(adminUserSingleSessMatch[2]);
+      const target = await db.users.findById(targetId);
+      if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      if (isFounderNils(target) && !isFounderNils(user)) {
+        return reflectBanOnAttacker(req, res, user, 'Versuchter Sitzungsabbruch gegen @nils', startMs);
+      }
+      await db.sessions.deleteById(sessId, targetId);
+      await appendAdminAuditLog(user, 'session.revoke_one', `@${target.username}`, sessId);
+      return sendJson(res, 200, { success: true });
+    }
+
+    const adminUserResetSecretsMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/reset-secrets$/);
+    if (adminUserResetSecretsMatch && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const targetId = Number(adminUserResetSecretsMatch[1]);
+      const target = await db.users.findById(targetId);
+      if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      if (isFounderNils(target) && !isFounderNils(user)) {
+        return reflectBanOnAttacker(req, res, user, 'Versuchter Secrets-Reset gegen @nils', startMs);
+      }
+      const vault = await getSecretsVault(targetId);
+      for (const t of vault.trustedUsers) {
+        await removeOwnerFromSharedIndex(t.userId, targetId);
+      }
+      await saveSecretsVault(targetId, {
+        passcodeHash: '',
+        passcodeVersion: Number(vault.passcodeVersion || 1) + 1,
+        secrets: [],
+        trustedUsers: []
+      });
+      await appendAdminAuditLog(user, 'secrets.reset', `@${target.username}`, `${vault.secrets.length} Geheimnisse zurückgesetzt`);
+      return sendJson(res, 200, { success: true });
+    }
+
+    const adminUserMessagesMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/messages$/);
+    if (adminUserMessagesMatch && method === 'DELETE') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const targetId = Number(adminUserMessagesMatch[1]);
+      const target = await db.users.findById(targetId);
+      if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      if (isFounderNils(target) && !isFounderNils(user)) {
+        return reflectBanOnAttacker(req, res, user, 'Versuchte Nachrichtenlöschung gegen @nils', startMs);
+      }
+      await db.chat.deleteMessagesByUser(targetId);
+      await appendAdminAuditLog(user, 'messages.delete_by_user', `@${target.username}`, `Alle Chat-Nachrichten von #${targetId} gelöscht`);
+      return sendJson(res, 200, { success: true });
+    }
+
     const adminUserActionMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/(reset-password|revoke-sessions|ban)$/);
     if (adminUserActionMatch && method === 'POST') {
       const user = await getCurrentUser(req);
@@ -2588,10 +2880,12 @@ async function ensureWaitlistUnlockedAndNotified() {
         const pw = String(body.password || '');
         if (pw.length < 6) return sendJson(res, 400, { error: 'Passwort muss mindestens 6 Zeichen lang sein.' });
         await db.users.updatePassword(targetId, hashPassword(pw));
+        await appendAdminAuditLog(user, 'user.reset_password', `@${target.username}`);
         return sendJson(res, 200, { success: true, message: `Passwort für @${target.username} neu gesetzt.` });
       }
       if (action === 'revoke-sessions') {
         await db.sessions.deleteAllForUser(targetId);
+        await appendAdminAuditLog(user, 'user.revoke_sessions', `@${target.username}`);
         return sendJson(res, 200, { success: true, message: `Alle Sitzungen von @${target.username} beendet.` });
       }
       if (action === 'ban') {
@@ -2606,6 +2900,7 @@ async function ensureWaitlistUnlockedAndNotified() {
             await db.bans.banIp(target.last_ip, reason || `User @${target.username}`, user.username);
           }
         }
+        await appendAdminAuditLog(user, shouldBan ? 'user.ban' : 'user.unban', `@${target.username}`, reason || (body.banIp ? 'inkl. IP-Ban' : ''));
         return sendJson(res, 200, { success: true, user: updatedBan, ipBanned: Boolean(shouldBan && body.banIp && target.last_ip) });
       }
     }
@@ -2632,6 +2927,7 @@ async function ensureWaitlistUnlockedAndNotified() {
         return reflectBanOnAttacker(req, res, user, 'Versuchter IP-Ban gegen @nils', startMs);
       }
       const entry = await db.bans.banIp(ip, reason, user.username);
+      await appendAdminAuditLog(user, 'ip.ban', ip, reason);
       return sendJson(res, 200, { success: true, entry });
     }
 
@@ -2647,6 +2943,7 @@ async function ensureWaitlistUnlockedAndNotified() {
       }
       if (!ip) return sendJson(res, 400, { error: 'IP-Adresse erforderlich.' });
       await db.bans.unbanIp(ip);
+      await appendAdminAuditLog(user, 'ip.unban', ip);
       return sendJson(res, 200, { success: true });
     }
 
@@ -2698,6 +2995,7 @@ async function ensureWaitlistUnlockedAndNotified() {
         parent_block_shooters: body.parent_block_shooters !== undefined ? Boolean(body.parent_block_shooters) : Boolean(target.parent_block_shooters),
         parent_pin_hash: existingPinHash
       });
+      await appendAdminAuditLog(user, 'user.update', `@${target.username}`, `Rolle: ${updated.role}, Coins: ${updated.coins}`);
       return sendJson(res, 200, { user: updated });
     }
 
@@ -2713,6 +3011,7 @@ async function ensureWaitlistUnlockedAndNotified() {
       }
       if (targetId === Number(user.id)) return sendJson(res, 400, { error: 'Du kannst dein eigenes Admin-Konto hier nicht löschen.' });
       await db.users.deleteById(targetId);
+      await appendAdminAuditLog(user, 'user.delete', `@${target.username}`, `ID #${targetId}`);
       return sendJson(res, 200, { success: true });
     }
 
@@ -2730,6 +3029,7 @@ async function ensureWaitlistUnlockedAndNotified() {
       if (!requireAuth(user, res)) return;
       if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
       await db.chat.deleteMessageById(Number(adminMsgMatch[1]));
+      await appendAdminAuditLog(user, 'message.delete', `#${adminMsgMatch[1]}`);
       return sendJson(res, 200, { success: true });
     }
 
@@ -2780,6 +3080,7 @@ async function ensureWaitlistUnlockedAndNotified() {
           lastReason = r?.reason || 'Versand fehlgeschlagen';
         }
       }
+      await appendAdminAuditLog(user, mode === 'broadcast' ? 'email.broadcast' : 'email.single', mode === 'broadcast' ? `${sentCount}/${recipients.length} Empfänger` : recipients[0], subject);
       return sendJson(res, 200, { sentCount, failedCount, total: recipients.length, reason: lastReason });
     }
 
@@ -2853,7 +3154,125 @@ async function ensureWaitlistUnlockedAndNotified() {
       const aiCleared = aiGameRatingCache.size;
       kindlyFeedCache.clear();
       aiGameRatingCache.clear();
+      await appendAdminAuditLog(user, 'cache.clear', 'Feed & AI Ratings', `Feed: ${feedCleared}, KI: ${aiCleared}`);
       return sendJson(res, 200, { success: true, feedCleared, aiCleared });
+    }
+
+    if (pathname === '/api/admin/platform' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const cfg = await getPlatformConfig();
+      return sendJson(res, 200, {
+        config: cfg,
+        activeGateCode: cfg.gateCodeOverride || ACCESS_GATE_CODE,
+        defaultGateCode: ACCESS_GATE_CODE
+      });
+    }
+
+    if (pathname === '/api/admin/platform' && method === 'PUT') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const body = await readJsonBody(req);
+      const cur = await getPlatformConfig();
+      let nextGate = cur.gateCodeOverride;
+      if (body.gateCodeOverride !== undefined) {
+        const g = String(body.gateCodeOverride || '').trim();
+        if (g !== '' && (g.length < 4 || g.length > 32)) {
+          return sendJson(res, 400, { error: 'Gate-Code muss leer (Standard) oder 4–32 Zeichen lang sein.' });
+        }
+        nextGate = g;
+      }
+      const saved = await savePlatformConfig({
+        maintenanceMode: body.maintenanceMode !== undefined ? Boolean(body.maintenanceMode) : cur.maintenanceMode,
+        maintenanceMessage: body.maintenanceMessage !== undefined ? body.maintenanceMessage : cur.maintenanceMessage,
+        registrationEnabled: body.registrationEnabled !== undefined ? Boolean(body.registrationEnabled) : cur.registrationEnabled,
+        gateCodeOverride: nextGate,
+        announcement: body.announcement !== undefined ? body.announcement : cur.announcement
+      });
+      await appendAdminAuditLog(
+        user,
+        'platform.update',
+        `Wartung=${saved.maintenanceMode ? 'AN' : 'AUS'}, Reg=${saved.registrationEnabled ? 'AN' : 'AUS'}`,
+        `Banner=${saved.announcement.type}${saved.gateCodeOverride ? ', CustomGate=gesetzt' : ''}`
+      );
+      return sendJson(res, 200, {
+        success: true,
+        config: saved,
+        activeGateCode: saved.gateCodeOverride || ACCESS_GATE_CODE
+      });
+    }
+
+    if (pathname === '/api/admin/sessions/revoke-all' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const allUsers = await db.users.listSafe();
+      let affected = 0;
+      for (const u of allUsers) {
+        if (Number(u.id) === Number(user.id)) {
+          await db.sessions.deleteAllExcept(u.id, user.sessionId || '');
+        } else {
+          await db.sessions.deleteAllForUser(u.id);
+        }
+        affected += 1;
+      }
+      await appendAdminAuditLog(user, 'sessions.revoke_all', `${affected} Konten`, 'Globaler Notfall-Logout');
+      return sendJson(res, 200, { success: true, affected });
+    }
+
+    if (pathname === '/api/admin/audit' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const logs = await getAdminAuditLog();
+      return sendJson(res, 200, { logs });
+    }
+
+    if (pathname === '/api/admin/audit' && method === 'DELETE') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      await db.settings.set('admin_audit_log_v1', '[]');
+      await appendAdminAuditLog(user, 'audit.cleared', 'Admin-Audit-Log');
+      return sendJson(res, 200, { success: true, logs: await getAdminAuditLog() });
+    }
+
+    if (pathname === '/api/admin/rate-limits' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const now = Date.now();
+      const entries = [];
+      for (const [key, val] of rateLimitStore.entries()) {
+        if (val.resetAt > now) {
+          entries.push({
+            key,
+            count: val.count,
+            retryAfterSec: Math.ceil((val.resetAt - now) / 1000)
+          });
+        } else {
+          rateLimitStore.delete(key);
+        }
+      }
+      return sendJson(res, 200, { entries });
+    }
+
+    if (pathname === '/api/admin/rate-limits' && method === 'DELETE') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const key = String(parsedUrl.searchParams.get('key') || '').trim();
+      if (key) {
+        rateLimitStore.delete(key);
+        await appendAdminAuditLog(user, 'ratelimit.clear_one', key);
+      } else {
+        const cnt = rateLimitStore.size;
+        rateLimitStore.clear();
+        await appendAdminAuditLog(user, 'ratelimit.clear_all', `${cnt} Einträge`);
+      }
+      return sendJson(res, 200, { success: true });
     }
 
     if (pathname === '/api/labs/bots/waitlist' && method === 'POST') {

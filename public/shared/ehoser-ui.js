@@ -1166,11 +1166,13 @@
 
     let user = null;
     let detectedLang = null;
+    let platformConfig = null;
     window.__EHOSER_OFFLINE__ = !navigator.onLine;
     try {
       const me = await apiFetch('/api/auth/me');
       window.__EHOSER_OFFLINE__ = false;
       if (me && me.detectedLanguage) detectedLang = me.detectedLanguage;
+      if (me && me.platformConfig) platformConfig = me.platformConfig;
       if (me && me.user) {
         user = me.user;
         try { localStorage.setItem('ehoser_cached_user', JSON.stringify(me.user)); } catch {}
@@ -1599,6 +1601,55 @@
         `;
         document.body.appendChild(banner);
         document.getElementById('ehVerifyNowBtn').onclick = () => navigateTo('/account/');
+      }
+    }
+
+    const isAdminUserClient = Boolean(user && (user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils'));
+    if (platformConfig && platformConfig.maintenanceMode && !isAdminUserClient && !publicPages.some((p) => window.location.pathname.startsWith(p))) {
+      document.body.innerHTML = `
+        <div class="min-h-screen flex items-center justify-center p-4 bg-background text-on-surface">
+          <div class="w-full max-w-md rounded-3xl legend-halo-border legend-card p-8 text-center flex flex-col items-center gap-4 shadow-2xl">
+            <div class="w-16 h-16 rounded-2xl bg-primary/15 border border-primary/40 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[36px]">engineering</span>
+            </div>
+            <span class="px-3 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-[10px] font-mono uppercase tracking-widest text-primary font-bold">Wartungsmodus</span>
+            <h1 class="font-headline-sm text-2xl font-extrabold gold-text-gradient">ehoser+ kurze Pause</h1>
+            <p class="text-sm text-on-surface-variant leading-relaxed">${escHtml(platformConfig.maintenanceMessage || 'ehoser+ wird gerade gewartet.')}</p>
+            <button type="button" onclick="window.location.reload()" class="px-5 py-2.5 rounded-xl btn-legend-gold text-xs font-bold">Erneut prüfen</button>
+          </div>
+        </div>
+      `;
+      return null;
+    }
+
+    if (user && platformConfig && platformConfig.announcement && platformConfig.announcement.type !== 'off' && platformConfig.announcement.text && !document.getElementById('ehPlatformAnnouncement')) {
+      const ann = platformConfig.announcement;
+      const dismissKey = 'ehoser_ann_dismiss_' + ann.type + '_' + ann.text.slice(0, 40);
+      if (sessionStorage.getItem(dismissKey) !== '1') {
+        const styleMap = {
+          info: 'border-sky-400/45 text-sky-200',
+          warning: 'border-amber-400/55 text-amber-200',
+          success: 'border-emerald-400/45 text-emerald-200',
+          promo: 'border-primary/60 text-primary'
+        };
+        const iconMap = { info: 'campaign', warning: 'warning', success: 'verified', promo: 'auto_awesome' };
+        const annBox = document.createElement('div');
+        annBox.id = 'ehPlatformAnnouncement';
+        annBox.className = `fixed top-5 right-5 z-[115] max-w-sm rounded-2xl bg-[#120e07]/95 backdrop-blur-xl border ${styleMap[ann.type] || styleMap.info} p-3.5 shadow-[0_18px_48px_rgba(0,0,0,0.85)] flex items-start gap-3`;
+        const safeHref = ann.ctaHref && ann.ctaHref.startsWith('/') ? ann.ctaHref : '';
+        annBox.innerHTML = `
+          <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5">${iconMap[ann.type] || 'campaign'}</span>
+          <div class="min-w-0 flex-1 text-xs leading-relaxed">
+            <div class="font-semibold text-on-surface">${escHtml(ann.text)}</div>
+            ${ann.ctaLabel && safeHref ? `<a href="${escHtml(safeHref)}" class="inline-block mt-1.5 text-[11px] font-bold text-primary hover:underline">${escHtml(ann.ctaLabel)} →</a>` : ''}
+          </div>
+          <button type="button" id="ehDismissAnnBtn" class="text-outline hover:text-on-surface shrink-0"><span class="material-symbols-outlined text-[17px]">close</span></button>
+        `;
+        document.body.appendChild(annBox);
+        annBox.querySelector('#ehDismissAnnBtn').onclick = () => {
+          try { sessionStorage.setItem(dismissKey, '1'); } catch {}
+          annBox.remove();
+        };
       }
     }
 
