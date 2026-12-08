@@ -33,8 +33,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const isOwnShared = url.origin === self.location.origin && url.pathname.startsWith('/shared/');
+  if (isOwnShared) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        try {
+          const fresh = await fetch(req);
+          if (fresh && fresh.ok && self.location.hostname !== '127.0.0.1' && self.location.hostname !== 'localhost') {
+            cache.put(req, fresh.clone()).catch(() => {});
+          }
+          return fresh;
+        } catch {
+          return (await cache.match(req)) || new Response('', { status: 504 });
+        }
+      })
+    );
+    return;
+  }
+
   const isStaticAsset =
-    (url.origin === self.location.origin && url.pathname.startsWith('/shared/')) ||
     url.hostname === 'cdn.tailwindcss.com' ||
     url.hostname.includes('fonts.googleapis.com') ||
     url.hostname.includes('fonts.gstatic.com');

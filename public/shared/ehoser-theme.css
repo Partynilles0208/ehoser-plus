@@ -56,8 +56,7 @@
 
 body.ehoser-leaving {
   opacity: 0;
-  transform: translateY(-6px) scale(0.996);
-  filter: blur(2px);
+  transform: translateY(-4px);
   pointer-events: none;
 }
 
@@ -156,13 +155,13 @@ body.ehoser-leaving {
 .legend-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(160deg, rgba(24, 19, 11, 0.88) 0%, rgba(12, 10, 6, 0.94) 60%, rgba(9, 7, 4, 0.96) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: linear-gradient(160deg, rgba(24, 18, 10, 0.74) 0%, rgba(14, 11, 6, 0.82) 60%, rgba(10, 8, 5, 0.86) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(245, 184, 46, 0.16);
   box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 240, 188, 0.1);
+    0 12px 34px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 240, 188, 0.12);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.25s ease;
 }
 
@@ -202,14 +201,25 @@ body.ehoser-leaving {
   z-index: 2;
 }
 
-.gold-glass-card:hover,
-.legend-card:hover {
-  border-color: rgba(245, 195, 84, 0.42);
+a.gold-glass-card:hover,
+a.legend-card:hover,
+button.gold-glass-card:hover,
+button.legend-card:hover,
+[role="button"].gold-glass-card:hover {
+  border-color: rgba(245, 195, 84, 0.44);
   box-shadow:
-    0 14px 38px rgba(0, 0, 0, 0.68),
-    0 0 22px rgba(245, 184, 46, 0.12),
-    inset 0 1px 0 rgba(255, 244, 200, 0.18);
-  transform: translateY(-1.5px);
+    0 16px 40px rgba(0, 0, 0, 0.62),
+    0 0 24px rgba(245, 184, 46, 0.14),
+    inset 0 1px 0 rgba(255, 244, 200, 0.2);
+  transform: translateY(-2px);
+}
+
+.gold-glass-card:focus-visible,
+.legend-card:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid rgba(245, 184, 46, 0.65);
+  outline-offset: 2px;
 }
 
 .gold-glass-card:hover::before,
@@ -253,6 +263,20 @@ body.ehoser-leaving {
   transform: scale(0.985);
 }
 
+.btn-legend-gold:disabled,
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(245, 184, 46, 0.35);
+}
+
 .legend-float {
   animation: float-slow 5.5s ease-in-out infinite;
 }
@@ -265,7 +289,7 @@ body.ehoser-leaving {
   background: linear-gradient(135deg, rgba(255, 214, 102, 0.95) 0%, rgba(245, 158, 11, 0.95) 100%);
   color: #211200 !important;
   font-weight: 700;
-  box-shadow: 0 0 22px rgba(245, 184, 46, 0.5), inset 0 1px 1px rgba(255, 252, 230, 0.7);
+  box-shadow: 0 4px 14px rgba(245, 184, 46, 0.28), inset 0 1px 1px rgba(255, 252, 230, 0.7);
 }
 
 @keyframes ehoser-fade-in {
@@ -416,11 +440,35 @@ html[data-ehoser-kindly="true"] header {
   border-bottom: 2px solid rgba(var(--t-rgb, 14,165,233), 0.35) !important;
   box-shadow: 0 8px 28px rgba(var(--t-rgb, 14,165,233), 0.14) !important;
 }
-html[data-ehoser-theme^="kindly"] #ehCrownHandle,
-html[data-ehoser-kindly="true"] #ehCrownHandle {
+html[data-ehoser-theme^="kindly"] #ehAppSwitcherBtn,
+html[data-ehoser-theme^="kindly"] #ehCmdBtn,
+html[data-ehoser-theme^="kindly"] #ehHeaderUserBtn,
+html[data-ehoser-theme^="kindly"] #ehMobileMenuBtn,
+html[data-ehoser-kindly="true"] #ehAppSwitcherBtn,
+html[data-ehoser-kindly="true"] #ehCmdBtn,
+html[data-ehoser-kindly="true"] #ehHeaderUserBtn,
+html[data-ehoser-kindly="true"] #ehMobileMenuBtn {
   background: rgba(255, 255, 255, 0.94) !important;
-  border-color: rgba(var(--t-rgb, 14,165,233), 0.45) !important;
-  box-shadow: 0 6px 20px rgba(var(--t-rgb, 14,165,233), 0.18) !important;
+  border-color: rgba(var(--t-rgb, 14,165,233), 0.38) !important;
+  color: #0f172a !important;
+}
+html[data-ehoser-theme^="kindly"] #ehMobileNav,
+html[data-ehoser-kindly="true"] #ehMobileNav,
+html[data-ehoser-theme^="kindly"] #ehAppSwitcherPanel,
+html[data-ehoser-kindly="true"] #ehAppSwitcherPanel,
+html[data-ehoser-theme^="kindly"] #ehoser-cmd-palette > div,
+html[data-ehoser-kindly="true"] #ehoser-cmd-palette > div,
+html[data-ehoser-theme^="kindly"] #ehoser-global-toast,
+html[data-ehoser-kindly="true"] #ehoser-global-toast {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-color: rgba(var(--t-rgb, 14,165,233), 0.4) !important;
+  color: #0f172a !important;
+}
+html[data-ehoser-theme^="kindly"] #ehAppSwitcherPanel .text-white,
+html[data-ehoser-kindly="true"] #ehAppSwitcherPanel .text-white,
+html[data-ehoser-theme^="kindly"] #ehoser-cmd-palette .text-on-surface,
+html[data-ehoser-kindly="true"] #ehoser-cmd-palette .text-on-surface {
+  color: #0f172a !important;
 }
 html[data-ehoser-theme^="kindly"] footer,
 html[data-ehoser-kindly="true"] footer {

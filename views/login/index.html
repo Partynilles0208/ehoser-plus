@@ -276,9 +276,47 @@
         document.querySelectorAll('[data-reg-link]').forEach((a) => a.setAttribute('href', '/register/?app=1'));
       }
 
+      let devQuickTestLoginEnabled = false;
+      fetch('/api/gate/status').then((r) => r.json()).then((d) => {
+        if (d && d.devQuickTestLogin) {
+          devQuickTestLoginEnabled = true;
+          const idEl = document.getElementById('loginIdentifier');
+          const pwEl = document.getElementById('loginPassword');
+          if (idEl) idEl.removeAttribute('required');
+          if (pwEl) pwEl.removeAttribute('required');
+        }
+      }).catch(() => {});
+
+      async function performDevQuickLogin() {
+        const errEl = document.getElementById('loginError');
+        const btn = document.getElementById('loginSubmitBtn');
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        try {
+          const data = await apiFetch('/api/auth/dev-test-login', {
+            method: 'POST',
+            body: JSON.stringify({})
+          });
+          setToken(data.token);
+          showToast(`Test-Konto angemeldet (${data.user.display_name})!`);
+          const targetUrl = window.EhoserUI.isAppMode() ? '/chat/?app=1' : '/';
+          setTimeout(() => navigateTo(targetUrl), 220);
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+          btn.disabled = false;
+        }
+      }
+
       document.getElementById('loginForm').onsubmit = (e) => {
         e.preventDefault();
-        performLogin(document.getElementById('loginIdentifier').value, document.getElementById('loginPassword').value);
+        const idVal = document.getElementById('loginIdentifier').value.trim();
+        const pwVal = document.getElementById('loginPassword').value;
+        if (devQuickTestLoginEnabled && !idVal && !pwVal) {
+          performDevQuickLogin();
+          return;
+        }
+        performLogin(idVal, pwVal);
       };
 
       if (localStorage.getItem('ehoser_lang_manual') !== '1') {

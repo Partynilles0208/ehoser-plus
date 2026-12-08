@@ -16,24 +16,24 @@
   <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.16),transparent_62%)] z-0"></div>
 
   <main class="flex-1 flex items-center justify-center px-4 py-12 relative z-10">
-    <div class="w-full max-w-md rounded-3xl legend-halo-border legend-card p-8 sm:p-9 shadow-[0_25px_100px_rgba(0,0,0,0.95),0_0_85px_rgba(245,158,11,0.3)] flex flex-col items-center text-center gap-6 animate-fade-in">
-      <div class="p-1 rounded-3xl bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-700 shadow-[0_0_45px_rgba(245,158,11,0.5)] legend-float">
-        <img src="/shared/assets/app-security.jpg" alt="Vault Security" class="w-20 h-20 rounded-[20px] object-cover bg-[#130e06]" />
+    <div class="w-full max-w-md rounded-3xl gold-glass-card p-8 sm:p-9 shadow-[0_25px_90px_rgba(0,0,0,0.85)] flex flex-col items-center text-center gap-6 animate-fade-in">
+      <div class="w-16 h-16 rounded-2xl bg-primary/15 border border-primary/35 flex items-center justify-center text-primary">
+        <span aria-hidden="true" class="material-symbols-outlined text-[32px]">lock</span>
       </div>
 
       <div>
         <div class="flex items-center justify-center gap-1 mb-1">
           <span class="font-headline-lg text-4xl font-black italic hero-logo-3d">ehoser+@</span>
         </div>
-        <h1 class="font-headline-sm text-lg font-bold text-on-surface mt-1">24K Sovereign Vault Gate</h1>
+        <h1 class="font-headline-sm text-lg font-bold text-on-surface mt-1">Zugangscode</h1>
         <p class="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
-          Bitte gib den serverseitig geprüften Zugangscode ein, um den geschützten Login-Bereich freizuschalten.
+          Bitte gib deinen Zugangscode ein, um fortzufahren.
         </p>
       </div>
 
       <form id="gateForm" class="w-full flex flex-col gap-4">
         <div class="relative">
-          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-primary/75 text-[20px]">pin</span>
+          <span aria-hidden="true" class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-primary/75 text-[20px]">pin</span>
           <input
             id="gateCodeInput"
             type="password"
@@ -43,22 +43,17 @@
             minlength="4"
             maxlength="24"
             placeholder="Zugangscode eingeben"
-            class="w-full pl-12 pr-4 py-3.5 rounded-xl bg-black/60 text-center font-mono text-xl tracking-[0.42em] text-primary placeholder:tracking-normal placeholder:font-sans placeholder:text-sm placeholder:text-outline border border-primary/35 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all shadow-inner"
+            class="w-full pl-12 pr-4 py-3.5 rounded-xl bg-black/50 text-center font-mono text-xl tracking-[0.42em] text-primary placeholder:tracking-normal placeholder:font-sans placeholder:text-sm placeholder:text-outline border border-primary/35 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all"
           />
         </div>
 
         <div id="gateError" class="hidden p-2.5 rounded-xl bg-error-container/50 border border-error/40 text-error text-xs text-center"></div>
 
         <button id="gateSubmitBtn" type="submit" class="w-full py-3.5 rounded-xl btn-legend-gold text-sm tracking-wide flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined text-[20px]">lock_open</span>
-          <span>Vault freischalten</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-[20px]">lock_open</span>
+          <span>Freischalten</span>
         </button>
       </form>
-
-      <div class="w-full pt-3 border-t border-primary/20 flex items-center justify-between text-[10px] font-mono text-outline">
-        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary">verified_user</span> Zero-Trust Server Gate</span>
-        <span class="text-primary/80">HMAC-SHA256</span>
-      </div>
     </div>
   </main>
 

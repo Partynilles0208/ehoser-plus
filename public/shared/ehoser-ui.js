@@ -216,12 +216,11 @@
   };
 
   const NAV_ITEMS = [
-    { key: 'home', label: 'Home', href: '/', icon: 'home' },
+    { key: 'home', label: 'Start', href: '/', icon: 'home' },
     { key: 'chat', label: 'Chat', href: '/chat/', icon: 'forum' },
     { key: 'secrets', label: 'Secrets', href: '/secrets/', icon: 'shield_lock' },
-    { key: 'api', label: 'API', href: '/api-portal/', icon: 'terminal' },
-    { key: 'developer', label: 'Developer', href: '/developer/', icon: 'rocket_launch' },
-    { key: 'control-center', label: 'Control Center', href: '/control-center/', icon: 'apps' }
+    { key: 'control-center', label: 'Apps', href: '/control-center/', icon: 'apps' },
+    { key: 'labs', label: 'ehoser bot', href: '/labs/', icon: 'smart_toy' }
   ];
 
   function isAppMode() {
@@ -576,11 +575,21 @@
 
   function navigateTo(url) {
     if (!url) return;
+    try {
+      const targetUrl = new URL(url, window.location.href);
+      if (targetUrl.origin === window.location.origin && targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search && !targetUrl.hash) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+    } catch {}
     if (document.body) {
       document.body.classList.add('ehoser-leaving');
       setTimeout(() => {
         window.location.href = url;
-      }, 170);
+      }, 90);
+      setTimeout(() => {
+        if (document.body) document.body.classList.remove('ehoser-leaving');
+      }, 1200);
     } else {
       window.location.href = url;
     }
@@ -603,72 +612,103 @@
   function openCommandPalette() {
     const old = document.getElementById('ehoser-cmd-palette');
     if (old) { old.remove(); return; }
-    const COMMANDS = [
-      { title: 'Startseite (Golden Cockpit)', sub: 'Dashboard & Übersicht', href: '/', icon: 'home', tag: 'Seite' },
-      { title: 'Aureus Messenger (Chat & Calls)', sub: 'E2EE-Chats, Audio-, Video- & Gruppenanrufe', href: '/chat/', icon: 'forum', tag: 'Seite' },
-      { title: 'ehoser Secrets (Passcode Tresor)', sub: 'Geheimnisse speichern & für vertraute Nutzer entsperren', href: '/secrets/', icon: 'shield_lock', tag: 'Tresor' },
-      { title: 'Control Center (13 Apps)', sub: 'Alle 3D Golden Apps', href: '/control-center/', icon: 'apps', tag: 'Hub' },
-      { title: 'ehoser AI Studio (Standard / Thinking / Pro)', sub: 'Groq Multi-Model KI', href: '/control-center/?app=ki', icon: 'smart_toy', tag: 'KI' },
-      { title: 'Weltkarte (Satellit & Suche)', sub: 'Interaktive Weltkarte', href: '/control-center/?app=map', icon: 'map', tag: 'App' },
-      { title: 'Live-Wetter', sub: 'Wetterdaten weltweit', href: '/control-center/?app=weather', icon: 'partly_cloudy_day', tag: 'App' },
-      { title: 'Notizen-Tresor', sub: 'Persönliche Cloud-Notizen', href: '/control-center/?app=notes', icon: 'edit_note', tag: 'App' },
-      { title: 'To-Do & Kanban Board', sub: 'Aufgaben & Prioritäten', href: '/control-center/?app=todos', icon: 'check_circle', tag: 'App' },
-      { title: 'Spiele-Ecke (Snake, 2048, TTT)', sub: 'Arcade Klassiker', href: '/control-center/?app=games', icon: 'sports_esports', tag: 'Spiel' },
-      { title: 'Aureate API Portal', sub: 'API-Keys & Live Sandbox', href: '/api-portal/', icon: 'terminal', tag: 'Dev' },
-      { title: 'Developer Console', sub: 'Projekte, Webhooks & Events', href: '/developer/', icon: 'rocket_launch', tag: 'Dev' }
-    ];
     const curUser = window.__EHOSER_USER__;
-    if (curUser && (curUser.role === 'Admin' || String(curUser.username || '').toLowerCase() === 'nils')) {
-      COMMANDS.unshift({ title: 'Admin-Konsole (/admin/)', sub: 'Nutzer, Chat-Moderation, KPIs, Coins & Broadcast', href: '/admin/', icon: 'admin_panel_settings', tag: 'Admin' });
-    }
+    const isKindly = Boolean(curUser && (curUser.isKindly || curUser.account_type === 'kindly'));
+    const isAdmin = Boolean(curUser && (curUser.isAdmin !== undefined ? curUser.isAdmin : (curUser.role === 'Admin' || curUser.role === 'Gründer' || String(curUser.username || '').toLowerCase() === 'nils')));
+    const COMMANDS = [
+      { title: 'Startseite', sub: 'Übersicht & Schnellstart', href: '/', icon: 'home', tag: 'Seite' },
+      { title: 'Chat & Anrufe', sub: 'Nachrichten, Sprach- & Videoanrufe sowie Gruppen', href: '/chat/', icon: 'forum', tag: 'Seite' },
+      { title: 'ehoser Secrets', sub: 'Passcode-Tresor & vertraute Nutzer', href: '/secrets/', icon: 'shield_lock', tag: 'Tresor' },
+      { title: 'Control Center', sub: 'Alle Apps auf einen Blick', href: '/control-center/', icon: 'apps', tag: 'Apps' },
+      ...(isKindly ? [] : [{ title: 'ehoser bot', sub: 'KI-Studio mit EB1–EB7', href: '/labs/', icon: 'smart_toy', tag: 'KI' }]),
+      { title: 'Mein Konto', sub: 'Profil, Design, Sicherheit & Einstellungen', href: '/account/', icon: 'manage_accounts', tag: 'Konto' },
+      { title: 'KI-Assistent', sub: 'Fragen stellen, Texte schreiben & Ideen sammeln', href: '/control-center/?app=ki', icon: 'auto_awesome', tag: 'KI' },
+      { title: 'Weltkarte', sub: 'Interaktive Weltkarte entdecken', href: '/control-center/?app=world', icon: 'public', tag: 'App' },
+      { title: 'Wetter', sub: 'Aktuelle Vorhersage weltweit', href: '/control-center/?app=weather', icon: 'partly_cloudy_day', tag: 'App' },
+      { title: 'Notizen', sub: 'Persönliche Notizen speichern', href: '/control-center/?app=notes', icon: 'edit_note', tag: 'App' },
+      { title: 'Aufgaben', sub: 'To-Dos & Checklisten verwalten', href: '/control-center/?app=todos', icon: 'check_circle', tag: 'App' },
+      { title: 'Spiele', sub: 'Spielen & Coins sammeln', href: '/control-center/?app=games', icon: 'sports_esports', tag: 'Spiel' },
+      ...(isKindly ? [] : [
+        { title: 'API-Portal', sub: 'Schlüssel & Dokumentation', href: '/api-portal/', icon: 'api', tag: 'Entwickler' },
+        { title: 'Developer', sub: 'Projekte & Webhooks', href: '/developer/', icon: 'terminal', tag: 'Entwickler' }
+      ]),
+      ...(isAdmin ? [{ title: 'Admin-Bereich', sub: 'Nutzer, KI-Anweisungen & Schutzliste', href: '/admin/', icon: 'admin_panel_settings', tag: 'Admin' }] : [])
+    ];
 
     const modal = document.createElement('div');
     modal.id = 'ehoser-cmd-palette';
-    modal.className = 'fixed inset-0 z-[9998] flex items-start justify-center pt-[12vh] p-4 bg-black/80 backdrop-blur-xl animate-fade-in';
+    modal.className = 'fixed inset-0 z-[9998] flex items-start justify-center pt-[12vh] p-4 bg-black/65 backdrop-blur-md animate-fade-in';
     modal.innerHTML = `
-      <div class="w-full max-w-xl rounded-3xl legend-halo-border shadow-[0_30px_90px_rgba(0,0,0,0.95),0_0_60px_rgba(245,158,11,0.28)] overflow-hidden">
-        <div class="flex items-center gap-3 px-5 py-4 border-b border-primary/20 bg-black/40">
-          <span class="material-symbols-outlined text-primary text-[22px]">search</span>
-          <input id="ehCmdInput" type="text" placeholder="Wohin möchtest du? (z.B. Chat, KI Pro, Video, Wetter, Snake...)" class="flex-1 bg-transparent text-on-surface placeholder:text-outline text-sm focus:outline-none" autofocus />
-          <kbd class="px-2 py-0.5 rounded bg-surface-container-highest text-[10px] font-mono text-outline border border-primary/20">ESC</kbd>
+      <div class="w-full max-w-xl rounded-3xl bg-[#100c07]/95 backdrop-blur-2xl border border-amber-300/25 shadow-[0_30px_90px_rgba(0,0,0,0.85)] overflow-hidden">
+        <div class="flex items-center gap-3 px-5 py-4 border-b border-white/10">
+          <span aria-hidden="true" class="material-symbols-outlined text-primary text-[22px]">search</span>
+          <input id="ehCmdInput" type="text" placeholder="Wohin möchtest du? (z.B. Chat, Apps, Konto, Wetter...)" class="flex-1 bg-transparent text-on-surface placeholder:text-outline text-sm focus:outline-none" autofocus />
+          <kbd class="px-2 py-0.5 rounded bg-white/[0.06] text-[10px] font-mono text-outline border border-white/10">ESC</kbd>
         </div>
         <div id="ehCmdList" class="max-h-[380px] overflow-y-auto p-2.5 flex flex-col gap-1"></div>
-        <div class="px-5 py-2.5 border-t border-primary/15 bg-black/40 flex items-center justify-between text-[10px] font-mono text-outline">
-          <span>ehoser+ Schnell-Navigation</span>
-          <span>Strg + K zum Öffnen</span>
+        <div class="px-5 py-2.5 border-t border-white/10 flex items-center justify-between text-[11px] text-on-surface-variant">
+          <span>↑↓ Auswählen · Enter Öffnen</span>
+          <span>Strg + K</span>
         </div>
       </div>
     `;
     document.body.appendChild(modal);
     const inp = modal.querySelector('#ehCmdInput');
     const list = modal.querySelector('#ehCmdList');
+    let selectedIdx = 0;
+
+    const highlightSelected = () => {
+      const items = Array.from(list.querySelectorAll('.eh-cmd-item'));
+      if (!items.length) return;
+      selectedIdx = Math.max(0, Math.min(selectedIdx, items.length - 1));
+      items.forEach((el, idx) => {
+        const active = idx === selectedIdx;
+        el.classList.toggle('bg-primary/15', active);
+        el.classList.toggle('border-primary/35', active);
+        el.classList.toggle('border-transparent', !active);
+        if (active) el.scrollIntoView({ block: 'nearest' });
+      });
+    };
+
     const render = (q = '') => {
       const term = q.trim().toLowerCase();
       const hits = COMMANDS.filter((c) => !term || c.title.toLowerCase().includes(term) || c.sub.toLowerCase().includes(term) || c.tag.toLowerCase().includes(term));
+      selectedIdx = 0;
       list.innerHTML = hits.map((c) => `
         <button type="button" data-href="${c.href}" class="eh-cmd-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-primary/15 border border-transparent hover:border-primary/35 text-left transition">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-surface-container-high border border-primary/25 flex items-center justify-center text-primary shrink-0">
-              <span class="material-symbols-outlined text-[19px]">${c.icon}</span>
+            <div class="w-9 h-9 rounded-xl bg-white/[0.04] border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <span aria-hidden="true" class="material-symbols-outlined text-[19px]">${c.icon}</span>
             </div>
             <div class="min-w-0">
               <div class="text-sm font-semibold text-on-surface truncate">${escHtml(c.title)}</div>
-              <div class="text-[11px] text-outline truncate">${escHtml(c.sub)}</div>
+              <div class="text-[11px] text-on-surface-variant truncate">${escHtml(c.sub)}</div>
             </div>
           </div>
-          <span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-mono text-[10px] shrink-0">${escHtml(c.tag)}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/10 text-primary text-[10px] font-medium shrink-0">${escHtml(c.tag)}</span>
         </button>
       `).join('') || '<div class="p-6 text-center text-xs text-outline">Kein passendes Ziel gefunden.</div>';
-      list.querySelectorAll('.eh-cmd-item').forEach((b) => {
+      list.querySelectorAll('.eh-cmd-item').forEach((b, idx) => {
+        b.onmouseenter = () => { selectedIdx = idx; highlightSelected(); };
         b.onclick = () => { modal.remove(); navigateTo(b.dataset.href); };
       });
+      highlightSelected();
     };
     inp.oninput = () => render(inp.value);
     inp.onkeydown = (e) => {
-      if (e.key === 'Escape') modal.remove();
-      if (e.key === 'Enter') {
-        const first = list.querySelector('.eh-cmd-item');
-        if (first) first.click();
+      if (e.key === 'Escape') { modal.remove(); return; }
+      const items = list.querySelectorAll('.eh-cmd-item');
+      if (e.key === 'ArrowDown' && items.length) {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % items.length;
+        highlightSelected();
+      } else if (e.key === 'ArrowUp' && items.length) {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + items.length) % items.length;
+        highlightSelected();
+      } else if (e.key === 'Enter' && items.length) {
+        e.preventDefault();
+        (items[selectedIdx] || items[0]).click();
       }
     };
     modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
@@ -778,17 +818,23 @@
     if (!toast) {
       toast = document.createElement('div');
       toast.id = 'ehoser-global-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
       document.body.appendChild(toast);
     }
-    const icon = type === 'error' ? 'error' : 'done_all';
-    const colorClass = type === 'error' ? 'text-error border-error/40' : 'text-primary border-primary/40';
-    toast.className = `fixed bottom-6 right-6 z-[9999] transform transition-all duration-300 px-4 py-3 rounded-xl bg-surface-container-highest/95 backdrop-blur-xl border font-label-sm text-xs shadow-[0_8px_30px_rgba(0,0,0,0.85)] flex items-center gap-2.5 ${colorClass}`;
-    toast.innerHTML = `<span class="material-symbols-outlined text-[18px]">${icon}</span><span></span>`;
-    toast.querySelector('span:last-child').textContent = message;
+    const isError = type === 'error';
+    const icon = isError ? 'error' : (type === 'info' ? 'info' : (type === 'warning' ? 'warning' : 'check_circle'));
+    const colorClass = isError
+      ? 'text-error border-error/45 bg-[#1b0b0b]/95'
+      : 'text-primary border-primary/35 bg-[#120e07]/95';
+    toast.className = `fixed bottom-5 right-4 sm:right-6 z-[9999] max-w-[calc(100vw-2rem)] sm:max-w-sm transform transition-all duration-200 px-4 py-3 rounded-2xl backdrop-blur-xl border text-xs font-medium shadow-[0_14px_40px_rgba(0,0,0,0.8)] flex items-center gap-2.5 cursor-pointer ${colorClass}`;
+    toast.innerHTML = `<span aria-hidden="true" class="material-symbols-outlined text-[18px] shrink-0">${icon}</span><span class="leading-snug"></span>`;
+    toast.querySelector('span:last-child').textContent = String(message || '');
+    toast.onclick = () => toast.classList.add('translate-y-4', 'opacity-0', 'pointer-events-none');
     clearTimeout(toast._timer);
     toast._timer = setTimeout(() => {
-      toast.classList.add('translate-y-16', 'opacity-0', 'pointer-events-none');
-    }, 2600);
+      toast.classList.add('translate-y-4', 'opacity-0', 'pointer-events-none');
+    }, isError ? 3800 : 2600);
   }
 
   function escHtml(str) {
@@ -1165,11 +1211,14 @@
     }
 
     let user = null;
+    let meData = null;
     let detectedLang = null;
     let platformConfig = null;
     window.__EHOSER_OFFLINE__ = !navigator.onLine;
     try {
       const me = await apiFetch('/api/auth/me');
+      meData = me;
+      window.__EHOSER_ME__ = me;
       window.__EHOSER_OFFLINE__ = false;
       if (me && me.detectedLanguage) detectedLang = me.detectedLanguage;
       if (me && me.platformConfig) platformConfig = me.platformConfig;
@@ -1221,12 +1270,12 @@
     }
 
     if (headerTarget && !appMode) {
-      const isAdmin = Boolean(user && (user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils'));
+      const isAdmin = Boolean(user && (user.isAdmin !== undefined ? user.isAdmin : (user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils')));
       let visibleNav = isKindlyMode
-        ? NAV_ITEMS.filter((it) => !['api', 'developer'].includes(it.key))
+        ? NAV_ITEMS.filter((it) => !['api', 'developer', 'labs'].includes(it.key))
         : [...NAV_ITEMS];
       if (isAdmin) {
-        visibleNav.push({ key: 'admin', label: 'Admin', href: '/admin/', icon: 'admin_panel_settings' });
+        visibleNav.push({ key: 'admin', label: user?.isOwner ? 'Eigentümer & Admin' : 'Admin', href: '/admin/', icon: user?.isOwner ? 'crown' : 'admin_panel_settings' });
       }
       const navHtml = visibleNav.map((item, idx) => {
         const isActive = item.key === activeKey;
@@ -1249,44 +1298,34 @@
       const dotClass = user ? 'bg-emerald-400' : 'bg-amber-400/70';
 
       headerTarget.innerHTML = `
-        <svg id="ehPullCordSvg" class="fixed top-0 left-0 w-36 h-48 pointer-events-none z-[59]" aria-hidden="true">
-          <defs>
-            <linearGradient id="ehCordGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f5b82e" stop-opacity="0.25" />
-              <stop offset="55%" stop-color="#ffe08a" stop-opacity="0.85" />
-              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.95" />
-            </linearGradient>
-          </defs>
-          <path id="ehPullCordPath" d="M 38 0 Q 38 7 38 14" stroke="url(#ehCordGrad)" stroke-width="2" stroke-linecap="round" fill="none" />
-        </svg>
-
-        <button id="ehCrownHandle" type="button" title="Nach unten ziehen oder klicken, um Leiste zu öffnen" aria-expanded="false" class="fixed top-0 left-4 sm:left-8 z-[60] w-10 h-10 rounded-xl bg-[#151109]/95 border border-primary/40 shadow-[0_6px_22px_rgba(0,0,0,0.65)] hover:border-primary/80 flex items-center justify-center cursor-grab active:cursor-grabbing select-none touch-none will-change-transform group">
-          <span class="material-symbols-outlined text-primary text-[21px] group-hover:scale-110 transition-transform" style="font-variation-settings:'FILL' 1;">crown</span>
-        </button>
-
-        <header id="ehPullHeader" class="fixed top-0 w-full z-50 bg-[#090704]/90 backdrop-blur-xl border-b border-primary/15 will-change-transform" style="transform: translate3d(0, -100%, 0); opacity: 0; pointer-events: none;">
-          <div class="h-[70px] w-full max-w-[1520px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-4">
-            <a href="/" class="flex items-center gap-2.5 group shrink-0 pl-12">
-              <div class="flex flex-col">
-                <div class="flex items-center gap-0.5">
-                  <span id="ehHeaderBrandWord" class="font-headline-md text-lg font-extrabold tracking-tight gold-text-gradient">ehoser</span>
-                  <span class="font-headline-md text-lg font-extrabold text-secondary">+</span>
-                </div>
-                <span id="ehHeaderBrandSub" class="font-label-xs text-[8px] uppercase tracking-[0.22em] text-outline -mt-1">Sovereign OS</span>
+        <header id="ehPullHeader" class="fixed top-0 w-full z-50 bg-[#0c0905]/78 backdrop-blur-2xl border-b border-amber-300/12 shadow-[0_14px_45px_rgba(0,0,0,0.45)]">
+          <div class="h-16 w-full max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-4">
+            <a href="/" class="flex items-center gap-2.5 group shrink-0">
+              <span class="w-8 h-8 rounded-xl bg-primary/15 border border-primary/35 flex items-center justify-center text-primary group-hover:bg-primary/25 transition">
+                <span aria-hidden="true" class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">crown</span>
+              </span>
+              <div class="flex items-center gap-0.5">
+                <span id="ehHeaderBrandWord" class="font-headline-md text-lg font-extrabold tracking-tight gold-text-gradient">ehoser</span>
+                <span class="font-headline-md text-lg font-extrabold text-secondary">+</span>
               </div>
             </a>
 
-            <nav id="ehNavBar" class="relative hidden xl:flex items-center gap-1 px-1.5 py-1 rounded-full bg-[#120e07]/90 border border-primary/15">
+            <nav id="ehNavBar" class="relative hidden md:flex items-center gap-1 px-1.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.08]">
               <div id="ehNavSweepPill" class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full nav-active-pill opacity-0 transition-all duration-75 ease-out z-0"></div>
               ${navHtml}
             </nav>
 
             <div class="flex items-center gap-2">
-              <button id="ehCmdBtn" type="button" title="Schnellsuche (Strg+K)" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#120e07]/90 hover:bg-primary/10 border border-primary/20 text-xs font-mono text-outline hover:text-primary transition">
-                <span class="material-symbols-outlined text-[15px] text-primary">search</span>
-                <kbd class="text-[10px]">⌘K</kbd>
+              <button id="ehAppSwitcherBtn" type="button" title="App-Switcher öffnen (Tab)" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.03] hover:bg-primary/10 border border-white/[0.08] hover:border-primary/30 text-xs text-on-surface-variant hover:text-primary transition">
+                <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-primary">grid_view</span>
+                <span class="font-medium">Alle Apps</span>
+                <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.06] text-outline">Tab</kbd>
               </button>
-              <button id="ehHeaderUserBtn" title="Account &amp; Einstellungen öffnen" class="flex items-center gap-2.5 pl-3 pr-1.5 py-1 rounded-full bg-[#120e07]/90 hover:bg-primary/10 border border-primary/25 hover:border-primary/45 transition group">
+              <button id="ehCmdBtn" type="button" title="Schnellsuche (Strg+K)" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/[0.03] hover:bg-primary/10 border border-white/[0.08] hover:border-primary/25 text-xs text-on-surface-variant hover:text-primary transition">
+                <span aria-hidden="true" class="material-symbols-outlined text-[15px] text-primary">search</span>
+                <kbd class="text-[10px] font-mono opacity-80">⌘K</kbd>
+              </button>
+              <button id="ehHeaderUserBtn" title="Konto &amp; Einstellungen öffnen" class="flex items-center gap-2.5 px-1.5 sm:pl-3.5 sm:pr-1.5 py-1 rounded-full bg-white/[0.03] hover:bg-primary/10 border border-amber-300/20 hover:border-primary/45 transition group">
                 <div class="hidden sm:flex flex-col text-right">
                   <span class="font-label-md text-xs font-bold text-secondary group-hover:text-primary transition truncate max-w-[130px]">${escHtml(displayName)}</span>
                   <div class="flex items-center justify-end gap-1.5">
@@ -1296,205 +1335,20 @@
                 </div>
                 ${user ? renderAvatarHtml(user.display_name, user.avatar_url, 'w-8 h-8 text-xs', 'border border-primary/40') : '<div class="w-8 h-8 rounded-full bg-[#151109] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[18px]">login</span></div>'}
               </button>
-              <button id="ehMobileMenuBtn" class="xl:hidden w-9 h-9 rounded-xl bg-[#120e07] border border-primary/25 flex items-center justify-center text-primary">
-                <span class="material-symbols-outlined">menu</span>
+              <button id="ehMobileMenuBtn" aria-label="Navigation umschalten" class="md:hidden w-9 h-9 rounded-xl bg-white/[0.04] border border-primary/25 flex items-center justify-center text-primary">
+                <span aria-hidden="true" class="material-symbols-outlined">menu</span>
               </button>
             </div>
           </div>
-          <div id="ehMobileNav" class="hidden xl:hidden px-4 pb-4 pt-2 bg-[#0b0804]/95 border-t border-primary/15 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div id="ehMobileNav" class="hidden md:hidden px-4 pb-4 pt-2 bg-[#0b0804]/92 backdrop-blur-xl border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 shadow-2xl">
             ${mobileNavHtml}
-            <button type="button" onclick="window.EhoserUI.openCommandPalette()" class="px-3 py-2 rounded-xl text-primary hover:bg-primary/10 text-sm flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">search</span><span>Suche</span></button>
+            <button type="button" onclick="window.EhoserUI.toggleAppSwitcher(true)" class="px-3 py-2 rounded-xl text-primary hover:bg-primary/10 text-sm flex items-center gap-2"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">grid_view</span><span>Alle Apps</span></button>
+            <button type="button" onclick="window.EhoserUI.openCommandPalette()" class="px-3 py-2 rounded-xl text-primary hover:bg-primary/10 text-sm flex items-center gap-2"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">search</span><span>Suche</span></button>
           </div>
         </header>
       `;
 
-      // Real Spring + Pendulum Physics for the Pull-Down Crown Topbar
       (() => {
-        const crown = document.getElementById('ehCrownHandle');
-        const header = document.getElementById('ehPullHeader');
-        const cordPath = document.getElementById('ehPullCordPath');
-        const BAR_H = 72;
-        const REST_CLOSED_Y = 14;
-        const REST_OPEN_Y = 15;
-        let isOpen = false;
-        let dragging = false;
-        let dragMoved = false;
-        let startClientX = 0, startClientY = 0;
-        let lastClientX = 0, lastClientY = 0, lastMoveTs = 0;
-
-        // Spring state: barP (0=closed .. 1=open+overscroll), crownY, crownX (pendulum sway), angle
-        let barY = -BAR_H;
-        let barVy = 0;
-        let crownX = 0, crownVx = 0;
-        let crownY = REST_CLOSED_Y, crownVy = 0;
-        let crownAngle = 0, crownVa = 0;
-        let animId = 0;
-        let lastTs = performance.now();
-
-        function renderVisuals() {
-          const rect = crown.getBoundingClientRect();
-          const anchorX = (crown.offsetLeft || 20) + 20;
-          crown.style.transform = `translate3d(${crownX.toFixed(2)}px, ${crownY.toFixed(2)}px, 0) rotate(${crownAngle.toFixed(2)}deg)`;
-          header.style.transform = `translate3d(0, ${barY.toFixed(2)}px, 0)`;
-          const vis = Math.max(0, Math.min(1, 1 + barY / BAR_H));
-          header.style.opacity = vis.toFixed(3);
-          header.style.pointerEvents = (isOpen || vis > 0.35) ? 'auto' : 'none';
-
-          const tipX = anchorX + crownX;
-          const tipY = Math.max(2, crownY + 2);
-          const ctrlX = anchorX + crownX * 0.45;
-          const ctrlY = tipY * 0.5;
-          cordPath.setAttribute('d', `M ${anchorX} 0 Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)}`);
-          crown.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-          crown.title = isOpen ? 'Hochziehen oder klicken, um Leiste zu schließen' : 'Nach unten ziehen oder klicken, um Leiste zu öffnen';
-          void rect;
-        }
-
-        function setOpenState(nextOpen) {
-          isOpen = Boolean(nextOpen);
-          if (!isOpen) {
-            const mob = document.getElementById('ehMobileNav');
-            if (mob) mob.classList.add('hidden');
-          }
-          startPhysicsLoop();
-        }
-
-        function stepPhysics(now) {
-          const dt = Math.min(0.032, Math.max(0.004, (now - lastTs) / 1000));
-          lastTs = now;
-          if (!dragging) {
-            const targetBarY = isOpen ? 0 : -BAR_H;
-            const targetCrownY = isOpen ? REST_OPEN_Y : REST_CLOSED_Y;
-            const kBar = 260, dBar = 20;
-            const kPos = 240, dPos = 15;
-            const kRot = 190, dRot = 12;
-
-            barVy += ((targetBarY - barY) * kBar - barVy * dBar) * dt;
-            barY += barVy * dt;
-
-            crownVy += ((targetCrownY - crownY) * kPos - crownVy * dPos) * dt;
-            crownY += crownVy * dt;
-
-            crownVx += ((0 - crownX) * kPos - crownVx * dPos) * dt;
-            crownX += crownVx * dt;
-
-            crownVa += (((-crownX * 0.45) - crownAngle) * kRot - crownVa * dRot) * dt;
-            crownAngle += crownVa * dt;
-
-            const settled =
-              Math.abs(targetBarY - barY) < 0.25 && Math.abs(barVy) < 1 &&
-              Math.abs(targetCrownY - crownY) < 0.25 && Math.abs(crownVy) < 1 &&
-              Math.abs(crownX) < 0.25 && Math.abs(crownVx) < 1 &&
-              Math.abs(crownAngle) < 0.25 && Math.abs(crownVa) < 1;
-
-            if (settled) {
-              barY = targetBarY; barVy = 0;
-              crownY = targetCrownY; crownVy = 0;
-              crownX = 0; crownVx = 0;
-              crownAngle = 0; crownVa = 0;
-              renderVisuals();
-              animId = 0;
-              return;
-            }
-          }
-          renderVisuals();
-          animId = requestAnimationFrame(stepPhysics);
-        }
-
-        function startPhysicsLoop() {
-          if (!animId) {
-            lastTs = performance.now();
-            animId = requestAnimationFrame(stepPhysics);
-          }
-        }
-
-        crown.addEventListener('pointerdown', (ev) => {
-          dragging = true;
-          dragMoved = false;
-          startClientX = lastClientX = ev.clientX;
-          startClientY = lastClientY = ev.clientY;
-          lastMoveTs = performance.now();
-          crown.setPointerCapture(ev.pointerId);
-          startPhysicsLoop();
-        });
-
-        crown.addEventListener('pointermove', (ev) => {
-          if (!dragging) return;
-          const now = performance.now();
-          const dx = ev.clientX - startClientX;
-          const dy = ev.clientY - startClientY;
-          if (Math.hypot(dx, dy) > 5) dragMoved = true;
-
-          const stepDt = Math.max(8, now - lastMoveTs) / 1000;
-          const vx = (ev.clientX - lastClientX) / stepDt;
-          const vy = (ev.clientY - lastClientY) / stepDt;
-          lastClientX = ev.clientX;
-          lastClientY = ev.clientY;
-          lastMoveTs = now;
-
-          // Rubber-band horizontal sway + vertical stretch
-          crownX = Math.max(-28, Math.min(28, dx * 0.38));
-          crownAngle = Math.max(-18, Math.min(18, -crownX * 0.55 - (vx * 0.008)));
-          crownVx = vx * 0.12;
-          crownVy = vy * 0.25;
-
-          if (!isOpen) {
-            const rawPull = Math.max(-6, dy);
-            const elastic = rawPull <= 78 ? rawPull : 78 + (rawPull - 78) * 0.32;
-            crownY = Math.max(6, REST_CLOSED_Y + elastic);
-            const p = Math.max(0, Math.min(1.06, elastic / 66));
-            barY = -BAR_H + BAR_H * Math.min(1, p);
-          } else {
-            // While open: either drag UP (dy < 0) or tug DOWN cleanly (dy > 0)
-            if (dy < 0) {
-              const up = Math.min(0, dy);
-              crownY = Math.max(6, REST_OPEN_Y + up * 0.45);
-              barY = Math.max(-BAR_H, up * 1.15);
-            } else {
-              const tug = dy <= 55 ? dy : 55 + (dy - 55) * 0.3;
-              crownY = REST_OPEN_Y + tug;
-              barY = Math.min(8, tug * 0.14);
-            }
-          }
-          renderVisuals();
-        });
-
-        const endDrag = (ev) => {
-          if (!dragging) return;
-          dragging = false;
-          try { crown.releasePointerCapture(ev.pointerId); } catch {}
-          if (!dragMoved) {
-            setOpenState(!isOpen);
-            return;
-          }
-          const dy = ev.clientY - startClientY;
-          if (!isOpen) {
-            if (dy > 38 || crownVy > 220) {
-              barVy = Math.max(barVy, 120);
-              setOpenState(true);
-            } else {
-              setOpenState(false);
-            }
-          } else {
-            if (dy < -24 || dy > 44 || crownVy < -220) {
-              setOpenState(false);
-            } else {
-              setOpenState(true);
-            }
-          }
-        };
-
-        crown.addEventListener('pointerup', endDrag);
-        crown.addEventListener('pointercancel', endDrag);
-
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && isOpen && !document.getElementById('ehoser-cmd-palette')) {
-            setOpenState(false);
-          }
-        });
-
-        window.addEventListener('resize', renderVisuals, { passive: true });
-        renderVisuals();
 
         // Sequential Left-to-Right / Right-to-Left Nav Tab Sweep Transition
         const navBar = document.getElementById('ehNavBar');
@@ -1564,10 +1418,52 @@
       };
       const cmdBtn = document.getElementById('ehCmdBtn');
       if (cmdBtn) cmdBtn.onclick = openCommandPalette;
+      const switcherBtn = document.getElementById('ehAppSwitcherBtn');
+      if (switcherBtn) switcherBtn.onclick = () => toggleAppSwitcher();
+      if (!window.__EHOSER_TAB_SWITCHER_BOUND) {
+        window.__EHOSER_TAB_SWITCHER_BOUND = true;
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+          const openPanel = document.getElementById('ehAppSwitcherPanel');
+          if (openPanel) {
+            e.preventDefault();
+            toggleAppSwitcher(false);
+            return;
+          }
+          const ae = document.activeElement;
+          const tag = ae ? String(ae.tagName || '').toUpperCase() : '';
+          const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ae && ae.isContentEditable);
+          if (isTyping || document.getElementById('ehoser-cmd-palette')) return;
+          e.preventDefault();
+          toggleAppSwitcher(true);
+        });
+      }
       document.getElementById('ehMobileMenuBtn').onclick = () => {
         document.getElementById('ehMobileNav').classList.toggle('hidden');
       };
       applyTheme(isKindlyMode ? (userThemeMeta.kindly ? userThemeMeta.id : 'kindly') : ((user && user.active_theme) || localStorage.getItem(THEME_KEY) || 'golden'));
+
+      const existingBanner = document.getElementById('ehOwnerGlobalBanner');
+      if (existingBanner) existingBanner.remove();
+      if (meData && ((meData.ownerBanner && meData.ownerBanner.text) || (meData.ownerLockdownActive && user && user.isOwner))) {
+        const bannerEl = document.createElement('div');
+        bannerEl.id = 'ehOwnerGlobalBanner';
+        const st = meData.ownerBanner?.style || 'gold';
+        const styleMap = {
+          gold: 'bg-amber-500/20 border-amber-400/45 text-amber-200',
+          info: 'bg-sky-500/20 border-sky-400/45 text-sky-200',
+          warn: 'bg-orange-500/25 border-orange-400/50 text-orange-200',
+          danger: 'bg-red-600/25 border-red-400/50 text-red-200'
+        };
+        const badgeCls = styleMap[st] || styleMap.gold;
+        bannerEl.className = `fixed top-16 left-0 right-0 z-40 border-b backdrop-blur-md px-4 py-1.5 text-center text-xs font-semibold flex items-center justify-center gap-3 ${badgeCls}`;
+        const lockBadge = (meData.ownerLockdownActive && user && user.isOwner)
+          ? `<a href="/admin/#owner" class="px-2 py-0.5 rounded-full bg-red-500/30 border border-red-400/50 text-[10px] font-mono font-bold text-red-200 hover:brightness-110">🔒 LOCKDOWN AKTIV</a>`
+          : '';
+        const textPart = meData.ownerBanner?.text ? `<span>📢 ${escHtml(meData.ownerBanner.text)}</span>` : '';
+        bannerEl.innerHTML = `${lockBadge}${textPart}`;
+        document.body.appendChild(bannerEl);
+      }
 
       if (isKindlyMode && ['api', 'developer', 'labs'].includes(activeKey)) {
         const mainEl = document.querySelector('main');
@@ -1579,7 +1475,7 @@
               </div>
               <h2 class="font-headline-sm text-2xl font-extrabold text-secondary">Geschützter Kinder- &amp; Jugendbereich</h2>
               <p class="text-sm text-on-surface-variant leading-relaxed">
-                Dieser Bereich ist im <strong>ehoser Kindly Friendly</strong> Konto gesperrt. Nutze gerne Chat, Anrufe, Video und die freundliche Lern-KI im Control Center!
+                Dieser Bereich ist im <strong>Kinder- &amp; Jugendkonto</strong> geschützt gesperrt. Nutze gerne Chat, Anrufe, Video und die schlaue Lern-KI im Control Center!
               </p>
               <a href="/" class="px-6 py-2.5 rounded-xl btn-legend-gold text-sm font-bold">Zurück zur Startseite</a>
             </div>
@@ -1587,20 +1483,28 @@
         }
       }
 
-      if (user && user.email && user.email.includes('@') && !user.email_verified && activeKey !== 'account' && !document.getElementById('ehVerifyBanner')) {
+      const verifyHidden = (() => { try { return sessionStorage.getItem('ehoser_hide_verify_banner') === '1'; } catch { return false; } })();
+      if (user && user.email && user.email.includes('@') && !user.email_verified && !verifyHidden && activeKey !== 'account' && !document.getElementById('ehVerifyBanner')) {
         const banner = document.createElement('div');
         banner.id = 'ehVerifyBanner';
-        banner.className = 'fixed bottom-5 left-5 z-[110] max-w-sm rounded-2xl legend-halo-border p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.88)] flex items-center gap-3';
+        banner.className = 'fixed bottom-4 left-4 right-4 sm:right-auto sm:left-5 sm:bottom-5 z-[110] sm:max-w-sm rounded-2xl bg-[#100c07]/95 backdrop-blur-xl border border-amber-300/30 p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.85)] flex items-center gap-3';
         banner.innerHTML = `
-          <span class="material-symbols-outlined text-amber-400 text-[22px] shrink-0">mark_email_unread</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-amber-400 text-[22px] shrink-0">mark_email_unread</span>
           <div class="min-w-0 flex-1">
             <div class="text-xs font-bold text-amber-200">E-Mail noch nicht verifiziert</div>
             <div class="text-[11px] text-on-surface-variant truncate">${escHtml(user.email)}</div>
           </div>
-          <button type="button" id="ehVerifyNowBtn" class="px-3 py-1.5 rounded-xl btn-legend-gold text-[11px] font-bold shrink-0">Verifizieren</button>
+          <button type="button" id="ehVerifyNowBtn" class="px-3 py-1.5 rounded-xl btn-legend-gold text-[11px] font-bold shrink-0">Bestätigen</button>
+          <button type="button" id="ehVerifyCloseBtn" aria-label="Hinweis ausblenden" class="w-7 h-7 rounded-lg hover:bg-white/10 text-on-surface-variant hover:text-white flex items-center justify-center shrink-0 transition">
+            <span aria-hidden="true" class="material-symbols-outlined text-[16px]">close</span>
+          </button>
         `;
         document.body.appendChild(banner);
         document.getElementById('ehVerifyNowBtn').onclick = () => navigateTo('/account/');
+        document.getElementById('ehVerifyCloseBtn').onclick = () => {
+          try { sessionStorage.setItem('ehoser_hide_verify_banner', '1'); } catch {}
+          banner.remove();
+        };
       }
     }
 
@@ -1654,7 +1558,24 @@
     }
 
     if (footerTarget) {
-      footerTarget.innerHTML = '';
+      footerTarget.innerHTML = `
+        <footer class="relative z-10 w-full border-t border-white/10 bg-[#090704]/60 backdrop-blur-md mt-8">
+          <div class="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-primary">ehoser+</span>
+              <span class="text-white/25">·</span>
+              <span>Mehr als eine Plattform</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              <a href="/" class="hover:text-primary transition">Start</a>
+              <a href="/chat/" class="hover:text-primary transition">Chat</a>
+              <a href="/control-center/" class="hover:text-primary transition">Apps</a>
+              ${isKindlyMode ? '' : '<a href="/labs/" class="hover:text-primary transition">ehoser bot</a>'}
+              <a href="/account/" class="hover:text-primary transition">Mein Konto</a>
+            </div>
+          </div>
+        </footer>
+      `;
     }
 
     if (user && !window.__EHOSER_RTC_WATCHING) {
@@ -1734,6 +1655,106 @@
     setTimeout(() => { if (document.body.contains(banner)) banner.remove(); }, 55000);
   }
 
+  function toggleAppSwitcher(forceState) {
+    const existing = document.getElementById('ehAppSwitcherBackdrop');
+    if (existing) {
+      if (forceState === true) return;
+      const panel = document.getElementById('ehAppSwitcherPanel');
+      if (panel) {
+        panel.style.opacity = '0';
+        panel.style.transform = 'translateY(-10px) scale(0.98)';
+      }
+      existing.style.opacity = '0';
+      setTimeout(() => existing.remove(), 180);
+      return;
+    }
+    if (forceState === false) return;
+
+    const u = window.__EHOSER_USER__;
+    const kindly = Boolean(u && (u.isKindly || u.account_type === 'kindly'));
+    const isAdmin = Boolean(u && (u.isAdmin !== undefined ? u.isAdmin : (u.role === 'Admin' || u.role === 'Gründer' || String(u.username || '').toLowerCase() === 'nils')));
+    const apps = [
+      { label: 'Startseite', desc: 'Übersicht & Schnellstart', icon: 'home', href: '/' },
+      { label: 'Chat & Anrufe', desc: 'Nachrichten, Sprach- & Videoanrufe', icon: 'forum', href: '/chat/' },
+      { label: 'Control Center', desc: 'Alle Apps auf einen Blick', icon: 'apps', href: '/control-center/' },
+      ...(kindly ? [] : [{ label: 'ehoser bot', desc: 'KI-Studio mit EB1–EB7', icon: 'smart_toy', href: '/labs/' }]),
+      { label: 'KI-Assistent', desc: 'Direkt Fragen stellen', icon: 'auto_awesome', href: '/control-center/?app=ki' },
+      { label: 'Spiele', desc: 'Spielen & Coins sammeln', icon: 'sports_esports', href: '/control-center/?app=games' },
+      { label: 'Weltkarte', desc: 'Interaktive Weltkarte', icon: 'public', href: '/control-center/?app=world' },
+      { label: 'Notizen', desc: 'Schnelle Notizen speichern', icon: 'edit_note', href: '/control-center/?app=notes' },
+      { label: 'Wetter', desc: 'Aktuelle Vorhersage', icon: 'partly_cloudy_day', href: '/control-center/?app=weather' },
+      { label: 'Mein Konto', desc: 'Profil, Design & Sicherheit', icon: 'manage_accounts', href: '/account/' },
+      ...(kindly ? [] : [
+        { label: 'API-Portal', desc: 'Keys, Docs & Sandbox', icon: 'api', href: '/api-portal/' },
+        { label: 'Developer', desc: 'Projekte & Webhooks', icon: 'terminal', href: '/developer/' }
+      ]),
+      ...(isAdmin ? [{ label: 'Admin', desc: 'Verwaltung & Schutzliste', icon: 'admin_panel_settings', href: '/admin/' }] : [])
+    ];
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'ehAppSwitcherBackdrop';
+    backdrop.className = 'fixed inset-0 z-[180] bg-black/55 backdrop-blur-md flex items-start justify-center pt-20 px-4 transition-opacity duration-200 opacity-0';
+    backdrop.innerHTML = `
+      <div id="ehAppSwitcherPanel" class="w-full max-w-3xl rounded-3xl bg-[#100c07]/95 backdrop-blur-2xl border border-amber-300/25 shadow-[0_28px_80px_rgba(0,0,0,0.8)] p-5 sm:p-6 transition-all duration-200 ease-out" style="opacity:0; transform: translateY(-10px) scale(0.98);">
+        <div class="flex items-center justify-between gap-3 pb-3.5 mb-4 border-b border-white/10">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-primary/15 border border-primary/35 flex items-center justify-center text-primary">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px]">grid_view</span>
+            </span>
+            <div>
+              <div class="text-sm font-extrabold text-white">Alle Apps</div>
+              <div class="text-[11px] text-on-surface-variant">Drücke <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">Tab</kbd> oder <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">Esc</kbd> zum Schließen</div>
+            </div>
+          </div>
+          <button id="ehAppSwitcherClose" type="button" aria-label="App-Switcher schließen" class="w-8 h-8 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 flex items-center justify-center text-on-surface-variant hover:text-white transition">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+          ${apps.map((a) => `
+            <a href="${a.href}" class="group rounded-2xl p-3.5 bg-white/[0.03] hover:bg-primary/12 border border-white/[0.08] hover:border-primary/40 flex flex-col gap-2 transition">
+              <span class="w-9 h-9 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary group-hover:bg-primary/20 transition">
+                <span aria-hidden="true" class="material-symbols-outlined text-[20px]">${a.icon}</span>
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white group-hover:text-primary transition truncate">${escHtml(a.label)}</div>
+                <div class="text-[11px] text-on-surface-variant truncate mt-0.5">${escHtml(a.desc)}</div>
+              </div>
+            </a>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    requestAnimationFrame(() => {
+      backdrop.style.opacity = '1';
+      const panel = document.getElementById('ehAppSwitcherPanel');
+      if (panel) {
+        panel.style.opacity = '1';
+        panel.style.transform = 'translateY(0) scale(1)';
+      }
+    });
+
+    const onEsc = (e) => {
+      if (e.key === 'Escape') {
+        document.removeEventListener('keydown', onEsc);
+        toggleAppSwitcher(false);
+      }
+    };
+    document.addEventListener('keydown', onEsc);
+    document.getElementById('ehAppSwitcherClose').onclick = () => {
+      document.removeEventListener('keydown', onEsc);
+      toggleAppSwitcher(false);
+    };
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) {
+        document.removeEventListener('keydown', onEsc);
+        toggleAppSwitcher(false);
+      }
+    });
+  }
+
   window.EhoserUI = {
     LANGUAGES,
     THEMES,
@@ -1762,6 +1783,7 @@
     openLegalModal,
     openAuthModal,
     openCommandPalette,
+    toggleAppSwitcher,
     renderAuthGate,
     initShell
   };

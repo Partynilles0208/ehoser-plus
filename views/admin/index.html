@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/shared/ehoser-ui.js"></script>
+  <script src="/shared/owner-suite-ui.js"></script>
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
@@ -107,6 +108,12 @@
           <button type="button" data-tab="audit" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
             <span class="material-symbols-outlined text-[16px]">history</span> Audit-Log
           </button>
+          <button type="button" data-tab="sessions" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">devices</span> Sitzungen
+          </button>
+          <button id="admOwnerTabBtn" type="button" data-tab="owner" class="hidden adm-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold text-amber-200 bg-amber-500/15 border border-amber-400/40 hover:bg-amber-500/25 flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">crown</span> Eigentümer (120+)
+          </button>
         </div>
         <a href="/account/" class="text-xs font-semibold text-outline hover:text-primary flex items-center gap-1 transition">
           <span class="material-symbols-outlined text-[15px]">arrow_back</span> Account
@@ -122,7 +129,7 @@
             <button type="button" data-filter="kindly" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Kindly</button>
             <button type="button" data-filter="standard" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Standard</button>
             <button type="button" data-filter="verified" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Verifiziert</button>
-            <button type="button" data-filter="banned" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40">Gesperrt</button>
+            <button type="button" data-filter="banned" class="adm-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high border border-outline-variant/40 text-error">Gesperrt</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="admUserSearch" type="search" placeholder="Name, @handle oder E-Mail..." class="w-full sm:w-56 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs focus:outline-none focus:border-primary" />
@@ -333,7 +340,10 @@
             <h2 class="font-headline-sm text-lg font-bold text-on-surface">System-Status &amp; Event-Protokoll</h2>
             <p class="text-xs text-outline">Laufzeitdaten, Zwischenspeicher (GameMonetize Feed &amp; KI-Altersratings) und letzte 100 Developer-Events.</p>
           </div>
-          <button id="admReloadSystemBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface-container-high border border-primary/30 text-primary text-xs font-bold">Logs aktualisieren</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="admClearEventsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-error/15 hover:bg-error/25 text-error text-xs font-bold">Events leeren</button>
+            <button id="admReloadSystemBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface-container-high border border-primary/30 text-primary text-xs font-bold">Logs aktualisieren</button>
+          </div>
         </div>
         <div id="admSystemInfoGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
 
@@ -344,10 +354,11 @@
               <h3 class="text-sm font-bold text-on-surface">Gesperrte IP-Adressen</h3>
               <p class="text-[11px] text-outline">Sperrt Login, Registrierung und API-Zugriffe für diese IPs sofort.</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <input id="admManualBanIp" type="text" placeholder="IPv4 / IPv6..." class="w-40 px-3 py-1.5 rounded-xl bg-black/40 border border-outline-variant/35 text-xs font-mono" />
               <input id="admManualBanReason" type="text" placeholder="Grund..." class="w-40 px-3 py-1.5 rounded-xl bg-black/40 border border-outline-variant/35 text-xs" />
               <button id="admManualBanBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-error/20 hover:bg-error/30 text-error text-xs font-bold">IP sperren</button>
+              <button id="admClearBansBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-error/20 text-outline hover:text-error text-xs font-bold">Alle IP-Bans löschen</button>
             </div>
           </div>
           <div id="admBansList" class="flex flex-col gap-2 text-xs"></div>
@@ -484,6 +495,24 @@
           </table>
         </div>
       </section>
+
+      <!-- TAB: ACTIVE SESSIONS MONITOR -->
+      <section id="tab-sessions" class="hidden adm-tab-panel legend-card rounded-3xl p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-primary/20">
+          <div>
+            <h2 class="font-headline-sm text-lg font-bold text-on-surface">Aktive Login-Sitzungen (Live-Übersicht)</h2>
+            <p class="text-xs text-outline">Zeigt offene Gerätesitzungen über alle Konten. @nils-Sitzungen bleiben unantastbar.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="admSessSearch" type="search" placeholder="Nach @handle, IP oder Gerät filtern..." class="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs focus:outline-none focus:border-primary" />
+            <button id="admReloadSessBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface-container-high border border-primary/30 text-primary text-xs font-bold">Aktualisieren</button>
+          </div>
+        </div>
+        <div id="admSessionsList" class="flex flex-col gap-2 max-h-[600px] overflow-y-auto pr-1 text-xs"></div>
+      </section>
+
+      <!-- TAB: EXCLUSIVE @nils OWNER SOVEREIGN SUITE -->
+      <section id="tab-owner" class="hidden adm-tab-panel"></section>
     </div>
   </main>
 
@@ -651,6 +680,12 @@
       <div class="pt-3 border-t border-primary/15 flex flex-col gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <button id="admMQuickCoinsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 text-primary text-xs font-semibold">+50 Coins</button>
+          <button id="admMQuickThemesBtn" type="button" class="px-3 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 text-primary text-xs font-semibold">Alle Themes öffnen</button>
+          <button id="admMReset2faBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/15 text-xs font-semibold">2FA Reset</button>
+          <button id="admMSwitchTypeBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/15 text-xs font-semibold">Kindly/Std wechseln</button>
+          <button id="admMClearBioBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-error text-xs font-semibold">Profil/Bio leeren</button>
+          <button id="admMViewMemBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/15 text-xs font-semibold">KI-Memory ansehen</button>
+          <button id="admMClearMemBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-error text-xs font-semibold">KI-Memory löschen</button>
           <button id="admMQuickMailBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary/15 text-xs font-semibold">Direkt-Mail senden</button>
           <button id="admMRevokeSessBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-error text-xs font-semibold">Sitzungen kicken</button>
           <button id="admMDeleteMsgsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-error text-xs font-semibold">Chat-Msgs löschen</button>
@@ -694,7 +729,7 @@
       const user = await ui.initShell('admin');
       if (!user) return;
 
-      const isAdmin = user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils';
+      const isAdmin = Boolean(user.isAdmin !== undefined ? user.isAdmin : (user.role === 'Admin' || String(user.username || '').toLowerCase() === 'nils'));
       if (!isAdmin) {
         document.getElementById('adminAccessDenied').classList.remove('hidden');
         return;
@@ -706,6 +741,9 @@
       let allEvents = [];
       let allAuditLogs = [];
       let selectedUserIds = new Set();
+      let allSessions = [];
+      let adminPerms = { isOwner: Boolean(user.isOwner), allowAdminPromoteAdmins: Boolean(user.isOwner) };
+      let ownerSuiteController = null;
       let currentTab = 'users';
       let currentFilter = 'all';
 
@@ -716,6 +754,18 @@
         const cnt = selectedUserIds.size;
         bar.classList.toggle('hidden', cnt === 0);
         txt.textContent = `${cnt} Nutzer ausgewählt`;
+      }
+
+      if (user.isOwner && window.EhoserOwnerSuite) {
+        document.getElementById('admOwnerTabBtn').classList.remove('hidden');
+        ownerSuiteController = window.EhoserOwnerSuite.mount({
+          ui,
+          container: document.getElementById('tab-owner'),
+          currentUser: user,
+          getAllUsers: () => allUsers,
+          onUsersChanged: loadUsers,
+          onOverviewChanged: loadOverview
+        });
       }
 
       // Populate Theme Select inside Modal
@@ -741,6 +791,8 @@
         if (tab === 'ai') loadAiInstructions();
         if (tab === 'system' && !allEvents.length) loadEvents();
         if (tab === 'audit') loadAuditLogs();
+        if (tab === 'sessions') loadSessions();
+        if (tab === 'owner' && ownerSuiteController) ownerSuiteController.reload();
       }
 
       document.querySelectorAll('.adm-tab-btn').forEach((btn) => {
@@ -763,7 +815,8 @@
 
       async function loadOverview() {
         try {
-          const { stats, platform } = await ui.apiFetch('/api/admin/overview');
+          const { stats, platform, permissions } = await ui.apiFetch('/api/admin/overview');
+          if (permissions) adminPerms = permissions;
           document.getElementById('kpiUsers').textContent = stats.totalUsers;
           document.getElementById('kpiUsersSub').textContent = `${stats.adminUsers} Admin(s)`;
           document.getElementById('kpiKindly').textContent = stats.kindlyUsers;
@@ -851,18 +904,21 @@
         grid.innerHTML = list.map((u) => {
           const ageTxt = u.age !== null && u.age !== undefined ? `${u.age} J.` : '—';
           const isKindly = u.account_type === 'kindly' || (u.age !== null && u.age < 18);
-          const roleTag = u.banned
-            ? '<span class="px-1.5 py-0.5 rounded bg-error/20 text-error text-[10px] font-mono font-bold">Gesperrt</span>'
-            : (u.role === 'Admin'
-              ? '<span class="px-1.5 py-0.5 rounded bg-primary/15 text-primary text-[10px] font-mono font-semibold">Admin</span>'
-              : (isKindly ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-mono">Kindly</span>' : ''));
+          const isNilsRow = Boolean(u.isOwnerProtected || String(u.username || '').toLowerCase() === 'nils');
+          const roleTag = isNilsRow
+            ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] font-mono font-extrabold">👑 EIGENTÜMER · UNANTASTBAR</span>'
+            : (u.banned
+              ? '<span class="px-1.5 py-0.5 rounded bg-error/20 text-error text-[10px] font-mono font-bold">Gesperrt</span>'
+              : (u.role === 'Admin'
+                ? '<span class="px-1.5 py-0.5 rounded bg-primary/15 text-primary text-[10px] font-mono font-semibold">Admin</span>'
+                : (isKindly ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-mono">Kindly</span>' : '')));
           const ipLabel = u.last_ip ? `${u.last_ip}${u.last_country ? ' (' + u.last_country + ')' : ''}` : 'keine IP';
           const checked = selectedUserIds.has(Number(u.id));
           return `
-            <div class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-primary/5 transition">
+            <div class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isNilsRow ? 'bg-amber-500/[0.06] border-l-2 border-l-amber-400' : 'hover:bg-primary/5'} transition">
               <div class="flex items-center gap-3 min-w-0">
-                <input type="checkbox" data-sel-user="${u.id}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-amber-400 shrink-0 cursor-pointer" />
-                ${ui.renderAvatarHtml(u.display_name, u.avatar_url, 'w-10 h-10 text-xs', 'border-primary/30')}
+                ${isNilsRow ? '' : `<input type="checkbox" data-sel-user="${u.id}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-amber-400 shrink-0 cursor-pointer" />`}
+                ${ui.renderAvatarHtml(u.display_name, u.avatar_url, 'w-10 h-10 text-xs', isNilsRow ? 'border-amber-400' : 'border-primary/30')}
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-sm font-bold text-on-surface truncate">${esc(u.display_name)}</span>
@@ -875,10 +931,16 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+              <div class="flex flex-wrap items-center gap-2 shrink-0 self-end sm:self-center">
                 <span class="font-mono text-xs text-primary font-semibold mr-1">${Number(u.coins ?? 0)} Coins</span>
-                <button type="button" data-action="grant-coins" data-id="${u.id}" class="px-2.5 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-bold transition" title="+50 Coins schenken">+50</button>
-                <button type="button" data-action="edit" data-id="${u.id}" class="px-3.5 py-1.5 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/25 text-primary text-xs font-bold transition">Verwalten</button>
+                ${isNilsRow ? `
+                  <span class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-mono font-bold">🔒 Schreibgeschützt</span>
+                ` : `
+                  <button type="button" data-action="quick-coins" data-id="${u.id}" title="+10 Coins schenken" class="px-2.5 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-mono font-bold">+10💰</button>
+                  <button type="button" data-action="quick-verify" data-id="${u.id}" title="E-Mail-Verifizierung umschalten" class="px-2.5 py-1.5 rounded-xl bg-surface-container-high hover:bg-emerald-500/20 text-[11px] font-semibold">${u.email_verified ? '✓ Mail' : '○ Mail'}</button>
+                  <button type="button" data-action="revoke" data-id="${u.id}" title="Alle Sitzungen beenden" class="px-2.5 py-1.5 rounded-xl bg-surface-container-high hover:text-error text-[11px] font-semibold">Kicken</button>
+                  <button type="button" data-action="edit" data-id="${u.id}" class="px-3.5 py-1.5 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/25 text-primary text-xs font-bold transition">Verwalten</button>
+                `}
               </div>
             </div>
           `;
@@ -955,6 +1017,18 @@
 
         if (action === 'edit') {
           openEditModal(u);
+        } else if (action === 'quick-coins') {
+          try {
+            const res = await ui.apiFetch(`/api/admin/users/${id}/quick-action`, { method: 'POST', body: JSON.stringify({ action: 'add_coins', delta: 10 }) });
+            ui.showToast(res.message || `+10 Coins an @${u.username}`, 'success');
+            await Promise.all([loadUsers(), loadOverview()]);
+          } catch (err) { ui.showToast(err.message, 'error'); }
+        } else if (action === 'quick-verify') {
+          try {
+            const res = await ui.apiFetch(`/api/admin/users/${id}/quick-action`, { method: 'POST', body: JSON.stringify({ action: 'toggle_verify' }) });
+            ui.showToast(res.message || 'Verifizierungsstatus aktualisiert', 'success');
+            await Promise.all([loadUsers(), loadOverview()]);
+          } catch (err) { ui.showToast(err.message, 'error'); }
         } else if (action === 'grant-coins') {
           try {
             await ui.apiFetch(`/api/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify({ coins: Number(u.coins ?? 0) + 50 }) });
@@ -985,6 +1059,10 @@
       });
 
       function openEditModal(u) {
+        if (u.isOwnerProtected || String(u.username || '').toLowerCase() === 'nils') {
+          ui.showToast('@nils ist absolut unantastbar – Status, Rolle (Admin) & Daten dürfen hier nicht verändert werden.', 'error');
+          return;
+        }
         document.getElementById('admMId').value = u.id;
         document.getElementById('admMHandle').textContent = `@${u.username}`;
         const ipPart = u.last_ip ? `${u.last_ip}${u.last_country ? ' (' + u.last_country + ')' : ''}` : 'keine';
@@ -994,6 +1072,8 @@
         document.getElementById('admMBirthday').value = u.birthday || '';
         document.getElementById('admMGender').value = u.gender || '';
         document.getElementById('admMRole').value = u.role || 'Mitglied';
+        document.getElementById('admMRole').disabled = !adminPerms.allowAdminPromoteAdmins;
+        document.getElementById('admMRole').title = adminPerms.allowAdminPromoteAdmins ? '' : 'Nur @nils darf Admin-Rechte ändern';
         document.getElementById('admMAccountType').value = u.account_type || 'standard';
         document.getElementById('admMTier').value = u.tier || 'ehoser+ Standard';
         document.getElementById('admMCoins').value = Number(u.coins ?? 15);
@@ -1252,6 +1332,85 @@
         }
       };
 
+      async function runUserQuickAction(actionName, confirmMsg) {
+        if (confirmMsg && !confirm(confirmMsg)) return null;
+        const id = document.getElementById('admMId').value;
+        try {
+          const res = await ui.apiFetch(`/api/admin/users/${id}/quick-action`, {
+            method: 'POST',
+            body: JSON.stringify({ action: actionName })
+          });
+          if (res.message) ui.showToast(res.message, 'success');
+          await Promise.all([loadUsers(), loadOverview()]);
+          return res;
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+          return null;
+        }
+      }
+
+      document.getElementById('admMQuickThemesBtn').onclick = () => runUserQuickAction('unlock_all_themes');
+      document.getElementById('admMReset2faBtn').onclick = () => runUserQuickAction('reset_2fa', '2FA-Schutz für diesen Nutzer zurücksetzen?');
+      document.getElementById('admMSwitchTypeBtn').onclick = () => runUserQuickAction('switch_account_type', 'Konto-Typ zwischen Kindly und Standard umschalten?');
+      document.getElementById('admMClearBioBtn').onclick = () => runUserQuickAction('clear_profile_bio', 'Bio & Avatar dieses Nutzers bereinigen?');
+      document.getElementById('admMClearMemBtn').onclick = () => runUserQuickAction('clear_ai_memory', 'KI-Langzeitgedächtnis dieses Nutzers löschen?');
+      document.getElementById('admMViewMemBtn').onclick = async () => {
+        const res = await runUserQuickAction('get_ai_memory');
+        if (!res || !res.memory) return;
+        const facts = (res.memory.facts || []).map((f) => '• ' + f.text).join('\n') || 'Keine Erinnerungen gespeichert.';
+        alert(`KI-Erinnerungen (Besuche: ${res.memory.visitCount || 0}):\n\n${facts}`);
+      };
+
+      async function loadSessions() {
+        try {
+          const data = await ui.apiFetch('/api/admin/sessions');
+          allSessions = data.sessions || [];
+          renderSessions();
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      }
+
+      function renderSessions() {
+        const box = document.getElementById('admSessionsList');
+        const q = (document.getElementById('admSessSearch').value || '').trim().toLowerCase();
+        const filtered = allSessions.filter((s) => !q || [s.username, s.display_name, s.ip, s.device, s.location].some((v) => String(v || '').toLowerCase().includes(q)));
+        if (!filtered.length) {
+          box.innerHTML = '<div class="text-center py-8 text-outline">Keine aktiven Sitzungen gefunden.</div>';
+          return;
+        }
+        box.innerHTML = filtered.map((s) => {
+          const isNilsSess = String(s.username || '').toLowerCase() === 'nils';
+          return `
+            <div class="p-3 rounded-xl bg-surface-container-lowest border ${isNilsSess ? 'border-amber-400/35' : 'border-outline-variant/25'} flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-on-surface">${esc(s.display_name || s.username || 'User')} <span class="font-mono text-outline">@${esc(s.username || '-')}</span></div>
+                <div class="font-mono text-[10px] text-outline truncate">${esc(s.device || '-')} · IP: ${esc(s.ip || '-')} · ${esc(s.location || '')} · ${esc(s.last_active || '')}</div>
+              </div>
+              ${isNilsSess
+                ? '<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-200 text-[10px] font-mono font-bold">🔒 @nils Geschützt</span>'
+                : `<button type="button" data-kick-sess="${esc(s.id)}" class="px-3 py-1 rounded-lg bg-error/15 hover:bg-error/30 text-error font-bold text-[11px]">Beenden</button>`}
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('admSessionsList').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-kick-sess]');
+        if (!btn) return;
+        const sid = btn.getAttribute('data-kick-sess');
+        try {
+          await ui.apiFetch(`/api/admin/sessions/${encodeURIComponent(sid)}`, { method: 'DELETE' });
+          ui.showToast('Sitzung beendet', 'success');
+          await Promise.all([loadSessions(), loadOverview()]);
+        } catch (err) {
+          ui.showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('admSessSearch').oninput = renderSessions;
+      document.getElementById('admReloadSessBtn').onclick = loadSessions;
+
       async function loadMessages() {
         try {
           const data = await ui.apiFetch('/api/admin/messages');
@@ -1455,6 +1614,22 @@
       document.getElementById('admMsgSearch').oninput = renderMessages;
       document.getElementById('admReloadMsgsBtn').onclick = loadMessages;
       document.getElementById('admReloadSystemBtn').onclick = () => { loadOverview(); loadEvents(); };
+      document.getElementById('admClearBansBtn').onclick = async () => {
+        if (!confirm('Wirklich alle IP-Sperren aufheben?')) return;
+        try {
+          await ui.apiFetch('/api/admin/bans/clear', { method: 'POST', body: JSON.stringify({}) });
+          ui.showToast('Alle IP-Sperren gelöscht', 'success');
+          await loadBans();
+        } catch (err) { ui.showToast(err.message, 'error'); }
+      };
+      document.getElementById('admClearEventsBtn').onclick = async () => {
+        if (!confirm('Wirklich das gesamte Event-Protokoll leeren?')) return;
+        try {
+          await ui.apiFetch('/api/admin/events/clear', { method: 'POST', body: JSON.stringify({}) });
+          ui.showToast('Event-Protokoll geleert', 'success');
+          await Promise.all([loadEvents(), loadOverview()]);
+        } catch (err) { ui.showToast(err.message, 'error'); }
+      };
       let defaultBotAiInstr = '';
       let protectedNamesState = [];
       let protectedAlertsState = [];
@@ -1758,6 +1933,9 @@
       };
 
       await Promise.all([loadOverview(), loadUsers(), loadAiInstructions()]);
+      if (user.isOwner && window.location.hash === '#owner') {
+        switchTab('owner');
+      }
     })();
   </script>
 </body>

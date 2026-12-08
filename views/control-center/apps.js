@@ -6,8 +6,8 @@
   const IMPORTANT_APPS = [
     {
       id: 'ki',
-      title: 'ehoser AI Studio',
-      desc: '3 KI-Modelle via Groq: Standard, Thinking (Reasoning) & Pro (120B Flaggschiff).',
+      title: 'KI-Assistent',
+      desc: 'Drei KI-Modi für Alltag, tiefes Nachdenken und komplexe Aufgaben.',
       badge: '3 KI-Modelle',
       cat: 'ki',
       asset: '/shared/assets/app-ki.jpg'
@@ -46,16 +46,16 @@
     },
     {
       id: 'notes',
-      title: 'Notizen-Tresor',
-      desc: 'Notizen anheften, bearbeiten, durchsuchen und in der Cloud speichern.',
+      title: 'Notizen',
+      desc: 'Notizen anheften, bearbeiten, durchsuchen und sicher speichern.',
       badge: 'Cloud Sync',
       cat: 'prod',
       asset: '/shared/assets/app-notes.jpg'
     },
     {
       id: 'todos',
-      title: 'To-Do & Kanban',
-      desc: 'Kanban-Board mit Prioritäten, Fortschrittsbalken & Status-Wechsel.',
+      title: 'Aufgaben',
+      desc: 'Aufgaben übersichtlich planen, priorisieren und abhaken.',
       badge: 'Produktivität',
       cat: 'prod',
       asset: '/shared/assets/app-todos.jpg'
@@ -78,8 +78,8 @@
     },
     {
       id: 'security',
-      title: 'Passwort & Hash',
-      desc: 'Entropie-Meter, Crypto-Passwörter, SHA-256 & Base64-Konverter.',
+      title: 'Passwort-Generator',
+      desc: 'Sichere Passwörter erstellen, Stärke prüfen und Texte umwandeln.',
       badge: 'Web Crypto',
       cat: 'dev',
       asset: '/shared/assets/app-security.jpg'
@@ -94,8 +94,8 @@
     },
     {
       id: 'sandbox',
-      title: 'JSON & JS Sandbox',
-      desc: 'JSON formatieren/komprimieren & JavaScript inkl. console.log testen.',
+      title: 'Code-Werkbank',
+      desc: 'JSON formatieren und JavaScript direkt im Browser testen.',
       badge: 'Dev Tool',
       cat: 'dev',
       asset: '/shared/assets/app-sandbox.jpg'
@@ -103,7 +103,7 @@
     {
       id: 'games',
       title: 'Spiele-Welt & Coins',
-      desc: '2.000+ KI-geprüfte HTML5-Spiele, Altersfilter, Waffen-Sperre & +1 Coin/Minute verdienen.',
+      desc: 'Viele Spiele mit Altersfilter & Jugendschutz – sammle beim Spielen Coins.',
       badge: 'Arcade + Coins',
       cat: 'games',
       asset: '/shared/assets/app-games.jpg'

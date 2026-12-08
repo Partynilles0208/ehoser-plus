@@ -25,6 +25,7 @@ loadEnvFile(path.join(__dirname, '.env'));
 
 const db = require('./lib/db');
 const resonanceEngine = require('./lib/ehoser-resonance-engine');
+const ownerSuite = require('./lib/owner-suite');
 
 const PORT = Number(process.env.PORT || 3070);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -33,6 +34,7 @@ const VIEWS_DIR = path.join(__dirname, 'views');
 const START_TIME = Date.now();
 const TOKEN_SECRET = process.env.JWT_SECRET || crypto.createHash('sha256').update(__dirname + '-ehoser-plus-prod-secret').digest('hex');
 const ACCESS_GATE_CODE = String(process.env.ACCESS_GATE_CODE || '020818');
+const DEV_QUICK_TEST_LOGIN = process.env.DEV_QUICK_TEST_LOGIN === '1' && !process.env.VERCEL;
 const IS_PROD = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
 const RESEND_FROM = process.env.RESEND_FROM || 'ehoser+ Golden Edition <ehoser-golden-edition@ehoser.de>';
 const APP_PUBLIC_URL = (process.env.APP_PUBLIC_URL || 'https://ehoser.de').replace(/\/+$/, '');
@@ -281,8 +283,8 @@ function verifyPassword(password, stored) {
   return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(original, 'hex'));
 }
 
-function signToken(payload) {
-  const data = Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + 30 * 86400 * 1000 })).toString('base64url');
+function signToken(payload, ttlSeconds = 30 * 86400) {
+  const data = Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + Number(ttlSeconds || 30 * 86400) * 1000 })).toString('base64url');
   const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(data).digest('base64url');
   return `${data}.${sig}`;
 }
@@ -399,12 +401,171 @@ function isFounderNils(user) {
   return Boolean(user && String(user.username || '').trim().replace(/^@+/, '').toLowerCase() === 'nils');
 }
 
+let ownerConfigCache = { ts: 0, cfg: null };
+const ownerLockdownLog = [];
+let ownerLockdownHits = 0;
+
+async function getOwnerConfig(forceFresh = false) {
+  const now = Date.now();
+  if (!forceFresh && ownerConfigCache.cfg && (now - ownerConfigCache.ts) < 1500) {
+    return ownerConfigCache.cfg;
+  }
+  try {
+    const raw = await db.settings.get('owner_config');
+    const parsed = raw ? JSON.parse(raw) : {};
+    const normalized = ownerSuite.normalizeOwnerConfig(parsed);
+    ownerConfigCache = { ts: now, cfg: normalized };
+    return normalized;
+  } catch {
+    const fallback = ownerConfigCache.cfg || ownerSuite.normalizeOwnerConfig({});
+    return fallback;
+  }
+}
+
+async function saveOwnerConfig(patchOrFull, replace = false) {
+  const current = await getOwnerConfig(true);
+  const nextRaw = replace ? patchOrFull : { ...current, ...(patchOrFull || {}) };
+  const normalized = ownerSuite.normalizeOwnerConfig(nextRaw);
+  await db.settings.set('owner_config', JSON.stringify(normalized));
+  ownerConfigCache = { ts: Date.now(), cfg: normalized };
+  return normalized;
+}
+
+async function getOwnerTrustedDevices() {
+  try {
+    const raw = await db.settings.get('owner_trusted_devices');
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function getOwnerAuditLog() {
+  try {
+    const raw = await db.settings.get('owner_audit_log');
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function appendOwnerAudit(actor, action, details = '') {
+  try {
+    const existing = await getOwnerAuditLog();
+    const entry = {
+      id: `aud_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      actor: String(actor || '@nils'),
+      action: String(action || ''),
+      details: String(details || '').slice(0, 220),
+      ts: new Date().toISOString()
+    };
+    const next = [entry, ...existing].slice(0, 60);
+    await db.settings.set('owner_audit_log', JSON.stringify(next));
+  } catch {}
+}
+
+async function registerOwnerDeviceCookie(req, res, userRow) {
+  if (!userRow || !isFounderNils(userRow)) return '';
+  const cookies = parseCookies(req);
+  const existingTok = cookies.ehoser_owner_device ? verifyToken(cookies.ehoser_owner_device) : null;
+  const ownerCfg = await getOwnerConfig();
+  const revoked = new Set(ownerCfg.revokedDeviceIds || []);
+  let deviceId = (existingTok && existingTok.owner === 'nils' && existingTok.deviceId && !revoked.has(existingTok.deviceId))
+    ? existingTok.deviceId
+    : '';
+
+  const ip = ownerSuite.normalizeIpAddr(getClientIp(req));
+  const ua = String(req.headers['user-agent'] || 'Unbekanntes Gerät').slice(0, 90);
+  const devices = await getOwnerTrustedDevices();
+  const nowIso = new Date().toISOString();
+
+  if (!deviceId) {
+    deviceId = 'dev_' + crypto.randomBytes(8).toString('hex');
+    const signed = signToken({ owner: 'nils', uid: userRow.id, deviceId, v: 1 }, 365 * 86400);
+    setAuthCookie(res, req, 'ehoser_owner_device', signed, 365 * 86400);
+    const updated = [
+      { deviceId, label: ua.slice(0, 40) || 'Gerät', ip, ua, firstSeenAt: nowIso, lastSeenAt: nowIso },
+      ...devices.filter((d) => d && d.deviceId !== deviceId)
+    ].slice(0, 40);
+    await db.settings.set('owner_trusted_devices', JSON.stringify(updated)).catch(() => {});
+  } else {
+    const idx = devices.findIndex((d) => d && d.deviceId === deviceId);
+    const existing = idx >= 0 ? devices[idx] : null;
+    const stale = !existing || existing.ip !== ip || (Date.now() - new Date(existing.lastSeenAt || 0).getTime() > 5 * 60 * 1000);
+    if (stale) {
+      const updated = [
+        {
+          deviceId,
+          label: existing?.label || ua.slice(0, 40) || 'Gerät',
+          ip: ip || existing?.ip || '',
+          ua: ua || existing?.ua || '',
+          firstSeenAt: existing?.firstSeenAt || nowIso,
+          lastSeenAt: nowIso
+        },
+        ...devices.filter((d) => d && d.deviceId !== deviceId)
+      ].slice(0, 40);
+      await db.settings.set('owner_trusted_devices', JSON.stringify(updated)).catch(() => {});
+    }
+    if (!existingTok || !existingTok.exp || (existingTok.exp - Date.now() < 180 * 86400 * 1000)) {
+      const signed = signToken({ owner: 'nils', uid: userRow.id, deviceId, v: 1 }, 365 * 86400);
+      setAuthCookie(res, req, 'ehoser_owner_device', signed, 365 * 86400);
+    }
+  }
+  return deviceId;
+}
+
+async function checkOwnerLockdownBypass(req, ownerCfg) {
+  if (!ownerCfg || !ownerCfg.lockdownEnabled) return true;
+  const reqIp = ownerSuite.normalizeIpAddr(getClientIp(req));
+  if (ownerCfg.lockdownAllowLockedIp && ownerCfg.lockdownLockedByIp && reqIp && reqIp === ownerSuite.normalizeIpAddr(ownerCfg.lockdownLockedByIp)) {
+    return true;
+  }
+  if (reqIp && Array.isArray(ownerCfg.whitelistIps) && ownerCfg.whitelistIps.includes(reqIp)) {
+    return true;
+  }
+  const cookies = parseCookies(req);
+  if (ownerCfg.lockdownAllowOwnerDevices && cookies.ehoser_owner_device) {
+    const devTok = verifyToken(cookies.ehoser_owner_device);
+    if (devTok && devTok.owner === 'nils' && devTok.deviceId && !(ownerCfg.revokedDeviceIds || []).includes(devTok.deviceId)) {
+      return true;
+    }
+  }
+  if (ownerCfg.lockdownAllowSessionToken || ownerCfg.lockdownStrictBlockAdmins === false) {
+    const auth = req.headers.authorization || '';
+    const rawToken = auth.startsWith('Bearer ') ? auth.slice(7).trim() : (cookies.ehoser_auth_token || '');
+    if (rawToken) {
+      const decoded = verifyToken(rawToken);
+      if (decoded && decoded.id) {
+        const u = await db.users.findById(decoded.id).catch(() => null);
+        if (u && !u.banned) {
+          let sessOk = !decoded.sessionId;
+          if (!sessOk) {
+            const activeSessions = await db.sessions.listByUser(decoded.id).catch(() => []);
+            sessOk = activeSessions.some((s) => s.id === decoded.sessionId);
+          }
+          if (sessOk) {
+            if (ownerCfg.lockdownAllowSessionToken && isFounderNils(u)) return true;
+            if (ownerCfg.lockdownStrictBlockAdmins === false && isAdminUser(u, ownerCfg)) return true;
+          }
+        }
+      }
+    }
+  }
+  return false;
+}
+
 async function reflectBanOnAttacker(req, res, actingUser, reasonText = 'Unzulässiger Sperr-/Löschversuch gegen @nils', startMs = Date.now()) {
   if (!actingUser || isFounderNils(actingUser)) {
-    return sendJson(res, 403, { error: '@nils ist geschützt und kann niemals gebannt, gelöscht oder entmachtet werden.' });
+    return sendJson(res, 403, { error: '@nils ist geschützt und kann niemals bearbeitet, gebannt, gelöscht oder entmachtet werden.' });
   }
+  const ownerCfg = await getOwnerConfig().catch(() => ownerSuite.DEFAULT_OWNER_CONFIG);
   const attackerIp = String(getClientIp(req) || actingUser.last_ip || '').trim();
-  const banReason = String(reasonText || 'Versuch, @nils zu bannen (automatischer IP-Ban)').slice(0, 160);
+  const banReason = String(reasonText || 'Versuch, @nils zu manipulieren/bannen (automatischer IP-Ban)').slice(0, 160);
+  if (ownerCfg.nilsReverseIpBan === false) {
+    return sendJson(res, 403, { error: '@nils ist absolut unantastbar – diese Aktion wurde blockiert.' });
+  }
   try {
     await db.users.setBan(actingUser.id, true, banReason);
     await db.sessions.deleteAllForUser(actingUser.id);
@@ -417,7 +578,7 @@ async function reflectBanOnAttacker(req, res, actingUser, reasonText = 'Unzuläs
   }
   setAuthCookie(res, req, 'ehoser_auth_token', '', 0);
   return sendJson(res, 403, {
-    error: '@nils kann nicht gebannt werden! Weil du es versucht hast, wurden dein Konto und deine IP-Adresse sofort gesperrt (IP-Ban).',
+    error: '@nils ist unantastbar! Weil du es versucht hast, wurden dein Konto und deine IP-Adresse sofort gesperrt (IP-Ban).',
     selfBanned: true,
     ipBanned: Boolean(attackerIp),
     redirect: '/login/'
@@ -428,8 +589,11 @@ function hasBotsFullAccess(user) {
   return Boolean(user && !isKindlyUser(user));
 }
 
-function isAdminUser(user) {
-  return Boolean(user && (user.role === 'Admin' || isFounderNils(user)));
+function isAdminUser(user, ownerCfg = null) {
+  if (!user) return false;
+  if (isFounderNils(user)) return true;
+  if (ownerCfg && ownerCfg.freezeOtherAdmins) return false;
+  return user.role === 'Admin';
 }
 
 function isKindlyUser(user) {
@@ -589,6 +753,59 @@ async function enhanceGamesWithGroq(games) {
   return games.map((g) => ({ ...g, ...getCachedOrHeuristicRating(g) }));
 }
 
+const dailyCoinTrackerMap = new Map();
+
+function applyOwnerGlobalWordFilter(text, ownerCfg) {
+  const words = Array.isArray(ownerCfg?.globalBlockedWords) ? ownerCfg.globalBlockedWords : [];
+  if (!ownerCfg?.globalWordFilterEnabled || !words.length || !text) {
+    return { text, filtered: false };
+  }
+  let out = String(text);
+  let hit = false;
+  for (const w of words) {
+    const escaped = String(w || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!escaped) continue;
+    const rx = new RegExp(`\\b${escaped}\\b`, 'gi');
+    if (rx.test(out)) {
+      hit = true;
+      out = out.replace(rx, (m) => '*'.repeat(m.length));
+    }
+  }
+  return { text: out, filtered: hit };
+}
+
+function getBlockedModuleError(pathname, ownerCfg) {
+  if (!ownerCfg) return '';
+  if (!ownerCfg.moduleChatEnabled && (pathname.startsWith('/api/chat/') || pathname.startsWith('/chat/'))) {
+    return 'Chat-Modul wurde vom Eigentümer vorübergehend deaktiviert.';
+  }
+  if (!ownerCfg.moduleAudioCallsEnabled && (pathname.startsWith('/api/calls/') || pathname.startsWith('/anrufe/'))) {
+    return 'Audio-Anrufe wurden vom Eigentümer vorübergehend deaktiviert.';
+  }
+  if (!ownerCfg.moduleVideoCallsEnabled && (pathname.startsWith('/api/video/') || pathname.startsWith('/video/'))) {
+    return 'Video-Räume wurden vom Eigentümer vorübergehend deaktiviert.';
+  }
+  if (!ownerCfg.moduleLabsEnabled && (pathname.startsWith('/api/labs/') || pathname.startsWith('/api/love/') || pathname.startsWith('/labs/') || pathname.startsWith('/love/'))) {
+    return 'ehoser Labs wurden vom Eigentümer vorübergehend deaktiviert.';
+  }
+  if (!ownerCfg.moduleControlCenterEnabled && (pathname.startsWith('/api/control/') || pathname.startsWith('/control-center/'))) {
+    return 'Control Center wurde vom Eigentümer vorübergehend deaktiviert.';
+  }
+  if (!ownerCfg.moduleGamesEnabled && pathname.startsWith('/api/kindly/games')) {
+    return 'Arcade / Spiele wurden vom Eigentümer vorübergehend deaktiviert.';
+  }
+  if (!ownerCfg.moduleApiPortalEnabled && pathname.startsWith('/api-portal/')) {
+    return 'API-Portal wurde vom Eigentümer vorübergehend deaktiviert.';
+  }
+  if (!ownerCfg.moduleDeveloperEnabled && (pathname.startsWith('/api/dev/') || pathname.startsWith('/developer/'))) {
+    return 'Developer Portal wurde vom Eigentümer vorübergehend deaktiviert.';
+  }
+  if (!ownerCfg.externalApiV1Enabled && pathname.startsWith('/api/v1/')) {
+    return 'Öffentliche v1 API wurde vom Eigentümer deaktiviert.';
+  }
+  return '';
+}
+
 async function getCurrentUser(req) {
   const auth = req.headers.authorization || '';
   const cookies = parseCookies(req);
@@ -609,11 +826,20 @@ async function getCurrentUser(req) {
     const country = String(req.headers['x-vercel-ip-country'] || '').trim().toUpperCase();
     db.users.updateLastIp(user.id, ip, country || user.last_country || '').catch(() => {});
   }
+  const ownerCfg = await getOwnerConfig();
   const isNilsFounder = isFounderNils(user);
+  const existingUnlocked = parseUnlockedThemes(user.unlocked_themes);
+  const effectiveUnlocked = [...existingUnlocked];
+  if (ownerCfg.unlockAllThemesGlobal && !effectiveUnlocked.includes('all')) effectiveUnlocked.push('all');
+  if (ownerCfg.unlockPrideGlobal && !effectiveUnlocked.includes('lgbtqia')) effectiveUnlocked.push('lgbtqia');
   return {
     ...user,
-    isAdmin: isAdminUser(user),
+    role: isNilsFounder ? 'Admin' : user.role,
+    isOwner: isNilsFounder,
+    isAdmin: isAdminUser(user, ownerCfg),
     isKindly: isKindlyUser(user),
+    lgbtqia_perks: Boolean(user.lgbtqia_perks) || ownerCfg.unlockPrideGlobal || ownerCfg.unlockAllThemesGlobal,
+    unlocked_themes: effectiveUnlocked.length === existingUnlocked.length ? user.unlocked_themes : JSON.stringify(effectiveUnlocked),
     labs_bots_waitlist: false,
     labs_bots_full_access: !isKindlyUser(user),
     sessionId: decoded.sessionId || null
@@ -1702,6 +1928,10 @@ async function extractAndStoreMemories(user, prompt, reply, currentMem) {
 }
 
 async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isKindly = false, customSystemPrompt = '', botModelId = 'EB5', userContextPrompt = '', userCtx = null) {
+  const ownerCfg = await getOwnerConfig();
+  if (ownerCfg.aiGlobalEnabled === false) {
+    return { reply: 'Die KI-Systeme wurden vorübergehend vom Eigentümer deaktiviert.', provider: 'Owner-Guard', modelTier: 'disabled' };
+  }
   const tier = AI_MODEL_TIERS[modelTier] || AI_MODEL_TIERS.standard;
   const groqKey = process.env.GROQ_API_KEY;
   const openAiKey = process.env.OPENAI_API_KEY;
@@ -1732,11 +1962,14 @@ async function callUpstreamAI(messages, mode = 'ki', modelTier = 'standard', isK
       content: String(m.content || '')
     }))
   ];
+  const cfgMaxTok = Number(ownerCfg.aiMaxTokens || 900);
+  const effectiveMaxTok = Math.max(120, Math.min(4000, tier.id === 'pro' ? Math.max(cfgMaxTok, 1200) : cfgMaxTok));
+  const cfgTemp = Number.isFinite(Number(ownerCfg.aiTemperature)) ? Number(ownerCfg.aiTemperature) : 0.7;
 
   if (groqKey) {
     for (const model of tier.groqModels) {
       try {
-        const bodyObj = { model, messages: payloadMsgs, max_tokens: tier.id === 'pro' ? 1400 : 900 };
+        const bodyObj = { model, messages: payloadMsgs, max_tokens: effectiveMaxTok, temperature: cfgTemp };
         if (model.startsWith('qwen/')) {
           bodyObj.reasoning_effort = tier.reasoningEffort ? 'default' : 'none';
         } else if (tier.reasoningEffort && model.startsWith('openai/gpt-oss')) {
@@ -1792,51 +2025,100 @@ async function requestHandler(req, res) {
     : parsedUrl.pathname;
   const method = req.method || 'GET';
 
-  // Global Security Headers
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-
-  if (pathname.startsWith('/api/')) {
-    const allowedOrigin = getAllowedCorsOrigin(req.headers.origin);
-    if (allowedOrigin) {
-      res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
-      res.setHeader('Access-Control-Allow-Credentials', 'true');
-      res.setHeader('Vary', 'Origin');
-    }
-    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-api-key,x-secrets-token');
-    if (method === 'OPTIONS') {
-      res.writeHead(204);
-      res.end();
-      return;
-    }
-  }
-
   try {
+    const ownerCfg = await getOwnerConfig();
+
+    // ── OWNER TOTAL LOCKDOWN / WHITELIST GUARD ──────────────────────────────
+    if (ownerCfg.lockdownEnabled) {
+      const allowed = await checkOwnerLockdownBypass(req, ownerCfg);
+      if (!allowed) {
+        const reqIp = ownerSuite.normalizeIpAddr(getClientIp(req)) || 'unknown';
+        ownerLockdownHits += 1;
+        ownerLockdownLog.unshift({
+          ts: new Date().toISOString(),
+          ip: reqIp,
+          method,
+          path: pathname.slice(0, 120),
+          ua: String(req.headers['user-agent'] || '').slice(0, 80)
+        });
+        if (ownerLockdownLog.length > 100) ownerLockdownLog.length = 100;
+
+        if (ownerCfg.lockdownMode === 'drop' && !process.env.VERCEL && req.socket && !req.socket.destroyed) {
+          req.socket.destroy();
+          return;
+        }
+        if (ownerCfg.lockdownMode === 'maintenance') {
+          res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+          return res.end(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtmlServer(ownerCfg.maintenanceTitle)}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0b0e;color:#f5f0e6;font-family:system-ui,sans-serif;padding:24px;text-align:center}.box{max-width:460px;padding:32px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}h1{margin:0 0 12px;font-size:22px;color:#d4af37}p{margin:0;color:#b8b2a6;line-height:1.5}</style></head><body><div class="box"><h1>${escapeHtmlServer(ownerCfg.maintenanceTitle)}</h1><p>${escapeHtmlServer(ownerCfg.maintenanceMessage)}</p></div></body></html>`);
+        }
+        res.writeHead(404, { 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+    }
+
+    // Global Security Headers
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+    if (pathname.startsWith('/api/')) {
+      const allowedOrigin = getAllowedCorsOrigin(req.headers.origin);
+      if (allowedOrigin) {
+        res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
+        res.setHeader('Vary', 'Origin');
+      }
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-api-key,x-secrets-token');
+      if (method === 'OPTIONS') {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+    }
+
+    // ── OWNER READ-ONLY & MODULE KILL SWITCHES ─────────────────────────────
+    if (ownerCfg.readOnlyMode && !['GET', 'HEAD', 'OPTIONS'].includes(method) &&
+        !pathname.startsWith('/api/auth/') && !pathname.startsWith('/api/gate/') && !pathname.startsWith('/api/owner/')) {
+      const acting = await getCurrentUser(req);
+      if (!isFounderNils(acting)) {
+        return sendJson(res, 423, { error: 'Die Plattform befindet sich im Read-Only-Modus (Änderungen vorübergehend gesperrt).' });
+      }
+    }
+
+    const modErr = getBlockedModuleError(pathname, ownerCfg);
+    if (modErr) {
+      const acting = await getCurrentUser(req);
+      if (!isFounderNils(acting)) {
+        if (pathname.startsWith('/api/')) return sendJson(res, 503, { error: modErr, code: 'MODULE_DISABLED' });
+        res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Deaktiviert</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0b0e;color:#f5f0e6;font-family:system-ui,sans-serif;text-align:center;padding:24px"><div><h2 style="color:#d4af37">Modul vorübergehend pausiert</h2><p>${escapeHtmlServer(modErr)}</p><a href="/" style="color:#d4af37">Zurück zur Startseite</a></div></body></html>`);
+      }
+    }
+
     // ── SERVER-SIDE ACCESS CODE GATE (020818) ─────────────────────────────────
     if (pathname === '/api/gate/status' && method === 'GET') {
-      return sendJson(res, 200, { unlocked: hasValidGateCookie(req) });
+      return sendJson(res, 200, { unlocked: ownerCfg.gateEnabled === false || hasValidGateCookie(req), gateEnabled: ownerCfg.gateEnabled !== false, devQuickTestLogin: DEV_QUICK_TEST_LOGIN });
     }
 
     if (pathname === '/api/gate/verify' && method === 'POST') {
       const ip = getClientIp(req);
-      const rl = checkRateLimit('gate', ip, 5, 10 * 60 * 1000);
+      const rl = checkRateLimit('gate', ip, Number(ownerCfg.gateMaxAttempts || 5), 10 * 60 * 1000);
       if (!rl.allowed) {
         return sendJson(res, 429, { error: `Zu viele Fehlversuche. Bitte warte ${rl.retryAfterSec}s.` });
       }
       const body = await readJsonBody(req);
       const platformCfg = await getPlatformConfig();
-      const activeGateCode = platformCfg.gateCodeOverride || ACCESS_GATE_CODE;
+      const expectedCode = ownerCfg.gateCustomCode || platformCfg.gateCodeOverride || ACCESS_GATE_CODE;
       const submitted = Buffer.from(String(body.code || '').trim(), 'utf8');
-      const expected = Buffer.from(activeGateCode, 'utf8');
+      const expected = Buffer.from(expectedCode, 'utf8');
       const match = submitted.length === expected.length && crypto.timingSafeEqual(submitted, expected);
       if (!match) {
         return sendJson(res, 403, { error: 'Zugangscode ungültig.' });
       }
       rateLimitStore.delete(`gate:${ip || 'unknown'}`);
-      const gateToken = signToken({ gate: 'ehoser_access', v: 1 });
-      setAuthCookie(res, req, 'ehoser_gate', gateToken, 30 * 86400);
+      const gateToken = signToken({ gate: 'ehoser_access', v: 1 }, Number(ownerCfg.sessionMaxDays || 30) * 86400);
+      setAuthCookie(res, req, 'ehoser_gate', gateToken, Number(ownerCfg.sessionMaxDays || 30) * 86400);
       return sendJson(res, 200, { success: true });
     }
 
@@ -1850,7 +2132,7 @@ async function requestHandler(req, res) {
       || String(req.headers['x-ehoser-app'] || '').toLowerCase() === 'ehoser-plus'
       || parsedUrl.searchParams.get('app') === '1';
 
-    const isMobileAppAllowedPath = (pathname === '/mobile' || pathname === '/mobile/') || (isMobileAppReq && (
+    const isMobileAppAllowedPath = (ownerCfg.allowMobileAppBypass !== false) && ((pathname === '/mobile' || pathname === '/mobile/') || (isMobileAppReq && (
       pathname.startsWith('/login/') ||
       pathname.startsWith('/register/') ||
       pathname.startsWith('/forgot-password/') ||
@@ -1860,14 +2142,16 @@ async function requestHandler(req, res) {
       pathname.startsWith('/api/rtc/') ||
       pathname.startsWith('/api/users/') ||
       pathname === '/api/geo/language'
-    ));
+    )));
 
     const isGateExempt =
+      ownerCfg.gateEnabled === false ||
       pathname.startsWith('/shared/') ||
       pathname === '/sw.js' ||
       pathname === '/gate' ||
       pathname === '/gate/' ||
       pathname.startsWith('/api/gate/') ||
+      (DEV_QUICK_TEST_LOGIN && pathname === '/api/auth/dev-test-login') ||
       pathname === '/api/geo/language' ||
       pathname === '/favicon.ico' ||
       isMobileAppAllowedPath;
@@ -1960,6 +2244,9 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/auth/me' && method === 'GET') {
       ensureWaitlistUnlockedAndNotified().catch(() => {});
       const [user, geo, platCfg] = await Promise.all([getCurrentUser(req), resolveCountryAndLanguage(req), getPlatformConfig()]);
+      if (user && user.isOwner) {
+        await registerOwnerDeviceCookie(req, res, user).catch(() => {});
+      }
       return sendJson(res, 200, {
         user,
         authenticated: Boolean(user),
@@ -1972,6 +2259,25 @@ async function ensureWaitlistUnlockedAndNotified() {
           maintenanceMessage: platCfg.maintenanceMessage,
           registrationEnabled: platCfg.registrationEnabled,
           announcement: platCfg.announcement
+        },
+        clientAssetVersion: ownerCfg.clientAssetVersion || '1',
+        homeMotd: ownerCfg.homeMotd || '',
+        ownerLockdownActive: Boolean(ownerCfg.lockdownEnabled),
+        ownerBanner: (ownerCfg.globalBannerEnabled && ownerCfg.globalBannerText)
+          ? { text: ownerCfg.globalBannerText, style: ownerCfg.globalBannerStyle || 'gold' }
+          : null,
+        modules: {
+          chat: ownerCfg.moduleChatEnabled,
+          calls: ownerCfg.moduleAudioCallsEnabled,
+          video: ownerCfg.moduleVideoCallsEnabled,
+          labs: ownerCfg.moduleLabsEnabled,
+          ehoserBot: ownerCfg.moduleEhoserBotEnabled,
+          controlCenter: ownerCfg.moduleControlCenterEnabled,
+          games: ownerCfg.moduleGamesEnabled,
+          apiPortal: ownerCfg.moduleApiPortalEnabled,
+          developer: ownerCfg.moduleDeveloperEnabled,
+          aiGlobal: ownerCfg.aiGlobalEnabled,
+          readOnly: ownerCfg.readOnlyMode
         }
       });
     }
@@ -2011,8 +2317,16 @@ async function ensureWaitlistUnlockedAndNotified() {
         }
         return sendJson(res, 401, { error: 'Benutzername/E-Mail oder Passwort ungültig.' });
       }
-      if (userRow.banned && !isFounderNils(userRow)) {
-        return sendJson(res, 403, { error: `Dieses Konto wurde gesperrt${userRow.ban_reason ? ': ' + userRow.ban_reason : '.'}` });
+      if (!isFounderNils(userRow)) {
+        if (ownerCfg.loginEnabled === false) {
+          return sendJson(res, 403, { error: 'Anmeldungen sind aktuell vom Eigentümer pausiert.' });
+        }
+        if (ownerCfg.requireVerifiedEmailLogin && !userRow.email_verified) {
+          return sendJson(res, 403, { error: 'Anmeldung erfordert eine verifizierte E-Mail-Adresse.' });
+        }
+        if (userRow.banned) {
+          return sendJson(res, 403, { error: `Dieses Konto wurde gesperrt${userRow.ban_reason ? ': ' + userRow.ban_reason : '.'}` });
+        }
       }
       rateLimitStore.delete(`login:${ip || 'unknown'}`);
       const geo = await resolveCountryAndLanguage(req);
@@ -2027,8 +2341,12 @@ async function ensureWaitlistUnlockedAndNotified() {
         ip,
         last_active: 'Gerade aktiv'
       });
-      const token = signToken({ id: userRow.id, username: userRow.username, sessionId: sessId });
-      setAuthCookie(res, req, 'ehoser_auth_token', token, 30 * 86400);
+      const sessSec = Number(ownerCfg.sessionMaxDays || 30) * 86400;
+      const token = signToken({ id: userRow.id, username: userRow.username, sessionId: sessId }, sessSec);
+      setAuthCookie(res, req, 'ehoser_auth_token', token, sessSec);
+      if (isFounderNils(userRow)) {
+        await registerOwnerDeviceCookie(req, res, userRow).catch(() => {});
+      }
       await logDevEvent(userRow.id, '200 OK', 'POST', '/api/auth/login', `user.authenticated:${userRow.username}`, Date.now() - startMs);
       if (userRow.email && userRow.email_verified && userRow.email_alerts_security !== false && userRow.email_alerts_security !== 0) {
         sendGoldenEmail({
@@ -2048,19 +2366,72 @@ async function ensureWaitlistUnlockedAndNotified() {
         }).catch(() => {});
       }
       const { password_hash, email_verification_code, email_verification_expires, ...safeUser } = userRow;
+      safeUser.isOwner = isFounderNils(userRow);
+      safeUser.isAdmin = isAdminUser(userRow, ownerCfg);
+      if (safeUser.isOwner) safeUser.role = 'Admin';
+      return sendJson(res, 200, { token, user: safeUser });
+    }
+
+    if (pathname === '/api/auth/dev-test-login' && method === 'POST') {
+      if (!DEV_QUICK_TEST_LOGIN) {
+        return sendJson(res, 404, { error: 'Not found' });
+      }
+      let userRow = await db.users.findAuthByIdentifier('devtest');
+      if (!userRow) {
+        userRow = await db.users.create({
+          username: 'devtest',
+          display_name: 'Test Konto',
+          email: 'devtest@local.test',
+          password_hash: hashPassword('Test1234!'),
+          birthday: '1998-05-10',
+          role: 'Gründer',
+          tier: 'ehoser+ Legend',
+          status_text: 'Lokales Test-Konto',
+          bio: '',
+          avatar_url: '',
+          email_verified: true,
+          active_theme: 'golden',
+          account_type: 'standard',
+          lgbtqia_perks: false,
+          unlocked_themes: JSON.stringify(['golden']),
+          coins: 50,
+          owned_games: '[]',
+          labs_bots_waitlist: false,
+          parent_max_usk: 18,
+          parent_block_shooters: false,
+          parent_pin_hash: ''
+        });
+      }
+      const ip = getClientIp(req);
+      const sessId = 'sess_' + crypto.randomBytes(6).toString('hex');
+      const deviceStr = String(req.headers['user-agent'] || 'Local Dev Browser').slice(0, 60);
+      await db.sessions.create({
+        id: sessId,
+        user_id: userRow.id,
+        device: deviceStr,
+        location: 'Local Dev Quick-Login',
+        ip,
+        last_active: 'Gerade aktiv'
+      });
+      const gateToken = signToken({ gate: 'ehoser_access', v: 1 });
+      setAuthCookie(res, req, 'ehoser_gate', gateToken, 30 * 86400);
+      const token = signToken({ id: userRow.id, username: userRow.username, sessionId: sessId });
+      setAuthCookie(res, req, 'ehoser_auth_token', token, 30 * 86400);
+      const { password_hash, email_verification_code, email_verification_expires, ...safeUser } = userRow;
       return sendJson(res, 200, { token, user: safeUser });
     }
 
     if (pathname === '/api/auth/register' && method === 'POST') {
       const platCfg = await getPlatformConfig();
-      if (!platCfg.registrationEnabled) {
-        return sendJson(res, 403, { error: 'Neue Registrierungen sind vom Administrator vorübergehend pausiert.' });
+      if (ownerCfg.registrationEnabled === false || !platCfg.registrationEnabled) {
+        return sendJson(res, 403, { error: 'Neue Registrierungen sind aktuell geschlossen.' });
       }
       const body = await readJsonBody(req);
       const rawUsername = String(body.username || '').trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9_.-]/g, '');
       const displayName = String(body.displayName || body.display_name || rawUsername).trim().slice(0, 50);
-      if (hasReservedNilsName(rawUsername) || hasReservedNilsName(displayName)) {
-        return sendJson(res, 403, { error: 'Der Name „Nils“ ist für @nils reserviert und darf von keinem anderen Konto verwendet werden.' });
+      const reservedList = Array.isArray(ownerCfg.reservedUsernames) ? ownerCfg.reservedUsernames : ['nils'];
+      if (hasReservedNilsName(rawUsername) || hasReservedNilsName(displayName) || reservedList.includes(rawUsername.toLowerCase())) {
+        return sendJson(res, 403, { error: 'Dieser Benutzername ist geschützt oder vom Eigentümer reserviert.' });
       }
       const password = String(body.password || '');
       const email = String(body.email || '').trim();
@@ -2069,15 +2440,17 @@ async function ensureWaitlistUnlockedAndNotified() {
       const birthday = String(body.birthday || '').trim();
       const age = calculateAge(birthday);
       if (age === null) return sendJson(res, 400, { error: 'Bitte gib ein gültiges Geburtsdatum an.' });
-      if (age < 13) {
+      const minAge = Number(ownerCfg.minRegistrationAge || 13);
+      if (age < minAge) {
         return sendJson(res, 403, {
-          error: 'Du bist leider noch zu jung (unter 13 Jahre). ehoser+ ist erst ab 13 Jahren zugänglich.',
+          error: `Du bist leider noch zu jung (unter ${minAge} Jahre). ehoser+ ist erst ab ${minAge} Jahren zugänglich.`,
           code: 'UNDERAGE_BLOCKED',
           age
         });
       }
       if (rawUsername.length < 3) return sendJson(res, 400, { error: 'Benutzername muss mindestens 3 Zeichen haben.' });
-      if (password.length < 6) return sendJson(res, 400, { error: 'Passwort muss mindestens 6 Zeichen haben.' });
+      const minPwLen = Number(ownerCfg.minPasswordLength || 6);
+      if (password.length < minPwLen) return sendJson(res, 400, { error: `Passwort muss mindestens ${minPwLen} Zeichen haben.` });
       const regIp = getClientIp(req);
       if (regIp && await db.bans.isIpBanned(regIp)) {
         return sendJson(res, 403, { error: 'Registrierung von dieser IP-Adresse ist gesperrt.' });
@@ -2089,7 +2462,8 @@ async function ensureWaitlistUnlockedAndNotified() {
 
       const existingCount = await db.users.count();
       const isFirstUser = existingCount === 0;
-      const isKindly = age < 18 || Boolean(body.kindlyAccount || body.account_type === 'kindly');
+      const kindlyCutoff = Number(ownerCfg.kindlyAgeCutoff || 18);
+      const isKindly = age < kindlyCutoff || Boolean(body.kindlyAccount || body.account_type === 'kindly');
 
       const user = await db.users.create({
         username: rawUsername,
@@ -2103,8 +2477,10 @@ async function ensureWaitlistUnlockedAndNotified() {
         birthday,
         gender,
         account_type: isKindly ? 'kindly' : 'standard',
-        active_theme: isKindly ? 'kindly' : 'golden',
-        unlocked_themes: isFirstUser ? '["all"]' : '[]'
+        active_theme: isKindly ? 'kindly' : (ownerCfg.defaultTheme || 'golden'),
+        unlocked_themes: isFirstUser ? '["all"]' : '[]',
+        coins: Number(ownerCfg.startingCoins ?? 15),
+        parent_max_usk: Number(ownerCfg.defaultKindlyUsk ?? 12)
       });
 
       const sessId = 'sess_' + crypto.randomBytes(6).toString('hex');
@@ -2143,8 +2519,9 @@ async function ensureWaitlistUnlockedAndNotified() {
         body: `Hallo ${user.display_name}! Dein ehoser+ Konto ist bereit. Schreibe mir hier oder erstelle neue Chats mit anderen Mitgliedern über "+ Neu".`
       });
 
-      const token = signToken({ id: user.id, username: user.username, sessionId: sessId });
-      setAuthCookie(res, req, 'ehoser_auth_token', token, 30 * 86400);
+      const sessSec = Number(ownerCfg.sessionMaxDays || 30) * 86400;
+      const token = signToken({ id: user.id, username: user.username, sessionId: sessId }, sessSec);
+      setAuthCookie(res, req, 'ehoser_auth_token', token, sessSec);
       await logDevEvent(user.id, '201 CREATED', 'POST', '/api/auth/register', `user.created:${user.username}`, Date.now() - startMs);
       if (email && email.includes('@')) {
         const vCode = String(crypto.randomInt(100000, 999999));
@@ -2179,6 +2556,9 @@ async function ensureWaitlistUnlockedAndNotified() {
     }
 
     if (pathname === '/api/auth/forgot-password' && method === 'POST') {
+      if (ownerCfg.passwordResetEnabled === false) {
+        return sendJson(res, 403, { error: 'Passwort-Reset wurde vom Eigentümer deaktiviert.' });
+      }
       const rl = checkRateLimit('forgot', getClientIp(req), 8, 15 * 60 * 1000);
       if (!rl.allowed) return sendJson(res, 429, { error: `Zu viele Anfragen. Bitte warte ${rl.retryAfterSec}s.` });
       const body = await readJsonBody(req);
@@ -2232,11 +2612,15 @@ async function ensureWaitlistUnlockedAndNotified() {
     }
 
     if (pathname === '/api/auth/reset-password' && method === 'POST') {
+      if (ownerCfg.passwordResetEnabled === false) {
+        return sendJson(res, 403, { error: 'Passwort-Reset wurde vom Eigentümer deaktiviert.' });
+      }
       const body = await readJsonBody(req);
       const identifier = String(body.identifier || '').trim().replace(/^@+/, '');
       const code = String(body.code || '').trim();
       const newPassword = String(body.newPassword || '');
-      if (newPassword.length < 6) return sendJson(res, 400, { error: 'Neues Passwort muss mindestens 6 Zeichen lang sein.' });
+      const minPwLen = Number(ownerCfg.minPasswordLength || 6);
+      if (newPassword.length < minPwLen) return sendJson(res, 400, { error: `Neues Passwort muss mindestens ${minPwLen} Zeichen lang sein.` });
       const userRow = await db.users.findAuthByIdentifier(identifier);
       if (!userRow) return sendJson(res, 404, { error: 'Konto nicht gefunden.' });
       const reset = await db.passwordResets.findValid(userRow.id, code, true);
@@ -2316,8 +2700,9 @@ async function ensureWaitlistUnlockedAndNotified() {
       const body = await readJsonBody(req);
       const currentPassword = String(body.currentPassword || '');
       const newPassword = String(body.newPassword || '');
-      if (newPassword.length < 6) {
-        return sendJson(res, 400, { error: 'Das neue Passwort muss mindestens 6 Zeichen lang sein.' });
+      const minPwLen = Number(ownerCfg.minPasswordLength || 6);
+      if (newPassword.length < minPwLen) {
+        return sendJson(res, 400, { error: `Das neue Passwort muss mindestens ${minPwLen} Zeichen lang sein.` });
       }
       const userRow = await db.users.findAuthByIdentifier(user.username);
       if (!userRow || !verifyPassword(currentPassword, userRow.password_hash)) {
@@ -2342,6 +2727,9 @@ async function ensureWaitlistUnlockedAndNotified() {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
       const body = await readJsonBody(req);
+      if (!isFounderNils(user) && ownerCfg.moduleUploadsEnabled === false && body.avatar_url !== undefined && body.avatar_url !== (user.avatar_url || '') && body.avatar_url !== '') {
+        return sendJson(res, 403, { error: 'Profilbild-/Datei-Uploads wurden vom Eigentümer deaktiviert.' });
+      }
       let avatarUrl = body.avatar_url !== undefined ? String(body.avatar_url || '').trim() : (user.avatar_url || '');
       if (avatarUrl.length > 180000) return sendJson(res, 400, { error: 'Profilbild ist zu groß (max. 130 KB nach Komprimierung).' });
       if (avatarUrl && !avatarUrl.startsWith('data:image/') && !avatarUrl.startsWith('https://')) {
@@ -2592,15 +2980,24 @@ async function ensureWaitlistUnlockedAndNotified() {
         const waitSec = Math.ceil((55000 - (now - lastAward)) / 1000);
         return sendJson(res, 200, { awarded: 0, coins: Number(user.coins ?? 15), nextInSec: waitSec });
       }
+      const perMin = Math.max(0, Number(ownerCfg.gameCoinsPerMinute ?? 1));
+      const dailyCap = Math.max(0, Number(ownerCfg.maxDailyCoins ?? 200));
+      const todayKey = `${user.id}:${new Date().toISOString().slice(0, 10)}`;
+      const earnedToday = Number(dailyCoinTrackerMap.get(todayKey) || 0);
+      const grant = (perMin > 0 && dailyCap > 0) ? Math.min(perMin, Math.max(0, dailyCap - earnedToday)) : 0;
       kindlyCoinCooldownMap.set(user.id, now);
-      const updated = await db.users.awardCoin(user.id, 1);
-      return sendJson(res, 200, { awarded: 1, coins: Number(updated?.coins ?? (Number(user.coins ?? 15) + 1)), nextInSec: 60 });
+      if (grant <= 0) {
+        return sendJson(res, 200, { awarded: 0, coins: Number(user.coins ?? 15), nextInSec: 60, dailyCapReached: true });
+      }
+      dailyCoinTrackerMap.set(todayKey, earnedToday + grant);
+      const updated = await db.users.awardCoin(user.id, grant);
+      return sendJson(res, 200, { awarded: grant, coins: Number(updated?.coins ?? (Number(user.coins ?? 15) + grant)), nextInSec: 60 });
     }
 
     if (pathname === '/api/admin/overview' && method === 'GET') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
       const [allUsers, activeSessions, recentMsgs, recentEvents] = await Promise.all([
         db.users.listSafe(),
         db.sessions.countAll(),
@@ -2611,13 +3008,17 @@ async function ensureWaitlistUnlockedAndNotified() {
       let verifiedUsers = 0;
       let adminUsers = 0;
       let waitlistCount = 0;
+      let bannedUsers = 0;
+      let twoFaUsers = 0;
       let totalCoins = 0;
       for (const u of allUsers) {
         const age = calculateAge(u.birthday);
         if (u.account_type === 'kindly' || (age !== null && age < 18)) kindlyUsers += 1;
         if (u.email_verified) verifiedUsers += 1;
-        if (u.role === 'Admin' || String(u.username || '').toLowerCase() === 'nils') adminUsers += 1;
+        if (u.role === 'Admin' || isFounderNils(u)) adminUsers += 1;
         if (u.labs_bots_waitlist) waitlistCount += 1;
+        if (u.banned && !isFounderNils(u)) bannedUsers += 1;
+        if (u.two_fa_enabled) twoFaUsers += 1;
         totalCoins += Number(u.coins ?? 0);
       }
       return sendJson(res, 200, {
@@ -2627,6 +3028,8 @@ async function ensureWaitlistUnlockedAndNotified() {
           adultUsers: allUsers.length - kindlyUsers,
           verifiedUsers,
           adminUsers,
+          bannedUsers,
+          twoFaUsers,
           waitlistCount,
           totalCoins,
           activeSessions,
@@ -2637,11 +3040,24 @@ async function ensureWaitlistUnlockedAndNotified() {
           uptimeSec: Math.round(process.uptime()),
           memoryMb: Math.round(process.memoryUsage().rss / (1024 * 1024))
         },
+        permissions: {
+          isOwner: isFounderNils(user),
+          allowAdminPromoteAdmins: Boolean(isFounderNils(user) || ownerCfg.allowAdminPromoteAdmins),
+          allowAdminEditUsers: Boolean(isFounderNils(user) || ownerCfg.allowAdminEditUsers),
+          allowAdminDeleteUsers: Boolean(isFounderNils(user) || ownerCfg.allowAdminDeleteUsers),
+          allowAdminBanIps: Boolean(isFounderNils(user) || ownerCfg.allowAdminBanIps),
+          allowAdminMassEmail: Boolean(isFounderNils(user) || ownerCfg.allowAdminMassEmail),
+          allowAdminViewEvents: Boolean(isFounderNils(user) || ownerCfg.allowAdminViewEvents),
+          allowAdminClearCache: Boolean(isFounderNils(user) || ownerCfg.allowAdminClearCache),
+          allowAdminBotProtection: Boolean(isFounderNils(user) || ownerCfg.allowAdminBotProtection)
+        },
         platform: {
           dbMode: process.env.POSTGRES_URL ? 'postgres' : (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY ? 'supabase-rest' : 'sqlite'),
           groqEnabled: Boolean(process.env.GROQ_API_KEY),
           emailEnabled: Boolean(process.env.RESEND_API_KEY),
-          env: IS_PROD ? 'production' : 'development'
+          env: IS_PROD ? 'production' : 'development',
+          lockdownActive: Boolean(ownerCfg.lockdownEnabled),
+          readOnlyMode: Boolean(ownerCfg.readOnlyMode)
         }
       });
     }
@@ -2649,15 +3065,18 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/users' && method === 'GET') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
       const users = (await db.users.listSafe()).map((u) => {
         let ownedGamesCount = 0;
         try {
           const parsed = JSON.parse(u.owned_games || '[]');
           ownedGamesCount = Array.isArray(parsed) ? parsed.length : 0;
         } catch { ownedGamesCount = 0; }
+        const nilsProtected = isFounderNils(u);
         return {
           ...u,
+          role: nilsProtected ? 'Admin' : u.role,
+          isOwnerProtected: nilsProtected,
           age: calculateAge(u.birthday),
           unlockedThemesList: parseUnlockedThemes(u.unlocked_themes),
           ownedGamesCount
@@ -2863,22 +3282,153 @@ async function ensureWaitlistUnlockedAndNotified() {
       return sendJson(res, 200, { success: true });
     }
 
+    const adminQuickActionMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/quick-action$/);
+    if (adminQuickActionMatch && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminEditUsers === false) {
+        return sendJson(res, 403, { error: 'Admin-Nutzeraktionen wurden vom Eigentümer deaktiviert.' });
+      }
+      const targetId = Number(adminQuickActionMatch[1]);
+      const target = await db.users.findById(targetId);
+      if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      if (isFounderNils(target)) {
+        if (!isFounderNils(user)) {
+          return reflectBanOnAttacker(req, res, user, 'Versuchte Schnell-Aktion gegen unantastbaren Eigentümer @nils', startMs);
+        }
+        return sendJson(res, 403, { error: '@nils Konto ist im Admin-Bereich absolut schreibgeschützt.' });
+      }
+      const body = await readJsonBody(req);
+      const action = String(body.action || '');
+      if (action === 'add_coins') {
+        const delta = Math.max(-5000, Math.min(5000, Math.round(Number(body.delta || 10))));
+        const nextCoins = Math.max(0, Math.min(999999, Number(target.coins ?? 15) + delta));
+        const updated = await db.users.adminUpdate(targetId, {
+          ...target,
+          email_verified: Boolean(target.email_verified),
+          lgbtqia_perks: Boolean(target.lgbtqia_perks),
+          labs_bots_waitlist: Boolean(target.labs_bots_waitlist),
+          parent_block_shooters: Boolean(target.parent_block_shooters),
+          unlocked_themes: typeof target.unlocked_themes === 'string' ? target.unlocked_themes : JSON.stringify(target.unlocked_themes || []),
+          coins: nextCoins,
+          parent_pin_hash: await db.users.getParentalPinHash(targetId)
+        });
+        return sendJson(res, 200, { success: true, user: updated, message: `Coins für @${target.username}: ${nextCoins}` });
+      }
+      if (action === 'toggle_verify') {
+        const nextVer = !Boolean(target.email_verified);
+        const updated = await db.users.adminUpdate(targetId, {
+          ...target,
+          email_verified: nextVer,
+          lgbtqia_perks: Boolean(target.lgbtqia_perks),
+          labs_bots_waitlist: Boolean(target.labs_bots_waitlist),
+          parent_block_shooters: Boolean(target.parent_block_shooters),
+          unlocked_themes: typeof target.unlocked_themes === 'string' ? target.unlocked_themes : JSON.stringify(target.unlocked_themes || []),
+          parent_pin_hash: await db.users.getParentalPinHash(targetId)
+        });
+        return sendJson(res, 200, { success: true, user: updated, message: `E-Mail-Status für @${target.username}: ${nextVer ? 'Verifiziert' : 'Unverifiziert'}` });
+      }
+      if (action === 'reset_2fa') {
+        await db.users.setTwoFa(targetId, false);
+        return sendJson(res, 200, { success: true, message: `2FA für @${target.username} zurückgesetzt.` });
+      }
+      if (action === 'reset_parent_pin') {
+        await db.users.adminUpdate(targetId, {
+          ...target,
+          email_verified: Boolean(target.email_verified),
+          lgbtqia_perks: Boolean(target.lgbtqia_perks),
+          labs_bots_waitlist: Boolean(target.labs_bots_waitlist),
+          parent_block_shooters: Boolean(target.parent_block_shooters),
+          unlocked_themes: typeof target.unlocked_themes === 'string' ? target.unlocked_themes : JSON.stringify(target.unlocked_themes || []),
+          parent_pin_hash: ''
+        });
+        return sendJson(res, 200, { success: true, message: `Eltern-PIN für @${target.username} gelöscht.` });
+      }
+      if (action === 'clear_profile_bio') {
+        const updated = await db.users.updateProfile(targetId, {
+          display_name: target.display_name,
+          email: target.email || '',
+          status_text: 'Online',
+          bio: '',
+          avatar_url: '',
+          birthday: target.birthday || '',
+          city: '',
+          tagline: '',
+          email_alerts_security: Boolean(target.email_alerts_security),
+          email_alerts_messages: Boolean(target.email_alerts_messages),
+          email_verified: Boolean(target.email_verified),
+          gender: target.gender || '',
+          active_theme: target.active_theme || 'golden'
+        });
+        return sendJson(res, 200, { success: true, user: updated, message: `Bio & Avatar von @${target.username} bereinigt.` });
+      }
+      if (action === 'unlock_all_themes') {
+        const updated = await db.users.adminUpdate(targetId, {
+          ...target,
+          email_verified: Boolean(target.email_verified),
+          lgbtqia_perks: true,
+          labs_bots_waitlist: Boolean(target.labs_bots_waitlist),
+          parent_block_shooters: Boolean(target.parent_block_shooters),
+          unlocked_themes: JSON.stringify(['all', 'lgbtqia']),
+          parent_pin_hash: await db.users.getParentalPinHash(targetId)
+        });
+        return sendJson(res, 200, { success: true, user: updated, message: `Alle Themes für @${target.username} freigeschaltet.` });
+      }
+      if (action === 'switch_account_type') {
+        const nextType = target.account_type === 'kindly' ? 'standard' : 'kindly';
+        const updated = await db.users.adminUpdate(targetId, {
+          ...target,
+          account_type: nextType,
+          active_theme: nextType === 'kindly' ? 'kindly' : 'golden',
+          tier: nextType === 'kindly' ? 'ehoser Kindly Friendly' : 'ehoser+ Standard',
+          email_verified: Boolean(target.email_verified),
+          lgbtqia_perks: Boolean(target.lgbtqia_perks),
+          labs_bots_waitlist: Boolean(target.labs_bots_waitlist),
+          parent_block_shooters: nextType === 'kindly',
+          unlocked_themes: typeof target.unlocked_themes === 'string' ? target.unlocked_themes : JSON.stringify(target.unlocked_themes || []),
+          parent_pin_hash: await db.users.getParentalPinHash(targetId)
+        });
+        return sendJson(res, 200, { success: true, user: updated, message: `@${target.username} auf ${nextType.toUpperCase()} umgestellt.` });
+      }
+      if (action === 'get_sessions') {
+        const sessions = await db.sessions.listByUser(targetId);
+        return sendJson(res, 200, { success: true, sessions });
+      }
+      if (action === 'get_ai_memory') {
+        const memory = await getUserAiMemory(targetId);
+        return sendJson(res, 200, { success: true, memory });
+      }
+      if (action === 'clear_ai_memory') {
+        await saveUserAiMemory(targetId, normalizeUserAiMemory({}));
+        return sendJson(res, 200, { success: true, message: `KI-Erinnerungen von @${target.username} gelöscht.` });
+      }
+      return sendJson(res, 400, { error: 'Unbekannte Schnell-Aktion.' });
+    }
+
     const adminUserActionMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/(reset-password|revoke-sessions|ban)$/);
     if (adminUserActionMatch && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminEditUsers === false) {
+        return sendJson(res, 403, { error: 'Admin-Bearbeitung wurde vom Eigentümer deaktiviert.' });
+      }
       const targetId = Number(adminUserActionMatch[1]);
       const action = adminUserActionMatch[2];
       const target = await db.users.findById(targetId);
       if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
       if (isFounderNils(target)) {
-        return reflectBanOnAttacker(req, res, user, `Versuchter Admin-Eingriff (${action}) gegen @nils`, startMs);
+        if (!isFounderNils(user)) {
+          return reflectBanOnAttacker(req, res, user, `Versuchter Admin-Eingriff (${action}) gegen @nils`, startMs);
+        }
+        return sendJson(res, 403, { error: '@nils ist unantastbar – Passwort-Reset, Session-Widerruf oder Sperre sind für @nils im Admin-Panel gesperrt.' });
       }
       if (action === 'reset-password') {
         const body = await readJsonBody(req);
         const pw = String(body.password || '');
-        if (pw.length < 6) return sendJson(res, 400, { error: 'Passwort muss mindestens 6 Zeichen lang sein.' });
+        const minPw = Number(ownerCfg.minPasswordLength || 6);
+        if (pw.length < minPw) return sendJson(res, 400, { error: `Passwort muss mindestens ${minPw} Zeichen lang sein.` });
         await db.users.updatePassword(targetId, hashPassword(pw));
         await appendAdminAuditLog(user, 'user.reset_password', `@${target.username}`);
         return sendJson(res, 200, { success: true, message: `Passwort für @${target.username} neu gesetzt.` });
@@ -2905,10 +3455,36 @@ async function ensureWaitlistUnlockedAndNotified() {
       }
     }
 
+    if (pathname === '/api/admin/sessions' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      const sessions = await db.sessions.listAll(120);
+      return sendJson(res, 200, { sessions });
+    }
+
+    const adminSessMatch = pathname.match(/^\/api\/admin\/sessions\/([^/]+)$/);
+    if (adminSessMatch && method === 'DELETE') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      const sessId = decodeURIComponent(adminSessMatch[1]);
+      const allSess = await db.sessions.listAll(200);
+      const targetSess = allSess.find((s) => s.id === sessId);
+      if (targetSess && String(targetSess.username || '').toLowerCase() === 'nils') {
+        if (!isFounderNils(user)) {
+          return reflectBanOnAttacker(req, res, user, 'Versuchtes Beenden einer @nils-Sitzung', startMs);
+        }
+        return sendJson(res, 403, { error: 'Sitzungen von @nils können nicht über die Admin-Tabelle getrennt werden.' });
+      }
+      await db.sessions.deleteByIdAdmin(sessId);
+      return sendJson(res, 200, { success: true });
+    }
+
     if (pathname === '/api/admin/bans' && method === 'GET') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
       const ips = await db.bans.listIps();
       return sendJson(res, 200, { ips });
     }
@@ -2916,14 +3492,17 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/bans' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminBanIps === false) {
+        return sendJson(res, 403, { error: 'IP-Bans durch Admins wurden vom Eigentümer deaktiviert.' });
+      }
       const body = await readJsonBody(req);
       const ip = String(body.ip || '').trim();
       const reason = String(body.reason || '').trim().slice(0, 160);
       if (!ip) return sendJson(res, 400, { error: 'IP-Adresse erforderlich.' });
       const nilsAcc = await db.users.findAuthByIdentifier('nils').catch(() => null);
       const targetsNilsIp = Boolean(nilsAcc && nilsAcc.last_ip && ip === String(nilsAcc.last_ip).trim());
-      if (targetsNilsIp || /^@?nils$/i.test(ip)) {
+      if (targetsNilsIp || /^@?nils$/i.test(ip) || (ownerCfg.lockdownLockedByIp && ownerSuite.normalizeIpAddr(ip) === ownerSuite.normalizeIpAddr(ownerCfg.lockdownLockedByIp))) {
         return reflectBanOnAttacker(req, res, user, 'Versuchter IP-Ban gegen @nils', startMs);
       }
       const entry = await db.bans.banIp(ip, reason, user.username);
@@ -2934,7 +3513,10 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/bans' && method === 'DELETE') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminBanIps === false) {
+        return sendJson(res, 403, { error: 'IP-Ban-Verwaltung wurde vom Eigentümer deaktiviert.' });
+      }
       const qIp = String(parsedUrl.searchParams.get('ip') || '').trim();
       let ip = qIp;
       if (!ip) {
@@ -2947,24 +3529,45 @@ async function ensureWaitlistUnlockedAndNotified() {
       return sendJson(res, 200, { success: true });
     }
 
+    if (pathname === '/api/admin/bans/clear' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminBanIps === false) {
+        return sendJson(res, 403, { error: 'IP-Ban-Verwaltung wurde vom Eigentümer deaktiviert.' });
+      }
+      await db.bans.clearAllIps();
+      return sendJson(res, 200, { success: true });
+    }
+
     const adminUserMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
     if (adminUserMatch && method === 'PATCH') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins dürfen Nutzer bearbeiten.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins dürfen Nutzer bearbeiten.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminEditUsers === false) {
+        return sendJson(res, 403, { error: 'Admin-Nutzerbearbeitung wurde vom Eigentümer deaktiviert.' });
+      }
       const targetId = Number(adminUserMatch[1]);
       const target = await db.users.findById(targetId);
       if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
-      if (isFounderNils(target) && !isFounderNils(user)) {
-        return reflectBanOnAttacker(req, res, user, 'Versuchte Änderung/Degradierung von @nils', startMs);
+      if (isFounderNils(target)) {
+        if (!isFounderNils(user)) {
+          return reflectBanOnAttacker(req, res, user, 'Versuchte Änderung/Degradierung von @nils', startMs);
+        }
+        return sendJson(res, 403, { error: '@nils Konto ist absolut unantastbar – im Admin-Bereich darf an @nils nichts geändert werden.' });
       }
       const body = await readJsonBody(req);
+      const requestedRole = body.role === 'Admin' ? 'Admin' : (body.role === 'Mitglied' ? 'Mitglied' : target.role);
+      if (!isFounderNils(user) && !ownerCfg.allowAdminPromoteAdmins && requestedRole !== target.role && (requestedRole === 'Admin' || target.role === 'Admin')) {
+        return sendJson(res, 403, { error: 'Nur Eigentümer @nils darf Admin-Rechte vergeben oder entfernen.' });
+      }
       const nextBirthday = body.birthday !== undefined ? String(body.birthday || '').trim() : (target.birthday || '');
       const validBirthday = /^\d{4}-\d{2}-\d{2}$/.test(nextBirthday) ? nextBirthday : '';
       const computedAge = validBirthday ? calculateAge(validBirthday) : null;
       let nextAccountType = body.account_type !== undefined ? (body.account_type === 'kindly' ? 'kindly' : 'standard') : (target.account_type || 'standard');
       if (body.birthday !== undefined && computedAge !== null) {
-        nextAccountType = computedAge < 18 ? 'kindly' : 'standard';
+        nextAccountType = computedAge < Number(ownerCfg.kindlyAgeCutoff || 18) ? 'kindly' : 'standard';
       }
       const unlockedArr = body.unlocked_themes !== undefined
         ? (Array.isArray(body.unlocked_themes) ? body.unlocked_themes : parseUnlockedThemes(body.unlocked_themes))
@@ -2974,7 +3577,7 @@ async function ensureWaitlistUnlockedAndNotified() {
       const nextCoins = body.coins !== undefined && Number.isFinite(Number(body.coins)) ? Math.max(0, Math.min(999999, Math.round(Number(body.coins)))) : Number(target.coins ?? 15);
       const nextUsk = body.parent_max_usk !== undefined && Number.isFinite(Number(body.parent_max_usk)) ? Number(body.parent_max_usk) : Number(target.parent_max_usk ?? 12);
       const nextAdminDispName = String(body.display_name || target.display_name).trim().slice(0, 50);
-      if (String(target.username || '').toLowerCase() !== 'nils' && hasReservedNilsName(nextAdminDispName)) {
+      if (hasReservedNilsName(nextAdminDispName)) {
         return sendJson(res, 400, { error: 'Kein anderer Nutzer darf „Nils“ im Namen haben.' });
       }
       const updated = await db.users.adminUpdate(targetId, {
@@ -2982,7 +3585,7 @@ async function ensureWaitlistUnlockedAndNotified() {
         email: body.email !== undefined ? String(body.email || '').trim().slice(0, 120) : (target.email || ''),
         email_verified: body.email_verified !== undefined ? Boolean(body.email_verified) : Boolean(target.email_verified),
         birthday: validBirthday,
-        role: isFounderNils(target) ? 'Admin' : (body.role === 'Admin' ? 'Admin' : (body.role === 'Mitglied' ? 'Mitglied' : target.role)),
+        role: requestedRole,
         tier: String(body.tier || (nextAccountType === 'kindly' ? 'ehoser Kindly Friendly' : target.tier)).trim().slice(0, 40),
         active_theme: String(body.active_theme || target.active_theme || (nextAccountType === 'kindly' ? 'kindly' : 'golden')),
         account_type: nextAccountType,
@@ -3002,12 +3605,18 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (adminUserMatch && method === 'DELETE') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins dürfen Nutzer löschen.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins dürfen Nutzer löschen.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminDeleteUsers === false) {
+        return sendJson(res, 403, { error: 'Nutzerlöschung durch Admins wurde vom Eigentümer deaktiviert.' });
+      }
       const targetId = Number(adminUserMatch[1]);
       const target = await db.users.findById(targetId);
       if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
       if (isFounderNils(target)) {
-        return reflectBanOnAttacker(req, res, user, 'Versuchte Kontolöschung gegen @nils', startMs);
+        if (!isFounderNils(user)) {
+          return reflectBanOnAttacker(req, res, user, 'Versuchte Kontolöschung gegen @nils', startMs);
+        }
+        return sendJson(res, 403, { error: '@nils kann niemals gelöscht werden.' });
       }
       if (targetId === Number(user.id)) return sendJson(res, 400, { error: 'Du kannst dein eigenes Admin-Konto hier nicht löschen.' });
       await db.users.deleteById(targetId);
@@ -3018,7 +3627,7 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/messages' && method === 'GET') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
       const messages = await db.chat.listRecentAll(80);
       return sendJson(res, 200, { messages });
     }
@@ -3027,7 +3636,7 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (adminMsgMatch && method === 'DELETE') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
       await db.chat.deleteMessageById(Number(adminMsgMatch[1]));
       await appendAdminAuditLog(user, 'message.delete', `#${adminMsgMatch[1]}`);
       return sendJson(res, 200, { success: true });
@@ -3036,17 +3645,34 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/events' && method === 'GET') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminViewEvents === false) {
+        return sendJson(res, 403, { error: 'System-Events wurden vom Eigentümer für Admins gesperrt.' });
+      }
       const events = await db.dev.listRecentAll(100);
       return sendJson(res, 200, { events });
+    }
+
+    if (pathname === '/api/admin/events/clear' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminViewEvents === false) {
+        return sendJson(res, 403, { error: 'Event-Verwaltung wurde vom Eigentümer gesperrt.' });
+      }
+      await db.dev.clearEvents();
+      return sendJson(res, 200, { success: true });
     }
 
     if (pathname === '/api/admin/email' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
       const body = await readJsonBody(req);
       const mode = body.mode === 'broadcast' ? 'broadcast' : 'single';
+      if (mode === 'broadcast' && !isFounderNils(user) && ownerCfg.allowAdminMassEmail === false) {
+        return sendJson(res, 403, { error: 'Massen-E-Mails wurden vom Eigentümer für Admins deaktiviert.' });
+      }
       const subject = String(body.subject || '').trim().slice(0, 120);
       const message = String(body.message || '').trim().slice(0, 2000);
       if (!subject || !message) return sendJson(res, 400, { error: 'Betreff und Nachricht sind erforderlich.' });
@@ -3087,7 +3713,7 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/ai-instructions' && method === 'GET') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
       const [globalInstructions, savedBotInstructions] = await Promise.all([
         getAiSettingCached('global_ai_instructions'),
         getAiSettingCached('ehoser_bot_instructions')
@@ -3102,7 +3728,10 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/ai-instructions' && method === 'PUT') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminBotProtection === false) {
+        return sendJson(res, 403, { error: 'KI-Anweisungs-Bearbeitung wurde vom Eigentümer gesperrt.' });
+      }
       const body = await readJsonBody(req);
       const [globalInstructions, botInstructions] = await Promise.all([
         saveAiSetting('global_ai_instructions', body.globalInstructions ?? ''),
@@ -3114,7 +3743,7 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/bot-protection' && method === 'GET') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
       const [protectedNames, alerts] = await Promise.all([
         getProtectedNamesList(),
         getProtectedBotAlerts()
@@ -3125,7 +3754,10 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/bot-protection' && method === 'PUT') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminBotProtection === false) {
+        return sendJson(res, 403, { error: 'Bot-Schutz-Verwaltung wurde vom Eigentümer gesperrt.' });
+      }
       const body = await readJsonBody(req);
       const protectedNames = normalizeProtectedNamesList(body.protectedNames ?? body.names ?? []);
       await saveAiSetting('ehoser_bot_protected_names', JSON.stringify(protectedNames));
@@ -3135,7 +3767,10 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/bot-protection/alerts' && method === 'DELETE') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminBotProtection === false) {
+        return sendJson(res, 403, { error: 'Bot-Schutz-Verwaltung wurde vom Eigentümer gesperrt.' });
+      }
       const alertId = String(parsedUrl.searchParams.get('id') || '').trim();
       if (!alertId) {
         await saveAiSetting('ehoser_bot_protected_alerts', '[]');
@@ -3149,7 +3784,10 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/cache/clear' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur aktive Admins haben Zugriff.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminClearCache === false) {
+        return sendJson(res, 403, { error: 'Cache-Reset wurde vom Eigentümer für Admins gesperrt.' });
+      }
       const feedCleared = kindlyFeedCache.size;
       const aiCleared = aiGameRatingCache.size;
       kindlyFeedCache.clear();
@@ -3161,7 +3799,7 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/platform' && method === 'GET') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
       const cfg = await getPlatformConfig();
       return sendJson(res, 200, {
         config: cfg,
@@ -3207,10 +3845,11 @@ async function ensureWaitlistUnlockedAndNotified() {
     if (pathname === '/api/admin/sessions/revoke-all' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (!isAdminUser(user)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
       const allUsers = await db.users.listSafe();
       let affected = 0;
       for (const u of allUsers) {
+        if (isFounderNils(u) && !isFounderNils(user)) continue;
         if (Number(u.id) === Number(user.id)) {
           await db.sessions.deleteAllExcept(u.id, user.sessionId || '');
         } else {
@@ -3273,6 +3912,413 @@ async function ensureWaitlistUnlockedAndNotified() {
         await appendAdminAuditLog(user, 'ratelimit.clear_all', `${cnt} Einträge`);
       }
       return sendJson(res, 200, { success: true });
+    }
+
+    // ── EXCLUSIVE @nils OWNER SOVEREIGN SUITE (/api/owner/*) ─────────────────
+    if (pathname === '/api/owner/state' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isFounderNils(user)) {
+        return sendJson(res, 403, { error: 'Nur Eigentümer @nils hat Zugriff auf den Eigentümer-Bereich.' });
+      }
+      const currentIp = ownerSuite.normalizeIpAddr(getClientIp(req));
+      const cookies = parseCookies(req);
+      const curDevTok = cookies.ehoser_owner_device ? verifyToken(cookies.ehoser_owner_device) : null;
+      const [cfg, devices, auditLog, allUsers, activeSessions, ipBans] = await Promise.all([
+        getOwnerConfig(true),
+        getOwnerTrustedDevices(),
+        getOwnerAuditLog(),
+        db.users.listSafe(),
+        db.sessions.listAll(100),
+        db.bans.listIps()
+      ]);
+      const revokedSet = new Set(cfg.revokedDeviceIds || []);
+      const decoratedDevices = devices.map((d) => ({
+        ...d,
+        revoked: revokedSet.has(d.deviceId),
+        isCurrentDevice: Boolean(curDevTok && curDevTok.deviceId === d.deviceId)
+      }));
+      return sendJson(res, 200, {
+        config: cfg,
+        currentIp,
+        currentDeviceId: curDevTok?.deviceId || '',
+        trustedDevices: decoratedDevices,
+        lockdownHits: ownerLockdownHits,
+        lockdownLog: ownerLockdownLog.slice(0, 60),
+        auditLog: auditLog.slice(0, 50),
+        ipBans,
+        activeSessions,
+        admins: allUsers.filter((u) => u.role === 'Admin' || isFounderNils(u)).map((u) => ({
+          id: u.id, username: u.username, display_name: u.display_name, last_ip: u.last_ip || '', isOwner: isFounderNils(u)
+        })),
+        telemetry: {
+          uptimeSec: Math.round(process.uptime()),
+          memoryMb: Math.round(process.memoryUsage().rss / (1024 * 1024)),
+          rateLimitEntries: rateLimitStore.size,
+          chatSseClients: chatClients.size,
+          devSseClients: devEventClients.size,
+          feedCacheEntries: kindlyFeedCache.size,
+          aiRatingCacheEntries: aiGameRatingCache.size,
+          dbDriver: db.driver,
+          nodeVersion: process.version
+        }
+      });
+    }
+
+    if (pathname === '/api/owner/config' && method === 'PUT') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isFounderNils(user)) {
+        return sendJson(res, 403, { error: 'Nur Eigentümer @nils darf Owner-Konfigurationen speichern.' });
+      }
+      const body = await readJsonBody(req);
+      const prevCfg = await getOwnerConfig(true);
+      const patch = (body && typeof body.config === 'object' ? body.config : body) || {};
+      const reqIp = ownerSuite.normalizeIpAddr(getClientIp(req));
+      if (patch.lockdownEnabled === true && !prevCfg.lockdownEnabled) {
+        patch.lockdownLockedByIp = reqIp || prevCfg.lockdownLockedByIp;
+        patch.lockdownLockedAt = new Date().toISOString();
+      }
+      const saved = await saveOwnerConfig(patch, false);
+      if (saved.lockdownEnabled) {
+        await registerOwnerDeviceCookie(req, res, user).catch(() => {});
+      }
+      const changedKeys = Object.keys(patch).slice(0, 10).join(', ');
+      await appendOwnerAudit('@nils', 'config.update', changedKeys || 'Einstellungen gespeichert');
+      return sendJson(res, 200, { success: true, config: saved, currentIp: reqIp });
+    }
+
+    if (pathname === '/api/owner/action' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isFounderNils(user)) {
+        return sendJson(res, 403, { error: 'Nur Eigentümer @nils darf Owner-Kommandos ausführen.' });
+      }
+      const body = await readJsonBody(req);
+      const action = String(body.action || '').trim();
+      const reqIp = ownerSuite.normalizeIpAddr(getClientIp(req));
+      let cfg = await getOwnerConfig(true);
+      let message = '';
+      let extra = {};
+
+      if (action === 'enable_total_lockdown') {
+        const mode = ['drop', 'empty_404', 'maintenance'].includes(body.mode) ? body.mode : cfg.lockdownMode;
+        cfg = await saveOwnerConfig({
+          lockdownEnabled: true,
+          lockdownMode: mode,
+          lockdownLockedByIp: reqIp || cfg.lockdownLockedByIp,
+          lockdownLockedAt: new Date().toISOString()
+        });
+        await registerOwnerDeviceCookie(req, res, user).catch(() => {});
+        message = `Total-Lockdown (${mode}) aktiviert! Nur IP ${reqIp}, Whitelist & @nils-Geräte haben Zugriff.`;
+      } else if (action === 'disable_total_lockdown') {
+        cfg = await saveOwnerConfig({ lockdownEnabled: false });
+        message = 'Total-Lockdown deaktiviert – Seite ist wieder normal erreichbar.';
+      } else if (action === 'panic_lockdown_and_logout') {
+        cfg = await saveOwnerConfig({
+          lockdownEnabled: true,
+          lockdownMode: 'drop',
+          lockdownStrictBlockAdmins: true,
+          freezeOtherAdmins: true,
+          lockdownLockedByIp: reqIp || cfg.lockdownLockedByIp,
+          lockdownLockedAt: new Date().toISOString()
+        });
+        await registerOwnerDeviceCookie(req, res, user).catch(() => {});
+        const rawKilled = await db.sessions.deleteAllExceptUser(user.id);
+        const killed = Array.isArray(rawKilled) ? rawKilled.length : Number(rawKilled || 0);
+        message = `🚨 NOTFALL-LOCKDOWN aktiv: Admins eingefroren, ${killed} fremde Sitzungen beendet, nur deine IP (${reqIp}) & @nils-Geräte erlaubt.`;
+      } else if (action === 'panic_unlock_restore') {
+        cfg = await saveOwnerConfig({ lockdownEnabled: false, freezeOtherAdmins: false, readOnlyMode: false });
+        message = 'Notfall-Sperre vollständig aufgehoben.';
+      } else if (action === 'whitelist_add_current_ip') {
+        if (!reqIp) return sendJson(res, 400, { error: 'Aktuelle IP nicht erkennbar.' });
+        cfg = await saveOwnerConfig({ whitelistIps: [...cfg.whitelistIps, reqIp] });
+        message = `Aktuelle IP ${reqIp} zur Whitelist hinzugefügt.`;
+      } else if (action === 'whitelist_add_ip') {
+        const ip = ownerSuite.normalizeIpAddr(body.ip);
+        if (!ip || ip.length < 3) return sendJson(res, 400, { error: 'Gültige IP erforderlich.' });
+        cfg = await saveOwnerConfig({ whitelistIps: [...cfg.whitelistIps, ip] });
+        message = `IP ${ip} zur Whitelist hinzugefügt.`;
+      } else if (action === 'whitelist_remove_ip') {
+        const ip = ownerSuite.normalizeIpAddr(body.ip);
+        cfg = await saveOwnerConfig({ whitelistIps: cfg.whitelistIps.filter((x) => x !== ip) });
+        message = `IP ${ip} aus Whitelist entfernt.`;
+      } else if (action === 'whitelist_clear') {
+        cfg = await saveOwnerConfig({ whitelistIps: [] });
+        message = 'IP-Whitelist geleert.';
+      } else if (action === 'set_locked_ip_current') {
+        cfg = await saveOwnerConfig({ lockdownLockedByIp: reqIp, lockdownLockedAt: new Date().toISOString() });
+        message = `Sperr-IP auf aktuelle IP (${reqIp}) gesetzt.`;
+      } else if (action === 'register_current_device') {
+        const devId = await registerOwnerDeviceCookie(req, res, user);
+        if (body.label && devId) {
+          const devs = await getOwnerTrustedDevices();
+          const next = devs.map((d) => d.deviceId === devId ? { ...d, label: String(body.label).trim().slice(0, 50) } : d);
+          await db.settings.set('owner_trusted_devices', JSON.stringify(next));
+        }
+        message = `Aktuelles Gerät (${devId}) als @nils-Schlüsselgerät registriert.`;
+      } else if (action === 'rename_device') {
+        const devId = String(body.deviceId || '').trim();
+        const label = String(body.label || '').trim().slice(0, 50);
+        if (!devId || !label) return sendJson(res, 400, { error: 'Geräte-ID und Name erforderlich.' });
+        const devs = await getOwnerTrustedDevices();
+        await db.settings.set('owner_trusted_devices', JSON.stringify(devs.map((d) => d.deviceId === devId ? { ...d, label } : d)));
+        message = `Gerät umbenannt in "${label}".`;
+      } else if (action === 'revoke_device') {
+        const devId = String(body.deviceId || '').trim();
+        if (!devId) return sendJson(res, 400, { error: 'Geräte-ID erforderlich.' });
+        cfg = await saveOwnerConfig({ revokedDeviceIds: [...cfg.revokedDeviceIds, devId] });
+        message = `Gerät ${devId} gesperrt.`;
+      } else if (action === 'unrevoke_device') {
+        const devId = String(body.deviceId || '').trim();
+        cfg = await saveOwnerConfig({ revokedDeviceIds: cfg.revokedDeviceIds.filter((x) => x !== devId) });
+        message = `Gerät ${devId} wieder freigegeben.`;
+      } else if (action === 'purge_revoked_devices') {
+        const devs = await getOwnerTrustedDevices();
+        const rev = new Set(cfg.revokedDeviceIds || []);
+        await db.settings.set('owner_trusted_devices', JSON.stringify(devs.filter((d) => !rev.has(d.deviceId))));
+        cfg = await saveOwnerConfig({ revokedDeviceIds: [] });
+        message = 'Widerrufene Geräte aus der Liste entfernt.';
+      } else if (action === 'revoke_all_other_owner_devices') {
+        const cookies = parseCookies(req);
+        const curTok = cookies.ehoser_owner_device ? verifyToken(cookies.ehoser_owner_device) : null;
+        const devs = await getOwnerTrustedDevices();
+        const others = devs.map((d) => d.deviceId).filter((id) => id && id !== curTok?.deviceId);
+        cfg = await saveOwnerConfig({ revokedDeviceIds: [...cfg.revokedDeviceIds, ...others] });
+        message = `${others.length} andere @nils-Geräte gesperrt.`;
+      } else if (action === 'clear_lockdown_log') {
+        ownerLockdownLog.length = 0;
+        ownerLockdownHits = 0;
+        message = 'Lockdown-Angriffslog & Zähler geleert.';
+      } else if (action === 'clear_owner_audit') {
+        await db.settings.set('owner_audit_log', '[]');
+        message = 'Eigentümer-Audit-Protokoll geleert.';
+      } else if (action === 'freeze_all_admins') {
+        cfg = await saveOwnerConfig({ freezeOtherAdmins: true });
+        message = 'Alle anderen Admins wurden eingefroren (nur @nils hat Admin-Macht).';
+      } else if (action === 'unfreeze_all_admins') {
+        cfg = await saveOwnerConfig({ freezeOtherAdmins: false });
+        message = 'Admin-Freeze aufgehoben.';
+      } else if (action === 'demote_all_other_admins') {
+        const allUsers = await db.users.listSafe();
+        let count = 0;
+        for (const u of allUsers) {
+          if (u.role === 'Admin' && !isFounderNils(u)) {
+            await db.users.updateTier(u.id, u.tier || 'ehoser+ Standard', 'Mitglied');
+            count += 1;
+          }
+        }
+        message = `${count} andere Admins zu Mitgliedern herabgestuft.`;
+      } else if (action === 'promote_user_admin' || action === 'demote_user_admin') {
+        const targetId = Number(body.userId);
+        const target = await db.users.findById(targetId);
+        if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+        if (isFounderNils(target)) return sendJson(res, 403, { error: '@nils bleibt immer unantastbarer Admin/Eigentümer.' });
+        const nextRole = action === 'promote_user_admin' ? 'Admin' : 'Mitglied';
+        await db.users.updateTier(targetId, target.tier || 'ehoser+ Standard', nextRole);
+        message = `@${target.username} ist jetzt ${nextRole}.`;
+      } else if (action === 'nuclear_logout_others') {
+        const rawCnt = await db.sessions.deleteAllExceptUser(user.id);
+        const count = Array.isArray(rawCnt) ? rawCnt.length : Number(rawCnt || 0);
+        message = `Alle fremden Sitzungen (${count}) wurden zwangsabgemeldet.`;
+      } else if (action === 'clear_all_ip_bans') {
+        await db.bans.clearAllIps();
+        message = 'Alle IP-Sperren aufgehoben.';
+      } else if (action === 'clear_all_rate_limits') {
+        const n = rateLimitStore.size;
+        rateLimitStore.clear();
+        message = `${n} Rate-Limit-Einträge zurückgesetzt.`;
+      } else if (action === 'clear_all_caches') {
+        kindlyFeedCache.clear();
+        aiGameRatingCache.clear();
+        aiSettingCache.clear();
+        geoLangCache.clear();
+        ownerConfigCache = { ts: 0, cfg: null };
+        cfg = await getOwnerConfig(true);
+        message = 'Alle Server-Caches geleert.';
+      } else if (action === 'clear_dev_events') {
+        await db.dev.clearEvents();
+        message = 'Alle System/Dev-Events gelöscht.';
+      } else if (action === 'clear_bot_alerts') {
+        await saveAiSetting('ehoser_bot_protected_alerts', '[]');
+        message = 'Alle Bot-Schutzmeldungen gelöscht.';
+      } else if (action === 'bump_asset_version') {
+        const nextVer = String((Number(cfg.clientAssetVersion) || 1) + 1);
+        cfg = await saveOwnerConfig({ clientAssetVersion: nextVer });
+        message = `Client-Asset-Version auf v${nextVer} erhöht.`;
+      } else if (action === 'airdrop_coins_all') {
+        const delta = Math.max(-5000, Math.min(10000, Math.round(Number(body.amount ?? 50))));
+        const allUsers = await db.users.listSafe();
+        let cnt = 0;
+        for (const u of allUsers) {
+          if (isFounderNils(u)) continue;
+          const full = await db.users.findById(u.id);
+          if (!full) continue;
+          await db.users.adminUpdate(u.id, {
+            ...full,
+            email_verified: Boolean(full.email_verified),
+            lgbtqia_perks: Boolean(full.lgbtqia_perks),
+            labs_bots_waitlist: Boolean(full.labs_bots_waitlist),
+            parent_block_shooters: Boolean(full.parent_block_shooters),
+            unlocked_themes: typeof full.unlocked_themes === 'string' ? full.unlocked_themes : JSON.stringify(full.unlocked_themes || []),
+            coins: Math.max(0, Math.min(999999, Number(full.coins ?? 15) + delta)),
+            parent_pin_hash: await db.users.getParentalPinHash(u.id)
+          });
+          cnt += 1;
+        }
+        message = `Coin-Airdrop (${delta >= 0 ? '+' : ''}${delta} Coins) an ${cnt} Nutzer verteilt.`;
+      } else if (action === 'reset_coins_to_default') {
+        const amount = Math.max(0, Math.min(10000, Math.round(Number(body.amount ?? cfg.startingCoins ?? 15))));
+        const allUsers = await db.users.listSafe();
+        let cnt = 0;
+        for (const u of allUsers) {
+          if (isFounderNils(u)) continue;
+          const full = await db.users.findById(u.id);
+          if (!full) continue;
+          await db.users.adminUpdate(u.id, {
+            ...full,
+            email_verified: Boolean(full.email_verified),
+            lgbtqia_perks: Boolean(full.lgbtqia_perks),
+            labs_bots_waitlist: Boolean(full.labs_bots_waitlist),
+            parent_block_shooters: Boolean(full.parent_block_shooters),
+            unlocked_themes: typeof full.unlocked_themes === 'string' ? full.unlocked_themes : JSON.stringify(full.unlocked_themes || []),
+            coins: amount,
+            parent_pin_hash: await db.users.getParentalPinHash(u.id)
+          });
+          cnt += 1;
+        }
+        message = `Coins von ${cnt} Nutzern auf ${amount} gesetzt.`;
+      } else if (action === 'verify_all_unverified') {
+        const rawN = await db.users.bulkVerifyUnverified();
+        const n = Array.isArray(rawN) ? rawN.length : Number(rawN || 0);
+        message = `${n} ausstehende E-Mail-Konten verifiziert.`;
+      } else if (action === 'unban_all_users') {
+        const allUsers = await db.users.listSafe();
+        let n = 0;
+        for (const u of allUsers) {
+          if (u.banned && !isFounderNils(u)) {
+            await db.users.setBan(u.id, false, '');
+            n += 1;
+          }
+        }
+        message = `${n} gesperrte Nutzerkonten entsperrt.`;
+      } else if (action === 'unlock_all_themes_for_user') {
+        const targetId = Number(body.userId);
+        const full = await db.users.findById(targetId);
+        if (!full) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+        await db.users.adminUpdate(targetId, {
+          ...full,
+          email_verified: Boolean(full.email_verified),
+          lgbtqia_perks: true,
+          labs_bots_waitlist: Boolean(full.labs_bots_waitlist),
+          parent_block_shooters: Boolean(full.parent_block_shooters),
+          unlocked_themes: JSON.stringify(['all', 'lgbtqia']),
+          parent_pin_hash: await db.users.getParentalPinHash(targetId)
+        });
+        message = `Alle Themes für @${full.username} freigeschaltet.`;
+      } else if (action === 'broadcast_global_chat_notice') {
+        const text = String(body.message || '').trim().slice(0, 600);
+        if (!text) return sendJson(res, 400, { error: 'Broadcast-Text erforderlich.' });
+        const allUsers = await db.users.listSafe();
+        let sent = 0;
+        for (const u of allUsers) {
+          const tid = `aura-ai-${u.id}`;
+          const th = await db.chat.getThreadForUser(tid, u.id).catch(() => null);
+          if (th) {
+            const msg = await db.chat.addMessage({
+              thread_id: tid,
+              sender_user_id: user.id,
+              sender: '👑 Eigentümer @nils',
+              sender_role: 'OWNER',
+              body: `📢 EIGENTÜMER-MITTEILUNG:\n${text}`
+            });
+            broadcastSSE(chatClients, 'message', msg);
+            sent += 1;
+          }
+        }
+        message = `Chat-Broadcast an ${sent} Threads gesendet.`;
+      } else if (action === 'delete_chat_messages_keyword') {
+        const kw = String(body.keyword || '').trim().toLowerCase();
+        if (kw.length < 2) return sendJson(res, 400, { error: 'Mindestens 2 Zeichen als Suchwort angeben.' });
+        const msgs = await db.chat.listRecentAll(500);
+        let removed = 0;
+        for (const m of msgs) {
+          if (String(m.body || '').toLowerCase().includes(kw)) {
+            await db.chat.deleteMessageById(m.id);
+            removed += 1;
+          }
+        }
+        message = `${removed} Nachrichten mit "${kw}" gelöscht.`;
+      } else if (action === 'test_owner_email') {
+        if (!user.email) return sendJson(res, 400, { error: 'Keine E-Mail bei @nils hinterlegt.' });
+        const r = await sendGoldenEmail({
+          to: user.email,
+          subject: '👑 Eigentümer-Systemtest (@nils Sovereign Suite)',
+          badge: 'OWNER SYSTEM-TEST',
+          heading: 'Eigentümer E-Mail-Test erfolgreich',
+          intro: 'Dieser Test wurde direkt aus deinem exklusiven @nils Eigentümer-Bereich ausgelöst.',
+          details: [['Server-IP', reqIp], ['Lockdown', cfg.lockdownEnabled ? 'AKTIV' : 'AUS'], ['DB-Treiber', db.driver]],
+          ctaLabel: 'Admin/Owner öffnen',
+          ctaPath: '/admin/'
+        });
+        message = r?.sent ? `Test-E-Mail an ${user.email} gesendet.` : `E-Mail-Test fehlgeschlagen: ${r?.reason || 'SMTP/Resend nicht konfiguriert'}`;
+      } else if (action === 'reset_gate_custom_code') {
+        cfg = await saveOwnerConfig({ gateCustomCode: '' });
+        message = 'Zugangscode auf Standardwert (.env / 020818) zurückgesetzt.';
+      } else if (action === 'disable_all_modules' || action === 'enable_all_modules') {
+        const val = action === 'enable_all_modules';
+        cfg = await saveOwnerConfig({
+          moduleChatEnabled: val, moduleDirectMessagesEnabled: val, moduleGroupChatsEnabled: val,
+          moduleAudioCallsEnabled: val, moduleVideoCallsEnabled: val, moduleLabsEnabled: val,
+          moduleEhoserBotEnabled: val, moduleControlCenterEnabled: val, moduleGamesEnabled: val,
+          moduleApiPortalEnabled: val, moduleDeveloperEnabled: val, moduleUploadsEnabled: val,
+          externalApiV1Enabled: val
+        });
+        message = val ? 'Alle 13 Plattform-Module aktiviert.' : 'Alle Plattform-Module (außer Auth/Owner) deaktiviert.';
+      } else if (action === 'disable_all_ai' || action === 'enable_all_ai') {
+        const val = action === 'enable_all_ai';
+        cfg = await saveOwnerConfig({
+          aiGlobalEnabled: val, aiAllowLoveCommand: val, aiAllowAuraMessenger: val,
+          aiAllowControlCenterKi: val, aiAllowMemory: val, moduleEhoserBotEnabled: val
+        });
+        message = val ? 'Alle KI-Funktionen aktiviert.' : 'Alle KI-Funktionen global pausiert.';
+      } else if (action === 'export_owner_snapshot') {
+        const [devices, ipBans, users, globalInstructions, protectedNames] = await Promise.all([
+          getOwnerTrustedDevices(), db.bans.listIps(), db.users.listSafe(),
+          getAiSettingCached('global_ai_instructions'), getProtectedNamesList()
+        ]);
+        extra.snapshot = {
+          exportedAt: new Date().toISOString(),
+          config: cfg,
+          trustedDevices: devices,
+          ipBans,
+          usersCount: users.length,
+          globalInstructions,
+          protectedNames
+        };
+        message = 'System-Snapshot erfolgreich exportiert.';
+      } else if (action === 'import_owner_config') {
+        const incoming = body.config && typeof body.config === 'object' ? body.config : null;
+        if (!incoming) return sendJson(res, 400, { error: 'Gültiges config-Objekt erforderlich.' });
+        cfg = await saveOwnerConfig(incoming, true);
+        message = 'Owner-Konfiguration importiert & aktiviert.';
+      } else if (action === 'reset_owner_config_defaults') {
+        const preserveWhitelist = body.preserveWhitelist !== false;
+        const fresh = {
+          ...ownerSuite.DEFAULT_OWNER_CONFIG,
+          whitelistIps: preserveWhitelist ? cfg.whitelistIps : [],
+          revokedDeviceIds: cfg.revokedDeviceIds
+        };
+        cfg = await saveOwnerConfig(fresh, true);
+        message = 'Owner-Einstellungen auf Werkseinstellungen zurückgesetzt.';
+      } else {
+        return sendJson(res, 400, { error: `Unbekanntes Owner-Kommando: ${action}` });
+      }
+
+      if (action !== 'clear_owner_audit') {
+        await appendOwnerAudit('@nils', action, message);
+      }
+      return sendJson(res, 200, { success: true, message, config: cfg, currentIp: reqIp, ...extra });
     }
 
     if (pathname === '/api/labs/bots/waitlist' && method === 'POST') {
@@ -3490,6 +4536,9 @@ async function ensureWaitlistUnlockedAndNotified() {
       if (!requireAuth(user, res)) return;
       const body = await readJsonBody(req);
       const isLoveMode = Boolean(body.loveMode);
+      if (!isFounderNils(user) && ownerCfg.moduleEhoserBotEnabled === false && !isLoveMode) {
+        return sendJson(res, 503, { error: 'ehoser bot ist vorübergehend vom Eigentümer deaktiviert.' });
+      }
       if (!isLoveMode && !hasBotsFullAccess(user)) {
         return sendJson(res, 403, { error: 'ehoser bot ist im Kindly-Kindermodus deaktiviert.' });
       }
@@ -3498,8 +4547,14 @@ async function ensureWaitlistUnlockedAndNotified() {
       if (!prompt) return sendJson(res, 400, { error: 'Bitte eine Nachricht oder einen Befehl eingeben.' });
 
       const loveMatch = prompt.match(/^\/love\s+model\s+(EB[1-7])\s+([^\s]+)\s+(.+)$/i);
+      if (loveMatch && !isFounderNils(user) && ownerCfg.aiAllowLoveCommand === false) {
+        return sendJson(res, 403, { error: 'Der /love Befehl wurde vom Eigentümer deaktiviert.' });
+      }
       const modelMatch = String(body.modelId || '').toUpperCase().match(/^EB[1-7]$/);
       const modelId = loveMatch ? loveMatch[1].toUpperCase() : (modelMatch ? modelMatch[0] : 'EB5');
+      if (!isFounderNils(user) && Array.isArray(ownerCfg.aiAllowedBotModels) && !ownerCfg.aiAllowedBotModels.includes(modelId)) {
+        return sendJson(res, 403, { error: `Modell ${modelId} ist vom Eigentümer aktuell gesperrt.` });
+      }
 
       const rawBotTemplate = (await getAiSettingCached('ehoser_bot_instructions')) || DEFAULT_EHOSER_BOT_SYSTEM;
       const ehoserBotSystem = rawBotTemplate.replace(/\{\{MODEL\}\}/g, modelId);
@@ -3538,33 +4593,35 @@ async function ensureWaitlistUnlockedAndNotified() {
         }).catch(() => {});
 
         // Notify matching protected user(s) by email if registered
-        try {
-          const allUsers = await db.users.listSafe();
-          const loweredMatches = matchedProtected.map((n) => n.toLowerCase());
-          const targets = allUsers.filter((u) => {
-            if (!u || u.id === user.id || !u.email || !u.email.includes('@')) return false;
-            const uname = String(u.username || '').toLowerCase();
-            const dname = String(u.display_name || '').toLowerCase();
-            return loweredMatches.some((m) => uname === m || dname === m || dname.includes(m));
-          });
-          for (const t of targets.slice(0, 3)) {
-            await sendGoldenEmail({
-              to: t.email,
-              subject: `🛡️ ehoser bot Schutzmeldung: ${requesterLabel} hat nach dir gefragt`,
-              badge: 'EHOSER BOT · SCHUTZMELDUNG',
-              heading: `Anfrage über dich blockiert`,
-              intro: `${requesterLabel} hat im ehoser bot (${modelId}) nach einer geschützten Person (${protectedLabel}) gefragt. ehoser bot hat nichts preisgegeben und den kompletten Chat gespeichert.`,
-              details: [
-                ['Fragende Person', requesterLabel],
-                ['Geschützter Name', protectedLabel],
-                ['Modell', `ehoser bot ${modelId}`],
-                ['Anfrage', prompt.slice(0, 160)]
-              ],
-              ctaLabel: 'Admin-Meldungen ansehen',
-              ctaPath: '/admin/'
-            }).catch(() => {});
-          }
-        } catch {}
+        if (ownerCfg.aiProtectedEmailAlerts !== false) {
+          try {
+            const allUsers = await db.users.listSafe();
+            const loweredMatches = matchedProtected.map((n) => n.toLowerCase());
+            const targets = allUsers.filter((u) => {
+              if (!u || u.id === user.id || !u.email || !u.email.includes('@')) return false;
+              const uname = String(u.username || '').toLowerCase();
+              const dname = String(u.display_name || '').toLowerCase();
+              return loweredMatches.some((m) => uname === m || dname === m || dname.includes(m));
+            });
+            for (const t of targets.slice(0, 3)) {
+              await sendGoldenEmail({
+                to: t.email,
+                subject: `🛡️ ehoser bot Schutzmeldung: ${requesterLabel} hat nach dir gefragt`,
+                badge: 'EHOSER BOT · SCHUTZMELDUNG',
+                heading: `Anfrage über dich blockiert`,
+                intro: `${requesterLabel} hat im ehoser bot (${modelId}) nach einer geschützten Person (${protectedLabel}) gefragt. ehoser bot hat nichts preisgegeben und den kompletten Chat gespeichert.`,
+                details: [
+                  ['Fragende Person', requesterLabel],
+                  ['Geschützter Name', protectedLabel],
+                  ['Modell', `ehoser bot ${modelId}`],
+                  ['Anfrage', prompt.slice(0, 160)]
+                ],
+                ctaLabel: 'Admin-Meldungen ansehen',
+                ctaPath: '/admin/'
+              }).catch(() => {});
+            }
+          } catch {}
+        }
 
         return sendJson(res, 200, {
           success: true,
@@ -3704,17 +4761,31 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
       const all = await db.users.listSafe();
-      const users = all.map(({ email, ...rest }) => (user.role === 'Admin' ? { ...rest, email } : rest));
+      const canSeeEmail = isAdminUser(user, ownerCfg);
+      const users = all.map(({ email, ...rest }) => (canSeeEmail ? { ...rest, email } : rest));
       return sendJson(res, 200, { users });
     }
 
     if (pathname.startsWith('/api/control/users/') && pathname.endsWith('/tier') && method === 'PUT') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
-      if (user.role !== 'Admin') return sendJson(res, 403, { error: 'Nur Admins können Rollen ändern.' });
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur Admins können Rollen ändern.' });
+      if (!isFounderNils(user) && ownerCfg.allowAdminEditUsers === false) {
+        return sendJson(res, 403, { error: 'Admin-Bearbeitung wurde vom Eigentümer deaktiviert.' });
+      }
       const targetId = Number(pathname.split('/')[4]);
+      const target = await db.users.findById(targetId);
+      if (!target) return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      if (isFounderNils(target) && !isFounderNils(user)) {
+        return reflectBanOnAttacker(req, res, user, 'Versuchte Änderung von @nils über Control-API', startMs);
+      }
       const body = await readJsonBody(req);
-      await db.users.updateTier(targetId, String(body.tier || 'ehoser+ Standard').slice(0, 32), String(body.role || 'Mitglied').slice(0, 32));
+      const requestedRole = String(body.role || target.role || 'Mitglied').slice(0, 32);
+      if (!isFounderNils(user) && !ownerCfg.allowAdminPromoteAdmins && requestedRole !== target.role && (requestedRole === 'Admin' || target.role === 'Admin')) {
+        return sendJson(res, 403, { error: 'Nur @nils darf Admin-Rechte vergeben oder entziehen.' });
+      }
+      const finalRole = isFounderNils(target) ? 'Admin' : requestedRole;
+      await db.users.updateTier(targetId, String(body.tier || target.tier || 'ehoser+ Standard').slice(0, 32), finalRole);
       return sendJson(res, 200, { success: true });
     }
 
@@ -3771,6 +4842,14 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       const extraMembers = Array.isArray(body.memberIds) ? body.memberIds.map((x) => Number(x)).filter((n) => n > 0 && n !== Number(user.id)) : [];
       const memberIds = Array.from(new Set([user.id, ...extraMembers]));
       const category = ['direct', 'channels', 'vip'].includes(body.category) ? body.category : (targetUserId ? 'direct' : 'channels');
+      if (!isFounderNils(user)) {
+        if (category === 'direct' && ownerCfg.moduleDirectMessagesEnabled === false) {
+          return sendJson(res, 503, { error: 'Direktnachrichten wurden vom Eigentümer deaktiviert.' });
+        }
+        if (category !== 'direct' && ownerCfg.moduleGroupChatsEnabled === false) {
+          return sendJson(res, 503, { error: 'Gruppen- & VIP-Kanäle wurden vom Eigentümer deaktiviert.' });
+        }
+      }
 
       if (targetUserId) {
         if (Number(targetUserId) === Number(user.id)) return sendJson(res, 400, { error: 'Du kannst keinen Direktchat mit dir selbst starten.' });
@@ -3839,9 +4918,12 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       if (!thread) return sendJson(res, 404, { error: 'Chat nicht gefunden' });
       const body = await readJsonBody(req);
       const rawText = String(body.body || '').trim();
-      const codeSnippet = String(body.code_snippet || '').trim();
-      const codeFilename = String(body.code_filename || '').trim();
+      const codeSnippet = (!isFounderNils(user) && ownerCfg.moduleUploadsEnabled === false) ? '' : String(body.code_snippet || '').trim();
+      const codeFilename = (!isFounderNils(user) && ownerCfg.moduleUploadsEnabled === false) ? '' : String(body.code_filename || '').trim();
       if (!rawText && !codeSnippet) return sendJson(res, 400, { error: 'Nachricht darf nicht leer sein.' });
+      if (!isFounderNils(user) && thread.category === 'direct' && ownerCfg.moduleDirectMessagesEnabled === false) {
+        return sendJson(res, 503, { error: 'Direktnachrichten wurden vom Eigentümer deaktiviert.' });
+      }
 
       let needsFilter = isKindlyUser(user);
       if (!needsFilter && !thread.is_bot) {
@@ -3860,7 +4942,8 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
     }
       }
       const filteredRes = needsFilter ? filterKindlyMessage(rawText) : { text: rawText, filtered: false };
-      const text = filteredRes.text;
+      const globalWordRes = applyOwnerGlobalWordFilter(filteredRes.text, ownerCfg);
+      const text = globalWordRes.text;
 
       const msg = await db.chat.addMessage({
         thread_id: threadId,
@@ -3872,7 +4955,7 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
         code_filename: needsFilter ? '' : codeFilename
       });
       msg.is_own = true;
-      msg.filtered = filteredRes.filtered;
+      msg.filtered = Boolean(filteredRes.filtered || globalWordRes.filtered);
       broadcastSSE(chatClients, 'message', msg);
       await logDevEvent(user.id, '201 CREATED', 'POST', `/api/chat/threads/${threadId}/messages`, 'chat.message_sent', Date.now() - startMs);
 
@@ -3903,7 +4986,7 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       }
 
       let botReply = null;
-      if (thread.is_bot || text.toLowerCase().includes('@aura')) {
+      if ((thread.is_bot || text.toLowerCase().includes('@aura')) && (isFounderNils(user) || ownerCfg.aiAllowAuraMessenger !== false)) {
         const recent = (await db.chat.listMessages(threadId)).slice(-8);
         const ai = await callUpstreamAI(recent.map((m) => ({ role: Number(m.sender_user_id) === Number(user.id) ? 'user' : 'assistant', content: m.body })), 'ki', 'standard', isKindlyUser(user));
         botReply = await db.chat.addMessage({
@@ -4184,6 +5267,9 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
       if (isKindlyUser(user)) return sendJson(res, 403, { error: 'API Keys sind im ehoser Kindly Modus gesperrt.' });
+      if (!isFounderNils(user) && ownerCfg.requireVerifiedForApiKeys && !user.email_verified) {
+        return sendJson(res, 403, { error: 'API Keys erfordern eine verifizierte E-Mail-Adresse.' });
+      }
       const body = await readJsonBody(req);
       const name = String(body.name || 'API Key').trim();
       const secret = 'eh_live_' + crypto.randomBytes(12).toString('hex');
@@ -4352,6 +5438,9 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
     if (pathname === '/api/ai/memory' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
+      if (!isFounderNils(user) && ownerCfg.aiAllowMemory === false) {
+        return sendJson(res, 403, { error: 'KI-Langzeitgedächtnis ist vom Eigentümer deaktiviert.' });
+      }
       const body = await readJsonBody(req);
       const mem = await getUserAiMemory(user.id);
       if (body.nickname !== undefined) mem.nickname = String(body.nickname || '').trim().slice(0, 40);
@@ -4412,6 +5501,9 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
     if (pathname === '/api/ki' && method === 'POST') {
       const user = await getCurrentUser(req);
       if (!requireAuth(user, res)) return;
+      if (!isFounderNils(user) && ownerCfg.aiAllowControlCenterKi === false) {
+        return sendJson(res, 503, { error: 'Control-Center KI ist vorübergehend vom Eigentümer deaktiviert.' });
+      }
       const body = await readJsonBody(req);
       const messages = Array.isArray(body.messages) ? body.messages : [];
       if (!messages.length) return sendJson(res, 400, { error: 'Nachricht erforderlich' });
@@ -4879,7 +5971,7 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
     const ext = path.extname(filePath).toLowerCase();
     res.writeHead(200, {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-      'Cache-Control': isSharedAsset ? 'public, max-age=300' : 'no-store'
+      'Cache-Control': (isSharedAsset && !DEV_QUICK_TEST_LOGIN) ? 'public, max-age=300' : 'no-store'
     });
     fs.createReadStream(filePath).pipe(res);
   } catch (err) {
