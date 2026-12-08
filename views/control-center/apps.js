@@ -37,6 +37,14 @@
       asset: '/shared/assets/app-news.jpg'
     },
     {
+      id: 'secrets',
+      title: 'ehoser Secrets',
+      desc: 'Geheimnisse mit Passcode schützen & gezielt vertraute Nutzer zum Mitlesen entsperren.',
+      badge: 'Passcode Tresor',
+      cat: 'prod',
+      asset: '/shared/assets/app-security.jpg'
+    },
+    {
       id: 'notes',
       title: 'Notizen-Tresor',
       desc: 'Notizen anheften, bearbeiten, durchsuchen und in der Cloud speichern.',
@@ -180,6 +188,7 @@
       weather: buildWeatherApp,
       news: buildNewsApp,
       notes: buildNotesApp,
+      secrets: buildSecretsApp,
       todos: buildTodosApp,
       calc: buildCalcApp,
       sites: buildSitesApp,
@@ -589,6 +598,14 @@
       load();
     };
     load();
+  }
+
+  // ── 5b. EHOSER SECRETS ────────────────────────────────────────────────────
+  function buildSecretsApp(root) {
+    if (window.EhoserSecrets && typeof window.EhoserSecrets.mount === 'function') {
+      return window.EhoserSecrets.mount(root);
+    }
+    root.innerHTML = '<div class="p-6 text-sm text-error">ehoser Secrets Modul konnte nicht geladen werden.</div>';
   }
 
   // ── 6. TO-DO & KANBAN ─────────────────────────────────────────────────────

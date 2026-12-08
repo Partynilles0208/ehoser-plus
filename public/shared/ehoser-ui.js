@@ -218,6 +218,7 @@
   const NAV_ITEMS = [
     { key: 'home', label: 'Home', href: '/', icon: 'home' },
     { key: 'chat', label: 'Chat', href: '/chat/', icon: 'forum' },
+    { key: 'secrets', label: 'Secrets', href: '/secrets/', icon: 'shield_lock' },
     { key: 'api', label: 'API', href: '/api-portal/', icon: 'terminal' },
     { key: 'developer', label: 'Developer', href: '/developer/', icon: 'rocket_launch' },
     { key: 'control-center', label: 'Control Center', href: '/control-center/', icon: 'apps' }
@@ -605,7 +606,8 @@
     const COMMANDS = [
       { title: 'Startseite (Golden Cockpit)', sub: 'Dashboard & Übersicht', href: '/', icon: 'home', tag: 'Seite' },
       { title: 'Aureus Messenger (Chat & Calls)', sub: 'E2EE-Chats, Audio-, Video- & Gruppenanrufe', href: '/chat/', icon: 'forum', tag: 'Seite' },
-      { title: 'Control Center (12 Apps)', sub: 'Alle 3D Golden Apps', href: '/control-center/', icon: 'apps', tag: 'Hub' },
+      { title: 'ehoser Secrets (Passcode Tresor)', sub: 'Geheimnisse speichern & für vertraute Nutzer entsperren', href: '/secrets/', icon: 'shield_lock', tag: 'Tresor' },
+      { title: 'Control Center (13 Apps)', sub: 'Alle 3D Golden Apps', href: '/control-center/', icon: 'apps', tag: 'Hub' },
       { title: 'ehoser AI Studio (Standard / Thinking / Pro)', sub: 'Groq Multi-Model KI', href: '/control-center/?app=ki', icon: 'smart_toy', tag: 'KI' },
       { title: 'Weltkarte (Satellit & Suche)', sub: 'Interaktive Weltkarte', href: '/control-center/?app=map', icon: 'map', tag: 'App' },
       { title: 'Live-Wetter', sub: 'Wetterdaten weltweit', href: '/control-center/?app=weather', icon: 'partly_cloudy_day', tag: 'App' },

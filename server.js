@@ -1033,6 +1033,234 @@ async function saveUserLoveChats(userId, chats) {
   return clean;
 }
 
+// ── EHOSER SECRETS (PASSCODE VAULT + TRUSTED USER UNLOCK) ────────────────────
+const SECRETS_MASTER_KEY = crypto.createHash('sha256')
+  .update('ehoser-secrets-v1:' + (process.env.SECRETS_MASTER_KEY || TOKEN_SECRET))
+  .digest();
+
+function encryptSecretValue(plaintext) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', SECRETS_MASTER_KEY, iv);
+  const enc = Buffer.concat([cipher.update(String(plaintext ?? ''), 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `v1:${iv.toString('base64')}:${tag.toString('base64')}:${enc.toString('base64')}`;
+}
+
+function decryptSecretValue(stored) {
+  const str = String(stored || '');
+  if (!str.startsWith('v1:')) return '';
+  const parts = str.split(':');
+  if (parts.length !== 4) return '';
+  try {
+    const iv = Buffer.from(parts[1], 'base64');
+    const tag = Buffer.from(parts[2], 'base64');
+    const enc = Buffer.from(parts[3], 'base64');
+    const decipher = crypto.createDecipheriv('aes-256-gcm', SECRETS_MASTER_KEY, iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(enc), decipher.final()]).toString('utf8');
+  } catch {
+    return '';
+  }
+}
+
+function signSecretsUnlockToken(userId, passcodeVersion) {
+  const exp = Date.now() + 20 * 60 * 1000;
+  const data = Buffer.from(JSON.stringify({
+    typ: 'secrets_unlock',
+    uid: Number(userId),
+    pv: Number(passcodeVersion || 1),
+    exp
+  })).toString('base64url');
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(data).digest('base64url');
+  return { token: `${data}.${sig}`, expiresAt: exp };
+}
+
+function verifySecretsUnlockToken(token, userId, passcodeVersion) {
+  const parsed = verifyToken(String(token || ''));
+  if (!parsed || parsed.typ !== 'secrets_unlock') return false;
+  if (Number(parsed.uid) !== Number(userId)) return false;
+  if (Number(parsed.pv || 1) !== Number(passcodeVersion || 1)) return false;
+  return true;
+}
+
+async function getSecretsVault(userId) {
+  const empty = { passcodeHash: '', passcodeVersion: 1, secrets: [], trustedUsers: [] };
+  if (!userId) return empty;
+  try {
+    const raw = await db.settings.get(`secrets_vault_u_${userId}`);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw);
+    return {
+      passcodeHash: String(parsed?.passcodeHash || ''),
+      passcodeVersion: Number(parsed?.passcodeVersion || 1),
+      secrets: Array.isArray(parsed?.secrets) ? parsed.secrets : [],
+      trustedUsers: Array.isArray(parsed?.trustedUsers) ? parsed.trustedUsers : []
+    };
+  } catch {
+    return empty;
+  }
+}
+
+async function saveSecretsVault(userId, vault) {
+  await db.settings.set(`secrets_vault_u_${userId}`, JSON.stringify({
+    passcodeHash: String(vault.passcodeHash || ''),
+    passcodeVersion: Number(vault.passcodeVersion || 1),
+    secrets: Array.isArray(vault.secrets) ? vault.secrets.slice(0, 200) : [],
+    trustedUsers: Array.isArray(vault.trustedUsers) ? vault.trustedUsers.slice(0, 100) : []
+  }));
+}
+
+async function getSharedSecretOwners(targetUserId) {
+  try {
+    const raw = await db.settings.get(`secrets_shared_idx_u_${targetUserId}`);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr.map(Number).filter((n) => Number.isFinite(n) && n > 0) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function setSharedSecretOwners(targetUserId, ownerIds) {
+  const clean = Array.from(new Set((ownerIds || []).map(Number).filter((n) => Number.isFinite(n) && n > 0)));
+  await db.settings.set(`secrets_shared_idx_u_${targetUserId}`, JSON.stringify(clean));
+}
+
+async function addOwnerToSharedIndex(targetUserId, ownerUserId) {
+  const list = await getSharedSecretOwners(targetUserId);
+  if (!list.includes(Number(ownerUserId))) {
+    list.push(Number(ownerUserId));
+    await setSharedSecretOwners(targetUserId, list);
+  }
+}
+
+async function removeOwnerFromSharedIndex(targetUserId, ownerUserId) {
+  const list = await getSharedSecretOwners(targetUserId);
+  const next = list.filter((id) => id !== Number(ownerUserId));
+  if (next.length !== list.length) {
+    await setSharedSecretOwners(targetUserId, next);
+  }
+}
+
+function requireSecretsVaultUnlock(req, user, vault, res) {
+  if (!vault.passcodeHash) {
+    sendJson(res, 403, { error: 'Bitte erstelle zuerst einen Secrets-Passcode.', code: 'PASSCODE_SETUP_REQUIRED' });
+    return false;
+  }
+  const token = String(req.headers['x-secrets-token'] || '').trim();
+  if (!verifySecretsUnlockToken(token, user.id, vault.passcodeVersion)) {
+    sendJson(res, 403, { error: 'Tresor ist gesperrt. Bitte gib deinen Passcode ein.', code: 'SECRETS_LOCKED' });
+    return false;
+  }
+  return true;
+}
+
+async function countSharedSecretsForUser(userId) {
+  const ownerIds = await getSharedSecretOwners(userId);
+  let total = 0;
+  for (const oid of ownerIds) {
+    const ownerVault = await getSecretsVault(oid);
+    const trust = ownerVault.trustedUsers.find((t) => Number(t.userId) === Number(userId));
+    if (!trust) continue;
+    if (trust.scope === 'all') {
+      total += ownerVault.secrets.length;
+    } else {
+      const allowed = new Set((trust.secretIds || []).map(String));
+      total += ownerVault.secrets.filter((s) => allowed.has(String(s.id))).length;
+    }
+  }
+  return total;
+}
+
+async function buildSecretsVaultPayload(userId, vault) {
+  const trustedUsers = [];
+  for (const entry of vault.trustedUsers) {
+    const uid = Number(entry.userId);
+    if (!uid || uid === Number(userId)) continue;
+    const profile = await db.users.findPublicProfile(uid);
+    if (!profile) continue;
+    trustedUsers.push({
+      userId: uid,
+      username: profile.username,
+      display_name: profile.display_name,
+      avatar_url: profile.avatar_url || '',
+      tier: profile.tier || 'ehoser+ Standard',
+      scope: entry.scope === 'selected' ? 'selected' : 'all',
+      secretIds: Array.isArray(entry.secretIds) ? entry.secretIds.map(String) : [],
+      grantedAt: entry.grantedAt || ''
+    });
+  }
+
+  const secrets = vault.secrets.map((s) => {
+    const sharedWith = trustedUsers
+      .filter((t) => t.scope === 'all' || t.secretIds.includes(String(s.id)))
+      .map((t) => ({
+        userId: t.userId,
+        username: t.username,
+        display_name: t.display_name,
+        avatar_url: t.avatar_url
+      }));
+    return {
+      id: String(s.id),
+      title: decryptSecretValue(s.titleEnc),
+      content: decryptSecretValue(s.contentEnc),
+      category: String(s.category || 'Privat'),
+      createdAt: s.createdAt || '',
+      updatedAt: s.updatedAt || '',
+      sharedWith
+    };
+  });
+
+  const ownerIds = await getSharedSecretOwners(userId);
+  const validOwnerIds = [];
+  const sharedWithMe = [];
+  let needsPrune = false;
+
+  for (const oid of ownerIds) {
+    if (oid === Number(userId)) {
+      needsPrune = true;
+      continue;
+    }
+    const [ownerProfile, ownerVault] = await Promise.all([
+      db.users.findPublicProfile(oid),
+      getSecretsVault(oid)
+    ]);
+    const trust = ownerVault.trustedUsers.find((t) => Number(t.userId) === Number(userId));
+    if (!ownerProfile || !trust) {
+      needsPrune = true;
+      continue;
+    }
+    validOwnerIds.push(oid);
+    const allowedSet = new Set((trust.secretIds || []).map(String));
+    const visibleSecrets = trust.scope === 'all'
+      ? ownerVault.secrets
+      : ownerVault.secrets.filter((s) => allowedSet.has(String(s.id)));
+
+    for (const s of visibleSecrets) {
+      sharedWithMe.push({
+        id: String(s.id),
+        ownerId: Number(ownerProfile.id),
+        ownerUsername: ownerProfile.username,
+        ownerDisplayName: ownerProfile.display_name,
+        ownerAvatarUrl: ownerProfile.avatar_url || '',
+        ownerTier: ownerProfile.tier || 'ehoser+ Standard',
+        title: decryptSecretValue(s.titleEnc),
+        content: decryptSecretValue(s.contentEnc),
+        category: String(s.category || 'Privat'),
+        createdAt: s.createdAt || '',
+        updatedAt: s.updatedAt || '',
+        scope: trust.scope === 'selected' ? 'selected' : 'all'
+      });
+    }
+  }
+
+  if (needsPrune) {
+    await setSharedSecretOwners(userId, validOwnerIds);
+  }
+
+  return { secrets, trustedUsers, sharedWithMe };
+}
+
 function buildLoveInsights(user, loveProfile) {
   if (!loveProfile) return null;
   const firstName = (user.display_name || user.username || '').split(' ')[0] || user.username;
@@ -1510,7 +1738,7 @@ async function requestHandler(req, res) {
       res.setHeader('Vary', 'Origin');
     }
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-api-key');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-api-key,x-secrets-token');
     if (method === 'OPTIONS') {
       res.writeHead(204);
       res.end();
@@ -3939,6 +4167,234 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       }
     }
 
+    // ── EHOSER SECRETS API ────────────────────────────────────────────────────
+    if (pathname === '/api/secrets/status' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const vault = await getSecretsVault(user.id);
+      const token = String(req.headers['x-secrets-token'] || '').trim();
+      const unlocked = Boolean(vault.passcodeHash && verifySecretsUnlockToken(token, user.id, vault.passcodeVersion));
+      const sharedCount = await countSharedSecretsForUser(user.id);
+      return sendJson(res, 200, {
+        hasPasscode: Boolean(vault.passcodeHash),
+        unlocked,
+        secretsCount: vault.secrets.length,
+        trustedCount: vault.trustedUsers.length,
+        sharedCount
+      });
+    }
+
+    if (pathname === '/api/secrets/passcode/setup' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const vault = await getSecretsVault(user.id);
+      if (vault.passcodeHash) {
+        return sendJson(res, 409, { error: 'Passcode ist bereits eingerichtet. Bitte entsperren oder ändern.' });
+      }
+      const body = await readJsonBody(req);
+      const passcode = String(body.passcode ?? '');
+      if (passcode.length < 4 || passcode.length > 64) {
+        return sendJson(res, 400, { error: 'Passcode muss zwischen 4 und 64 Zeichen lang sein.' });
+      }
+      vault.passcodeHash = hashPassword(passcode);
+      vault.passcodeVersion = 1;
+      await saveSecretsVault(user.id, vault);
+      const { token, expiresAt } = signSecretsUnlockToken(user.id, vault.passcodeVersion);
+      return sendJson(res, 201, { success: true, unlockToken: token, expiresAt });
+    }
+
+    if (pathname === '/api/secrets/unlock' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const ip = getClientIp(req);
+      const rl = checkRateLimit('secrets_unlock', `${user.id}:${ip}`, 8, 10 * 60 * 1000);
+      if (!rl.allowed) {
+        return sendJson(res, 429, { error: `Zu viele Fehlversuche. Bitte warte ${rl.retryAfterSec}s.` });
+      }
+      const vault = await getSecretsVault(user.id);
+      if (!vault.passcodeHash) {
+        return sendJson(res, 400, { error: 'Noch kein Passcode erstellt.', code: 'PASSCODE_SETUP_REQUIRED' });
+      }
+      const body = await readJsonBody(req);
+      const passcode = String(body.passcode ?? '');
+      if (!passcode || !verifyPassword(passcode, vault.passcodeHash)) {
+        return sendJson(res, 403, { error: 'Falscher Passcode.' });
+      }
+      rateLimitStore.delete(`secrets_unlock:${user.id}:${ip}`);
+      const { token, expiresAt } = signSecretsUnlockToken(user.id, vault.passcodeVersion);
+      return sendJson(res, 200, { success: true, unlockToken: token, expiresAt });
+    }
+
+    if (pathname === '/api/secrets/passcode' && method === 'PUT') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const vault = await getSecretsVault(user.id);
+      if (!vault.passcodeHash) {
+        return sendJson(res, 400, { error: 'Noch kein Passcode eingerichtet.' });
+      }
+      const body = await readJsonBody(req);
+      const currentPasscode = String(body.currentPasscode ?? '');
+      const newPasscode = String(body.newPasscode ?? '');
+      if (!verifyPassword(currentPasscode, vault.passcodeHash)) {
+        return sendJson(res, 403, { error: 'Aktueller Passcode ist falsch.' });
+      }
+      if (newPasscode.length < 4 || newPasscode.length > 64) {
+        return sendJson(res, 400, { error: 'Neuer Passcode muss 4 bis 64 Zeichen lang sein.' });
+      }
+      vault.passcodeHash = hashPassword(newPasscode);
+      vault.passcodeVersion = Number(vault.passcodeVersion || 1) + 1;
+      await saveSecretsVault(user.id, vault);
+      const { token, expiresAt } = signSecretsUnlockToken(user.id, vault.passcodeVersion);
+      return sendJson(res, 200, { success: true, unlockToken: token, expiresAt });
+    }
+
+    if (pathname === '/api/secrets/reset' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const body = await readJsonBody(req);
+      const authUser = await db.users.findAuthByIdentifier(user.username);
+      if (!authUser || !verifyPassword(String(body.accountPassword ?? ''), authUser.password_hash)) {
+        return sendJson(res, 403, { error: 'Account-Passwort ist falsch.' });
+      }
+      const vault = await getSecretsVault(user.id);
+      for (const t of vault.trustedUsers) {
+        await removeOwnerFromSharedIndex(t.userId, user.id);
+      }
+      await saveSecretsVault(user.id, { passcodeHash: '', passcodeVersion: Number(vault.passcodeVersion || 1) + 1, secrets: [], trustedUsers: [] });
+      return sendJson(res, 200, { success: true });
+    }
+
+    if (pathname === '/api/secrets' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const vault = await getSecretsVault(user.id);
+      if (!requireSecretsVaultUnlock(req, user, vault, res)) return;
+      const payload = await buildSecretsVaultPayload(user.id, vault);
+      return sendJson(res, 200, payload);
+    }
+
+    if (pathname === '/api/secrets' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const vault = await getSecretsVault(user.id);
+      if (!requireSecretsVaultUnlock(req, user, vault, res)) return;
+      const body = await readJsonBody(req);
+      const title = String(body.title || 'Geheimnis').trim().slice(0, 120) || 'Geheimnis';
+      const content = String(body.content || '').trim().slice(0, 10000);
+      if (!content) {
+        return sendJson(res, 400, { error: 'Bitte gib ein Geheimnis ein.' });
+      }
+      const allowedCats = ['Privat', 'Passwort', 'Notiz', 'Wichtig', 'Code'];
+      const category = allowedCats.includes(body.category) ? body.category : 'Privat';
+      const nowIso = new Date().toISOString();
+      const entry = {
+        id: 'sec_' + crypto.randomBytes(6).toString('hex'),
+        titleEnc: encryptSecretValue(title),
+        contentEnc: encryptSecretValue(content),
+        category,
+        createdAt: nowIso,
+        updatedAt: nowIso
+      };
+      vault.secrets.unshift(entry);
+      if (vault.secrets.length > 200) vault.secrets = vault.secrets.slice(0, 200);
+      await saveSecretsVault(user.id, vault);
+      const payload = await buildSecretsVaultPayload(user.id, vault);
+      return sendJson(res, 201, { secretId: entry.id, ...payload });
+    }
+
+    if (pathname.startsWith('/api/secrets/trust/') && method === 'DELETE') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const vault = await getSecretsVault(user.id);
+      if (!requireSecretsVaultUnlock(req, user, vault, res)) return;
+      const targetUserId = Number(pathname.slice('/api/secrets/trust/'.length).replace(/\/+$/, ''));
+      if (!targetUserId) return sendJson(res, 400, { error: 'Ungültige Nutzer-ID.' });
+      vault.trustedUsers = vault.trustedUsers.filter((t) => Number(t.userId) !== targetUserId);
+      await saveSecretsVault(user.id, vault);
+      await removeOwnerFromSharedIndex(targetUserId, user.id);
+      const payload = await buildSecretsVaultPayload(user.id, vault);
+      return sendJson(res, 200, payload);
+    }
+
+    if (pathname === '/api/secrets/trust' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const vault = await getSecretsVault(user.id);
+      if (!requireSecretsVaultUnlock(req, user, vault, res)) return;
+      const body = await readJsonBody(req);
+      const targetUserId = Number(body.targetUserId);
+      if (!targetUserId || targetUserId === Number(user.id)) {
+        return sendJson(res, 400, { error: 'Bitte wähle einen anderen vertrauten Nutzer aus.' });
+      }
+      const targetProfile = await db.users.findPublicProfile(targetUserId);
+      if (!targetProfile) {
+        return sendJson(res, 404, { error: 'Nutzer nicht gefunden.' });
+      }
+      const scope = body.scope === 'selected' ? 'selected' : 'all';
+      const ownIds = new Set(vault.secrets.map((s) => String(s.id)));
+      const secretIds = scope === 'selected'
+        ? Array.from(new Set((Array.isArray(body.secretIds) ? body.secretIds : []).map(String).filter((id) => ownIds.has(id))))
+        : [];
+      if (scope === 'selected' && !secretIds.length) {
+        return sendJson(res, 400, { error: 'Bitte wähle mindestens ein Geheimnis aus.' });
+      }
+      const idx = vault.trustedUsers.findIndex((t) => Number(t.userId) === targetUserId);
+      const nextEntry = {
+        userId: targetUserId,
+        scope,
+        secretIds,
+        grantedAt: new Date().toISOString()
+      };
+      if (idx >= 0) vault.trustedUsers[idx] = nextEntry;
+      else vault.trustedUsers.unshift(nextEntry);
+      await saveSecretsVault(user.id, vault);
+      await addOwnerToSharedIndex(targetUserId, user.id);
+      const payload = await buildSecretsVaultPayload(user.id, vault);
+      return sendJson(res, 200, { unlockedUser: targetProfile, ...payload });
+    }
+
+    if (pathname.startsWith('/api/secrets/') && method === 'PUT') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const vault = await getSecretsVault(user.id);
+      if (!requireSecretsVaultUnlock(req, user, vault, res)) return;
+      const secretId = decodeURIComponent(pathname.slice('/api/secrets/'.length).replace(/\/+$/, ''));
+      const existing = vault.secrets.find((s) => String(s.id) === secretId);
+      if (!existing) return sendJson(res, 404, { error: 'Geheimnis nicht gefunden.' });
+      const body = await readJsonBody(req);
+      const title = String(body.title || 'Geheimnis').trim().slice(0, 120) || 'Geheimnis';
+      const content = String(body.content || '').trim().slice(0, 10000);
+      if (!content) return sendJson(res, 400, { error: 'Geheimnis darf nicht leer sein.' });
+      const allowedCats = ['Privat', 'Passwort', 'Notiz', 'Wichtig', 'Code'];
+      const category = allowedCats.includes(body.category) ? body.category : (existing.category || 'Privat');
+      existing.titleEnc = encryptSecretValue(title);
+      existing.contentEnc = encryptSecretValue(content);
+      existing.category = category;
+      existing.updatedAt = new Date().toISOString();
+      await saveSecretsVault(user.id, vault);
+      const payload = await buildSecretsVaultPayload(user.id, vault);
+      return sendJson(res, 200, payload);
+    }
+
+    if (pathname.startsWith('/api/secrets/') && method === 'DELETE') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      const vault = await getSecretsVault(user.id);
+      if (!requireSecretsVaultUnlock(req, user, vault, res)) return;
+      const secretId = decodeURIComponent(pathname.slice('/api/secrets/'.length).replace(/\/+$/, ''));
+      const before = vault.secrets.length;
+      vault.secrets = vault.secrets.filter((s) => String(s.id) !== secretId);
+      if (vault.secrets.length === before) return sendJson(res, 404, { error: 'Geheimnis nicht gefunden.' });
+      for (const t of vault.trustedUsers) {
+        if (Array.isArray(t.secretIds)) {
+          t.secretIds = t.secretIds.filter((id) => String(id) !== secretId);
+        }
+      }
+      await saveSecretsVault(user.id, vault);
+      const payload = await buildSecretsVaultPayload(user.id, vault);
+      return sendJson(res, 200, payload);
+    }
+
     // ── STATIC & PROTECTED VIEW SERVING ──────────────────────────────────────
     let relPath = decodeURIComponent(pathname);
     if (pathname === '/sw.js' && method === 'GET') {
@@ -3969,7 +4425,7 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       res.writeHead(302, { Location: '/api-portal/' });
       return res.end();
     }
-    const cleanRoutes = ['/admin', '/account', '/labs', '/gate', '/login', '/register', '/forgot-password', '/chat', '/api-portal', '/developer', '/control-center', '/love'];
+    const cleanRoutes = ['/admin', '/account', '/labs', '/gate', '/login', '/register', '/forgot-password', '/chat', '/api-portal', '/developer', '/control-center', '/love', '/secrets'];
     if (cleanRoutes.includes(relPath)) {
       res.writeHead(302, { Location: relPath + '/' + (parsedUrl.search || '') });
       return res.end();

@@ -80,7 +80,7 @@
             <span class="text-xs font-extrabold text-amber-600 flex items-center gap-1">Öffnen <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
           </a>
 
-          <a href="/control-center/?app=games" class="rounded-[28px] p-6 bg-white border-[3px] border-pink-300 shadow-[0_10px_28px_rgba(244,114,182,0.15),0_5px_0_#f9a8d4] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
+            <a href="/control-center/?app=games" class="rounded-[28px] p-6 bg-white border-[3px] border-pink-300 shadow-[0_10px_28px_rgba(244,114,182,0.15),0_5px_0_#f9a8d4] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
             <div class="w-14 h-14 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center"><span class="material-symbols-outlined text-[32px]">toys</span></div>
             <div>
               <h3 class="text-lg font-extrabold text-slate-900">Spiele-Welt &amp; Coins</h3>
@@ -89,6 +89,16 @@
             <span class="text-xs font-extrabold text-pink-600 flex items-center gap-1">Spielen &amp; Coins <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
           </a>
         </div>
+        <a href="/secrets/" class="mt-4 rounded-[26px] p-5 bg-white border-[3px] border-violet-300 shadow-[0_10px_28px_rgba(139,92,246,0.14),0_5px_0_#c4b5fd] hover:-translate-y-0.5 transition flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[28px]">shield_lock</span></div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">ehoser Secrets</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Geheimnisse mit eigenem Passcode schützen &amp; vertraute Nutzer entsperren.</p>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-violet-600 flex items-center gap-1 shrink-0">Öffnen <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
+        </a>
       </div>
     </div>
 
@@ -229,8 +239,18 @@
         </a>
       </div>
 
-      <!-- Subtle Developer Links -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+      <!-- Subtle Developer & Secrets Links -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+        <a href="/secrets/" class="rounded-2xl px-4 py-3 bg-primary/10 hover:bg-primary/20 border border-primary/35 hover:border-primary/60 flex items-center justify-between transition group">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[18px] text-primary">shield_lock</span>
+            <div>
+              <div class="text-xs font-bold text-primary transition">ehoser Secrets</div>
+              <div class="text-[11px] text-on-surface-variant">Passcode-Tresor &amp; Vertrauen</div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[16px] text-primary/70 group-hover:text-primary transition">chevron_right</span>
+        </a>
         <a href="/api-portal/" class="rounded-2xl px-4 py-3 bg-white/[0.025] hover:bg-white/[0.05] border border-white/10 hover:border-primary/30 flex items-center justify-between transition group">
           <div class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[18px] text-primary/80">api</span>

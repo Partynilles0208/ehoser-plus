@@ -23,7 +23,8 @@
     { "source": "/api-portal", "destination": "/api-portal/", "permanent": false },
     { "source": "/developer", "destination": "/developer/", "permanent": false },
     { "source": "/control-center", "destination": "/control-center/", "permanent": false },
-    { "source": "/love", "destination": "/love/", "permanent": false }
+    { "source": "/love", "destination": "/love/", "permanent": false },
+    { "source": "/secrets", "destination": "/secrets/", "permanent": false }
   ],
   "rewrites": [
     { "source": "/shared/:path*", "destination": "/shared/:path*" },
