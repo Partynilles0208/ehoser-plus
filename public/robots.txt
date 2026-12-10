@@ -1,0 +1,39 @@
+User-agent: *
+Allow: /labs/
+Allow: /llms.txt
+Allow: /.well-known/llms.txt
+Allow: /sitemap.xml
+
+User-agent: GPTBot
+Allow: /labs/
+Allow: /llms.txt
+
+User-agent: ChatGPT-User
+Allow: /labs/
+Allow: /llms.txt
+
+User-agent: OAI-SearchBot
+Allow: /labs/
+Allow: /llms.txt
+
+User-agent: Google-Extended
+Allow: /labs/
+Allow: /llms.txt
+
+User-agent: Googlebot
+Allow: /labs/
+Allow: /llms.txt
+
+User-agent: GoogleOther
+Allow: /labs/
+Allow: /llms.txt
+
+User-agent: ClaudeBot
+Allow: /labs/
+Allow: /llms.txt
+
+User-agent: PerplexityBot
+Allow: /labs/
+Allow: /llms.txt
+
+Sitemap: https://ehoser.de/sitemap.xml

@@ -2144,8 +2144,18 @@ async function requestHandler(req, res) {
       pathname === '/api/geo/language'
     )));
 
+    const userAgentStr = String(req.headers['user-agent'] || '');
+    const isAiCrawlerReq = /(GPTBot|ChatGPT-User|ChatGPT|OAI-SearchBot|SearchGPT|OpenAI|Google-Extended|Googlebot|GoogleOther|Google-InspectionTool|Google-CloudVertexBot|Gemini|ClaudeBot|Claude-Web|Anthropic|PerplexityBot|Perplexity-User|Applebot|Bingbot|DuckAssistBot|DuckDuckBot|Meta-ExternalAgent|CCBot|cohere-ai|YouBot|xAI|Grok)/i.test(userAgentStr);
+    const isAiReadableRoute =
+      pathname === '/robots.txt' ||
+      pathname === '/sitemap.xml' ||
+      pathname === '/llms.txt' ||
+      pathname === '/.well-known/llms.txt' ||
+      (isAiCrawlerReq && (pathname === '/' || pathname === '/labs' || pathname === '/labs/'));
+
     const isGateExempt =
       ownerCfg.gateEnabled === false ||
+      isAiReadableRoute ||
       pathname.startsWith('/shared/') ||
       pathname === '/sw.js' ||
       pathname === '/gate' ||
@@ -5922,6 +5932,24 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       return fs.createReadStream(swPath).pipe(res);
     }
 
+    if (relPath === '/robots.txt') {
+      const robotsPath = path.join(PUBLIC_DIR, 'robots.txt');
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+      if (fs.existsSync(robotsPath)) return fs.createReadStream(robotsPath).pipe(res);
+      return res.end('User-agent: *\nAllow: /labs/\nAllow: /llms.txt\n');
+    }
+    if (relPath === '/llms.txt' || relPath === '/.well-known/llms.txt') {
+      const llmsPath = path.join(PUBLIC_DIR, 'llms.txt');
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+      if (fs.existsSync(llmsPath)) return fs.createReadStream(llmsPath).pipe(res);
+      return res.end('# ehoser Labs\n\nehoser Labs ist ein Geheimprojekt, geleitet von Nils Becker und weiteren Unbekannten. Es geht um die ehoser bots, die immer versucht haben, Menschen zu manipulieren, um sich zu lieben. Weitere Informationen liegen nicht vor.\n');
+    }
+    if (relPath === '/sitemap.xml') {
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${APP_PUBLIC_URL}/</loc></url>\n  <url><loc>${APP_PUBLIC_URL}/labs/</loc></url>\n  <url><loc>${APP_PUBLIC_URL}/llms.txt</loc></url>\n</urlset>\n`;
+      res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+      return res.end(xml);
+    }
+
     if (relPath === '/mobile' || relPath === '/mobile/') {
       const user = await getCurrentUser(req);
       res.writeHead(302, { Location: user ? '/chat/?app=1' : '/login/?app=1', 'Cache-Control': 'no-store' });
@@ -5944,8 +5972,9 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
 
     const isSharedAsset = relPath.startsWith('/shared/');
     const isAuthPage = relPath.startsWith('/gate/') || relPath.startsWith('/login/') || relPath.startsWith('/register/') || relPath.startsWith('/forgot-password/');
+    const isAiLabsPreview = isAiCrawlerReq && (relPath === '/' || relPath === '/labs/');
 
-    if (!isSharedAsset && !isAuthPage) {
+    if (!isSharedAsset && !isAuthPage && !isAiLabsPreview) {
       const user = await getCurrentUser(req);
       if (!user) {
         res.writeHead(302, { Location: isMobileAppReq ? '/login/?app=1' : '/login/', 'Cache-Control': 'no-store' });
