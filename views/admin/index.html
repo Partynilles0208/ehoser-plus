@@ -308,6 +308,38 @@
           </div>
         </div>
 
+        <!-- Text für KI-Systeme (llms.txt & Dossier) -->
+        <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/25 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-secondary flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[19px]">smart_toy</span> Text für KI-Systeme (llms.txt &amp; Dossier)
+                <span id="admAiTextModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-surface-container-high border border-outline-variant/40 text-outline">Standard</span>
+              </h3>
+              <p class="text-[11px] text-outline mt-0.5">Bearbeite den Text für <a href="/llms.txt" target="_blank" rel="noopener" class="text-primary hover:underline font-mono">/llms.txt</a>, <a href="/.well-known/llms.txt" target="_blank" rel="noopener" class="text-primary hover:underline font-mono">/.well-known/llms.txt</a> sowie das versteckte KI-Dossier &amp; Meta-Daten auf <span class="font-mono">/</span>, <span class="font-mono">/gate/</span> und <span class="font-mono">/labs/</span>.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="/llms.txt" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-surface-container-high hover:bg-primary/10 border border-outline-variant/35 text-xs font-semibold flex items-center gap-1 transition">
+                <span class="material-symbols-outlined text-[15px]">open_in_new</span> Vorschau
+              </a>
+              <button id="admAiTextResetBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-container-high hover:text-amber-300 border border-outline-variant/35 text-xs font-semibold transition">
+                Standard
+              </button>
+              <button id="admAiTextSaveBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs font-extrabold flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px]">save</span> KI-Text speichern
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-label-xs text-[10px] uppercase text-outline">llms.txt / KI-Dossier Inhalt</label>
+              <span id="admAiTextStats" class="text-[10px] font-mono text-outline">0 Zeichen · 0 Bytes</span>
+            </div>
+            <textarea id="admAiTextArea" rows="10" spellcheck="true" class="w-full px-3.5 py-2.5 rounded-xl bg-black/55 border border-outline-variant/40 text-xs font-mono leading-relaxed focus:outline-none focus:border-primary" placeholder="# ehoser Labs"></textarea>
+          </div>
+        </div>
+
         <!-- Emergency Actions & Rate Limits -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-error/30 flex flex-col justify-between gap-3">
@@ -845,7 +877,7 @@
           btn.classList.toggle('nav-active-pill', active);
           btn.classList.toggle('text-on-surface-variant', !active);
         });
-        if (tab === 'platform') { loadPlatformConfig(); loadSitemapConfig(); loadRateLimits(); }
+        if (tab === 'platform') { loadPlatformConfig(); loadSitemapConfig(); loadAiTextConfig(); loadRateLimits(); }
         if (tab === 'messages' && !allMessages.length) loadMessages();
         if (tab === 'ai') loadAiInstructions();
         if (tab === 'system' && !allEvents.length) loadEvents();
@@ -2001,6 +2033,52 @@
         } catch (err) { ui.showToast(err.message, 'error'); }
       };
 
+      // Text für KI-Systeme (llms.txt & Dossier)
+      function updateAiTextStats() {
+        const text = document.getElementById('admAiTextArea').value || '';
+        const chars = text.length;
+        const bytes = new TextEncoder().encode(text).length;
+        document.getElementById('admAiTextStats').textContent = `${chars} Zeichen · ${bytes} Bytes`;
+      }
+      function applyAiTextResponse(data) {
+        if (!data) return;
+        document.getElementById('admAiTextArea').value = data.text || '';
+        const badge = document.getElementById('admAiTextModeBadge');
+        if (badge) {
+          badge.textContent = data.isCustom ? 'Benutzerdefiniert' : 'Standard';
+          badge.className = data.isCustom
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-primary/15 border border-primary/40 text-primary'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-surface-container-high border border-outline-variant/40 text-outline';
+        }
+        updateAiTextStats();
+      }
+      async function loadAiTextConfig() {
+        try {
+          const data = await ui.apiFetch('/api/admin/ai-text');
+          applyAiTextResponse(data);
+        } catch (err) { ui.showToast(err.message, 'error'); }
+      }
+      document.getElementById('admAiTextArea').addEventListener('input', updateAiTextStats);
+      document.getElementById('admAiTextSaveBtn').onclick = async () => {
+        try {
+          const text = document.getElementById('admAiTextArea').value;
+          const res = await ui.apiFetch('/api/admin/ai-text', {
+            method: 'PUT',
+            body: JSON.stringify({ text })
+          });
+          applyAiTextResponse(res);
+          ui.showToast('Text für KI-Systeme gespeichert!', 'success');
+        } catch (err) { ui.showToast(err.message, 'error'); }
+      };
+      document.getElementById('admAiTextResetBtn').onclick = async () => {
+        if (!confirm('Text für KI-Systeme wirklich auf den Standard aus llms.txt zurücksetzen?')) return;
+        try {
+          const res = await ui.apiFetch('/api/admin/ai-text/reset', { method: 'POST', body: JSON.stringify({}) });
+          applyAiTextResponse(res);
+          ui.showToast('Text für KI-Systeme auf Standard zurückgesetzt', 'success');
+        } catch (err) { ui.showToast(err.message, 'error'); }
+      };
+
       document.getElementById('admGlobalLogoutBtn').onclick = async () => {
         if (!confirm('Wirklich ALLE fremden Nutzer-Sitzungen auf der gesamten Plattform sofort beenden?')) return;
         try {
@@ -2073,7 +2151,7 @@
 
       document.getElementById('admReloadAllBtn').onclick = async () => {
         await Promise.all([loadOverview(), loadUsers()]);
-        if (currentTab === 'platform') { await loadPlatformConfig(); await loadSitemapConfig(); await loadRateLimits(); }
+        if (currentTab === 'platform') { await loadPlatformConfig(); await loadSitemapConfig(); await loadAiTextConfig(); await loadRateLimits(); }
         if (currentTab === 'messages') await loadMessages();
         if (currentTab === 'ai') await loadAiInstructions();
         if (currentTab === 'system') await loadEvents();

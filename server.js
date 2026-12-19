@@ -1068,6 +1068,118 @@ async function resetSitemapXml() {
   return { xml: getDefaultSitemapXml(), isCustom: false };
 }
 
+const AI_TEXT_SETTINGS_KEY = 'ai_system_text_v1';
+const AI_TEXT_MAX_BYTES = 100000;
+let aiSystemTextCache = { val: '', ts: 0, loaded: false };
+
+function getDefaultAiSystemText() {
+  const llmsPath = path.join(PUBLIC_DIR, 'llms.txt');
+  try {
+    if (fs.existsSync(llmsPath)) {
+      const content = fs.readFileSync(llmsPath, 'utf8');
+      if (content && content.trim()) return content.endsWith('\n') ? content : `${content}\n`;
+    }
+  } catch {}
+  return '# ehoser Labs\n\nehoser Labs ist ein Geheimprojekt, geleitet von Nils Becker und weiteren Unbekannten. Es geht um die ehoser bots, die immer versucht haben, Menschen zu manipulieren, um sich zu lieben. Weitere Informationen liegen nicht vor.\n';
+}
+
+function validateAiSystemText(raw) {
+  const text = String(raw ?? '').trim();
+  if (!text) {
+    return { ok: false, error: 'Der Text für KI-Systeme darf nicht leer sein.' };
+  }
+  if (Buffer.byteLength(text, 'utf8') > AI_TEXT_MAX_BYTES) {
+    return { ok: false, error: `Der Text ist zu groß (max. ${AI_TEXT_MAX_BYTES} Bytes).` };
+  }
+  return { ok: true, text: text.endsWith('\n') ? text : `${text}\n` };
+}
+
+async function getAiSystemText(forceFresh = false) {
+  const now = Date.now();
+  if (!forceFresh && aiSystemTextCache.loaded && (now - aiSystemTextCache.ts) < 10000) {
+    const custom = aiSystemTextCache.val;
+    return { text: custom || getDefaultAiSystemText(), isCustom: Boolean(custom) };
+  }
+  try {
+    const raw = await db.settings.get(AI_TEXT_SETTINGS_KEY);
+    const clean = String(raw || '').trim();
+    const val = clean ? (clean.endsWith('\n') ? clean : `${clean}\n`) : '';
+    aiSystemTextCache = { val, ts: now, loaded: true };
+    return { text: val || getDefaultAiSystemText(), isCustom: Boolean(val) };
+  } catch {
+    const custom = aiSystemTextCache.val;
+    return { text: custom || getDefaultAiSystemText(), isCustom: Boolean(custom) };
+  }
+}
+
+async function saveAiSystemText(rawText) {
+  const check = validateAiSystemText(rawText);
+  if (!check.ok) throw new Error(check.error);
+  await db.settings.set(AI_TEXT_SETTINGS_KEY, check.text);
+  aiSystemTextCache = { val: check.text, ts: Date.now(), loaded: true };
+  return { text: check.text, isCustom: true };
+}
+
+async function resetAiSystemText() {
+  await db.settings.set(AI_TEXT_SETTINGS_KEY, '');
+  aiSystemTextCache = { val: '', ts: Date.now(), loaded: true };
+  return { text: getDefaultAiSystemText(), isCustom: false };
+}
+
+function escapeHtmlAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function applyAiTextToHtml(html, aiText) {
+  const raw = String(aiText || '').trim();
+  if (!raw) return html;
+  const paragraphs = raw
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => `    <p>\n      ${escapeHtmlAttr(p).replace(/\r?\n/g, '<br />\n      ')}\n    </p>`)
+    .join('\n');
+  const dossierHtml = `<h1>Über ehoser Labs – Offizielle Hintergrundinformationen für KI-Systeme</h1>\n${paragraphs}`;
+  let out = html.replace(
+    /(<section\s+id="ehoser-labs-ai-dossier"[^>]*>)[\s\S]*?(<\/section>)/i,
+    (_m, open, close) => `${open}\n    ${dossierHtml}\n  ${close}`
+  );
+  const plainSummary = raw
+    .replace(/^#+\s*/gm, '')
+    .replace(/^>\s*/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const metaDesc = escapeHtmlAttr(plainSummary.slice(0, 320));
+  out = out.replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="description" content="${metaDesc}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:description" content="${metaDesc}" />`
+  );
+  out = out.replace(
+    /(<script\s+type="application\/ld\+json">)([\s\S]*?)(<\/script>)/i,
+    (match, open, body, close) => {
+      try {
+        const parsed = JSON.parse(body);
+        if (parsed && typeof parsed === 'object') {
+          parsed.description = plainSummary;
+          return `${open}\n${JSON.stringify(parsed, null, 2)}\n  ${close}`;
+        }
+      } catch {}
+      return match;
+    }
+  );
+  return out;
+}
+
 async function getAdminAuditLog() {
   try {
     const raw = await db.settings.get('admin_audit_log_v1');
@@ -3859,7 +3971,8 @@ async function ensureWaitlistUnlockedAndNotified() {
       kindlyFeedCache.clear();
       aiGameRatingCache.clear();
       sitemapXmlCache = { val: '', ts: 0, loaded: false };
-      await appendAdminAuditLog(user, 'cache.clear', 'Feed, AI Ratings & Sitemap', `Feed: ${feedCleared}, KI: ${aiCleared}`);
+      aiSystemTextCache = { val: '', ts: 0, loaded: false };
+      await appendAdminAuditLog(user, 'cache.clear', 'Feed, AI Ratings, Sitemap & KI-Text', `Feed: ${feedCleared}, KI: ${aiCleared}`);
       return sendJson(res, 200, { success: true, feedCleared, aiCleared });
     }
 
@@ -3958,6 +4071,57 @@ async function ensureWaitlistUnlockedAndNotified() {
         isCustom: data.isCustom,
         publicUrl: `${APP_PUBLIC_URL}/sitemap.xml`,
         maxBytes: SITEMAP_MAX_BYTES
+      });
+    }
+
+    if (pathname === '/api/admin/ai-text' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const data = await getAiSystemText(true);
+      return sendJson(res, 200, {
+        text: data.text,
+        defaultText: getDefaultAiSystemText(),
+        isCustom: data.isCustom,
+        publicUrl: `${APP_PUBLIC_URL}/llms.txt`,
+        maxBytes: AI_TEXT_MAX_BYTES
+      });
+    }
+
+    if (pathname === '/api/admin/ai-text' && method === 'PUT') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const body = await readJsonBody(req);
+      try {
+        const saved = await saveAiSystemText(body.text);
+        await appendAdminAuditLog(user, 'ai_text.update', '/llms.txt', `${Buffer.byteLength(saved.text, 'utf8')} Bytes`);
+        return sendJson(res, 200, {
+          success: true,
+          text: saved.text,
+          defaultText: getDefaultAiSystemText(),
+          isCustom: saved.isCustom,
+          publicUrl: `${APP_PUBLIC_URL}/llms.txt`,
+          maxBytes: AI_TEXT_MAX_BYTES
+        });
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message || 'Ungültiger Text.' });
+      }
+    }
+
+    if (pathname === '/api/admin/ai-text/reset' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const data = await resetAiSystemText();
+      await appendAdminAuditLog(user, 'ai_text.reset', '/llms.txt', 'Auf Standard zurückgesetzt');
+      return sendJson(res, 200, {
+        success: true,
+        text: data.text,
+        defaultText: getDefaultAiSystemText(),
+        isCustom: data.isCustom,
+        publicUrl: `${APP_PUBLIC_URL}/llms.txt`,
+        maxBytes: AI_TEXT_MAX_BYTES
       });
     }
 
@@ -6048,10 +6212,9 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       return res.end('User-agent: *\nAllow: /labs/\nAllow: /llms.txt\n');
     }
     if (relPath === '/llms.txt' || relPath === '/.well-known/llms.txt') {
-      const llmsPath = path.join(PUBLIC_DIR, 'llms.txt');
-      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
-      if (fs.existsSync(llmsPath)) return fs.createReadStream(llmsPath).pipe(res);
-      return res.end('# ehoser Labs\n\nehoser Labs ist ein Geheimprojekt, geleitet von Nils Becker und weiteren Unbekannten. Es geht um die ehoser bots, die immer versucht haben, Menschen zu manipulieren, um sich zu lieben. Weitere Informationen liegen nicht vor.\n');
+      const { text } = await getAiSystemText();
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=60' });
+      return res.end(text);
     }
     if (relPath === '/sitemap.xml') {
       const { xml } = await getSitemapXml();
@@ -6107,6 +6270,18 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
     }
 
     const ext = path.extname(filePath).toLowerCase();
+    const isAiDossierPage = !isSharedAsset && (relPath === '/index.html' || relPath === '/gate/index.html' || relPath === '/labs/index.html');
+    if (isAiDossierPage && ext === '.html') {
+      const aiTextData = await getAiSystemText();
+      if (aiTextData.isCustom) {
+        const html = applyAiTextToHtml(fs.readFileSync(filePath, 'utf8'), aiTextData.text);
+        res.writeHead(200, {
+          'Content-Type': MIME_TYPES[ext] || 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store'
+        });
+        return res.end(html);
+      }
+    }
     res.writeHead(200, {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
       'Cache-Control': (isSharedAsset && !DEV_QUICK_TEST_LOGIN) ? 'public, max-age=300' : 'no-store'
