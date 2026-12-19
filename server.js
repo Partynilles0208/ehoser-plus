@@ -1012,6 +1012,62 @@ async function savePlatformConfig(cfg) {
   return clean;
 }
 
+const SITEMAP_SETTINGS_KEY = 'sitemap_xml_v1';
+const SITEMAP_MAX_BYTES = 100000;
+let sitemapXmlCache = { val: '', ts: 0, loaded: false };
+
+function getDefaultSitemapXml() {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${APP_PUBLIC_URL}/</loc></url>\n  <url><loc>${APP_PUBLIC_URL}/labs/</loc></url>\n  <url><loc>${APP_PUBLIC_URL}/llms.txt</loc></url>\n</urlset>\n`;
+}
+
+function validateSitemapXml(raw) {
+  const xml = String(raw ?? '').trim();
+  if (!xml) {
+    return { ok: false, error: 'Sitemap XML darf nicht leer sein.' };
+  }
+  if (Buffer.byteLength(xml, 'utf8') > SITEMAP_MAX_BYTES) {
+    return { ok: false, error: `Sitemap XML ist zu groß (max. ${SITEMAP_MAX_BYTES} Bytes).` };
+  }
+  const hasUrlset = /<urlset\b[^>]*>[\s\S]*<\/urlset>/i.test(xml);
+  const hasSitemapIndex = /<sitemapindex\b[^>]*>[\s\S]*<\/sitemapindex>/i.test(xml);
+  if (!hasUrlset && !hasSitemapIndex) {
+    return { ok: false, error: 'Ungültiges Sitemap-XML: Ein <urlset>…</urlset> oder <sitemapindex>…</sitemapindex> Block ist erforderlich.' };
+  }
+  return { ok: true, xml: xml.endsWith('\n') ? xml : `${xml}\n` };
+}
+
+async function getSitemapXml(forceFresh = false) {
+  const now = Date.now();
+  if (!forceFresh && sitemapXmlCache.loaded && (now - sitemapXmlCache.ts) < 10000) {
+    const custom = sitemapXmlCache.val;
+    return { xml: custom || getDefaultSitemapXml(), isCustom: Boolean(custom) };
+  }
+  try {
+    const raw = await db.settings.get(SITEMAP_SETTINGS_KEY);
+    const clean = String(raw || '').trim();
+    const val = clean ? (clean.endsWith('\n') ? clean : `${clean}\n`) : '';
+    sitemapXmlCache = { val, ts: now, loaded: true };
+    return { xml: val || getDefaultSitemapXml(), isCustom: Boolean(val) };
+  } catch {
+    const custom = sitemapXmlCache.val;
+    return { xml: custom || getDefaultSitemapXml(), isCustom: Boolean(custom) };
+  }
+}
+
+async function saveSitemapXml(rawXml) {
+  const check = validateSitemapXml(rawXml);
+  if (!check.ok) throw new Error(check.error);
+  await db.settings.set(SITEMAP_SETTINGS_KEY, check.xml);
+  sitemapXmlCache = { val: check.xml, ts: Date.now(), loaded: true };
+  return { xml: check.xml, isCustom: true };
+}
+
+async function resetSitemapXml() {
+  await db.settings.set(SITEMAP_SETTINGS_KEY, '');
+  sitemapXmlCache = { val: '', ts: Date.now(), loaded: true };
+  return { xml: getDefaultSitemapXml(), isCustom: false };
+}
+
 async function getAdminAuditLog() {
   try {
     const raw = await db.settings.get('admin_audit_log_v1');
@@ -3802,7 +3858,8 @@ async function ensureWaitlistUnlockedAndNotified() {
       const aiCleared = aiGameRatingCache.size;
       kindlyFeedCache.clear();
       aiGameRatingCache.clear();
-      await appendAdminAuditLog(user, 'cache.clear', 'Feed & AI Ratings', `Feed: ${feedCleared}, KI: ${aiCleared}`);
+      sitemapXmlCache = { val: '', ts: 0, loaded: false };
+      await appendAdminAuditLog(user, 'cache.clear', 'Feed, AI Ratings & Sitemap', `Feed: ${feedCleared}, KI: ${aiCleared}`);
       return sendJson(res, 200, { success: true, feedCleared, aiCleared });
     }
 
@@ -3849,6 +3906,58 @@ async function ensureWaitlistUnlockedAndNotified() {
         success: true,
         config: saved,
         activeGateCode: saved.gateCodeOverride || ACCESS_GATE_CODE
+      });
+    }
+
+    if (pathname === '/api/admin/sitemap' && method === 'GET') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const data = await getSitemapXml(true);
+      return sendJson(res, 200, {
+        xml: data.xml,
+        defaultXml: getDefaultSitemapXml(),
+        isCustom: data.isCustom,
+        publicUrl: `${APP_PUBLIC_URL}/sitemap.xml`,
+        maxBytes: SITEMAP_MAX_BYTES
+      });
+    }
+
+    if (pathname === '/api/admin/sitemap' && method === 'PUT') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const body = await readJsonBody(req);
+      try {
+        const saved = await saveSitemapXml(body.xml);
+        const urlCount = (saved.xml.match(/<url\b/gi) || []).length;
+        await appendAdminAuditLog(user, 'sitemap.update', '/sitemap.xml', `${urlCount} URLs, ${Buffer.byteLength(saved.xml, 'utf8')} Bytes`);
+        return sendJson(res, 200, {
+          success: true,
+          xml: saved.xml,
+          defaultXml: getDefaultSitemapXml(),
+          isCustom: saved.isCustom,
+          publicUrl: `${APP_PUBLIC_URL}/sitemap.xml`,
+          maxBytes: SITEMAP_MAX_BYTES
+        });
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message || 'Ungültige Sitemap.' });
+      }
+    }
+
+    if (pathname === '/api/admin/sitemap/reset' && method === 'POST') {
+      const user = await getCurrentUser(req);
+      if (!requireAuth(user, res)) return;
+      if (!isAdminUser(user, ownerCfg)) return sendJson(res, 403, { error: 'Nur Admins haben Zugriff.' });
+      const data = await resetSitemapXml();
+      await appendAdminAuditLog(user, 'sitemap.reset', '/sitemap.xml', 'Auf Standard zurückgesetzt');
+      return sendJson(res, 200, {
+        success: true,
+        xml: data.xml,
+        defaultXml: getDefaultSitemapXml(),
+        isCustom: data.isCustom,
+        publicUrl: `${APP_PUBLIC_URL}/sitemap.xml`,
+        maxBytes: SITEMAP_MAX_BYTES
       });
     }
 
@@ -5945,8 +6054,8 @@ Erstelle 10 elegante, deutschsprachige IDE-Arbeitsschritte und scharfsinnige, ps
       return res.end('# ehoser Labs\n\nehoser Labs ist ein Geheimprojekt, geleitet von Nils Becker und weiteren Unbekannten. Es geht um die ehoser bots, die immer versucht haben, Menschen zu manipulieren, um sich zu lieben. Weitere Informationen liegen nicht vor.\n');
     }
     if (relPath === '/sitemap.xml') {
-      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${APP_PUBLIC_URL}/</loc></url>\n  <url><loc>${APP_PUBLIC_URL}/labs/</loc></url>\n  <url><loc>${APP_PUBLIC_URL}/llms.txt</loc></url>\n</urlset>\n`;
-      res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+      const { xml } = await getSitemapXml();
+      res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=60' });
       return res.end(xml);
     }
 
