@@ -3,90 +3,52 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ehoser+ Control Center – App Hub</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin></script>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>ehoser+ – Apps</title>
+  <link rel="icon" href="/shared/mark.svg" type="image/svg+xml" />
+  <link rel="preload" href="/shared/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/shared/layout.css" />
   <script src="/shared/qrcode-generator.js"></script>
   <script src="/shared/ehoser-ui.js"></script>
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+  <link rel="stylesheet" href="/shared/dashboard.css" />
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
-  <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.14),transparent_65%)] z-0"></div>
   <div id="ehoser-header"></div>
-
-  <main class="w-full pt-20 relative z-10 flex-1">
-    <div class="w-full max-w-[1440px] mx-auto px-4 md:px-10 py-6 flex flex-col gap-6">
-      <!-- Top Control Hub Banner -->
-      <div class="relative w-full rounded-3xl p-6 sm:p-8 legend-halo-border legend-card shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_50px_rgba(245,158,11,0.18)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 overflow-hidden">
-        <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-primary/15 blur-[80px] pointer-events-none"></div>
-        <div class="flex items-center gap-5 z-10">
-          <div class="p-1 rounded-2xl bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-700 shadow-[0_0_35px_rgba(245,158,11,0.45)] legend-float shrink-0">
-            <img src="/shared/assets/app-ki.jpg" alt="ehoser Control Center" class="w-16 h-16 rounded-2xl object-cover bg-[#141008]" />
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-label-xs text-[10px] uppercase tracking-[0.25em] text-primary font-bold">ehoser+ App-Zentrale</span>
-            </div>
-            <h1 class="font-headline-lg text-2xl sm:text-4xl font-extrabold gold-text-gradient mt-0.5">Control Center</h1>
-            <p class="text-sm text-on-surface-variant mt-1">Alle deine Apps an einem Ort inkl. ehoser Secrets, KI-Assistent, Weltkarte, Spiele &amp; Notizen.</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-3 z-10 flex-wrap">
-          <button type="button" onclick="window.ControlCenterApps && window.ControlCenterApps.openApp('ki')" class="px-4 py-2.5 rounded-xl btn-legend-gold text-xs flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[17px]">auto_awesome</span>
-            <span>ehoser AI öffnen</span>
-          </button>
-          <div class="px-4 py-2 rounded-full bg-black/50 border border-primary/30 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="font-label-sm text-xs text-on-surface">13 Apps Live</span>
-          </div>
-        </div>
+  <main class="dashboard">
+    <div id="appsHubView">
+      <div class="app-heading">
+        <h1>Apps</h1>
+        <label class="app-search">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input id="appSearchInput" type="search" aria-label="Apps durchsuchen" placeholder="App suchen">
+        </label>
       </div>
-
-      <!-- Full-Width Apps Hub + Active App Workspace -->
-      <section class="w-full flex flex-col gap-6">
-        <div id="appsHubView" class="flex flex-col gap-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="relative flex-1">
-              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
-              <input id="appSearchInput" type="text" placeholder="App suchen (z.B. KI, Weltkarte, Wetter, Notizen, Spiele)..." class="w-full bg-surface-container-low border border-primary/25 rounded-xl pl-11 pr-4 py-3 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary" />
-            </div>
-            <div class="flex items-center gap-1.5 bg-surface-container-low p-1.5 rounded-xl border border-primary/15 overflow-x-auto">
-              <button data-app-cat="all" class="app-cat-btn px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary-container text-xs font-bold whitespace-nowrap">Alle (13)</button>
-              <button data-app-cat="ki" class="app-cat-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-xs whitespace-nowrap">KI &amp; Welt</button>
-              <button data-app-cat="prod" class="app-cat-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-xs whitespace-nowrap">Produktivität</button>
-              <button data-app-cat="dev" class="app-cat-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-xs whitespace-nowrap">Dev &amp; Security</button>
-              <button data-app-cat="games" class="app-cat-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-xs whitespace-nowrap">Spiele</button>
-            </div>
-          </div>
-
-          <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
-        </div>
-
+      <div class="filters" role="group" aria-label="Kategorien">
+        <button data-app-cat="all" aria-pressed="true" class="app-cat-btn">Alle</button>
+        <button data-app-cat="ki" aria-pressed="false" class="app-cat-btn">KI &amp; Welt</button>
+        <button data-app-cat="prod" aria-pressed="false" class="app-cat-btn">Alltag</button>
+        <button data-app-cat="dev" aria-pressed="false" class="app-cat-btn">Werkzeuge</button>
+        <button data-app-cat="games" aria-pressed="false" class="app-cat-btn">Spiele</button>
+      </div>
+      <div id="appsGrid" aria-live="polite"></div>
+    </div>
         <!-- Active App Runner View -->
-        <div id="appRunnerView" class="hidden flex-col gap-5 rounded-3xl bg-gradient-to-b from-[#211a0c]/95 via-[#161209]/95 to-[#0f0c06]/95 border border-primary/30 p-5 sm:p-7 shadow-[0_12px_50px_rgba(0,0,0,0.85)]">
+        <div id="appRunnerView" class="hidden flex-col gap-5 rounded-3xl legend-card p-4 sm:p-7">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-primary/20">
             <div class="flex items-center gap-3.5">
               <button id="backToAppsBtn" class="px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/25 text-primary text-xs font-bold flex items-center gap-1.5 transition">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span> Alle Apps
               </button>
-              <img id="runnerAssetImg" src="/shared/assets/app-ki.jpg" alt="" class="w-11 h-11 rounded-xl object-cover border border-primary/40 shadow" />
+              <span id="runnerIcon" class="tile-icon material-symbols-outlined" aria-hidden="true"></span>
               <div>
                 <h2 id="runnerTitle" class="font-headline-sm text-lg font-bold text-on-surface">App</h2>
                 <p id="runnerDesc" class="text-xs text-outline"></p>
               </div>
             </div>
-            <span id="runnerBadge" class="px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary font-mono text-[10px] font-bold uppercase"></span>
+
           </div>
           <div id="runnerContent" class="min-h-[420px]"></div>
         </div>
-      </section>
-    </div>
   </main>
 
   <div id="ehoser-footer"></div>

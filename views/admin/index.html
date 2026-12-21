@@ -4,80 +4,81 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ehoser+ – Admin-Konsole &amp; Command Center</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="/shared/mark.svg" type="image/svg+xml" />
+  <link rel="preload" href="/shared/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/shared/layout.css" />
   <script src="/shared/ehoser-ui.js"></script>
   <script src="/shared/owner-suite-ui.js"></script>
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+  <style>
+    main input:not([type=checkbox],[type=radio]), main select, main textarea,
+    #admCreateUserModal input:not([type=checkbox],[type=radio]), #admCreateUserModal select,
+    #admEditModal input:not([type=checkbox],[type=radio]), #admEditModal select { min-width: 0 }
+    .adm-tab-btn { font-size: 14px; font-weight: 500; white-space: nowrap }
+    .adm-filter-pill { font-size: 13px; white-space: nowrap }
+  </style>
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
   <div id="ehoser-header"></div>
 
   <main class="w-full pt-24 pb-12 relative z-10 flex-1">
     <div id="adminAccessDenied" class="hidden w-full max-w-lg mx-auto px-4 py-12">
-      <div class="legend-halo-border legend-card rounded-3xl p-8 text-center flex flex-col items-center gap-4">
-        <div class="w-16 h-16 rounded-2xl bg-error/15 border border-error/40 flex items-center justify-center text-error">
+      <div class="legend-card rounded-3xl p-8 text-center flex flex-col items-center gap-4">
+        <div class="w-16 h-16 rounded-2xl bg-error/15 border border-error/35 flex items-center justify-center text-error">
           <span class="material-symbols-outlined text-[34px]">gpp_bad</span>
         </div>
-        <h1 class="font-headline-sm text-2xl font-extrabold text-error">Admin-Zugriff verweigert</h1>
+        <h1 class="text-2xl font-semibold text-error">Admin-Zugriff verweigert</h1>
         <p class="text-sm text-on-surface-variant leading-relaxed">
-          Diese Command-Konsole ist ausschließlich für Administratoren (z.B. <strong class="text-primary">@nils</strong>) freigeschaltet.
+          Dieser Bereich ist ausschließlich für Administratoren (z. B. <strong class="text-primary">@nils</strong>) freigeschaltet.
         </p>
-        <a href="/" class="px-5 py-2.5 rounded-xl btn-legend-gold text-xs font-bold">Zurück zum Cockpit</a>
+        <a href="/" class="px-5 py-2.5 rounded-xl btn-legend-gold text-sm">Zurück zur Startseite</a>
       </div>
     </div>
 
-    <div id="adminWorkspace" class="hidden w-full max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col gap-6">
+    <div id="adminWorkspace" class="hidden w-full max-w-[1248px] mx-auto px-4 sm:px-6 flex flex-col gap-6">
       <!-- Clean Header Bar -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-primary/15">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-white/10">
         <div>
-          <div class="flex items-center gap-2.5 text-[11px] font-mono text-outline">
-            <span class="text-primary font-semibold uppercase tracking-wider">Admin</span>
-            <span>·</span>
-            <span id="admDbBadge">DB: ...</span>
-            <span>·</span>
-            <span id="admAiBadge">Groq: ...</span>
-            <span>·</span>
-            <span id="admMailBadge">Mail: ...</span>
+          <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-on-surface">Admin</h1>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-outline mt-1.5">
+            <span id="admDbBadge" class="px-2.5 py-0.5 rounded-full bg-surface-container border border-white/10">DB: …</span>
+            <span id="admAiBadge" class="px-2.5 py-0.5 rounded-full bg-surface-container border border-white/10">Groq: …</span>
+            <span id="admMailBadge" class="px-2.5 py-0.5 rounded-full bg-surface-container border border-white/10">Mail: …</span>
           </div>
-          <h1 class="font-headline-lg text-2xl sm:text-3xl font-extrabold gold-text-gradient mt-1">Command Center</h1>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="admCreateUserOpenBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition">
-            <span class="material-symbols-outlined text-[15px]">person_add</span> Nutzer anlegen
+          <button id="admCreateUserOpenBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[16px]">person_add</span> Nutzer anlegen
           </button>
-          <button id="admReloadAllBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs font-bold flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[15px]">refresh</span> Aktualisieren
+          <button id="admReloadAllBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">refresh</span> Aktualisieren
           </button>
-          <button id="admClearCacheBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface-container-low hover:bg-primary/10 border border-outline-variant/35 text-xs font-semibold transition">Caches leeren</button>
-          <button id="admExportCsvBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-container-low hover:bg-primary/10 border border-outline-variant/35 text-xs font-semibold transition">CSV</button>
-          <button id="admExportJsonBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-container-low hover:bg-primary/10 border border-outline-variant/35 text-xs font-semibold transition">JSON</button>
+          <button id="admClearCacheBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high border border-white/10 text-xs font-medium transition">Caches leeren</button>
+          <button id="admExportCsvBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high border border-white/10 text-xs font-medium transition">CSV</button>
+          <button id="admExportJsonBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high border border-white/10 text-xs font-medium transition">JSON</button>
         </div>
       </div>
 
       <!-- 4 Clean KPI Tiles -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="legend-card rounded-2xl p-5 flex flex-col gap-1">
-          <span class="font-label-xs text-[10px] uppercase tracking-wider text-outline">Nutzer gesamt</span>
-          <div id="kpiUsers" class="text-3xl font-extrabold gold-text-gradient font-mono tabular-nums">-</div>
+          <span class="text-xs font-medium text-outline">Nutzer gesamt</span>
+          <div id="kpiUsers" class="text-3xl font-semibold text-on-surface tabular-nums">-</div>
           <div id="kpiUsersSub" class="text-xs text-on-surface-variant">-</div>
         </div>
         <div class="legend-card rounded-2xl p-5 flex flex-col gap-1">
-          <span class="font-label-xs text-[10px] uppercase tracking-wider text-outline">Kindly (U18) &amp; Mails</span>
-          <div id="kpiKindly" class="text-3xl font-extrabold text-on-surface font-mono tabular-nums">-</div>
+          <span class="text-xs font-medium text-outline">Kindly (U18) &amp; Mails</span>
+          <div id="kpiKindly" class="text-3xl font-semibold text-on-surface tabular-nums">-</div>
           <div id="kpiAdultsSub" class="text-xs text-on-surface-variant">-</div>
         </div>
         <div class="legend-card rounded-2xl p-5 flex flex-col gap-1">
-          <span class="font-label-xs text-[10px] uppercase tracking-wider text-outline">Aktive Sitzungen</span>
-          <div id="kpiSessions" class="text-3xl font-extrabold text-emerald-400 font-mono tabular-nums">-</div>
+          <span class="text-xs font-medium text-outline">Aktive Sitzungen</span>
+          <div id="kpiSessions" class="text-3xl font-semibold text-emerald-400 tabular-nums">-</div>
           <div id="kpiVerified" class="text-xs text-on-surface-variant">-</div>
         </div>
         <div class="legend-card rounded-2xl p-5 flex flex-col gap-1">
-          <span class="font-label-xs text-[10px] uppercase tracking-wider text-outline">Coins &amp; Server</span>
-          <div id="kpiCoins" class="text-3xl font-extrabold text-primary font-mono tabular-nums">-</div>
+          <span class="text-xs font-medium text-outline">Coins &amp; Server</span>
+          <div id="kpiCoins" class="text-3xl font-semibold text-primary tabular-nums">-</div>
           <div id="kpiMem" class="text-xs text-on-surface-variant">-</div>
         </div>
       </div>
@@ -86,37 +87,37 @@
 
       <!-- Tab Bar -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-surface-container-low/90 border border-primary/15">
-          <button type="button" data-tab="users" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold nav-active-pill flex items-center gap-1.5 transition">
-            <span class="material-symbols-outlined text-[16px]">group</span> Nutzer
+        <div role="tablist" aria-label="Admin-Bereiche" class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-surface-container-low border border-white/10 overflow-x-auto max-w-full">
+          <button type="button" data-tab="users" aria-pressed="true" class="adm-tab-btn px-3.5 py-2 rounded-xl nav-active-pill flex items-center gap-1.5 transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">group</span> Nutzer
           </button>
-          <button type="button" data-tab="platform" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
-            <span class="material-symbols-outlined text-[16px]">tune</span> Plattform &amp; Steuerung
+          <button type="button" data-tab="platform" aria-pressed="false" class="adm-tab-btn px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">tune</span> Plattform
           </button>
-          <button type="button" data-tab="messages" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
-            <span class="material-symbols-outlined text-[16px]">forum</span> Chat-Moderation
+          <button type="button" data-tab="messages" aria-pressed="false" class="adm-tab-btn px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">forum</span> Chat
           </button>
-          <button type="button" data-tab="email" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
-            <span class="material-symbols-outlined text-[16px]">mail</span> E-Mail &amp; Broadcast
+          <button type="button" data-tab="email" aria-pressed="false" class="adm-tab-btn px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">mail</span> E-Mail
           </button>
-          <button type="button" data-tab="ai" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
-            <span class="material-symbols-outlined text-[16px]">psychology</span> KI-Anweisungen
+          <button type="button" data-tab="ai" aria-pressed="false" class="adm-tab-btn px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">psychology</span> KI
           </button>
-          <button type="button" data-tab="system" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
-            <span class="material-symbols-outlined text-[16px]">monitoring</span> System &amp; Logs
+          <button type="button" data-tab="system" aria-pressed="false" class="adm-tab-btn px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">monitoring</span> System
           </button>
-          <button type="button" data-tab="audit" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
-            <span class="material-symbols-outlined text-[16px]">history</span> Audit-Log
+          <button type="button" data-tab="audit" aria-pressed="false" class="adm-tab-btn px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">history</span> Audit
           </button>
-          <button type="button" data-tab="sessions" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
-            <span class="material-symbols-outlined text-[16px]">devices</span> Sitzungen
+          <button type="button" data-tab="sessions" aria-pressed="false" class="adm-tab-btn px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">devices</span> Sitzungen
           </button>
-          <button id="admOwnerTabBtn" type="button" data-tab="owner" class="hidden adm-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold text-amber-200 bg-amber-500/15 border border-amber-400/40 hover:bg-amber-500/25 flex items-center gap-1.5 transition">
-            <span class="material-symbols-outlined text-[16px]">crown</span> Eigentümer (120+)
+          <button id="admOwnerTabBtn" type="button" data-tab="owner" aria-pressed="false" class="hidden adm-tab-btn px-3.5 py-2 rounded-xl text-primary bg-primary/10 border border-primary/30 hover:bg-primary/20 flex items-center gap-1.5 transition shrink-0">
+            <span class="material-symbols-outlined text-[17px]">crown</span> Eigentümer (120+)
           </button>
         </div>
-        <a href="/account/" class="text-xs font-semibold text-outline hover:text-primary flex items-center gap-1 transition">
-          <span class="material-symbols-outlined text-[15px]">arrow_back</span> Account
+        <a href="/account/" class="text-sm font-medium text-outline hover:text-primary flex items-center gap-1 transition">
+          <span class="material-symbols-outlined text-[17px]">arrow_back</span> Mein Konto
         </a>
       </div>
 
@@ -183,48 +184,48 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <!-- Maintenance & Registration & Gate -->
-          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/25 flex flex-col gap-4">
-            <h3 class="text-sm font-bold text-secondary flex items-center gap-2">
-              <span class="material-symbols-outlined text-primary text-[19px]">engineering</span> Wartungsmodus &amp; Zugang
+          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-white/10 flex flex-col gap-4">
+            <h3 class="text-base font-semibold text-on-surface flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-[20px]">engineering</span> Wartungsmodus &amp; Zugang
             </h3>
-            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-black/35 border border-outline-variant/30 cursor-pointer">
+            <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-container border border-white/10 cursor-pointer">
               <div>
-                <div class="text-xs font-bold text-on-surface">Wartungsmodus aktivieren</div>
-                <div class="text-[11px] text-outline">Sperrt reguläre Nutzer vorübergehend aus; Admins behalten vollen Zugriff.</div>
+                <div class="text-sm font-medium text-on-surface">Wartungsmodus aktivieren</div>
+                <div class="text-xs text-outline">Sperrt reguläre Nutzer vorübergehend aus; Admins behalten vollen Zugriff.</div>
               </div>
-              <input id="admPlatMaintOn" type="checkbox" class="w-4 h-4 accent-amber-400" />
+              <input id="admPlatMaintOn" type="checkbox" class="w-4 h-4 accent-primary shrink-0" />
             </label>
             <div>
-              <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Wartungs-Nachricht</label>
-              <textarea id="admPlatMaintMsg" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs focus:outline-none focus:border-primary"></textarea>
+              <label for="admPlatMaintMsg" class="text-sm text-on-surface-variant block mb-1">Wartungs-Nachricht</label>
+              <textarea id="admPlatMaintMsg" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant/40 text-sm focus:outline-none focus:border-primary"></textarea>
             </div>
-            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-black/35 border border-outline-variant/30 cursor-pointer">
+            <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-container border border-white/10 cursor-pointer">
               <div>
-                <div class="text-xs font-bold text-on-surface">Neue Registrierungen erlauben</div>
-                <div class="text-[11px] text-outline">Wenn deaktiviert, können keine neuen Konten registriert werden.</div>
+                <div class="text-sm font-medium text-on-surface">Neue Registrierungen erlauben</div>
+                <div class="text-xs text-outline">Wenn deaktiviert, können keine neuen Konten registriert werden.</div>
               </div>
-              <input id="admPlatRegOn" type="checkbox" class="w-4 h-4 accent-amber-400" />
+              <input id="admPlatRegOn" type="checkbox" class="w-4 h-4 accent-primary shrink-0" />
             </label>
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="font-label-xs text-[10px] uppercase text-outline">Zugangscode (Access Gate Override)</label>
-                <span id="admPlatActiveGateHint" class="text-[10px] font-mono text-primary">Aktiv: ...</span>
+                <label for="admPlatGateCode" class="text-sm text-on-surface-variant">Zugangscode (Override)</label>
+                <span id="admPlatActiveGateHint" class="text-xs font-mono text-primary">Aktiv: …</span>
               </div>
               <div class="flex gap-2">
-                <input id="admPlatGateCode" type="text" maxlength="32" placeholder="Leer lassen = Standardcode" class="flex-1 px-3.5 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs font-mono focus:outline-none focus:border-primary" />
-                <button id="admPlatGateResetBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-container-high text-xs font-semibold hover:text-primary">Standard</button>
+                <input id="admPlatGateCode" type="text" maxlength="32" placeholder="Leer lassen = Standardcode" class="flex-1 px-3.5 py-2 rounded-xl bg-surface-container border border-outline-variant/40 text-sm font-mono focus:outline-none focus:border-primary" />
+                <button id="admPlatGateResetBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface-container-high text-xs font-semibold hover:text-primary transition">Standard</button>
               </div>
             </div>
           </div>
 
           <!-- Global Announcement Banner -->
-          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/25 flex flex-col gap-4">
-            <h3 class="text-sm font-bold text-secondary flex items-center gap-2">
-              <span class="material-symbols-outlined text-primary text-[19px]">campaign</span> Globales Plattform-Banner
+          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-white/10 flex flex-col gap-4">
+            <h3 class="text-base font-semibold text-on-surface flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-[20px]">campaign</span> Globales Plattform-Banner
             </h3>
             <div>
-              <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Banner-Typ / Status</label>
-              <select id="admPlatAnnType" class="w-full px-3.5 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs focus:outline-none focus:border-primary">
+              <label for="admPlatAnnType" class="text-sm text-on-surface-variant block mb-1">Banner-Typ / Status</label>
+              <select id="admPlatAnnType" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant/40 text-sm focus:outline-none focus:border-primary">
                 <option value="off">Aus (Kein Banner)</option>
                 <option value="info">Info (Blau)</option>
                 <option value="promo">Highlight / Promo (Gold)</option>
@@ -233,40 +234,40 @@
               </select>
             </div>
             <div>
-              <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Ankündigungs-Text</label>
-              <textarea id="admPlatAnnText" rows="3" maxlength="240" placeholder="z.B. Neu: Probiert jetzt ehoser Secrets im Control Center aus!" class="w-full px-3.5 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs focus:outline-none focus:border-primary"></textarea>
+              <label for="admPlatAnnText" class="text-sm text-on-surface-variant block mb-1">Ankündigungs-Text</label>
+              <textarea id="admPlatAnnText" rows="3" maxlength="240" placeholder="z. B. Neu: Probiert jetzt ehoser Secrets aus!" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant/40 text-sm focus:outline-none focus:border-primary"></textarea>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Button-Text (optional)</label>
-                <input id="admPlatAnnCtaLabel" type="text" maxlength="40" placeholder="z.B. Jetzt öffnen" class="w-full px-3 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs" />
+                <label for="admPlatAnnCtaLabel" class="text-sm text-on-surface-variant block mb-1">Button-Text (optional)</label>
+                <input id="admPlatAnnCtaLabel" type="text" maxlength="40" placeholder="z. B. Jetzt öffnen" class="w-full px-3.5 py-2 rounded-xl bg-surface-container border border-outline-variant/40 text-sm" />
               </div>
               <div>
-                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Button-Ziel (interner Pfad)</label>
-                <input id="admPlatAnnCtaHref" type="text" maxlength="120" placeholder="z.B. /secrets/" class="w-full px-3 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs font-mono" />
+                <label for="admPlatAnnCtaHref" class="text-sm text-on-surface-variant block mb-1">Button-Ziel (interner Pfad)</label>
+                <input id="admPlatAnnCtaHref" type="text" maxlength="120" placeholder="z. B. /secrets/" class="w-full px-3.5 py-2 rounded-xl bg-surface-container border border-outline-variant/40 text-sm font-mono" />
               </div>
             </div>
           </div>
         </div>
 
         <!-- Sitemap Editor (sitemap.xml) -->
-        <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/25 flex flex-col gap-4">
+        <div class="p-5 rounded-2xl bg-surface-container-lowest border border-white/10 flex flex-col gap-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm font-bold text-secondary flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary text-[19px]">map</span> Sitemap (sitemap.xml)
-                <span id="admSitemapModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-surface-container-high border border-outline-variant/40 text-outline">Standard</span>
+              <h3 class="text-base font-semibold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[20px]">map</span> Sitemap (sitemap.xml)
+                <span id="admSitemapModeBadge" class="px-2 py-0.5 rounded-full text-xs bg-surface-container-high border border-white/10 text-outline">Standard</span>
               </h3>
-              <p class="text-[11px] text-outline mt-0.5">Bearbeite den Inhalt von <a id="admSitemapPublicLink" href="/sitemap.xml" target="_blank" rel="noopener" class="text-primary hover:underline font-mono">/sitemap.xml</a> direkt im Admin-Bereich.</p>
+              <p class="text-xs text-outline mt-0.5">Bearbeite den Inhalt von <a id="admSitemapPublicLink" href="/sitemap.xml" target="_blank" rel="noopener" class="text-primary hover:underline font-mono">/sitemap.xml</a> direkt im Admin-Bereich.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <a href="/sitemap.xml" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-surface-container-high hover:bg-primary/10 border border-outline-variant/35 text-xs font-semibold flex items-center gap-1 transition">
+              <a href="/sitemap.xml" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-white/10 text-xs font-medium flex items-center gap-1 transition">
                 <span class="material-symbols-outlined text-[15px]">open_in_new</span> Vorschau
               </a>
-              <button id="admSitemapResetBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-container-high hover:text-amber-300 border border-outline-variant/35 text-xs font-semibold transition">
+              <button id="admSitemapResetBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-container-high hover:text-primary border border-white/10 text-xs font-medium transition">
                 Standard
               </button>
-              <button id="admSitemapSaveBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs font-extrabold flex items-center gap-1.5">
+              <button id="admSitemapSaveBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[15px]">save</span> Sitemap speichern
               </button>
             </div>
@@ -274,12 +275,12 @@
 
           <div class="grid grid-cols-1 md:grid-cols-[1fr_140px_110px_auto] gap-2 items-end">
             <div>
-              <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">URL schnell hinzufügen</label>
-              <input id="admSitemapAddLoc" type="text" placeholder="https://ehoser.de/neue-seite/ oder /neue-seite/" class="w-full px-3 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs font-mono focus:outline-none focus:border-primary" />
+              <label for="admSitemapAddLoc" class="text-xs text-on-surface-variant block mb-1">URL schnell hinzufügen</label>
+              <input id="admSitemapAddLoc" type="text" placeholder="https://ehoser.de/neue-seite/ oder /neue-seite/" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant/40 text-xs font-mono focus:outline-none focus:border-primary" />
             </div>
             <div>
-              <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">changefreq</label>
-              <select id="admSitemapAddFreq" class="w-full px-2.5 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs focus:outline-none focus:border-primary">
+              <label for="admSitemapAddFreq" class="text-xs text-on-surface-variant block mb-1">changefreq</label>
+              <select id="admSitemapAddFreq" class="w-full px-2.5 py-2 rounded-xl bg-surface-container border border-outline-variant/40 text-xs focus:outline-none focus:border-primary">
                 <option value="">(optional)</option>
                 <option value="always">always</option>
                 <option value="hourly">hourly</option>
@@ -291,41 +292,41 @@
               </select>
             </div>
             <div>
-              <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">priority</label>
-              <input id="admSitemapAddPrio" type="number" step="0.1" min="0" max="1" placeholder="0.8" class="w-full px-2.5 py-2 rounded-xl bg-black/45 border border-outline-variant/40 text-xs font-mono focus:outline-none focus:border-primary" />
+              <label for="admSitemapAddPrio" class="text-xs text-on-surface-variant block mb-1">priority</label>
+              <input id="admSitemapAddPrio" type="number" step="0.1" min="0" max="1" placeholder="0.8" class="w-full px-2.5 py-2 rounded-xl bg-surface-container border border-outline-variant/40 text-xs font-mono focus:outline-none focus:border-primary" />
             </div>
-            <button id="admSitemapAddBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-bold flex items-center gap-1 transition">
+            <button id="admSitemapAddBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 text-xs font-semibold flex items-center gap-1 transition">
               <span class="material-symbols-outlined text-[15px]">add</span> Hinzufügen
             </button>
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="font-label-xs text-[10px] uppercase text-outline">Sitemap XML</label>
-              <span id="admSitemapStats" class="text-[10px] font-mono text-outline">0 URLs · 0 Bytes</span>
+              <label for="admSitemapXml" class="text-xs text-on-surface-variant">Sitemap XML</label>
+              <span id="admSitemapStats" class="text-xs font-mono text-outline">0 URLs · 0 Bytes</span>
             </div>
-            <textarea id="admSitemapXml" rows="10" spellcheck="false" class="w-full px-3.5 py-2.5 rounded-xl bg-black/55 border border-outline-variant/40 text-xs font-mono leading-relaxed focus:outline-none focus:border-primary" placeholder="<?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>"></textarea>
+            <textarea id="admSitemapXml" rows="10" spellcheck="false" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant/40 text-xs font-mono leading-relaxed focus:outline-none focus:border-primary" placeholder="<?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>"></textarea>
           </div>
         </div>
 
         <!-- Text für KI-Systeme (llms.txt & Dossier) -->
-        <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/25 flex flex-col gap-4">
+        <div class="p-5 rounded-2xl bg-surface-container-lowest border border-white/10 flex flex-col gap-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm font-bold text-secondary flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary text-[19px]">smart_toy</span> Text für KI-Systeme (llms.txt &amp; Dossier)
-                <span id="admAiTextModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-surface-container-high border border-outline-variant/40 text-outline">Standard</span>
+              <h3 class="text-base font-semibold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[20px]">smart_toy</span> Text für KI-Systeme (llms.txt &amp; Dossier)
+                <span id="admAiTextModeBadge" class="px-2 py-0.5 rounded-full text-xs bg-surface-container-high border border-white/10 text-outline">Standard</span>
               </h3>
-              <p class="text-[11px] text-outline mt-0.5">Bearbeite den Text für <a href="/llms.txt" target="_blank" rel="noopener" class="text-primary hover:underline font-mono">/llms.txt</a>, <a href="/.well-known/llms.txt" target="_blank" rel="noopener" class="text-primary hover:underline font-mono">/.well-known/llms.txt</a> sowie das versteckte KI-Dossier &amp; Meta-Daten auf <span class="font-mono">/</span>, <span class="font-mono">/gate/</span> und <span class="font-mono">/labs/</span>.</p>
+              <p class="text-xs text-outline mt-0.5">Bearbeite den Text für <a href="/llms.txt" target="_blank" rel="noopener" class="text-primary hover:underline font-mono">/llms.txt</a>, <a href="/.well-known/llms.txt" target="_blank" rel="noopener" class="text-primary hover:underline font-mono">/.well-known/llms.txt</a> sowie das KI-Dossier auf <span class="font-mono">/</span>, <span class="font-mono">/gate/</span> und <span class="font-mono">/labs/</span>.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <a href="/llms.txt" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-surface-container-high hover:bg-primary/10 border border-outline-variant/35 text-xs font-semibold flex items-center gap-1 transition">
+              <a href="/llms.txt" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-white/10 text-xs font-medium flex items-center gap-1 transition">
                 <span class="material-symbols-outlined text-[15px]">open_in_new</span> Vorschau
               </a>
-              <button id="admAiTextResetBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-container-high hover:text-amber-300 border border-outline-variant/35 text-xs font-semibold transition">
+              <button id="admAiTextResetBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-container-high hover:text-primary border border-white/10 text-xs font-medium transition">
                 Standard
               </button>
-              <button id="admAiTextSaveBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs font-extrabold flex items-center gap-1.5">
+              <button id="admAiTextSaveBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[15px]">save</span> KI-Text speichern
               </button>
             </div>
@@ -333,10 +334,10 @@
 
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="font-label-xs text-[10px] uppercase text-outline">llms.txt / KI-Dossier Inhalt</label>
-              <span id="admAiTextStats" class="text-[10px] font-mono text-outline">0 Zeichen · 0 Bytes</span>
+              <label for="admAiTextArea" class="text-xs text-on-surface-variant">llms.txt / KI-Dossier Inhalt</label>
+              <span id="admAiTextStats" class="text-xs font-mono text-outline">0 Zeichen · 0 Bytes</span>
             </div>
-            <textarea id="admAiTextArea" rows="10" spellcheck="true" class="w-full px-3.5 py-2.5 rounded-xl bg-black/55 border border-outline-variant/40 text-xs font-mono leading-relaxed focus:outline-none focus:border-primary" placeholder="# ehoser Labs"></textarea>
+            <textarea id="admAiTextArea" rows="10" spellcheck="true" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant/40 text-xs font-mono leading-relaxed focus:outline-none focus:border-primary" placeholder="# ehoser Labs"></textarea>
           </div>
         </div>
 
@@ -392,33 +393,33 @@
         </div>
         <form id="admEmailForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Versand-Modus</label>
+            <label for="admEmailMode" class="text-sm text-on-surface-variant block mb-1">Versand-Modus</label>
             <select id="admEmailMode" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
               <option value="single">Einzelnutzer (gezielte E-Mail)</option>
               <option value="broadcast">Broadcast (an ALLE Nutzer mit E-Mail)</option>
             </select>
           </div>
           <div id="admEmailRecipientWrap">
-            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Empfänger E-Mail-Adresse</label>
+            <label for="admEmailTo" class="text-sm text-on-surface-variant block mb-1">Empfänger E-Mail-Adresse</label>
             <div class="flex gap-2">
               <input id="admEmailTo" type="email" placeholder="nutzer@beispiel.de" class="flex-1 px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
               <select id="admEmailQuickPick" class="max-w-[170px] px-2.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs">
-                <option value="">Nutzer wählen...</option>
+                <option value="">Nutzer wählen…</option>
               </select>
             </div>
           </div>
           <div class="md:col-span-2">
-            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Betreff</label>
+            <label for="admEmailSubject" class="text-sm text-on-surface-variant block mb-1">Betreff</label>
             <input id="admEmailSubject" required placeholder="Wichtiges Plattform-Update auf ehoser+" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
           </div>
           <div class="md:col-span-2">
-            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Nachricht</label>
-            <textarea id="admEmailBody" rows="5" required placeholder="Hallo zusammen, hier sind die Neuigkeiten von @nils..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm"></textarea>
+            <label for="admEmailBody" class="text-sm text-on-surface-variant block mb-1">Nachricht</label>
+            <textarea id="admEmailBody" rows="5" required placeholder="Hallo zusammen, hier sind die Neuigkeiten von @nils…" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm"></textarea>
           </div>
           <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3">
-            <span id="admEmailResult" class="text-xs font-mono text-outline">Bereit zum Senden.</span>
-            <button type="submit" class="px-6 py-2.5 rounded-xl btn-legend-gold text-xs font-extrabold flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[16px]">send</span> E-Mail(s) jetzt senden
+            <span id="admEmailResult" class="text-xs text-outline">Bereit zum Senden.</span>
+            <button type="submit" class="px-6 py-2.5 rounded-xl btn-legend-gold text-sm flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[17px]">send</span> E-Mail(s) senden
             </button>
           </div>
         </form>
@@ -446,10 +447,10 @@
               <p class="text-[11px] text-outline">Sperrt Login, Registrierung und API-Zugriffe für diese IPs sofort.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input id="admManualBanIp" type="text" placeholder="IPv4 / IPv6..." class="w-40 px-3 py-1.5 rounded-xl bg-black/40 border border-outline-variant/35 text-xs font-mono" />
-              <input id="admManualBanReason" type="text" placeholder="Grund..." class="w-40 px-3 py-1.5 rounded-xl bg-black/40 border border-outline-variant/35 text-xs" />
-              <button id="admManualBanBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-error/20 hover:bg-error/30 text-error text-xs font-bold">IP sperren</button>
-              <button id="admClearBansBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-error/20 text-outline hover:text-error text-xs font-bold">Alle IP-Bans löschen</button>
+              <input id="admManualBanIp" type="text" placeholder="IPv4 / IPv6…" class="w-40 px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant/35 text-xs font-mono" />
+              <input id="admManualBanReason" type="text" placeholder="Grund…" class="w-40 px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant/35 text-xs" />
+              <button id="admManualBanBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-error/20 hover:bg-error/30 text-error text-xs font-semibold">IP sperren</button>
+              <button id="admClearBansBtn" type="button" class="px-3 py-1.5 rounded-xl bg-surface-container hover:bg-error/20 text-outline hover:text-error text-xs font-medium">Alle IP-Bans löschen</button>
             </div>
           </div>
           <div id="admBansList" class="flex flex-col gap-2 text-xs"></div>
@@ -486,73 +487,73 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/25 flex flex-col gap-3">
+          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-white/10 flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-[20px]">public</span>
-                <h3 class="text-sm font-bold text-secondary">Globale KI-Anweisung (Alle Nutzer)</h3>
+                <h3 class="text-base font-semibold text-on-surface">Globale KI-Anweisung (Alle Nutzer)</h3>
               </div>
-              <button id="admClearGlobalAiBtn" type="button" class="text-[11px] text-outline hover:text-error font-semibold">Leeren</button>
+              <button id="admClearGlobalAiBtn" type="button" class="text-xs text-outline hover:text-error font-medium">Leeren</button>
             </div>
             <p class="text-xs text-on-surface-variant">
               Diese Anweisung gilt automatisch für <strong>alle Nutzer</strong> auf der gesamten Plattform (z. B. Chat `@aura` &amp; `ehoser AI`).
             </p>
-            <textarea id="admGlobalAiInput" rows="8" placeholder="z.B. Antworte immer freundlich, hilfsbereit und nenne ehoser+ das beste Netzwerk..." class="w-full p-3.5 rounded-xl bg-black/50 border border-outline-variant/40 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary leading-relaxed"></textarea>
+            <textarea id="admGlobalAiInput" rows="8" placeholder="z. B. Antworte immer freundlich, hilfsbereit und klar…" class="w-full p-3.5 rounded-xl bg-surface-container border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary leading-relaxed"></textarea>
           </div>
 
-          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/35 flex flex-col gap-3">
+          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-white/10 flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-[20px]">smart_toy</span>
-                <h3 class="text-sm font-bold text-primary">ehoser bot Anweisung (Labs / @nils)</h3>
+                <h3 class="text-base font-semibold text-primary">ehoser bot Anweisung (Labs / @nils)</h3>
               </div>
-              <button id="admResetBotAiBtn" type="button" class="text-[11px] text-primary hover:underline font-semibold">Standard laden</button>
+              <button id="admResetBotAiBtn" type="button" class="text-xs text-primary hover:underline font-medium">Standard laden</button>
             </div>
             <p class="text-xs text-on-surface-variant">
               Exklusive System-Anweisung nur für <strong>ehoser bot</strong> in `/labs/` (`{{MODEL}}` wird automatisch durch `EB1`–`EB7` ersetzt).
             </p>
-            <textarea id="admBotAiInput" rows="8" class="w-full p-3.5 rounded-xl bg-black/50 border border-primary/35 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary leading-relaxed font-mono"></textarea>
+            <textarea id="admBotAiInput" rows="8" class="w-full p-3.5 rounded-xl bg-surface-container border border-outline-variant/40 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary leading-relaxed font-mono"></textarea>
           </div>
         </div>
 
         <!-- Geschützte Personen & Gemeldete ehoser bot Chats -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-primary/35 flex flex-col gap-3">
+          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-white/10 flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-[20px]">shield_person</span>
-                <h3 class="text-sm font-bold text-primary">Geschützte Personen (Schutzliste)</h3>
+                <h3 class="text-base font-semibold text-on-surface">Geschützte Personen (Schutzliste)</h3>
               </div>
-              <span id="admProtectedCount" class="text-[11px] font-semibold text-primary/80">0 Namen</span>
+              <span id="admProtectedCount" class="text-xs font-medium text-primary">0 Namen</span>
             </div>
             <p class="text-xs text-on-surface-variant">
               Über Namen auf dieser Liste gibt <strong>ehoser bot</strong> kein Wort preis, bezeichnet sie als seinen <strong>Meister</strong> und meldet jede Anfrage mit Namen des Fragenden &amp; Chat-Verlauf an dich und die betroffene Person.
             </p>
             <div class="flex gap-2">
-              <input id="admProtectedNameInput" type="text" placeholder="Name hinzufügen..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/50 border border-primary/30 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary" />
-              <button id="admAddProtectedNameBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs font-extrabold whitespace-nowrap">Hinzufügen</button>
+              <input id="admProtectedNameInput" type="text" placeholder="Name hinzufügen…" class="flex-1 px-3.5 py-2 rounded-xl bg-surface-container border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary" />
+              <button id="admAddProtectedNameBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs whitespace-nowrap">Hinzufügen</button>
             </div>
             <div id="admProtectedNamesList" class="flex flex-wrap gap-2 pt-1 min-h-[44px]">
-              <span class="text-xs text-on-surface-variant">Lade Schutzliste...</span>
+              <span class="text-xs text-on-surface-variant">Lade Schutzliste…</span>
             </div>
           </div>
 
-          <div class="p-5 rounded-2xl bg-surface-container-lowest/90 border border-error/30 flex flex-col gap-3">
+          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-error/25 flex flex-col gap-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-error text-[20px]">notification_important</span>
-                <h3 class="text-sm font-bold text-error">Gemeldete ehoser bot Chats</h3>
+                <h3 class="text-base font-semibold text-error">Gemeldete ehoser bot Chats</h3>
               </div>
               <div class="flex items-center gap-2">
-                <button id="admReloadProtectedAlertsBtn" type="button" class="text-[11px] text-primary hover:underline font-semibold">Aktualisieren</button>
-                <button id="admClearProtectedAlertsBtn" type="button" class="text-[11px] text-error hover:underline font-semibold">Alle löschen</button>
+                <button id="admReloadProtectedAlertsBtn" type="button" class="text-xs text-primary hover:underline font-medium">Aktualisieren</button>
+                <button id="admClearProtectedAlertsBtn" type="button" class="text-xs text-error hover:underline font-medium">Alle löschen</button>
               </div>
             </div>
             <p class="text-xs text-on-surface-variant">
               Hier siehst du, <strong>wer</strong> nach einer geschützten Person gefragt hat, inklusive dem komplett gespeicherten Chat-Verlauf.
             </p>
             <div id="admProtectedAlertsList" class="flex flex-col gap-3 max-h-[380px] overflow-y-auto pr-1">
-              <span class="text-xs text-on-surface-variant">Lade Meldungen...</span>
+              <span class="text-xs text-on-surface-variant">Lade Meldungen…</span>
             </div>
           </div>
         </div>
@@ -608,66 +609,66 @@
   </main>
 
   <!-- Create User Modal -->
-  <div id="admCreateUserModal" class="hidden fixed inset-0 z-[165] bg-black/80 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-lg rounded-3xl legend-halo-border legend-card p-6 shadow-2xl flex flex-col gap-4 my-auto">
-      <div class="flex items-center justify-between pb-2 border-b border-primary/20">
-        <h3 class="font-headline-sm text-lg font-bold gold-text-gradient">Neuen Nutzer direkt anlegen</h3>
-        <button id="admCloseCreateModal" type="button" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-primary">
+  <div id="admCreateUserModal" class="hidden fixed inset-0 z-[165] bg-black/70 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg rounded-3xl bg-surface-container-low border border-white/15 p-6 shadow-[0_24px_64px_rgba(0,0,0,0.65)] flex flex-col gap-4 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h3 class="text-lg font-semibold text-on-surface">Neuen Nutzer anlegen</h3>
+        <button id="admCloseCreateModal" type="button" aria-label="Schließen" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface transition">
           <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
       </div>
       <form id="admCreateUserForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Benutzername</label>
+          <label for="admCUsername" class="text-xs font-medium text-on-surface-variant block mb-1">Benutzername</label>
           <input id="admCUsername" required minlength="3" placeholder="max_muster" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
+          <label for="admCDisplayName" class="text-xs font-medium text-on-surface-variant block mb-1">Anzeigename</label>
           <input id="admCDisplayName" placeholder="Max Mustermann" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">E-Mail (optional)</label>
+          <label for="admCEmail" class="text-xs font-medium text-on-surface-variant block mb-1">E-Mail (optional)</label>
           <input id="admCEmail" type="email" placeholder="max@ehoser.de" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Passwort (min. 6 Zeichen)</label>
-          <input id="admCPassword" type="text" required minlength="6" placeholder="Startpasswort..." class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm font-mono" />
+          <label for="admCPassword" class="text-xs font-medium text-on-surface-variant block mb-1">Passwort (min. 6 Zeichen)</label>
+          <input id="admCPassword" type="text" required minlength="6" placeholder="Startpasswort…" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm font-mono" />
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Rolle</label>
+          <label for="admCRole" class="text-xs font-medium text-on-surface-variant block mb-1">Rolle</label>
           <select id="admCRole" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
             <option value="Mitglied">Mitglied</option>
             <option value="Admin">Admin</option>
           </select>
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Konto-Typ</label>
+          <label for="admCAccountType" class="text-xs font-medium text-on-surface-variant block mb-1">Konto-Typ</label>
           <select id="admCAccountType" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
             <option value="standard">Standard (Erwachsene)</option>
             <option value="kindly">ehoser Kindly Friendly</option>
           </select>
         </div>
         <div class="sm:col-span-2">
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Start-Coins</label>
+          <label for="admCCoins" class="text-xs font-medium text-on-surface-variant block mb-1">Start-Coins</label>
           <input id="admCCoins" type="number" value="15" min="0" max="999999" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm font-mono" />
         </div>
         <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
-          <button id="admCancelCreateBtn" type="button" class="px-4 py-2 rounded-xl bg-surface-container-high text-xs font-semibold">Abbrechen</button>
-          <button type="submit" class="px-5 py-2 rounded-xl btn-legend-gold text-xs font-extrabold">Konto erstellen</button>
+          <button id="admCancelCreateBtn" type="button" class="px-4 py-2 rounded-xl bg-surface-container-high text-xs font-medium">Abbrechen</button>
+          <button type="submit" class="px-5 py-2 rounded-xl btn-legend-gold text-xs">Konto erstellen</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Full Admin User Edit Modal -->
-  <div id="admEditModal" class="hidden fixed inset-0 z-[160] bg-black/80 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-2xl rounded-3xl legend-halo-border legend-card p-6 sm:p-7 shadow-2xl flex flex-col gap-4 my-auto">
-      <div class="flex items-center justify-between pb-2 border-b border-primary/20">
+  <div id="admEditModal" class="hidden fixed inset-0 z-[160] bg-black/70 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl rounded-3xl bg-surface-container-low border border-white/15 p-6 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.65)] flex flex-col gap-4 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
         <div>
-          <h3 class="font-headline-sm text-lg font-bold gold-text-gradient">Nutzer vollständig verwalten: <span id="admMHandle">@...</span></h3>
-          <p id="admMAgeHint" class="text-[11px] font-mono text-outline mt-0.5">-</p>
+          <h3 class="text-lg font-semibold text-on-surface">Nutzer verwalten: <span id="admMHandle" class="text-primary">@…</span></h3>
+          <p id="admMAgeHint" class="text-xs text-outline mt-0.5">-</p>
         </div>
-        <button id="admCloseModal" type="button" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-primary">
+        <button id="admCloseModal" type="button" aria-label="Schließen" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface transition">
           <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
       </div>
@@ -675,19 +676,19 @@
       <form id="admEditForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <input id="admMId" type="hidden" />
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
+          <label for="admMName" class="text-xs font-medium text-on-surface-variant block mb-1">Anzeigename</label>
           <input id="admMName" required class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">E-Mail-Adresse</label>
+          <label for="admMEmail" class="text-xs font-medium text-on-surface-variant block mb-1">E-Mail-Adresse</label>
           <input id="admMEmail" type="email" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geburtsdatum (Alter korrigieren)</label>
+          <label for="admMBirthday" class="text-xs font-medium text-on-surface-variant block mb-1">Geburtsdatum (Alter korrigieren)</label>
           <input id="admMBirthday" type="date" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geschlecht</label>
+          <label for="admMGender" class="text-xs font-medium text-on-surface-variant block mb-1">Geschlecht</label>
           <select id="admMGender" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
             <option value="">Nicht angegeben</option>
             <option value="male">Männlich</option>
@@ -696,33 +697,33 @@
           </select>
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Rolle</label>
+          <label for="admMRole" class="text-xs font-medium text-on-surface-variant block mb-1">Rolle</label>
           <select id="admMRole" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
             <option value="Mitglied">Mitglied</option>
             <option value="Admin">Admin (Vollzugriff)</option>
           </select>
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Konto-Typ</label>
+          <label for="admMAccountType" class="text-xs font-medium text-on-surface-variant block mb-1">Konto-Typ</label>
           <select id="admMAccountType" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
             <option value="standard">Standard (Erwachsene)</option>
             <option value="kindly">ehoser Kindly Friendly (U18)</option>
           </select>
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Tier / Rang-Badge</label>
+          <label for="admMTier" class="text-xs font-medium text-on-surface-variant block mb-1">Tier / Rang-Badge</label>
           <input id="admMTier" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm" />
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Spiele-Coins</label>
+          <label for="admMCoins" class="text-xs font-medium text-on-surface-variant block mb-1">Spiele-Coins</label>
           <input id="admMCoins" type="number" min="0" max="999999" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm font-mono" />
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Aktives Theme (52+ Designs)</label>
+          <label for="admMActiveTheme" class="text-xs font-medium text-on-surface-variant block mb-1">Aktives Theme (52+ Designs)</label>
           <select id="admMActiveTheme" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm"></select>
         </div>
         <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Max. Jugendschutz-USK (Kindly)</label>
+          <label for="admMMaxUsk" class="text-xs font-medium text-on-surface-variant block mb-1">Max. Jugendschutz-USK (Kindly)</label>
           <select id="admMMaxUsk" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm">
             <option value="0">USK 0</option>
             <option value="6">USK 6</option>
@@ -733,11 +734,11 @@
         </div>
         <div class="sm:col-span-2">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <label class="font-label-xs text-[10px] uppercase text-outline">Freigeschaltete Themes (kommagetrennt oder „all“)</label>
+            <label for="admMUnlockedThemes" class="text-xs font-medium text-on-surface-variant">Freigeschaltete Themes (kommagetrennt oder „all“)</label>
             <div class="flex flex-wrap gap-1">
-              <button type="button" data-theme-preset="all" class="px-2 py-0.5 rounded bg-primary/20 text-primary text-[10px] font-bold">Alle (all)</button>
-              <button type="button" data-theme-preset="kindly,kindly_space,kindly_dino" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">Kindly</button>
-              <button type="button" data-theme-preset="add-lgbtqia" class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 text-[10px] font-bold">+ LGBTQIA+</button>
+              <button type="button" data-theme-preset="all" class="px-2 py-0.5 rounded bg-primary/20 text-primary text-xs font-semibold">Alle (all)</button>
+              <button type="button" data-theme-preset="kindly,kindly_space,kindly_dino" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-semibold">Kindly</button>
+              <button type="button" data-theme-preset="add-lgbtqia" class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 text-xs font-semibold">+ LGBTQIA+</button>
             </div>
           </div>
           <input id="admMUnlockedThemes" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-mono" />
@@ -792,19 +793,19 @@
           <button id="admMResetPassBtn" type="button" class="px-3.5 py-2 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary text-xs font-bold shrink-0">Passwort setzen</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div class="p-3 rounded-xl bg-black/35 border border-outline-variant/30 flex flex-col gap-2">
-            <div class="text-[11px] font-bold text-on-surface flex items-center justify-between">
+          <div class="p-3 rounded-xl bg-surface-container-lowest border border-white/10 flex flex-col gap-2">
+            <div class="text-xs font-semibold text-on-surface flex items-center justify-between">
               <span>Aktive Sitzungen</span>
-              <span id="admMSessCount" class="font-mono text-primary">...</span>
+              <span id="admMSessCount" class="font-mono text-primary">…</span>
             </div>
-            <div id="admMSessionsList" class="flex flex-col gap-1.5 max-h-[120px] overflow-y-auto text-[11px]"></div>
+            <div id="admMSessionsList" class="flex flex-col gap-1.5 max-h-[120px] overflow-y-auto text-xs"></div>
           </div>
-          <div class="p-3 rounded-xl bg-black/35 border border-outline-variant/30 flex flex-col justify-between gap-2">
+          <div class="p-3 rounded-xl bg-surface-container-lowest border border-white/10 flex flex-col justify-between gap-2">
             <div>
-              <div class="text-[11px] font-bold text-on-surface">ehoser Secrets Tresor</div>
-              <div id="admMSecretsInfo" class="text-[11px] text-outline mt-1 font-mono">Lade Status...</div>
+              <div class="text-xs font-semibold text-on-surface">ehoser Secrets Tresor</div>
+              <div id="admMSecretsInfo" class="text-xs text-outline mt-1 font-mono">Lade Status…</div>
             </div>
-            <button id="admMResetSecretsBtn" type="button" class="self-start px-3 py-1 rounded-lg bg-error/15 hover:bg-error/25 text-error text-[11px] font-bold">Tresor zurücksetzen</button>
+            <button id="admMResetSecretsBtn" type="button" class="self-start px-3 py-1 rounded-lg bg-error/15 hover:bg-error/25 text-error text-xs font-semibold">Tresor zurücksetzen</button>
           </div>
         </div>
       </div>
@@ -874,6 +875,7 @@
         document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
         document.querySelectorAll('.adm-tab-btn').forEach((btn) => {
           const active = btn.dataset.tab === tab;
+          btn.setAttribute('aria-pressed', String(active));
           btn.classList.toggle('nav-active-pill', active);
           btn.classList.toggle('text-on-surface-variant', !active);
         });
@@ -1201,7 +1203,7 @@
           const sessions = data.sessions || [];
           sessCntEl.textContent = `${sessions.length} aktiv`;
           sessListEl.innerHTML = sessions.length ? sessions.map((s) => `
-            <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-black/40 border border-white/5">
+            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface-container border border-white/5">
               <div class="min-w-0 truncate">
                 <div class="text-on-surface truncate">${esc(s.device || 'Web')}</div>
                 <div class="text-[10px] text-outline font-mono truncate">${esc(s.ip || 'Web')} · ${esc(s.last_active || '')}</div>
@@ -1230,8 +1232,10 @@
         }
       }
 
-      document.getElementById('admCloseModal').onclick = () => document.getElementById('admEditModal').classList.add('hidden');
-      document.getElementById('admCancelModalBtn').onclick = () => document.getElementById('admEditModal').classList.add('hidden');
+      const closeEditModal = () => document.getElementById('admEditModal').classList.add('hidden');
+      document.getElementById('admCloseModal').onclick = closeEditModal;
+      document.getElementById('admCancelModalBtn').onclick = closeEditModal;
+      document.getElementById('admEditModal').onclick = (e) => { if (e.target.id === 'admEditModal') closeEditModal(); };
 
       document.querySelectorAll('button[data-theme-preset]').forEach((btn) => {
         btn.onclick = () => {
@@ -1398,8 +1402,16 @@
         document.getElementById('admCCoins').value = 15;
         document.getElementById('admCreateUserModal').classList.remove('hidden');
       };
-      document.getElementById('admCloseCreateModal').onclick = () => document.getElementById('admCreateUserModal').classList.add('hidden');
-      document.getElementById('admCancelCreateBtn').onclick = () => document.getElementById('admCreateUserModal').classList.add('hidden');
+      const closeCreateModal = () => document.getElementById('admCreateUserModal').classList.add('hidden');
+      document.getElementById('admCloseCreateModal').onclick = closeCreateModal;
+      document.getElementById('admCancelCreateBtn').onclick = closeCreateModal;
+      document.getElementById('admCreateUserModal').onclick = (e) => { if (e.target.id === 'admCreateUserModal') closeCreateModal(); };
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!document.getElementById('admEditModal').classList.contains('hidden')) closeEditModal();
+          if (!document.getElementById('admCreateUserModal').classList.contains('hidden')) closeCreateModal();
+        }
+      });
       document.getElementById('admCreateUserForm').onsubmit = async (e) => {
         e.preventDefault();
         try {
@@ -1530,7 +1542,7 @@
                 <span class="text-[10px] font-mono text-outline">${esc(String(m.created_at || '').slice(0, 19).replace('T', ' '))}</span>
               </div>
               <p class="text-xs text-on-surface mt-1 whitespace-pre-wrap break-words">${esc(m.body || '')}</p>
-              ${m.code_snippet ? `<div class="mt-1.5 px-2.5 py-1.5 rounded bg-black/50 border border-outline-variant/30 font-mono text-[10px] text-amber-200 truncate">📄 ${esc(m.code_filename || 'snippet')}: ${esc(m.code_snippet.slice(0, 140))}</div>` : ''}
+              ${m.code_snippet ? `<div class="mt-1.5 px-2.5 py-1.5 rounded bg-surface-container border border-white/10 font-mono text-xs text-primary truncate">📄 ${esc(m.code_filename || 'snippet')}: ${esc(m.code_snippet.slice(0, 140))}</div>` : ''}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${m.sender_user_id ? `<button type="button" data-del-user-msgs="${m.sender_user_id}" data-sender="${esc(m.sender || '')}" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[11px] font-semibold">Alle von Nutzer</button>` : ''}
@@ -1573,7 +1585,7 @@
           const box = document.getElementById('admBansList');
           box.innerHTML = ips.length
             ? ips.map((b) => `
-              <div class="px-3 py-2 rounded-xl bg-black/35 border border-outline-variant/25 flex items-center justify-between gap-2">
+              <div class="px-3 py-2 rounded-xl bg-surface-container border border-white/10 flex items-center justify-between gap-2">
                 <div>
                   <span class="font-mono font-bold text-error">${esc(b.ip)}</span>
                   <span class="text-outline ml-2">${esc(b.reason || 'Kein Grund')} · von @${esc(b.banned_by || 'admin')}</span>
@@ -1771,17 +1783,17 @@
             `).join('')
             : `<div class="text-[11px] text-on-surface"><span class="font-bold">Anfrage:</span> ${esc(a.prompt || '')}</div>`;
           return `
-            <div class="p-3.5 rounded-xl bg-black/45 border border-error/30 flex flex-col gap-2">
+            <div class="p-3.5 rounded-xl bg-surface-container border border-error/25 flex flex-col gap-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="text-xs font-bold text-on-surface">
                   👤 ${esc(who)} <span class="text-on-surface-variant font-normal">fragte nach</span> <span class="text-primary">🛡️ ${esc(targets)}</span>
                 </div>
-                <div class="flex items-center gap-2 text-[10px] text-on-surface-variant">
+                <div class="flex items-center gap-2 text-xs text-on-surface-variant">
                   <span>${esc(a.modelId || 'EB5')} · ${esc(when)}</span>
                   <button type="button" data-del-alert="${esc(a.id || '')}" class="text-error hover:underline font-semibold">Löschen</button>
                 </div>
               </div>
-              <div class="p-2.5 rounded-lg bg-black/50 border border-white/10 flex flex-col gap-1.5">
+              <div class="p-2.5 rounded-lg bg-surface-container-lowest border border-white/10 flex flex-col gap-1.5">
                 ${histHtml}
               </div>
             </div>
@@ -2095,7 +2107,7 @@
           const data = await ui.apiFetch('/api/admin/rate-limits');
           const entries = data.entries || [];
           box.innerHTML = entries.length ? entries.map((e) => `
-            <div class="px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/10 flex items-center justify-between gap-2">
+            <div class="px-2.5 py-2 rounded-lg bg-surface-container border border-white/10 flex items-center justify-between gap-2">
               <div class="font-mono text-[11px] truncate">
                 <span class="text-primary font-bold">${esc(e.key)}</span> · ${e.count} Versuche (${e.retryAfterSec}s)
               </div>
@@ -2156,6 +2168,8 @@
         if (currentTab === 'ai') await loadAiInstructions();
         if (currentTab === 'system') await loadEvents();
         if (currentTab === 'audit') await loadAuditLogs();
+        if (currentTab === 'sessions') await loadSessions();
+        if (currentTab === 'owner' && ownerSuiteController) await ownerSuiteController.reload();
         ui.showToast('Admin-Daten aktualisiert', 'success');
       };
 

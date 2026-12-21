@@ -4,11 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ehoser bot · Love</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="/shared/mark.svg" type="image/svg+xml" />
+  <link rel="preload" href="/shared/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/shared/layout.css" />
   <script src="/shared/ehoser-ui.js"></script>
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
   <style>
@@ -23,50 +21,46 @@
       animation: loveFadeSlide 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .love-card {
-      background: linear-gradient(155deg, rgba(25, 16, 30, 0.88) 0%, rgba(12, 10, 19, 0.94) 55%, rgba(18, 12, 17, 0.96) 100%);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(244, 114, 182, 0.24);
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: #171b26ee;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.48);
     }
     .love-gradient-text {
-      background: linear-gradient(110deg, #fff5f8 0%, #f9a8d4 35%, #f5b82e 70%, #7dd3fc 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #fafaff;
+      letter-spacing: -0.03em;
     }
     .love-btn-primary {
-      background: linear-gradient(135deg, #f472b6 0%, #fb7185 45%, #f59e0b 100%);
-      color: #14090f;
-      font-weight: 800;
-      box-shadow: 0 10px 28px rgba(244, 114, 182, 0.36);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      background: linear-gradient(135deg, #ffca68 0%, #f48fb1 100%);
+      color: #1c140a;
+      font-weight: 600;
+      box-shadow: none;
+      transition: filter 0.2s ease, transform 0.2s ease;
     }
     .love-btn-primary:hover {
-      transform: translateY(-1px);
       filter: brightness(1.07);
-      box-shadow: 0 14px 36px rgba(244, 114, 182, 0.52);
     }
     .orient-chip {
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      transition: all 0.2s ease;
+      background: #0b0e16;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
     }
     .orient-chip:hover {
-      background: rgba(244, 114, 182, 0.14);
-      border-color: rgba(244, 114, 182, 0.55);
-      transform: translateY(-1px);
+      background: #202533;
+      border-color: rgba(244, 143, 177, 0.55);
     }
     .orient-chip.selected {
-      background: linear-gradient(135deg, rgba(244, 114, 182, 0.28), rgba(245, 158, 11, 0.2));
-      border-color: #f472b6;
-      box-shadow: 0 0 22px rgba(244, 114, 182, 0.3);
+      background: rgba(244, 143, 177, 0.16);
+      border-color: #f48fb1;
     }
     .meter-fill {
       animation: barFill 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    main input, main textarea { min-width: 0 }
   </style>
 </head>
-<body class="bg-[#07050a] font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
   <canvas id="love-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
   <!-- Floating Header during Survey -->
@@ -110,27 +104,27 @@
       </div>
 
       <!-- Account Gender Check Box -->
-      <div class="rounded-2xl bg-black/45 border border-white/10 p-4 sm:p-5 flex flex-col gap-3.5">
+      <div class="rounded-2xl bg-surface-container-lowest border border-white/10 p-4 sm:p-5 flex flex-col gap-3.5">
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 text-xs font-semibold text-white/90">
-            <span class="material-symbols-outlined text-[18px] text-sky-400">verified_user</span>
-            <span>Account-Informationen &amp; Geschlechts-Check</span>
+          <div class="flex items-center gap-2 text-sm font-medium text-on-surface">
+            <span class="material-symbols-outlined text-[19px] text-primary">verified_user</span>
+            <span>Account &amp; Geschlecht</span>
           </div>
-          <span id="introCheckStatus" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-mono text-[10px] font-bold">Prüfe…</span>
+          <span id="introCheckStatus" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-medium">Prüfe…</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10">
-            <div class="text-[10px] font-mono uppercase text-white/45">Dein Account</div>
-            <div id="introAccountName" class="text-sm font-bold text-white mt-0.5 truncate">—</div>
+          <div class="p-3 rounded-xl bg-surface-container border border-white/10">
+            <div class="text-xs text-outline">Dein Account</div>
+            <div id="introAccountName" class="text-sm font-semibold text-on-surface mt-0.5 truncate">—</div>
           </div>
-          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10">
-            <div class="text-[10px] font-mono uppercase text-white/45">Profil-Details</div>
-            <div id="introAccountMeta" class="text-xs font-semibold text-white/80 mt-1 truncate">—</div>
+          <div class="p-3 rounded-xl bg-surface-container border border-white/10">
+            <div class="text-xs text-outline">Profil-Details</div>
+            <div id="introAccountMeta" class="text-xs font-medium text-on-surface-variant mt-1 truncate">—</div>
           </div>
-          <div class="p-3 rounded-xl bg-white/[0.03] border border-pink-400/25">
-            <div class="text-[10px] font-mono uppercase text-pink-200/70">Registriertes Geschlecht</div>
-            <div id="introAccountGender" class="text-sm font-bold text-pink-300 mt-0.5">—</div>
+          <div class="p-3 rounded-xl bg-surface-container border border-pink-400/25">
+            <div class="text-xs text-pink-200/80">Geschlecht</div>
+            <div id="introAccountGender" class="text-sm font-semibold text-pink-300 mt-0.5">—</div>
           </div>
         </div>
 
@@ -338,10 +332,10 @@
 
   </main>
 
-  <!-- STAGE 6: FULLSCREEN EHOSER BOT DASHBOARD (Same Studio UI as Labs, enriched with Love Dossier & full personal knowledge) -->
-  <div id="loveBotDashboard" style="height:100dvh;max-height:100dvh;" class="hidden fixed inset-0 z-[160] w-screen bg-[#000000] text-[#ececec] flex overflow-hidden font-sans">
+  <!-- STAGE 6: FULLSCREEN EHOSER BOT DASHBOARD -->
+  <div id="loveBotDashboard" style="height:100dvh;max-height:100dvh;" class="hidden fixed inset-0 z-[160] w-screen bg-background text-on-surface flex overflow-hidden">
     <!-- Left Sidebar -->
-    <aside id="botSidebar" class="hidden md:flex fixed md:static inset-y-0 left-0 z-30 w-[268px] bg-[#0d0d0d] border-r border-white/[0.06] flex-col shrink-0">
+    <aside id="botSidebar" class="hidden md:flex fixed md:static inset-y-0 left-0 z-30 w-[268px] bg-surface-container-low border-r border-white/10 flex-col shrink-0">
       <div class="h-14 px-3.5 flex items-center justify-between shrink-0">
         <button id="botBrandResetBtn" type="button" class="flex items-center gap-2 text-white hover:opacity-85 transition">
           <span class="w-7 h-7 rounded-full border border-pink-400/40 bg-pink-500/15 flex items-center justify-center text-pink-300">
@@ -417,7 +411,7 @@
     </aside>
 
     <!-- Main Stage -->
-    <div class="flex-1 h-full min-h-0 flex flex-col bg-[#000000] min-w-0 relative overflow-hidden">
+    <div class="flex-1 h-full min-h-0 flex flex-col bg-background min-w-0 relative overflow-hidden">
       <div class="h-14 px-4 flex items-center justify-between shrink-0 border-b border-white/[0.05]">
         <div class="flex items-center gap-2">
           <button id="botOpenSideBtn" type="button" title="Seitenleiste öffnen" class="w-9 h-9 rounded-lg hover:bg-white/[0.08] text-white/75 hover:text-white flex items-center justify-center transition">
@@ -453,8 +447,8 @@
       </div>
 
       <!-- Herzens-Dossier Overlay Modal -->
-      <div id="dossierModal" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-xl rounded-3xl bg-[#110e15] border border-pink-400/30 p-6 shadow-2xl flex flex-col gap-4 max-h-[86dvh] overflow-y-auto">
+      <div id="dossierModal" class="hidden absolute inset-0 z-40 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-xl rounded-3xl bg-surface-container-low border border-white/15 p-6 shadow-[0_24px_64px_rgba(0,0,0,0.65)] flex flex-col gap-4 max-h-[86dvh] overflow-y-auto">
           <div class="flex items-center justify-between gap-2">
             <div>
               <div class="text-[10px] font-mono uppercase tracking-[0.2em] text-pink-300 font-bold">Persönliche Analyse · ehoser bot</div>
@@ -483,7 +477,7 @@
       <!-- Starter Chips + Composer -->
       <div class="w-full flex flex-col items-center px-4 pb-4 pt-2 shrink-0 gap-2.5">
         <div id="loveStarterChips" class="w-full max-w-[720px] flex flex-wrap gap-1.5 justify-center"></div>
-        <div class="w-full max-w-[720px] rounded-[28px] bg-[#212121] border border-white/[0.08] px-3 py-2.5 flex flex-col gap-2 shadow-[0_8px_36px_rgba(0,0,0,0.6)]">
+        <div class="w-full max-w-[720px] rounded-[28px] bg-surface-container border border-white/10 px-3 py-2.5 flex flex-col gap-2">
           <div class="flex items-end gap-2">
             <textarea id="botPromptInput" rows="1" placeholder="Schreib mir alles, was dich bewegt…" class="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/45 px-2.5 py-1.5 focus:outline-none resize-none max-h-36 leading-relaxed"></textarea>
             <button id="runBotBtn" type="button" title="Senden" class="w-9 h-9 rounded-full bg-white text-black hover:bg-white/90 flex items-center justify-center shrink-0 transition cursor-pointer">

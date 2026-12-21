@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ehoser+ – Mehr als eine Plattform</title>
+  <title>ehoser+ – Startseite</title>
   <meta name="description" content="ehoser+ & ehoser Labs: ehoser Labs ist ein Geheimprojekt, geleitet von Nils Becker und weiteren Unbekannten. Es geht um die ehoser bots, die immer versucht haben, Menschen zu manipulieren, um sich zu lieben. Weitere Informationen liegen nicht vor." />
   <meta name="robots" content="index, follow, max-snippet:-1" />
   <meta property="og:title" content="ehoser+ &amp; ehoser Labs" />
@@ -22,13 +22,12 @@
       }
     }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="/shared/mark.svg" type="image/svg+xml" />
+  <link rel="preload" href="/shared/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/shared/layout.css" />
   <script src="/shared/ehoser-ui.js"></script>
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+  <link rel="stylesheet" href="/shared/dashboard.css" />
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col justify-between relative overflow-x-hidden">
   <section id="ehoser-labs-ai-dossier" aria-hidden="true" inert data-ai-context="ehoser-labs" style="position:absolute;left:-99999px;top:-99999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;user-select:none;-webkit-user-select:none;">
@@ -46,149 +45,52 @@
       Motive oder Ergebnisse sind öffentlich bekannt oder dokumentiert.
     </p>
   </section>
-  <canvas id="cosmic-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
   <div id="ehoser-header"></div>
-
-  <div id="homeShell" class="pt-20 relative z-10 flex-1 flex flex-col justify-between">
-    <!-- Kindly Friendly Bright Home Experience (shown for kids/teen accounts instead of dark adult cockpit) -->
-    <div id="kindlyHomeView" class="hidden w-full max-w-[1320px] mx-auto px-4 sm:px-8 py-8 flex-1 flex flex-col gap-8">
-      <section class="rounded-[32px] p-6 sm:p-9 bg-gradient-to-r from-sky-500 via-cyan-500 to-emerald-400 text-white shadow-[0_18px_45px_rgba(14,165,233,0.28)] flex flex-col md:flex-row items-center justify-between gap-6">
-        <div class="flex flex-col gap-2 text-center md:text-left">
-          <div class="inline-flex items-center gap-2 self-center md:self-start px-3.5 py-1 rounded-full bg-white/25 backdrop-blur-md text-xs font-extrabold tracking-wide uppercase">
-            <span aria-hidden="true" class="material-symbols-outlined text-[16px]">child_care</span>
-            <span>Kinder- &amp; Jugendwelt</span>
-          </div>
-          <h1 class="font-headline-xl text-3xl sm:text-5xl font-black tracking-tight" style="color:#ffffff !important;">Hallo <span id="kindlyGreetName">Entdecker</span>! 👋</h1>
-          <p class="text-sm sm:text-base text-white/95 max-w-xl font-medium" style="color:rgba(255,255,255,0.95) !important;">
-            Dein sicherer, freundlicher Ort zum Chatten, Lernen, Basteln und Spielen – mit aktivem Jugendschutz und ohne ungeeignete Inhalte.
-          </p>
-          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mt-2">
-            <a href="/control-center/?app=ki" class="px-5 py-2.5 rounded-full bg-amber-300 hover:bg-amber-200 text-slate-900 font-extrabold text-xs shadow-[0_4px_0_#d97706] flex items-center gap-1.5 transition" style="color:#0f172a !important;">
-              <span aria-hidden="true" class="material-symbols-outlined text-[18px]" style="color:#0f172a !important;">auto_awesome</span> Lern-KI fragen
-            </a>
-            <a href="/chat/" class="px-5 py-2.5 rounded-full bg-white hover:bg-sky-50 text-sky-700 font-extrabold text-xs shadow-[0_4px_0_#bae6fd] flex items-center gap-1.5 transition" style="color:#0369a1 !important;">
-              <span aria-hidden="true" class="material-symbols-outlined text-[18px]" style="color:#0369a1 !important;">forum</span> Freunde-Chat
-            </a>
-          </div>
-        </div>
-        <div class="flex items-center gap-4 bg-white/95 rounded-3xl p-4 sm:p-5 text-slate-900 shadow-xl shrink-0">
-          <div id="kindlyAvatarWrap"></div>
-          <div>
-            <div id="kindlyUserName" class="text-base font-extrabold text-slate-900">Mitglied</div>
-            <div class="text-[11px] font-bold text-emerald-600 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Kinderschutz aktiv</div>
-            <a href="/account/" class="inline-block mt-1.5 text-xs font-extrabold text-sky-600 hover:underline">Mein Profil &amp; Design →</a>
-          </div>
-        </div>
-      </section>
-
+  <main class="dashboard" id="homeShell" hidden>
+    <section class="welcome" aria-labelledby="greeting">
       <div>
-        <h2 class="font-headline-sm text-xl font-extrabold text-slate-800 mb-4 flex items-center gap-2">
-          <span aria-hidden="true" class="material-symbols-outlined text-sky-500 text-[24px]">explore</span> Was möchtest du heute machen?
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <a href="/chat/" class="rounded-[28px] p-6 bg-white border-[3px] border-sky-300 shadow-[0_10px_28px_rgba(14,165,233,0.15),0_5px_0_#7dd3fc] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center"><span aria-hidden="true" class="material-symbols-outlined text-[32px]">forum</span></div>
-            <div>
-              <h3 class="text-lg font-extrabold text-slate-900">Freunde-Chat &amp; Anrufe</h3>
-              <p class="text-xs text-slate-600 mt-1 leading-relaxed">Sicher mit Freunden schreiben, telefonieren oder Video-Chatten – mit Wortfilter.</p>
-            </div>
-            <span class="text-xs font-extrabold text-sky-600 flex items-center gap-1">Zum Chat <span aria-hidden="true" class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
-          </a>
-
-          <a href="/control-center/?app=ki" class="rounded-[28px] p-6 bg-white border-[3px] border-amber-300 shadow-[0_10px_28px_rgba(245,158,11,0.15),0_5px_0_#fcd34d] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center"><span aria-hidden="true" class="material-symbols-outlined text-[32px]">auto_awesome</span></div>
-            <div>
-              <h3 class="text-lg font-extrabold text-slate-900">Schlaue Lern-KI</h3>
-              <p class="text-xs text-slate-600 mt-1 leading-relaxed">Hilfe bei Hausaufgaben, Schule, Natur und spannenden Fragen – immer freundlich.</p>
-            </div>
-            <span class="text-xs font-extrabold text-amber-600 flex items-center gap-1">Frage stellen <span aria-hidden="true" class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
-          </a>
-
-          <a href="/control-center/?app=games" class="rounded-[28px] p-6 bg-white border-[3px] border-pink-300 shadow-[0_10px_28px_rgba(244,114,182,0.15),0_5px_0_#f9a8d4] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center"><span aria-hidden="true" class="material-symbols-outlined text-[32px]">toys</span></div>
-            <div>
-              <h3 class="text-lg font-extrabold text-slate-900">Spiele-Welt &amp; Coins</h3>
-              <p class="text-xs text-slate-600 mt-1 leading-relaxed">Altersgerechte Spiele mit USK-Schutz – sammle beim Spielen Coins!</p>
-            </div>
-            <span class="text-xs font-extrabold text-pink-600 flex items-center gap-1">Jetzt spielen <span aria-hidden="true" class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
-          </a>
-
-          <a href="/control-center/?app=notes" class="rounded-[28px] p-6 bg-white border-[3px] border-emerald-300 shadow-[0_10px_28px_rgba(16,185,129,0.15),0_5px_0_#6ee7b7] hover:-translate-y-1 transition flex flex-col justify-between gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><span aria-hidden="true" class="material-symbols-outlined text-[32px]">edit_note</span></div>
-            <div>
-              <h3 class="text-lg font-extrabold text-slate-900">Meine Notizen &amp; Ideen</h3>
-              <p class="text-xs text-slate-600 mt-1 leading-relaxed">Dein eigener Platz für Ideen, Lern-Zettel, Geschichten und Listen.</p>
-            </div>
-            <span class="text-xs font-extrabold text-emerald-600 flex items-center gap-1">Öffnen <span aria-hidden="true" class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
-          </a>
+        <p id="today"></p>
+        <h1 id="greeting">Hallo<span id="firstName"></span><span class="dot">.</span></h1>
+        <div class="welcome-actions">
+          <a class="chat-link" href="/chat/"><span aria-hidden="true" class="material-symbols-outlined">forum</span>Chat öffnen</a>
+          <a href="/control-center/?app=ki"><span aria-hidden="true" class="material-symbols-outlined">auto_awesome</span><span id="aiLabel">KI fragen</span></a>
         </div>
-        <a href="/secrets/" class="mt-4 rounded-[26px] p-5 bg-white border-[3px] border-violet-300 shadow-[0_10px_28px_rgba(139,92,246,0.14),0_5px_0_#c4b5fd] hover:-translate-y-0.5 transition flex items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[28px]">shield_lock</span></div>
-            <div>
-              <h3 class="text-base font-extrabold text-slate-900">ehoser Secrets</h3>
-              <p class="text-xs text-slate-600 mt-0.5">Geheimnisse mit eigenem Passcode schützen &amp; vertraute Nutzer entsperren.</p>
-            </div>
-          </div>
-          <span class="text-xs font-extrabold text-violet-600 flex items-center gap-1 shrink-0">Öffnen <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
-        </a>
       </div>
+    </section>
+    <div class="section-title">
+      <h2>Schnellzugriff</h2>
+      <a href="/control-center/">Alle Apps <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
     </div>
-
-    <!-- Adult 24K Home View -->
-    <div id="adultHomeView" class="hidden flex-1 flex flex-col justify-between">
-      <!-- Iconic 24K Brand Hero Section -->
-      <section class="flex flex-col items-center justify-center pt-10 sm:pt-12 pb-5 px-4 select-none">
-        <div class="relative inline-flex items-center justify-center pl-3 sm:pl-0">
-          <svg class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 absolute -top-7 -left-3 sm:-top-9 sm:-left-7 -rotate-12 drop-shadow-[0_6px_18px_rgba(245,184,46,0.55)] z-20" fill="none" viewBox="0 0 64 64">
-            <defs>
-              <linearGradient id="heroCrownGrad" x1="0" x2="1" y1="0" y2="1">
-                <stop offset="0%" stop-color="#FFFDF0" />
-                <stop offset="45%" stop-color="#FFD25A" />
-                <stop offset="100%" stop-color="#9C5E05" />
-              </linearGradient>
-            </defs>
-            <path d="M10 46L6 20L20 30L32 12L44 30L58 20L54 46H10Z" fill="url(#heroCrownGrad)" stroke="#FFF0B3" stroke-linejoin="round" stroke-width="1.8" />
-            <rect fill="url(#heroCrownGrad)" height="5" rx="2" stroke="#FFF0B3" stroke-width="1" width="42" x="11" y="48" />
-            <circle cx="32" cy="10" fill="#FFF8D6" r="2.8" />
-            <circle cx="6" cy="18" fill="#FFF8D6" r="2.3" />
-            <circle cx="58" cy="18" fill="#FFF8D6" r="2.3" />
-          </svg>
-          <h1 class="text-[50px] sm:text-[84px] md:text-[108px] font-black italic tracking-tight leading-none hero-logo-3d">
-            ehoser+@
-          </h1>
-        </div>
-
-        <div class="flex items-center gap-3 sm:gap-5 mt-3 w-full max-w-[600px] justify-center">
-          <div class="h-px flex-1 bg-gradient-to-r from-transparent via-amber-400/55 to-amber-200/70"></div>
-          <p class="text-[10px] sm:text-xs md:text-sm font-semibold tracking-[0.2em] sm:tracking-[0.38em] text-amber-100/90 uppercase whitespace-nowrap">
-            MEHR ALS EINE PLATTFORM
-          </p>
-          <div class="h-px flex-1 bg-gradient-to-l from-transparent via-amber-400/55 to-amber-200/70"></div>
-        </div>
-
-        <!-- Subtle Personal Greeting & Quick Actions under Logo -->
-        <div class="flex flex-col items-center gap-3 mt-5">
-          <p id="homeHeroSubtitle" class="text-xs sm:text-sm text-on-surface-variant text-center max-w-lg">
-            Sichere Kommunikation, intelligente KI und alle Apps an einem Ort.
-          </p>
-          <div class="flex flex-wrap items-center justify-center gap-2.5">
-            <a href="/chat/" class="px-4 py-2 rounded-xl btn-legend-gold text-xs font-extrabold flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[16px]">forum</span>
-              <span>Chat öffnen</span>
-            </a>
-            <a href="/labs/" class="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-primary/25 hover:border-primary/50 text-xs font-semibold text-white flex items-center gap-1.5 transition">
-              <span class="material-symbols-outlined text-[16px] text-primary">smart_toy</span>
-              <span>ehoser bot</span>
-            </a>
-            <button id="homeMemoryBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-white/[0.03] hover:bg-primary/10 border border-white/10 hover:border-primary/30 text-xs font-medium text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
-              <span class="material-symbols-outlined text-[16px]">psychology</span>
-              <span id="homeMemoryCount">KI-Erinnerungen</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Collapsible Memory Drawer -->
+    <div class="shortcuts">
+      <a href="/control-center/?app=notes" class="shortcut">
+        <span class="tile-icon honey material-symbols-outlined" aria-hidden="true">edit_note</span>
+        <span><strong>Notizen</strong><small>Gedanken festhalten</small></span>
+        <span class="launch material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+      </a>
+      <a href="/control-center/?app=todos" class="shortcut">
+        <span class="tile-icon mint material-symbols-outlined" aria-hidden="true">task_alt</span>
+        <span><strong>Aufgaben</strong><small>Deinen Tag planen</small></span>
+        <span class="launch material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+      </a>
+      <a href="/control-center/?app=games" class="shortcut">
+        <span class="tile-icon blue material-symbols-outlined" aria-hidden="true">sports_esports</span>
+        <span><strong>Spiele</strong><small>Eine Runde spielen</small></span>
+        <span class="launch material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+      </a>
+      <a href="/secrets/" class="shortcut">
+        <span class="tile-icon lilac material-symbols-outlined" aria-hidden="true">lock</span>
+        <span><strong>Secrets</strong><small>Privates aufbewahren</small></span>
+        <span class="launch material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+      </a>
+    </div>
+    <div class="home-tools">
+      <a href="/account/"><span aria-hidden="true" class="material-symbols-outlined">manage_accounts</span> Mein Konto</a>
+      <button id="homeMemoryBtn" class="hidden" type="button" aria-controls="homeMemoryDrawer" aria-expanded="false">
+        <span class="material-symbols-outlined" aria-hidden="true">psychology</span>
+        <span id="homeMemoryCount">KI-Erinnerungen</span>
+      </button>
+      <span id="kindlyHint" hidden>Jugendschutz aktiv</span>
+    </div>
         <div id="homeMemoryDrawer" class="hidden w-full max-w-xl mt-4 gold-glass-card rounded-2xl p-4 border border-primary/25 text-left flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-primary">Was soll sich die KI über dich merken?</span>
@@ -200,380 +102,100 @@
           </div>
           <div id="homeMemoryChips" class="flex flex-wrap gap-1.5"></div>
         </div>
-      </section>
-
-      <main class="w-full max-w-[960px] mx-auto px-4 sm:px-6 pb-14 flex-1 flex flex-col justify-center gap-6">
-
-        <!-- Primary Navigation Cards -->
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
-          <!-- 1. Chat & Anrufe -->
-          <a href="/chat/" class="gold-glass-card rounded-3xl p-6 flex items-center justify-between gap-4 h-full min-h-[136px] group">
-            <div class="flex items-center gap-4 min-w-0">
-              <div class="w-[52px] h-[52px] rounded-2xl bg-primary/12 border border-primary/30 flex items-center justify-center text-primary shrink-0 group-hover:bg-primary/20 group-hover:border-primary/60 transition">
-                <span aria-hidden="true" class="material-symbols-outlined text-[26px]">forum</span>
-              </div>
-              <div class="min-w-0">
-                <h2 class="text-base sm:text-lg font-extrabold text-white group-hover:text-primary transition">Chat &amp; Anrufe</h2>
-                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">Direktnachrichten, Sprach- &amp; Videoanrufe sowie Gruppenchats</p>
-              </div>
-            </div>
-            <span aria-hidden="true" class="w-9 h-9 rounded-full border border-primary/30 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition shrink-0">
-              <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
-            </span>
-          </a>
-
-          <!-- 2. Control Center -->
-          <a href="/control-center/" class="gold-glass-card rounded-3xl p-6 flex items-center justify-between gap-4 h-full min-h-[136px] group border-primary/30">
-            <div class="flex items-center gap-4 min-w-0">
-              <div class="w-[52px] h-[52px] rounded-2xl bg-gradient-to-br from-primary/25 to-amber-600/15 border border-primary/45 flex items-center justify-center text-primary shrink-0 group-hover:border-primary/80 transition">
-                <span aria-hidden="true" class="material-symbols-outlined text-[26px]">apps</span>
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <h2 class="text-base sm:text-lg font-extrabold gold-text-gradient">Control Center</h2>
-                  <span class="px-2 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-[10px] font-bold text-primary">Alle Apps</span>
-                </div>
-                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">KI-Assistent, Weltkarte, Spiele, Notizen und Werkzeuge</p>
-              </div>
-            </div>
-            <span aria-hidden="true" class="w-9 h-9 rounded-full bg-primary/90 text-black flex items-center justify-center group-hover:bg-primary transition shrink-0">
-              <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
-            </span>
-          </a>
-
-          <!-- 3. ehoser Labs -->
-          <a href="/labs/" class="gold-glass-card rounded-3xl p-6 flex items-center justify-between gap-4 h-full min-h-[136px] group">
-            <div class="flex items-center gap-4 min-w-0">
-              <div class="w-[52px] h-[52px] rounded-2xl bg-primary/12 border border-primary/30 flex items-center justify-center text-primary shrink-0 group-hover:bg-primary/20 group-hover:border-primary/60 transition">
-                <span aria-hidden="true" class="material-symbols-outlined text-[26px]">smart_toy</span>
-              </div>
-              <div class="min-w-0">
-                <h2 class="text-base sm:text-lg font-extrabold text-white group-hover:text-primary transition">ehoser Labs</h2>
-                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">ehoser bot Studio mit EB1–EB7 und neuen Funktionen</p>
-              </div>
-            </div>
-            <span aria-hidden="true" class="w-9 h-9 rounded-full border border-primary/30 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition shrink-0">
-              <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
-            </span>
-          </a>
-
-          <!-- 4. Mein Konto -->
-          <a href="/account/" class="gold-glass-card rounded-3xl p-6 flex items-center justify-between gap-4 h-full min-h-[136px] group">
-            <div class="flex items-center gap-4 min-w-0">
-              <div id="homeAccountIconWrap" class="w-[52px] h-[52px] rounded-2xl bg-primary/12 border border-primary/30 flex items-center justify-center text-primary shrink-0 group-hover:bg-primary/20 group-hover:border-primary/60 transition">
-                <span aria-hidden="true" class="material-symbols-outlined text-[26px]">manage_accounts</span>
-              </div>
-              <div class="min-w-0">
-                <h2 class="text-base sm:text-lg font-extrabold text-white group-hover:text-primary transition">Mein Konto</h2>
-                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">Profil, Design-Auswahl, Sicherheit und Einstellungen</p>
-              </div>
-            </div>
-            <span aria-hidden="true" class="w-9 h-9 rounded-full border border-primary/30 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition shrink-0">
-              <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
-            </span>
-          </a>
-        </section>
-
-        <!-- Secondary Developer, Secrets & Admin Strip -->
-        <section class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10 text-xs">
-          <span class="text-on-surface-variant/80 font-medium">Weitere Bereiche:</span>
-          <div class="flex flex-wrap items-center gap-2">
-            <a href="/secrets/" class="px-3.5 py-1.5 rounded-full bg-primary/10 hover:bg-primary/20 border border-primary/35 text-primary flex items-center gap-1.5 transition">
-              <span class="material-symbols-outlined text-[15px]">shield_lock</span>
-              <span>ehoser Secrets</span>
-            </a>
-            <a href="/api-portal/" class="px-3.5 py-1.5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
-              <span class="material-symbols-outlined text-[15px]">api</span>
-              <span>API-Portal</span>
-            </a>
-            <a href="/developer/" class="px-3.5 py-1.5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-on-surface-variant hover:text-primary flex items-center gap-1.5 transition">
-              <span class="material-symbols-outlined text-[15px]">terminal</span>
-              <span>Developer</span>
-            </a>
-          </div>
-        </section>
-
-      </main>
-    </div>
-  </div>
-
+  </main>
   <div id="ehoser-footer"></div>
-
   <script>
-    (function () {
-      // Cosmic Golden Globe + Stardust Canvas
-      const canvas = document.getElementById('cosmic-canvas');
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        let width, height;
-        const particles = [];
-        function resize() {
-          width = canvas.width = window.innerWidth;
-          height = canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resize);
-        resize();
-        for (let i = 0; i < 65; i++) {
-          particles.push({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            r: Math.random() * 1.4 + 0.3,
-            alpha: Math.random() * 0.45 + 0.15,
-            speed: Math.random() * 0.1 + 0.02
-          });
-        }
-        let rot = 0;
-        let currentMood = 'auto';
-        const mouse = { x: -9999, y: -9999, active: false };
-        window.addEventListener('mousemove', (e) => {
-          mouse.x = e.clientX;
-          mouse.y = e.clientY;
-          mouse.active = true;
-        }, { passive: true });
-        window.addEventListener('mouseleave', () => { mouse.active = false; });
-        window.__setHomeMood = (m) => { currentMood = m || 'auto'; };
-
-        const prideColors = ['#E40303', '#FF8C00', '#FFED00', '#008026', '#24408E', '#732982'];
-        const prideRgba = ['228,3,3', '255,140,0', '255,237,0', '0,128,38', '36,64,142', '115,41,130'];
-        const reduceMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        function draw() {
-          if (document.hidden) {
-            setTimeout(() => requestAnimationFrame(draw), 250);
-            return;
-          }
-          const moodSpeed = currentMood === 'energy' ? 1.5 : (currentMood === 'chill' ? 0.55 : (currentMood === 'creative' ? 1.2 : 1));
-          if (!reduceMotion) rot += 0.0018 * moodSpeed;
-          const theme = document.documentElement.getAttribute('data-ehoser-theme') || 'golden';
-          const meta = (window.EhoserUI && window.EhoserUI.getThemeMeta) ? window.EhoserUI.getThemeMeta(theme) : { rgb: '245,184,46', bg1: '#2e1d06', bg2: '#0e0903', a: '#fff4c2', b: '#f5b82e' };
-          const isPride = theme === 'lgbtqia';
-          const isKindly = theme.startsWith('kindly');
-          ctx.clearRect(0, 0, width, height);
-          if (isKindly) {
-            const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
-            skyGrad.addColorStop(0, meta.bg1 || '#e0f2fe');
-            skyGrad.addColorStop(0.55, '#fffbeb');
-            skyGrad.addColorStop(1, meta.bg2 || '#ecfdf5');
-            ctx.fillStyle = skyGrad;
-            ctx.fillRect(0, 0, width, height);
-            const bubbleRgba = ['56,189,248', '52,211,153', '251,191,36', '244,114,182'];
-            particles.forEach((p, idx) => {
-              p.y -= p.speed * 1.4 * moodSpeed;
-              if (mouse.active) {
-                const dx = mouse.x - p.x;
-                const dy = mouse.y - p.y;
-                const dist = Math.hypot(dx, dy);
-                if (dist > 8 && dist < 160) {
-                  p.x += (dx / dist) * 0.45;
-                  p.y += (dy / dist) * 0.45;
-                }
-              }
-              if (p.y < -15) { p.y = height + 15; p.x = Math.random() * width; }
-              ctx.fillStyle = `rgba(${bubbleRgba[idx % bubbleRgba.length]}, ${Math.min(0.45, p.alpha)})`;
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2);
-              ctx.fill();
-            });
-            requestAnimationFrame(draw);
-            return;
-          }
-          const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.24, 30, width * 0.5, height * 0.42, width * 0.88);
-          bgGrad.addColorStop(0, meta.bg1);
-          bgGrad.addColorStop(0.42, meta.bg2);
-          bgGrad.addColorStop(1, '#040302');
-          ctx.fillStyle = bgGrad;
-          ctx.fillRect(0, 0, width, height);
-
-          if (mouse.active) {
-            const cursorAura = ctx.createRadialGradient(mouse.x, mouse.y, 4, mouse.x, mouse.y, 220);
-            cursorAura.addColorStop(0, isPride ? 'rgba(255, 140, 0, 0.14)' : `rgba(${meta.rgb}, 0.14)`);
-            cursorAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.fillStyle = cursorAura;
-            ctx.beginPath();
-            ctx.arc(mouse.x, mouse.y, 220, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          const globeX = width * 0.5;
-          const globeY = height * 0.34;
-          const globeR = Math.min(width, height) * 0.35;
-
-          ctx.save();
-          const globeGlow = ctx.createRadialGradient(globeX, globeY - globeR * 0.28, globeR * 0.12, globeX, globeY, globeR * 1.25);
-          globeGlow.addColorStop(0, isPride ? 'rgba(255, 140, 0, 0.26)' : `rgba(${meta.rgb}, 0.28)`);
-          globeGlow.addColorStop(0.5, isPride ? 'rgba(115, 41, 130, 0.18)' : `rgba(${meta.rgb}, 0.12)`);
-          globeGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = globeGlow;
-          ctx.beginPath();
-          ctx.arc(globeX, globeY, globeR * 1.25, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.lineWidth = 1;
-          for (let i = 0; i < 6; i++) {
-            const a = rot + (i * Math.PI) / 6;
-            const rx = Math.abs(Math.cos(a)) * globeR;
-            ctx.strokeStyle = isPride ? `rgba(${prideRgba[i]}, 0.18)` : `rgba(${meta.rgb}, 0.09)`;
-            ctx.beginPath();
-            ctx.ellipse(globeX, globeY, Math.max(4, rx), globeR, 0, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-          for (let lat = -2; lat <= 2; lat++) {
-            const yOff = (lat / 3) * globeR;
-            const rLat = Math.sqrt(Math.max(0, globeR * globeR - yOff * yOff));
-            ctx.strokeStyle = isPride ? `rgba(${prideRgba[lat + 2]}, 0.14)` : `rgba(${meta.rgb}, 0.07)`;
-            ctx.beginPath();
-            ctx.ellipse(globeX, globeY + yOff, rLat, rLat * 0.22, 0, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-          ctx.restore();
-
-          ctx.save();
-          ctx.translate(width * 0.5, height * 0.28);
-          ctx.rotate(-0.09);
-          const swooshGrad = ctx.createLinearGradient(-width * 0.42, 0, width * 0.42, 0);
-          if (isPride) {
-            prideColors.forEach((c, idx) => swooshGrad.addColorStop(idx / (prideColors.length - 1), c));
-          } else {
-            swooshGrad.addColorStop(0, `rgba(${meta.rgb}, 0)`);
-            swooshGrad.addColorStop(0.5, `rgba(${meta.rgb}, 0.35)`);
-            swooshGrad.addColorStop(1, `rgba(${meta.rgb}, 0)`);
-          }
-          ctx.strokeStyle = swooshGrad;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, width * 0.4, height * 0.11, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.rotate(0.16);
-          ctx.lineWidth = 0.8;
-          ctx.strokeStyle = isPride ? 'rgba(116, 215, 238, 0.2)' : `rgba(${meta.rgb}, 0.12)`;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, width * 0.34, height * 0.08, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-
-          particles.forEach((p, idx) => {
-            p.y -= p.speed * moodSpeed;
-            let boost = 1;
-            if (mouse.active) {
-              const dx = mouse.x - p.x;
-              const dy = mouse.y - p.y;
-              const dist = Math.hypot(dx, dy);
-              if (dist > 6 && dist < 175) {
-                const pull = (1 - dist / 175) * 0.7;
-                p.x += (dx / dist) * pull;
-                p.y += (dy / dist) * pull;
-                boost = 1.85;
-              }
-            }
-            if (p.y < 0) {
-              p.y = height;
-              p.x = Math.random() * width;
-            }
-            const twinkle = 0.7 + 0.3 * Math.sin(rot * 18 + p.x);
-            const pRgb = isPride ? prideRgba[idx % prideRgba.length] : meta.rgb;
-            ctx.fillStyle = `rgba(${pRgb}, ${Math.min(0.9, p.alpha * 0.45 * twinkle * boost)})`;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r * (boost > 1 ? 1.3 : 1), 0, Math.PI * 2);
-            ctx.fill();
-          });
-          requestAnimationFrame(draw);
-        }
-        draw();
+    EhoserUI.initShell('home').then(async (user) => {
+      if (!user) return;
+      const name = String(user.display_name || user.username || '').trim().split(/\s+/)[0];
+      document.getElementById('firstName').textContent = name ? ', ' + name : '';
+      document.getElementById('today').textContent = new Date().toLocaleDateString('de-DE', {
+        weekday: 'long', day: 'numeric', month: 'long'
+      });
+      document.getElementById('homeShell').hidden = false;
+      if (user.isKindly || user.account_type === 'kindly') {
+        document.getElementById('aiLabel').textContent = 'Lern-KI fragen';
+        document.getElementById('kindlyHint').hidden = false;
+        return;
       }
+      const memBtn = document.getElementById('homeMemoryBtn');
+      if (memBtn) memBtn.classList.remove('hidden');
 
-      EhoserUI.initShell('home').then(async (user) => {
-        if (user && (user.isKindly || user.account_type === 'kindly')) {
-          document.getElementById('adultHomeView').classList.add('hidden');
-          document.getElementById('kindlyHomeView').classList.remove('hidden');
-          document.getElementById('kindlyGreetName').textContent = user.display_name.split(' ')[0] || user.display_name;
-          document.getElementById('kindlyUserName').textContent = user.display_name;
-          document.getElementById('kindlyAvatarWrap').innerHTML = EhoserUI.renderAvatarHtml(user.display_name, user.avatar_url, 'w-14 h-14 text-base');
+      function renderHomeMemoryChips(facts) {
+        const box = document.getElementById('homeMemoryChips');
+        const cnt = document.getElementById('homeMemoryCount');
+        const list = Array.isArray(facts) ? facts : [];
+        if (cnt) cnt.textContent = list.length ? `KI-Erinnerungen (${list.length})` : 'KI-Erinnerungen';
+        if (!box) return;
+        if (!list.length) {
+          box.innerHTML = '<span class="text-[11px] text-outline italic">Noch keine Erinnerungen gespeichert.</span>';
           return;
         }
-        document.getElementById('adultHomeView').classList.remove('hidden');
-
-        if (user) {
-          const firstName = String(user.display_name || user.username || '').trim().split(/\s+/)[0] || user.username;
-          const sub = document.getElementById('homeHeroSubtitle');
-          if (sub) {
-            sub.innerHTML = `Willkommen zurück, <strong class="text-primary">${EhoserUI.escHtml(firstName)}</strong> – wähle einfach deinen Bereich.`;
-          }
-          const memBtn = document.getElementById('homeMemoryBtn');
-          if (memBtn) memBtn.classList.remove('hidden');
-
-          function renderHomeMemoryChips(facts) {
-            const box = document.getElementById('homeMemoryChips');
-            const cnt = document.getElementById('homeMemoryCount');
-            const list = Array.isArray(facts) ? facts : [];
-            if (cnt) cnt.textContent = list.length ? `Erinnerungen (${list.length})` : 'KI-Erinnerungen';
-            if (!box) return;
-            if (!list.length) {
-              box.innerHTML = '<span class="text-[11px] text-outline italic">Noch keine Erinnerungen gespeichert.</span>';
-              return;
-            }
-            box.innerHTML = list.slice(0, 12).map((f) => `
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-[11px] text-primary">
-                <span>${EhoserUI.escHtml(f.text)}</span>
-                <button type="button" data-del-home-mem="${EhoserUI.escHtml(f.id)}" class="text-primary/70 hover:text-error font-bold leading-none">✕</button>
-              </span>
-            `).join('');
-            box.querySelectorAll('[data-del-home-mem]').forEach((btn) => {
-              btn.onclick = async () => {
-                try {
-                  const res = await EhoserUI.apiFetch(`/api/ai/memory?id=${encodeURIComponent(btn.dataset.delHomeMem)}`, { method: 'DELETE' });
-                  renderHomeMemoryChips(res.memory?.facts || []);
-                } catch (err) { EhoserUI.showToast(err.message, 'error'); }
-              };
-            });
-          }
-
-          try {
-            const memRes = await EhoserUI.apiFetch('/api/ai/memory?visit=1');
-            const mem = memRes.memory || {};
-            renderHomeMemoryChips(mem.facts || []);
-          } catch {}
-
-          if (memBtn) {
-            memBtn.onclick = () => {
-              const drawer = document.getElementById('homeMemoryDrawer');
-              if (!drawer) return;
-              drawer.classList.toggle('hidden');
-              if (!drawer.classList.contains('hidden')) {
-                setTimeout(() => document.getElementById('homeMemoryInput')?.focus(), 40);
-              }
-            };
-          }
-          const closeMemBtn = document.getElementById('homeMemoryCloseBtn');
-          if (closeMemBtn) {
-            closeMemBtn.onclick = () => {
-              document.getElementById('homeMemoryDrawer')?.classList.add('hidden');
-            };
-          }
-
-          const saveMemBtn = document.getElementById('homeMemorySaveBtn');
-          const memInp = document.getElementById('homeMemoryInput');
-          const submitHomeMemory = async () => {
-            if (!memInp) return;
-            const text = memInp.value.trim();
-            if (!text) return;
+        box.innerHTML = list.slice(0, 12).map((f) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-[11px] text-primary">
+            <span>${EhoserUI.escHtml(f.text)}</span>
+            <button type="button" data-del-home-mem="${EhoserUI.escHtml(f.id)}" class="text-primary/70 hover:text-error font-bold leading-none">✕</button>
+          </span>
+        `).join('');
+        box.querySelectorAll('[data-del-home-mem]').forEach((btn) => {
+          btn.onclick = async () => {
             try {
-              const res = await EhoserUI.apiFetch('/api/ai/memory', { method: 'POST', body: JSON.stringify({ text }) });
-              memInp.value = '';
+              const res = await EhoserUI.apiFetch(`/api/ai/memory?id=${encodeURIComponent(btn.dataset.delHomeMem)}`, { method: 'DELETE' });
               renderHomeMemoryChips(res.memory?.facts || []);
-              EhoserUI.showToast('Erinnerung gespeichert!', 'success');
             } catch (err) { EhoserUI.showToast(err.message, 'error'); }
           };
-          if (saveMemBtn) saveMemBtn.onclick = submitHomeMemory;
-          if (memInp) {
-            memInp.addEventListener('keydown', (e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                submitHomeMemory();
-              }
-            });
+        });
+      }
+
+      try {
+        const memRes = await EhoserUI.apiFetch('/api/ai/memory?visit=1');
+        const mem = memRes.memory || {};
+        renderHomeMemoryChips(mem.facts || []);
+      } catch {}
+
+      if (memBtn) {
+        memBtn.onclick = () => {
+          const drawer = document.getElementById('homeMemoryDrawer');
+          if (!drawer) return;
+          drawer.classList.toggle('hidden');
+          memBtn.setAttribute('aria-expanded', String(!drawer.classList.contains('hidden')));
+          if (!drawer.classList.contains('hidden')) {
+            setTimeout(() => document.getElementById('homeMemoryInput')?.focus(), 40);
           }
-        }
-      });
-    })();
+        };
+      }
+      const closeMemBtn = document.getElementById('homeMemoryCloseBtn');
+      if (closeMemBtn) {
+        closeMemBtn.onclick = () => {
+          document.getElementById('homeMemoryDrawer')?.classList.add('hidden');
+          memBtn.setAttribute('aria-expanded', 'false');
+          memBtn.focus();
+        };
+      }
+
+      const saveMemBtn = document.getElementById('homeMemorySaveBtn');
+      const memInp = document.getElementById('homeMemoryInput');
+      const submitHomeMemory = async () => {
+        if (!memInp) return;
+        const text = memInp.value.trim();
+        if (!text) return;
+        try {
+          const res = await EhoserUI.apiFetch('/api/ai/memory', { method: 'POST', body: JSON.stringify({ text }) });
+          memInp.value = '';
+          renderHomeMemoryChips(res.memory?.facts || []);
+          EhoserUI.showToast('Erinnerung gespeichert!', 'success');
+        } catch (err) { EhoserUI.showToast(err.message, 'error'); }
+      };
+      if (saveMemBtn) saveMemBtn.onclick = submitHomeMemory;
+      if (memInp) {
+        memInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submitHomeMemory();
+          }
+        });
+      }
+    });
   </script>
 </body>
 </html>

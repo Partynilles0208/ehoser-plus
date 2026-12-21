@@ -3,205 +3,195 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ehoser+ Anrufe – Voice-HQ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>ehoser+ – Anrufe</title>
+  <link rel="icon" href="/shared/mark.svg" type="image/svg+xml" />
+  <link rel="preload" href="/shared/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/shared/layout.css" />
   <script src="/shared/ehoser-ui.js"></script>
   <script src="/shared/webrtc-golden.js"></script>
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+  <style>
+    main input, main select { min-width: 0 }
+    #addFavDialog {
+      margin: auto;
+      border-radius: 22px;
+      padding: 24px;
+      width: min(420px, 92vw);
+      background: #171b26;
+      color: #f6f7fb;
+      border: 1px solid #ffffff1f;
+    }
+    #addFavDialog::backdrop { background: #070a13ba; backdrop-filter: blur(6px) }
+    [data-ehoser-kindly=true] #addFavDialog { background: #fff; color: #0f172a; border-color: rgba(14,165,233,.35) }
+  </style>
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
-  <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(245,158,11,0.12),transparent_70%)] z-0"></div>
   <div id="ehoser-header"></div>
 
-  <main class="w-full pt-20 relative z-10 flex-1">
-    <div class="w-full max-w-[1440px] mx-auto px-4 lg:px-8 py-6 flex flex-col gap-6">
-      <!-- Top Header -->
-      <div class="w-full flex flex-col md:flex-row md:items-center justify-between gap-4">
+  <main class="w-full pt-24 pb-14 relative z-10 flex-1">
+    <div class="w-full max-w-[1248px] mx-auto px-4 sm:px-6 flex flex-col gap-6">
+      <!-- Page Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div class="flex items-center gap-2 mb-1">
-            <span class="material-symbols-outlined text-primary text-[18px]">call</span>
-            <span class="font-label-xs text-[11px] uppercase tracking-widest text-primary">Aura Crypt Voice • Node 04</span>
-          </div>
-          <div class="flex items-baseline gap-3">
-            <h1 class="font-headline-lg text-3xl font-bold text-secondary tracking-tight">Anrufe &amp; Voice-HQ</h1>
-            <span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary font-label-xs text-[11px] uppercase">Opus HD 96kHz</span>
-          </div>
+          <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight text-on-surface">Anrufe</h1>
+          <p class="text-sm text-on-surface-variant mt-1.5">Sprach- und Videoanrufe direkt über WebRTC sowie dein Anrufverlauf.</p>
         </div>
-        <div class="flex items-center gap-3">
-          <div class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-low border border-outline-variant/20">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="font-label-sm text-xs text-on-surface-variant">Low Latency Mesh:</span>
-            <span class="font-label-sm text-xs font-semibold text-primary">12ms</span>
-          </div>
-          <button id="btnQuickRoom" class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary-container text-on-primary-container font-semibold text-xs shadow-[0_0_20px_rgba(245,158,11,0.35)] hover:brightness-110 transition">
-            <span class="material-symbols-outlined text-[18px]">group_add</span>
-            <span>Audio-Raum starten</span>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <a href="/video/" class="px-4 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high border border-white/10 text-sm font-medium text-on-surface flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[18px] text-primary">videocam</span> Video-Raum
+          </a>
+          <button id="btnQuickRoom" type="button" class="px-5 py-2.5 rounded-xl btn-legend-gold text-sm flex items-center gap-1.5 transition">
+            <span class="material-symbols-outlined text-[18px]">group_add</span> Audio-Raum starten
           </button>
         </div>
       </div>
 
       <!-- 3-Column Layout -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Col 1: Call History -->
-        <div class="lg:col-span-4 flex flex-col gap-4">
-          <div class="bg-surface-container-low/90 backdrop-blur-xl rounded-xl p-5 border border-primary/15 shadow-[0_8px_32px_rgba(0,0,0,0.7)]">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary text-[20px]">history</span>
-                <h2 class="font-headline-sm text-lg font-bold text-on-surface">Anrufverlauf</h2>
-              </div>
-              <div class="flex gap-1 bg-surface-container-lowest p-0.5 rounded-lg">
-                <button id="filterAll" class="px-2.5 py-1 text-on-primary-container bg-primary-container rounded-md font-label-xs text-[11px] font-semibold">Alle</button>
-                <button id="filterMissed" class="px-2.5 py-1 text-on-surface-variant hover:text-on-surface rounded-md font-label-xs text-[11px]">Verpasst</button>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Col 1: Call History & Contacts -->
+        <div class="lg:col-span-4 flex flex-col gap-5">
+          <section class="legend-card rounded-3xl p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-lg font-semibold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[20px]">history</span> Verlauf
+              </h2>
+              <div class="flex gap-1 bg-surface-container-lowest p-1 rounded-xl border border-white/10" role="group" aria-label="Anrufverlauf filtern">
+                <button id="filterAll" type="button" aria-pressed="true" class="px-3 py-1 rounded-lg bg-primary text-on-primary text-xs font-semibold">Alle</button>
+                <button id="filterMissed" type="button" aria-pressed="false" class="px-3 py-1 rounded-lg text-on-surface-variant hover:text-on-surface text-xs font-medium">Verpasst</button>
               </div>
             </div>
             <div id="callHistoryList" class="flex flex-col gap-2 max-h-[380px] overflow-y-auto pr-1"></div>
-          </div>
+          </section>
 
-          <div class="bg-surface-container-low/90 backdrop-blur-xl rounded-xl p-4 border border-primary/15 shadow-[0_8px_32px_rgba(0,0,0,0.7)] flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-              <span class="font-label-xs text-[11px] uppercase tracking-wider text-outline">Audiokanal Güte</span>
-              <span class="font-label-xs text-[11px] text-primary font-bold">CRYPTO SHIELD v4</span>
+          <section class="legend-card rounded-3xl p-5 flex flex-col gap-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-semibold text-on-surface">Mitglieder anrufen</h2>
+              <span class="text-xs text-outline">Audio &amp; Video</span>
             </div>
-            <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="p-2.5 rounded-lg bg-surface-container"><span class="block text-[10px] text-outline">Paketverlust</span><span class="text-base font-bold text-secondary">0.0%</span></div>
-              <div class="p-2.5 rounded-lg bg-surface-container"><span class="block text-[10px] text-outline">Jitter</span><span class="text-base font-bold text-secondary">1.2ms</span></div>
-              <div class="p-2.5 rounded-lg bg-surface-container"><span class="block text-[10px] text-outline">Abtastung</span><span class="text-base font-bold text-primary">96k</span></div>
+            <input id="callUserSearch" type="search" aria-label="Mitglieder suchen" placeholder="Name oder @Benutzername suchen…" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary" />
+            <div id="callDirectoryList" class="flex flex-col gap-2 max-h-[220px] overflow-y-auto pr-1"></div>
+            <div class="pt-3 border-t border-white/10">
+              <div class="text-xs font-medium text-outline mb-2">Favoriten</div>
+              <div id="favoritesRow" class="flex items-center gap-3.5 overflow-x-auto py-1"></div>
             </div>
-          </div>
+          </section>
         </div>
 
-        <!-- Col 2: Dialpad & Favorites -->
-        <div class="lg:col-span-4 flex flex-col gap-4">
-          <div class="bg-surface-container-low/90 backdrop-blur-xl rounded-xl p-5 border border-primary/15 shadow-[0_12px_40px_rgba(0,0,0,0.85)] flex flex-col items-center">
-            <div class="w-full flex items-center justify-between mb-3 px-1">
-              <span class="font-label-xs text-[11px] text-outline tracking-wider uppercase">Direktwahl (Web Audio DTMF)</span>
-              <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
-                <span class="font-label-xs text-[11px] text-primary">Ready</span>
-              </div>
+        <!-- Col 2: Dialpad -->
+        <div class="lg:col-span-4 flex flex-col gap-5">
+          <section class="legend-card rounded-3xl p-5 sm:p-6 flex flex-col items-center gap-4">
+            <div class="w-full flex items-center justify-between">
+              <h2 class="text-base font-semibold text-on-surface">Tastenfeld</h2>
+              <span class="text-xs text-outline">DTMF-Töne</span>
             </div>
-            <div class="w-full bg-surface-container-lowest rounded-xl px-4 py-3 flex items-center justify-between mb-4 border border-outline-variant/30">
+            <div class="w-full bg-surface-container-lowest rounded-2xl px-4 py-3 flex items-center justify-between gap-2 border border-white/10">
               <div class="flex flex-col min-w-0">
-                <span id="dialDisplay" class="font-mono text-base tracking-widest text-primary truncate select-all"></span>
-                <span class="font-label-xs text-[10px] text-outline">Nummer oder Kontakt über Tastenfeld wählen</span>
+                <span id="dialDisplay" class="font-mono text-lg tracking-widest text-on-surface truncate select-all min-h-[28px]"></span>
+                <span class="text-xs text-outline">Nummer eingeben</span>
               </div>
-              <button id="dialClear" class="p-1.5 rounded-full text-outline hover:text-on-surface hover:bg-surface-container-high transition">
-                <span class="material-symbols-outlined text-[18px]">backspace</span>
+              <button id="dialClear" type="button" aria-label="Letzte Ziffer löschen" class="w-9 h-9 rounded-full text-outline hover:text-on-surface hover:bg-surface-container-high flex items-center justify-center transition shrink-0">
+                <span class="material-symbols-outlined text-[19px]">backspace</span>
               </button>
             </div>
-            <div class="grid grid-cols-3 gap-3 w-full max-w-[300px]" id="dialPad">
-              <button data-val="1" class="dial-key h-14 rounded-xl bg-surface-container hover:bg-surface-container-high flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-bold text-secondary">1</span><span class="text-[9px] text-outline">_</span></button>
-              <button data-val="2" class="dial-key h-14 rounded-xl bg-surface-container hover:bg-surface-container-high flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-bold text-secondary">2</span><span class="text-[9px] text-outline">ABC</span></button>
-              <button data-val="3" class="dial-key h-14 rounded-xl bg-surface-container hover:bg-surface-container-high flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-bold text-secondary">3</span><span class="text-[9px] text-outline">DEF</span></button>
-              <button data-val="4" class="dial-key h-14 rounded-xl bg-surface-container hover:bg-surface-container-high flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-bold text-secondary">4</span><span class="text-[9px] text-outline">GHI</span></button>
-              <button data-val="5" class="dial-key h-14 rounded-xl bg-surface-container hover:bg-surface-container-high flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-bold text-secondary">5</span><span class="text-[9px] text-outline">JKL</span></button>
-              <button data-val="6" class="dial-key h-14 rounded-xl bg-surface-container hover:bg-surface-container-high flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-bold text-secondary">6</span><span class="text-[9px] text-outline">MNO</span></button>
-              <button data-val="7" class="dial-key h-14 rounded-xl bg-surface-container hover:bg-surface-container-high flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-bold text-secondary">7</span><span class="text-[9px] text-outline">PQRS</span></button>
-              <button data-val="8" class="dial-key h-14 rounded-xl bg-surface-container hover:bg-surface-container-high flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-bold text-secondary">8</span><span class="text-[9px] text-outline">TUV</span></button>
-              <button data-val="9" class="dial-key h-14 rounded-xl bg-surface-container hover:bg-surface-container-high flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-bold text-secondary">9</span><span class="text-[9px] text-outline">WXYZ</span></button>
-              <button data-val="*" class="dial-key h-14 rounded-xl bg-surface-container hover:bg-surface-container-high flex items-center justify-center active:scale-95 transition"><span class="text-lg font-bold text-secondary">*</span></button>
-              <button data-val="0" class="dial-key h-14 rounded-xl bg-surface-container hover:bg-surface-container-high flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-bold text-secondary">0</span><span class="text-[9px] text-outline">+</span></button>
-              <button data-val="#" class="dial-key h-14 rounded-xl bg-surface-container hover:bg-surface-container-high flex items-center justify-center active:scale-95 transition"><span class="text-lg font-bold text-secondary">#</span></button>
+            <div class="grid grid-cols-3 gap-2.5 w-full max-w-[300px]" id="dialPad">
+              <button type="button" data-val="1" class="dial-key h-14 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-semibold text-on-surface">1</span><span class="text-[10px] text-outline">&nbsp;</span></button>
+              <button type="button" data-val="2" class="dial-key h-14 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-semibold text-on-surface">2</span><span class="text-[10px] text-outline">ABC</span></button>
+              <button type="button" data-val="3" class="dial-key h-14 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-semibold text-on-surface">3</span><span class="text-[10px] text-outline">DEF</span></button>
+              <button type="button" data-val="4" class="dial-key h-14 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-semibold text-on-surface">4</span><span class="text-[10px] text-outline">GHI</span></button>
+              <button type="button" data-val="5" class="dial-key h-14 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-semibold text-on-surface">5</span><span class="text-[10px] text-outline">JKL</span></button>
+              <button type="button" data-val="6" class="dial-key h-14 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-semibold text-on-surface">6</span><span class="text-[10px] text-outline">MNO</span></button>
+              <button type="button" data-val="7" class="dial-key h-14 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-semibold text-on-surface">7</span><span class="text-[10px] text-outline">PQRS</span></button>
+              <button type="button" data-val="8" class="dial-key h-14 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-semibold text-on-surface">8</span><span class="text-[10px] text-outline">TUV</span></button>
+              <button type="button" data-val="9" class="dial-key h-14 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-semibold text-on-surface">9</span><span class="text-[10px] text-outline">WXYZ</span></button>
+              <button type="button" data-val="*" class="dial-key h-14 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex items-center justify-center active:scale-95 transition"><span class="text-lg font-semibold text-on-surface">*</span></button>
+              <button type="button" data-val="0" class="dial-key h-14 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex flex-col items-center justify-center active:scale-95 transition"><span class="text-lg font-semibold text-on-surface">0</span><span class="text-[10px] text-outline">+</span></button>
+              <button type="button" data-val="#" class="dial-key h-14 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex items-center justify-center active:scale-95 transition"><span class="text-lg font-semibold text-on-surface">#</span></button>
             </div>
-            <div class="flex items-center justify-center w-full mt-5">
-              <button id="dialCallBtn" class="w-16 h-16 rounded-full bg-primary-container hover:bg-primary text-on-primary-container flex items-center justify-center shadow-[0_0_25px_rgba(245,158,11,0.5)] hover:scale-105 active:scale-95 transition-all">
-                <span class="material-symbols-outlined text-[30px]">call</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="bg-surface-container-low/90 backdrop-blur-xl rounded-xl p-4 border border-primary/15 shadow-[0_8px_32px_rgba(0,0,0,0.7)] flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-              <span class="font-label-xs text-[11px] uppercase tracking-wider text-outline">Nutzername auswählen &amp; anrufen</span>
-              <span class="text-[10px] font-mono text-primary">Audio &amp; Video</span>
-            </div>
-            <input id="callUserSearch" type="search" placeholder="@benutzername oder Name suchen..." class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs focus:outline-none focus:border-primary" />
-            <div id="callDirectoryList" class="flex flex-col gap-2 max-h-[210px] overflow-y-auto pr-1"></div>
-            <div class="pt-2 border-t border-primary/15">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="font-label-xs text-[10px] uppercase tracking-wider text-outline">Schnellwahl &amp; Favoriten</span>
-              </div>
-              <div id="favoritesRow" class="flex items-center gap-4 overflow-x-auto py-1"></div>
-            </div>
-          </div>
+            <button id="dialCallBtn" type="button" aria-label="Anruf starten" class="w-16 h-16 mt-2 rounded-full btn-legend-gold flex items-center justify-center active:scale-95 transition">
+              <span class="material-symbols-outlined text-[30px]">call</span>
+            </button>
+          </section>
         </div>
 
-        <!-- Col 3: Active Call Card (Ultra Golden Edition) -->
-        <div class="lg:col-span-4 flex flex-col gap-4">
+        <!-- Col 3: Active Call Card -->
+        <div class="lg:col-span-4 flex flex-col gap-5">
           <audio id="remoteAudio" autoplay playsinline></audio>
-          <div class="legend-halo-border legend-card rounded-3xl p-6 shadow-[0_0_75px_rgba(245,158,11,0.28)] flex flex-col">
-            <div class="flex items-center justify-between pb-3">
+          <section class="legend-card rounded-3xl p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span id="callStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                <span id="callStatusBadge" class="font-label-xs text-[11px] uppercase tracking-widest text-primary font-bold">Bereit</span>
+                <span id="callStatusDot" class="w-2.5 h-2.5 rounded-full bg-outline"></span>
+                <span id="callStatusBadge" class="text-xs font-semibold text-on-surface-variant">Bereit</span>
               </div>
-              <div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-xs text-[11px]">
-                <span class="material-symbols-outlined text-[13px]">lock</span>
-                <span>WebRTC E2EE</span>
-              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container text-primary text-xs font-medium">
+                <span class="material-symbols-outlined text-[14px]">lock</span> WebRTC
+              </span>
             </div>
 
-            <div id="callVideoBox" class="hidden relative w-full h-44 rounded-2xl overflow-hidden bg-black/70 border border-primary/30 my-2">
+            <div id="callVideoBox" class="hidden relative w-full h-44 rounded-2xl overflow-hidden bg-surface-container-lowest border border-white/10">
               <video id="remoteVideo" autoplay playsinline class="w-full h-full object-cover"></video>
-              <video id="localVideo" autoplay playsinline muted class="absolute bottom-2 right-2 w-24 h-16 rounded-xl object-cover border border-primary/60 bg-black shadow-lg"></video>
+              <video id="localVideo" autoplay playsinline muted class="absolute bottom-2 right-2 w-24 h-16 rounded-xl object-cover border border-white/20 bg-surface-container-lowest"></video>
             </div>
 
-            <div class="flex flex-col items-center text-center py-3">
-              <div class="relative mb-3 p-1 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-700 shadow-[0_0_38px_rgba(245,158,11,0.4)]">
-                <div id="activeCallAvatarRing" class="w-24 h-24 rounded-full bg-[#151008] flex items-center justify-center overflow-hidden">
-                  <span class="material-symbols-outlined text-primary text-[44px]">record_voice_over</span>
-                </div>
-                <div class="absolute -bottom-1 -right-1 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-xs text-[10px] font-bold">HD</div>
+            <div class="flex flex-col items-center text-center py-4 gap-1.5">
+              <div id="activeCallAvatarRing" class="w-24 h-24 rounded-full bg-surface-container border border-white/15 flex items-center justify-center overflow-hidden mb-2">
+                <span class="material-symbols-outlined text-primary text-[40px]">record_voice_over</span>
               </div>
-              <h3 id="activeCallName" class="font-headline-md text-xl font-bold text-secondary">Kein aktiver Anruf</h3>
-              <span id="activeCallRoom" class="font-label-sm text-xs text-primary mt-0.5">Wähle einen Benutzernamen oder Favoriten</span>
-              <span id="callTimer" class="font-mono text-base text-outline mt-1 font-bold">00:00 Min</span>
+              <h2 id="activeCallName" class="text-xl font-semibold text-on-surface">Kein aktiver Anruf</h2>
+              <span id="activeCallRoom" class="text-sm text-on-surface-variant">Wähle ein Mitglied oder tippe eine Nummer</span>
+              <span id="callTimer" class="font-mono text-base text-primary mt-1 font-semibold tabular-nums">00:00</span>
             </div>
 
-            <!-- Live Audio Visualizer -->
-            <div class="bg-surface-container-lowest/80 rounded-xl p-3 my-3 flex flex-col gap-2">
-              <div class="flex items-center justify-between font-label-xs text-[10px] text-outline">
-                <span>Audiowellen HD (Master Stream)</span>
-                <span class="text-primary font-semibold">1411 kbps FLAC</span>
+            <!-- Live Audio Level Bars -->
+            <div class="bg-surface-container-lowest rounded-2xl p-3.5 border border-white/10 flex flex-col gap-2">
+              <div class="flex items-center justify-between text-xs text-outline">
+                <span>Mikrofonpegel</span>
+                <span class="text-on-surface-variant">Web Audio</span>
               </div>
               <div id="waveBars" class="flex items-end justify-between h-12 px-2 gap-1"></div>
             </div>
 
-            <div class="grid grid-cols-4 gap-2 mt-3">
-              <button id="toggleMicBtn" class="h-12 rounded-xl bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface transition" title="Mikrofon an/aus">
+            <div class="grid grid-cols-4 gap-2.5 pt-1">
+              <button id="toggleMicBtn" type="button" class="h-12 rounded-xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex items-center justify-center text-on-surface transition" title="Mikrofon an/aus" aria-label="Mikrofon umschalten">
                 <span class="material-symbols-outlined text-[22px]">mic</span>
               </button>
-              <button id="toggleCamBtn" class="h-12 rounded-xl bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface transition" title="Kamera freischalten / an/aus">
+              <button id="toggleCamBtn" type="button" class="h-12 rounded-xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex items-center justify-center text-on-surface transition" title="Kamera an/aus" aria-label="Kamera umschalten">
                 <span class="material-symbols-outlined text-[22px]">videocam_off</span>
               </button>
-              <button id="toggleSpeakerBtn" class="h-12 rounded-xl bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-primary transition" title="Lautsprecher">
+              <button id="toggleSpeakerBtn" type="button" class="h-12 rounded-xl bg-surface-container hover:bg-surface-container-high border border-white/10 flex items-center justify-center text-primary transition" title="Lautsprecher" aria-label="Lautsprecher umschalten">
                 <span class="material-symbols-outlined text-[22px]">volume_up</span>
               </button>
-              <button id="hangupBtn" class="h-12 rounded-xl bg-error-container hover:bg-error text-on-error-container hover:text-on-error flex items-center justify-center shadow-lg transition" title="Auflegen">
+              <button id="hangupBtn" type="button" class="h-12 rounded-xl bg-error-container hover:bg-error text-on-error-container hover:text-on-error flex items-center justify-center transition" title="Auflegen" aria-label="Anruf beenden">
                 <span class="material-symbols-outlined text-[22px]">call_end</span>
               </button>
             </div>
-          </div>
-
-          <div class="p-4 rounded-xl bg-surface-container-low/90 border border-primary/15 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-primary text-[24px]">headset_mic</span>
-              <div>
-                <div class="text-sm font-semibold text-secondary">Bespoke Golden Audio</div>
-                <div class="text-[11px] font-mono text-outline">Web Audio Engine • 48kHz / 96kHz</div>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-label-xs text-[10px]">BEREIT</span>
-          </div>
+          </section>
         </div>
       </div>
     </div>
   </main>
+
+  <dialog id="addFavDialog" aria-labelledby="addFavTitle">
+    <div class="flex items-center justify-between mb-4">
+      <h2 id="addFavTitle" class="text-lg font-semibold">Favorit hinzufügen</h2>
+      <button id="closeFavDialog" type="button" aria-label="Schließen" class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+    <form id="addFavForm" class="flex flex-col gap-3.5">
+      <div>
+        <label for="favNameInput" class="text-sm text-on-surface-variant block mb-1">Name</label>
+        <input id="favNameInput" type="text" required maxlength="60" placeholder="z. B. Team-Zentrale" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary" />
+      </div>
+      <div>
+        <label for="favHandleInput" class="text-sm text-on-surface-variant block mb-1">Nummer oder Benutzername (optional)</label>
+        <input id="favHandleInput" type="text" maxlength="60" placeholder="@name oder Nummer" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="cancelFavBtn" type="button" class="px-4 py-2 rounded-xl bg-surface-container-high text-xs font-medium">Abbrechen</button>
+        <button type="submit" class="px-5 py-2 rounded-xl btn-legend-gold text-xs">Speichern</button>
+      </div>
+    </form>
+  </dialog>
 
   <div id="ehoser-footer"></div>
 
@@ -245,12 +235,11 @@
         } catch {}
       }
 
-      // Build wave bars
       const waveEl = document.getElementById('waveBars');
       for (let i = 0; i < 16; i++) {
         const bar = document.createElement('div');
         bar.className = 'w-1.5 bg-primary rounded-full transition-all duration-150';
-        bar.style.height = '12px';
+        bar.style.height = '6px';
         waveEl.appendChild(bar);
       }
       setInterval(() => {
@@ -264,7 +253,7 @@
           });
         } else {
           waveEl.querySelectorAll('div').forEach((b) => {
-            b.style.height = active ? `${Math.floor(8 + Math.random() * 34)}px` : '6px';
+            b.style.height = active ? `${Math.floor(8 + Math.random() * 30)}px` : '6px';
           });
         }
       }, 140);
@@ -278,7 +267,7 @@
         favorites = ov.favorites || [];
         directory = dir.users || [];
         renderHistory();
-        renderDirectoryList();
+        renderDirectoryList(document.getElementById('callUserSearch')?.value || '');
         renderFavorites();
       }
 
@@ -292,20 +281,20 @@
           return;
         }
         box.innerHTML = items.map((u) => `
-          <div class="p-2.5 rounded-xl bg-surface-container flex items-center justify-between gap-2">
+          <div class="p-2.5 rounded-xl bg-surface-container-lowest border border-white/10 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               ${renderAvatarHtml(u.display_name, u.avatar_url, 'w-9 h-9 text-xs')}
               <div class="min-w-0">
-                <div class="text-xs font-bold text-secondary truncate">${escHtml(u.display_name)}</div>
-                <div class="text-[10px] font-mono text-primary truncate">@${escHtml(u.username)}</div>
+                <div class="text-sm font-medium text-on-surface truncate">${escHtml(u.display_name)}</div>
+                <div class="text-xs text-outline truncate">@${escHtml(u.username)}</div>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-dir-audio="${u.id}" data-dir-name="${escHtml(u.display_name)}" class="px-2.5 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 text-primary text-xs font-semibold flex items-center gap-1" title="Normal telefonieren (Audio)">
-                <span class="material-symbols-outlined text-[15px]">call</span>
+              <button type="button" data-dir-audio="${u.id}" data-dir-name="${escHtml(u.display_name)}" class="w-9 h-9 rounded-full bg-primary/15 hover:bg-primary/25 text-primary flex items-center justify-center transition" title="Sprachanruf" aria-label="Sprachanruf starten">
+                <span class="material-symbols-outlined text-[18px]">call</span>
               </button>
-              <button type="button" data-dir-video="${u.id}" data-dir-name="${escHtml(u.display_name)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold flex items-center gap-1" title="Videoanruf (Kamera + Mikrofon)">
-                <span class="material-symbols-outlined text-[15px]">videocam</span>
+              <button type="button" data-dir-video="${u.id}" data-dir-name="${escHtml(u.display_name)}" class="w-9 h-9 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 flex items-center justify-center transition" title="Videoanruf" aria-label="Videoanruf starten">
+                <span class="material-symbols-outlined text-[18px]">videocam</span>
               </button>
             </div>
           </div>
@@ -324,63 +313,89 @@
         const list = document.getElementById('callHistoryList');
         const items = filterMissed ? logs.filter((l) => l.missed) : logs;
         if (!items.length) {
-          list.innerHTML = '<div class="text-xs text-outline text-center py-6">Noch keine Anrufe protokolliert.</div>';
+          list.innerHTML = '<div class="text-sm text-outline text-center py-6">Noch keine Anrufe vorhanden.</div>';
           return;
         }
-        list.innerHTML = items.map((l) => `
-          <div class="group flex items-center justify-between p-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high transition cursor-pointer" onclick="window.__startCallWith('${escHtml(l.contact)}')">
+        list.innerHTML = items.map((l, idx) => `
+          <button type="button" data-hist-idx="${idx}" class="group w-full text-left flex items-center justify-between p-2.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container border border-white/10 transition">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center shrink-0">
+              <div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined ${l.missed ? 'text-error' : 'text-primary'} text-[20px]">${l.missed ? 'phone_missed' : 'person'}</span>
               </div>
               <div class="min-w-0">
-                <div class="text-sm font-semibold text-secondary truncate">${escHtml(l.contact)}</div>
-                <div class="text-[11px] ${l.missed ? 'text-error' : 'text-on-surface-variant'}">${escHtml(l.direction)} • ${escHtml(l.duration)}</div>
+                <div class="text-sm font-medium text-on-surface truncate">${escHtml(l.contact)}</div>
+                <div class="text-xs ${l.missed ? 'text-error' : 'text-on-surface-variant'}">${escHtml(l.direction)} · ${escHtml(l.duration)}</div>
               </div>
             </div>
-            <span class="material-symbols-outlined text-outline group-hover:text-primary text-[18px]">call</span>
-          </div>
+            <span class="material-symbols-outlined text-outline group-hover:text-primary text-[19px]">call</span>
+          </button>
         `).join('');
+        list.querySelectorAll('[data-hist-idx]').forEach((btn) => {
+          btn.onclick = () => {
+            const item = items[Number(btn.dataset.histIdx)];
+            if (item) startCallWith(item.contact);
+          };
+        });
       }
+
+      const favDlg = document.getElementById('addFavDialog');
+      document.getElementById('closeFavDialog').onclick = () => favDlg.close();
+      document.getElementById('cancelFavBtn').onclick = () => favDlg.close();
+      document.getElementById('addFavForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('favNameInput').value.trim();
+        const handle = document.getElementById('favHandleInput').value.trim();
+        if (!name) return;
+        try {
+          await apiFetch('/api/calls/favorites', { method: 'POST', body: JSON.stringify({ name, handle }) });
+          favDlg.close();
+          document.getElementById('addFavForm').reset();
+          showToast('Favorit hinzugefügt');
+          loadOverview();
+        } catch (err) { showToast(err.message, 'error'); }
+      };
 
       function renderFavorites() {
         const row = document.getElementById('favoritesRow');
         const memberBtns = directory.map((u) => `
-          <button type="button" data-rtc-user="${u.id}" data-rtc-name="${escHtml(u.display_name)}" class="flex flex-col items-center gap-1 group shrink-0" title="Echten Audio-Anruf mit ${escHtml(u.display_name)} starten">
+          <button type="button" data-rtc-user="${u.id}" data-rtc-name="${escHtml(u.display_name)}" class="flex flex-col items-center gap-1.5 group shrink-0" title="Anrufen: ${escHtml(u.display_name)}">
             <div class="relative group-hover:scale-105 transition">
               ${renderAvatarHtml(u.display_name, u.avatar_url, 'w-12 h-12 text-xs')}
-              <span class="absolute top-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-surface-container"></span>
+              <span class="absolute top-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-surface-container-low"></span>
             </div>
-            <span class="font-label-xs text-[10px] text-primary font-semibold truncate max-w-[74px]">${escHtml(u.display_name)}</span>
+            <span class="text-xs text-on-surface font-medium truncate max-w-[74px]">${escHtml(u.display_name)}</span>
           </button>
         `).join('');
-        const favBtns = favorites.map((f) => `
-          <button onclick="window.__startCallWith('${escHtml(f.name)}')" class="flex flex-col items-center gap-1 group shrink-0">
-            <div class="w-12 h-12 rounded-full bg-surface-container-highest group-hover:scale-105 transition flex items-center justify-center relative border border-primary/20">
+        const favBtns = favorites.map((f, idx) => `
+          <button type="button" data-fav-idx="${idx}" class="flex flex-col items-center gap-1.5 group shrink-0">
+            <div class="w-12 h-12 rounded-full bg-surface-container-high group-hover:bg-surface-container-highest transition flex items-center justify-center relative border border-white/10">
               <span class="material-symbols-outlined text-primary text-[22px]">${escHtml(f.icon || 'person')}</span>
-              <span class="absolute top-0 right-0 w-3 h-3 rounded-full ${f.status === 'online' ? 'bg-emerald-400' : 'bg-primary'} ring-2 ring-surface-container"></span>
+              <span class="absolute top-0 right-0 w-3 h-3 rounded-full ${f.status === 'online' ? 'bg-emerald-400' : 'bg-primary'} ring-2 ring-surface-container-low"></span>
             </div>
-            <span class="font-label-xs text-[10px] text-on-surface truncate max-w-[70px]">${escHtml(f.name)}</span>
+            <span class="text-xs text-on-surface truncate max-w-[72px]">${escHtml(f.name)}</span>
           </button>
         `).join('');
         row.innerHTML = memberBtns + favBtns + `
-          <button id="addFavBtn" class="flex flex-col items-center gap-1 group shrink-0">
-            <div class="w-12 h-12 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-outline group-hover:text-primary">
+          <button id="addFavBtn" type="button" class="flex flex-col items-center gap-1.5 group shrink-0">
+            <div class="w-12 h-12 rounded-full bg-surface-container hover:bg-surface-container-high border border-white/10 flex items-center justify-center text-outline group-hover:text-primary transition">
               <span class="material-symbols-outlined text-[20px]">add</span>
             </div>
-            <span class="font-label-xs text-[10px] text-outline">Neu</span>
+            <span class="text-xs text-outline">Neu</span>
           </button>
         `;
         row.querySelectorAll('[data-rtc-user]').forEach((b) => {
           b.onclick = () => startDirectRtcCall({ id: Number(b.dataset.rtcUser), display_name: b.dataset.rtcName }, 'audio');
         });
-        document.getElementById('addFavBtn').onclick = async () => {
-          const name = prompt('Name des Favoriten:');
-          if (!name) return;
-          const handle = prompt('Nummer oder Benutzername:', '') || '';
-          await apiFetch('/api/calls/favorites', { method: 'POST', body: JSON.stringify({ name, handle }) });
-          showToast('Favorit hinzugefügt');
-          loadOverview();
+        row.querySelectorAll('[data-fav-idx]').forEach((b) => {
+          b.onclick = () => {
+            const fav = favorites[Number(b.dataset.favIdx)];
+            if (fav) startCallWith(fav.name);
+          };
+        });
+        document.getElementById('addFavBtn').onclick = () => {
+          document.getElementById('addFavForm').reset();
+          favDlg.showModal();
+          document.getElementById('favNameInput').focus();
         };
       }
 
@@ -417,7 +432,7 @@
           callSeconds++;
           const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
           const s = String(callSeconds % 60).padStart(2, '0');
-          document.getElementById('callTimer').textContent = `${m}:${s} Min`;
+          document.getElementById('callTimer').textContent = `${m}:${s}`;
         }, 1000);
       }
 
@@ -435,10 +450,11 @@
         const peerName = peer ? peer.display_name : `Mitglied #${peerId}`;
         document.getElementById('activeCallName').textContent = peerName;
         if (peer && peer.avatar_url) {
-          document.getElementById('activeCallAvatarRing').innerHTML = renderAvatarHtml(peer.display_name, peer.avatar_url, 'w-24 h-24 text-2xl');
+          document.getElementById('activeCallAvatarRing').innerHTML = renderAvatarHtml(peer.display_name, peer.avatar_url, 'w-24 h-24 text-2xl', 'border-0');
         }
-        document.getElementById('activeCallRoom').textContent = role === 'caller' ? 'Klingelt beim Empfänger...' : 'Verbinde Opus HD WebRTC...';
+        document.getElementById('activeCallRoom').textContent = role === 'caller' ? 'Klingelt beim Empfänger…' : 'Verbinde Sprachkanal…';
         document.getElementById('callStatusBadge').textContent = role === 'caller' ? 'Klingelt' : 'Verbindet';
+        document.getElementById('callStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-primary animate-pulse';
 
         const stream = await setupLocalMic();
         const remoteAudio = document.getElementById('remoteAudio');
@@ -458,10 +474,10 @@
               rv.srcObject = rStream;
               vbox.classList.remove('hidden');
             }
-            document.getElementById('callStatusBadge').textContent = 'WebRTC Verbunden';
-            document.getElementById('callStatusBadge').className = 'font-label-xs text-[11px] uppercase tracking-widest text-emerald-400 font-bold';
-            document.getElementById('callStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
-            document.getElementById('activeCallRoom').textContent = 'Ende-zu-Ende verschlüsselter Sprachkanal';
+            document.getElementById('callStatusBadge').textContent = 'Verbunden';
+            document.getElementById('callStatusBadge').className = 'text-xs font-semibold text-emerald-400';
+            document.getElementById('callStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+            document.getElementById('activeCallRoom').textContent = 'Aktiver Sprachkanal';
             startTimer();
             showToast(`Sprachanruf mit ${peerName} verbunden!`);
           },
@@ -469,7 +485,7 @@
             if (st === 'rejected' || st === 'ended' || st === 'closed') {
               if (callInterval) { clearInterval(callInterval); callInterval = null; }
               document.getElementById('callStatusBadge').textContent = st === 'rejected' ? 'Abgelehnt' : 'Beendet';
-              document.getElementById('callStatusBadge').className = 'font-label-xs text-[11px] uppercase tracking-widest text-outline font-bold';
+              document.getElementById('callStatusBadge').className = 'text-xs font-semibold text-outline';
               document.getElementById('callStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-outline';
               if (localAudioStream) { localAudioStream.getTracks().forEach((t) => t.stop()); localAudioStream = null; }
             }
@@ -477,7 +493,7 @@
         });
       }
 
-      window.__startCallWith = async (contact) => {
+      async function startCallWith(contact) {
         const target = String(contact || '').trim();
         if (!target) {
           showToast('Bitte Nummer oder Kontakt eingeben', 'error');
@@ -486,29 +502,24 @@
         if (callInterval) clearInterval(callInterval);
         callSeconds = 0;
         document.getElementById('activeCallName').textContent = target;
-        document.getElementById('activeCallRoom').textContent = 'Golden Room #' + Math.floor(100 + Math.random() * 899);
-        document.getElementById('callStatusBadge').textContent = 'Aktiv Verbunden';
-        document.getElementById('callStatusBadge').className = 'font-label-xs text-[11px] uppercase tracking-widest text-emerald-400 font-bold';
-        document.getElementById('callStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
+        document.getElementById('activeCallRoom').textContent = 'Raum #' + Math.floor(100 + Math.random() * 899);
+        document.getElementById('callStatusBadge').textContent = 'Verbunden';
+        document.getElementById('callStatusBadge').className = 'text-xs font-semibold text-emerald-400';
+        document.getElementById('callStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
 
         const res = await apiFetch('/api/calls/start', { method: 'POST', body: JSON.stringify({ contact: target, direction: 'Ausgehend' }) });
         currentCallId = res.call.id;
-        callInterval = setInterval(() => {
-          callSeconds++;
-          const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-          const s = String(callSeconds % 60).padStart(2, '0');
-          document.getElementById('callTimer').textContent = `${m}:${s} Min`;
-        }, 1000);
+        startTimer();
         showToast(`Anruf mit ${target} gestartet`);
         loadOverview();
-      };
+      }
+      window.__startCallWith = startCallWith;
 
       document.querySelectorAll('.dial-key').forEach((btn) => {
         btn.onclick = () => {
           const val = btn.dataset.val;
           playTone(val);
-          const disp = document.getElementById('dialDisplay');
-          disp.textContent += val;
+          document.getElementById('dialDisplay').textContent += val;
         };
       });
       document.getElementById('dialClear').onclick = () => {
@@ -517,22 +528,24 @@
       };
       document.getElementById('dialCallBtn').onclick = () => {
         const val = document.getElementById('dialDisplay').textContent.trim();
-        window.__startCallWith(val || 'Direktwahl');
+        startCallWith(val || 'Direktwahl');
       };
-      document.getElementById('btnQuickRoom').onclick = () => {
-        window.__startCallWith('Golden Audio-Raum');
-      };
+      document.getElementById('btnQuickRoom').onclick = () => startCallWith('Audio-Raum');
 
       document.getElementById('filterAll').onclick = () => {
         filterMissed = false;
-        document.getElementById('filterAll').className = 'px-2.5 py-1 text-on-primary-container bg-primary-container rounded-md font-label-xs text-[11px] font-semibold';
-        document.getElementById('filterMissed').className = 'px-2.5 py-1 text-on-surface-variant rounded-md font-label-xs text-[11px]';
+        document.getElementById('filterAll').setAttribute('aria-pressed', 'true');
+        document.getElementById('filterMissed').setAttribute('aria-pressed', 'false');
+        document.getElementById('filterAll').className = 'px-3 py-1 rounded-lg bg-primary text-on-primary text-xs font-semibold';
+        document.getElementById('filterMissed').className = 'px-3 py-1 rounded-lg text-on-surface-variant hover:text-on-surface text-xs font-medium';
         renderHistory();
       };
       document.getElementById('filterMissed').onclick = () => {
         filterMissed = true;
-        document.getElementById('filterMissed').className = 'px-2.5 py-1 text-on-primary-container bg-primary-container rounded-md font-label-xs text-[11px] font-semibold';
-        document.getElementById('filterAll').className = 'px-2.5 py-1 text-on-surface-variant rounded-md font-label-xs text-[11px]';
+        document.getElementById('filterMissed').setAttribute('aria-pressed', 'true');
+        document.getElementById('filterAll').setAttribute('aria-pressed', 'false');
+        document.getElementById('filterMissed').className = 'px-3 py-1 rounded-lg bg-primary text-on-primary text-xs font-semibold';
+        document.getElementById('filterAll').className = 'px-3 py-1 rounded-lg text-on-surface-variant hover:text-on-surface text-xs font-medium';
         renderHistory();
       };
 
@@ -543,8 +556,7 @@
         }
         micMuted = !micMuted;
         if (localAudioStream) localAudioStream.getAudioTracks().forEach((t) => { t.enabled = !micMuted; });
-        const btn = document.getElementById('toggleMicBtn');
-        btn.innerHTML = `<span class="material-symbols-outlined text-[22px] ${micMuted ? 'text-error' : ''}">${micMuted ? 'mic_off' : 'mic'}</span>`;
+        document.getElementById('toggleMicBtn').innerHTML = `<span class="material-symbols-outlined text-[22px] ${micMuted ? 'text-error' : ''}">${micMuted ? 'mic_off' : 'mic'}</span>`;
         showToast(micMuted ? 'Mikrofon stummgeschaltet' : 'Mikrofon aktiv');
       };
 
@@ -586,25 +598,16 @@
       };
 
       document.getElementById('hangupBtn').onclick = async () => {
-        if (callInterval) {
-          clearInterval(callInterval);
-          callInterval = null;
-        }
-        if (rtcSession) {
-          await rtcSession.hangup();
-          rtcSession = null;
-        }
-        if (localAudioStream) {
-          localAudioStream.getTracks().forEach((t) => t.stop());
-          localAudioStream = null;
-        }
+        if (callInterval) { clearInterval(callInterval); callInterval = null; }
+        if (rtcSession) { await rtcSession.hangup(); rtcSession = null; }
+        if (localAudioStream) { localAudioStream.getTracks().forEach((t) => t.stop()); localAudioStream = null; }
         const dur = document.getElementById('callTimer').textContent;
         if (currentCallId) {
           await apiFetch(`/api/calls/${currentCallId}/end`, { method: 'POST', body: JSON.stringify({ duration: dur }) });
           currentCallId = null;
         }
         document.getElementById('callStatusBadge').textContent = 'Beendet';
-        document.getElementById('callStatusBadge').className = 'font-label-xs text-[11px] uppercase tracking-widest text-outline font-bold';
+        document.getElementById('callStatusBadge').className = 'text-xs font-semibold text-outline';
         document.getElementById('callStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-outline';
         showToast('Anruf beendet');
         loadOverview();
@@ -614,8 +617,8 @@
         if (!user) {
           EhoserUI.renderAuthGate(
             document.querySelector('main > div'),
-            'ehoser+ Voice HQ – Anmeldung erforderlich',
-            'Melde dich an, um deine Anrufliste, Favoriten und verschlüsselte Sprachräume zu nutzen.'
+            'Anrufe – Anmeldung erforderlich',
+            'Melde dich an, um Sprachanrufe zu starten und deinen Anrufverlauf zu sehen.'
           );
           return;
         }

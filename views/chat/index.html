@@ -2,246 +2,149 @@
 <html class="dark" lang="de">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ehoser+ Chat</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="/shared/mark.svg" type="image/svg+xml" />
+  <link rel="preload" href="/shared/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/shared/layout.css" />
   <script src="/shared/ehoser-ui.js"></script>
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+  <link rel="stylesheet" href="/shared/chat.css" />
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-[100dvh] relative overflow-x-hidden flex flex-col justify-between">
-  <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(245,158,11,0.08),transparent_65%)] z-0"></div>
   <div id="ehoser-header"></div>
 
-  <main id="chatMainWrap" class="w-full pt-20 relative z-10 flex-1 flex flex-col">
-    <div id="chatContainer" class="relative w-full max-w-[1440px] mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-5 flex-1 flex flex-col gap-3 sm:gap-5">
-      <!-- Desktop Sub-header (hidden in mobile app mode) -->
-      <div id="chatDesktopSubheader" class="hidden md:flex flex-wrap items-center justify-between gap-4 legend-card px-5 py-3.5 rounded-2xl">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center">
-            <span class="material-symbols-outlined text-primary text-[20px]">forum</span>
+  <main id="chatMainWrap">
+    <div id="chatContainer">
+      <aside id="chatSidebarPane" aria-label="Unterhaltungen">
+        <div class="list-tools">
+          <div class="list-head">
+            <h1>Chats</h1>
+            <button id="syncCacheBtn" class="chat-action" title="Aktualisieren" aria-label="Chats aktualisieren"><span class="material-symbols-outlined">refresh</span></button>
+            <button id="appLogoutBtn" class="chat-action" title="Abmelden" aria-label="Abmelden" hidden><span class="material-symbols-outlined">logout</span></button>
+            <button id="newThreadBtn" class="chat-action solid" aria-label="Neuer Chat" title="Neuer Chat"><span class="material-symbols-outlined">edit_square</span></button>
           </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-headline-sm text-base font-bold text-primary">ehoser Chat</span>
-                <span class="font-label-xs text-[10px] text-outline uppercase">Audio · Video · Gruppen</span>
-              </div>
-              <span class="text-[11px] text-on-surface-variant">Sichere Nachrichten &amp; Aura AI</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="syncCacheBtn" type="button" title="Chats aktualisieren" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-primary/10 border border-primary/20 transition">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span id="chatCacheBadge" class="text-xs font-medium text-on-surface">Verbunden</span>
-            </button>
-            <button id="rotateKeyBtn" type="button" title="Sicherheitsschlüssel erneuern" class="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-primary/10 border border-white/10 hover:border-primary/30 text-primary flex items-center justify-center transition">
-              <span aria-hidden="true" class="material-symbols-outlined text-[18px]">lock_reset</span>
-            </button>
-          </div>
-      </div>
-
-      <!-- Main Responsive Messenger Grid -->
-      <div id="chatGridWrap" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch flex-1 h-[calc(100dvh-96px)] lg:h-[740px] min-h-[500px]">
-        <!-- Left Column: Conversations & Members List -->
-        <div id="chatSidebarPane" class="lg:col-span-5 xl:col-span-4 flex flex-col h-full legend-card rounded-2xl sm:rounded-3xl p-4 overflow-hidden">
-          <!-- Standalone App Header ("ehoser plus", shown in APK / ?app=1 mode) -->
-          <div id="appMobileTopbar" class="hidden items-center justify-between gap-2.5 pb-3.5 mb-3 border-b border-primary/20">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-11 h-11 rounded-2xl bg-[#151109] border border-primary/45 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(245,158,11,0.2)]">
-                <span class="material-symbols-outlined text-primary text-[24px]" style="font-variation-settings:'FILL' 1;">crown</span>
-              </div>
-              <div class="min-w-0">
-                <div class="font-headline-sm text-xl font-extrabold gold-text-gradient leading-tight">ehoser plus</div>
-                <div id="appTopUserSub" class="text-xs text-outline truncate mt-0.5">Chat &amp; Calls</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="appSyncBtn" type="button" title="Synchronisieren" class="w-11 h-11 rounded-xl bg-surface-container-low hover:bg-primary/15 border border-primary/25 text-primary flex items-center justify-center transition">
-                <span class="material-symbols-outlined text-[21px]">sync</span>
-              </button>
-              <button id="appLogoutBtn" type="button" title="Abmelden" class="h-11 px-3.5 rounded-xl bg-error/15 hover:bg-error/25 border border-error/35 text-error text-sm font-bold flex items-center gap-1.5 transition">
-                <span class="material-symbols-outlined text-[19px]">logout</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-3 mb-3">
-            <div id="offlineSidebarBanner" class="hidden px-3.5 py-2.5 rounded-2xl bg-amber-500/15 border border-primary/45 text-amber-200 text-xs flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="material-symbols-outlined text-primary text-[18px] shrink-0">cloud_off</span>
-                <span class="truncate font-semibold">Offline · Nur gespeicherte Chats</span>
-              </div>
-              <button type="button" class="offline-retry-btn px-2.5 py-1 rounded-lg bg-primary/20 text-primary text-[11px] font-bold shrink-0">Prüfen</button>
-            </div>
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-3.5 text-outline text-[21px] pointer-events-none">search</span>
-              <input id="threadSearch" class="w-full bg-surface-container-low text-on-surface placeholder:text-outline text-base pl-11 pr-4 py-3 rounded-2xl border border-outline-variant/25 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all" placeholder="Chats, Gruppen &amp; Kontakte..." type="text" />
-            </div>
-            <div class="grid grid-cols-4 gap-1.5 p-1.5 bg-surface-container-low rounded-2xl border border-outline-variant/20" id="categoryTabs">
-              <button data-cat="all" class="cat-tab py-2.5 text-center rounded-xl bg-primary-container text-on-primary-container font-label-xs text-xs uppercase font-bold">Alle</button>
-              <button data-cat="members" class="cat-tab py-2.5 text-center rounded-xl text-on-surface-variant hover:text-on-surface font-label-xs text-xs uppercase font-semibold">Kontakte</button>
-              <button data-cat="direct" class="cat-tab py-2.5 text-center rounded-xl text-on-surface-variant hover:text-on-surface font-label-xs text-xs uppercase font-semibold">Direkt</button>
-              <button data-cat="channels" class="cat-tab py-2.5 text-center rounded-xl text-on-surface-variant hover:text-on-surface font-label-xs text-xs uppercase font-semibold">Gruppen</button>
-            </div>
-          </div>
-
-          <div id="threadList" class="flex flex-col gap-2.5 overflow-y-auto pr-0.5 flex-1 min-h-0"></div>
-
-          <div class="pt-3 mt-2.5 flex items-center justify-between bg-surface-container-low/85 px-3.5 py-2.5 rounded-2xl border border-outline-variant/25 shrink-0">
-            <div class="flex items-center gap-2">
-              <div class="w-2.5 h-2.5 rounded-full bg-emerald-400"></div>
-              <span class="text-xs font-medium text-on-surface-variant">Geschützt</span>
-            </div>
-            <button id="newThreadBtn" class="px-4 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-label-xs text-sm font-bold flex items-center gap-1.5 hover:brightness-110 active:scale-95 transition">
-              <span class="material-symbols-outlined text-[19px]">add_circle</span>
-              <span>Neu / Gruppe</span>
-            </button>
+          <div id="offlineSidebarBanner" class="offline-info hidden">Offline · Gespeicherte Chats <button class="offline-retry-btn">Verbinden</button></div>
+          <label class="chat-search">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <input id="threadSearch" type="search" aria-label="Chats und Kontakte suchen" placeholder="Chats und Kontakte suchen">
+          </label>
+          <div id="categoryTabs" role="group" aria-label="Chats filtern">
+            <button data-cat="all" aria-pressed="true" class="cat-tab">Alle</button>
+            <button data-cat="direct" aria-pressed="false" class="cat-tab">Direkt</button>
+            <button data-cat="channels" aria-pressed="false" class="cat-tab">Gruppen</button>
+            <button data-cat="members" aria-pressed="false" class="cat-tab">Kontakte</button>
           </div>
         </div>
+        <div id="threadList"></div>
+      </aside>
 
-        <!-- Right Column: Active Chat Room (full-screen on mobile when selected) -->
-        <div id="chatRoomPane" class="hidden lg:flex lg:col-span-7 xl:col-span-8 flex-col h-full legend-card rounded-2xl sm:rounded-3xl overflow-hidden">
-          <!-- Room Header -->
-          <div class="px-3 sm:px-5 py-3.5 bg-surface-container-low/95 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-4 border-b border-outline-variant/20 z-10 shrink-0">
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-              <button id="mobileBackToListBtn" type="button" class="lg:hidden w-11 h-11 rounded-xl bg-surface-container-high border border-primary/25 text-primary flex items-center justify-center shrink-0" title="Zurück zu den Chats">
-                <span class="material-symbols-outlined text-[22px]">arrow_back</span>
-              </button>
-              <button id="activeProfileTrigger" type="button" class="flex items-center gap-3 min-w-0 flex-1 text-left group">
-                <div id="activeThreadAvatarWrap" class="relative flex-shrink-0">
-                  <div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
-                    <span id="activeThreadIcon" class="material-symbols-outlined text-[23px]">shield_lock</span>
-                  </div>
-                  <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>
-                </div>
-                <div class="flex flex-col min-w-0 flex-1">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <h2 id="activeThreadTitle" class="font-headline-sm text-base font-bold text-on-surface group-hover:text-primary transition truncate">Wähle einen Chat</h2>
-                    <span id="activeThreadBadge" class="hidden sm:inline px-2 py-0.5 rounded-full bg-surface-container-highest text-tertiary font-label-xs text-[10px] font-semibold shrink-0">Privat</span>
-                  </div>
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="material-symbols-outlined text-primary text-[14px] shrink-0">lock</span>
-                    <span id="activeThreadMeta" class="font-label-xs text-xs text-primary font-medium truncate">Ende-zu-Ende verschlüsselt</span>
-                  </div>
-                </div>
-              </button>
-            </div>
-
-            <!-- Top-Right Call Controls: Audio + Video Call directly inside Chat! -->
-            <div class="flex items-center gap-2 flex-shrink-0">
-              <button id="chatViewProfileBtn" type="button" class="hidden px-3 py-2.5 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/25 text-primary text-xs font-semibold items-center gap-1 transition" title="Profil &amp; Details">
-                <span class="material-symbols-outlined text-[20px]">badge</span>
-                <span class="hidden sm:inline">Profil</span>
-              </button>
-              <button id="chatAudioCallBtn" type="button" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-primary/25 border border-primary/35 text-primary flex items-center justify-center transition active:scale-95" title="Sprachanruf / Gruppenanruf starten">
-                <span class="material-symbols-outlined text-[22px]">call</span>
-              </button>
-              <button id="chatVideoCallBtn" type="button" class="w-11 h-11 rounded-xl btn-legend-gold flex items-center justify-center active:scale-95" title="Videoanruf / Gruppen-Video starten">
-                <span class="material-symbols-outlined text-[22px]">videocam</span>
-              </button>
-            </div>
+      <section id="chatRoomPane" aria-label="Gespräch">
+        <div id="chatEmpty">
+          <svg width="176" height="135" viewBox="0 0 176 135" aria-hidden="true">
+            <g transform="rotate(10 108 56)">
+              <path d="M75 26h53q21 0 21 21v53l-18-12H75q-19 0-19-20V46q0-20 19-20" fill="#7770df"/>
+              <path d="M92 54h32" stroke="#f4edff" stroke-width="8" stroke-linecap="round" stroke-dasharray=".1 15"/>
+            </g>
+            <g transform="rotate(-10 68 82)">
+              <path d="M42 43h44q23 0 23 23v17q0 23-23 23H47l-24 13V65q0-22 19-22" fill="var(--sun)"/>
+              <path d="M54 65v5m24-5v5M51 83q15 17 30 0" fill="none" stroke="#2a2032" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <path d="M20 6q0 14 14 16-14 2-14 16-2-14-14-16Q20 20 20 6M138 102q0 11 11 12-10 2-11 13-1-11-11-13 11-2 11-12" fill="var(--sun)"/>
+            <circle cx="158" cy="33" r="4" fill="#aca6ff"/>
+          </svg>
+          <h2>Deine Nachrichten</h2>
+          <p>Wähle einen Chat oder starte ein neues Gespräch.</p>
+          <button class="solid" data-compose>Neuer Chat</button>
+        </div>
+        <div class="room-head">
+          <button id="mobileBackToListBtn" class="chat-action" aria-label="Zurück zu den Chats"><span class="material-symbols-outlined">arrow_back</span></button>
+          <button id="activeProfileTrigger">
+            <span id="activeThreadAvatarWrap"></span>
+            <span class="name-block">
+              <strong id="activeThreadTitle"></strong>
+              <span id="activeThreadMeta"></span>
+            </span>
+          </button>
+          <button id="chatVideoCallBtn" class="chat-action" aria-label="Videoanruf" title="Videoanruf"><span class="material-symbols-outlined">videocam</span></button>
+          <button id="chatAudioCallBtn" class="chat-action" aria-label="Sprachanruf" title="Sprachanruf"><span class="material-symbols-outlined">call</span></button>
+          <button id="chatOptions" class="chat-action" aria-controls="roomMenu" aria-expanded="false" aria-label="Chatoptionen"><span class="material-symbols-outlined">more_vert</span></button>
+          <div id="roomMenu" class="chat-popup" hidden>
+            <button id="chatViewProfileBtn"><span class="material-symbols-outlined">person</span>Profil ansehen</button>
+            <button id="searchInChat"><span class="material-symbols-outlined">search</span>Chat durchsuchen</button>
+            <button id="rotateKeyBtn"><span class="material-symbols-outlined">lock_reset</span>Schlüssel erneuern</button>
           </div>
-
+        </div>
+        <div id="findBar" hidden>
+          <input type="search" id="findText" placeholder="Im Chat suchen" aria-label="Im Chat suchen">
+          <span id="matchCount" aria-live="polite"></span>
+          <button class="chat-action" id="previousMatch" aria-label="Vorheriger Treffer"><span class="material-symbols-outlined">keyboard_arrow_up</span></button>
+          <button class="chat-action" id="nextMatch" aria-label="Nächster Treffer"><span class="material-symbols-outlined">keyboard_arrow_down</span></button>
+          <button class="chat-action" id="endFind" aria-label="Suche schließen"><span class="material-symbols-outlined">close</span></button>
+        </div>
           <!-- Minimized Active Call Bar (shown when user returns to normal chat during an active call) -->
-          <div id="rtcMiniBar" class="hidden px-4 py-2.5 bg-gradient-to-r from-amber-500/20 via-[#1b150a] to-emerald-500/15 border-b border-primary/40 flex items-center justify-between gap-3 shrink-0 cursor-pointer">
+          <div id="rtcMiniBar" class="hidden px-4 py-2.5 bg-surface-container border-b border-white/10 flex items-center justify-between gap-3 shrink-0 cursor-pointer">
             <div id="rtcMiniExpandArea" class="flex items-center gap-2.5 min-w-0 flex-1">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
               <div class="min-w-0">
-                <div id="rtcMiniTitle" class="text-xs font-bold text-primary truncate">Aktiver Anruf</div>
-                <div id="rtcMiniTimer" class="text-[10px] font-mono text-on-surface-variant">00:00 · Tippen für Vollbild</div>
+                <div id="rtcMiniTitle" class="text-sm font-semibold text-on-surface truncate">Aktiver Anruf</div>
+                <div id="rtcMiniTimer" class="text-xs text-on-surface-variant">00:00 · Tippen für Vollbild</div>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button id="rtcMiniMuteBtn" type="button" class="w-8 h-8 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center" title="Stummschalten">
-                <span class="material-symbols-outlined text-[16px]">mic</span>
+              <button id="rtcMiniMuteBtn" type="button" class="w-9 h-9 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center transition" title="Stummschalten" aria-label="Stummschalten">
+                <span class="material-symbols-outlined text-[18px]">mic</span>
               </button>
-              <button id="rtcMiniFullscreenBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-primary/20 border border-primary/40 text-primary text-[11px] font-bold flex items-center gap-1">
+              <button id="rtcMiniFullscreenBtn" type="button" class="px-3 py-1.5 rounded-full bg-primary/15 hover:bg-primary/25 border border-primary/35 text-primary text-xs font-semibold flex items-center gap-1 transition">
                 <span class="material-symbols-outlined text-[15px]">open_in_full</span> Vollbild
               </button>
-              <button id="rtcMiniHangupBtn" type="button" class="w-8 h-8 rounded-lg bg-error text-white flex items-center justify-center" title="Auflegen">
-                <span class="material-symbols-outlined text-[16px]">call_end</span>
+              <button id="rtcMiniHangupBtn" type="button" class="w-9 h-9 rounded-full bg-error text-on-error flex items-center justify-center transition" title="Auflegen" aria-label="Auflegen">
+                <span class="material-symbols-outlined text-[18px]">call_end</span>
               </button>
             </div>
           </div>
 
-          <!-- Offline Read-Only Banner inside Chat Room -->
-          <div id="offlineRoomBanner" class="hidden px-4 py-2 bg-amber-500/15 border-b border-primary/35 text-amber-200 text-xs flex items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="material-symbols-outlined text-primary text-[17px] shrink-0">cloud_off</span>
-              <span class="truncate">Offline-Modus: Gespeicherte Nachrichten lesbar (keine neuen)</span>
-            </div>
-            <button type="button" class="offline-retry-btn px-2.5 py-1 rounded-lg bg-primary/20 text-primary text-[11px] font-bold shrink-0">Verbinden</button>
-          </div>
-
-          <!-- Messages Stream -->
-          <div id="chatMessages" class="flex-1 overflow-y-auto px-3.5 sm:px-5 py-4 sm:py-6 flex flex-col gap-4"></div>
-
-          <!-- Code Attachment Drawer -->
-          <div id="codeAttachBar" class="hidden px-4 py-2.5 bg-surface-container-high/90 border-t border-primary/20 flex flex-col gap-2 shrink-0">
-            <div class="flex items-center justify-between">
-              <input id="codeFilenameInput" type="text" placeholder="Dateiname z.B. snippet.js" class="bg-surface-container-lowest px-3 py-1 rounded-lg text-xs font-mono text-primary focus:outline-none" />
-              <button id="closeCodeAttach" class="text-xs text-outline hover:text-error">Entfernen ✕</button>
-            </div>
-            <textarea id="codeSnippetInput" rows="3" placeholder="Code-Block hier einfügen..." class="w-full bg-surface-container-lowest px-3 py-2 rounded-lg text-xs font-mono text-secondary-fixed focus:outline-none"></textarea>
-          </div>
-
-          <!-- Bottom Input Bar -->
-          <div class="p-2.5 sm:p-4 bg-surface-container-low/95 backdrop-blur-xl border-t border-outline-variant/20 flex flex-col gap-2 relative shrink-0">
-            <div id="emojiPicker" class="hidden absolute bottom-20 right-4 p-2.5 rounded-2xl bg-[#100c07]/95 backdrop-blur-xl border border-primary/30 shadow-2xl flex flex-wrap max-w-[260px] gap-1.5 z-30">
-              <button type="button" class="emoji-btn text-xl p-1 rounded-lg hover:bg-white/10 hover:scale-110 transition">😊</button>
-              <button type="button" class="emoji-btn text-xl p-1 rounded-lg hover:bg-white/10 hover:scale-110 transition">😂</button>
-              <button type="button" class="emoji-btn text-xl p-1 rounded-lg hover:bg-white/10 hover:scale-110 transition">❤️</button>
-              <button type="button" class="emoji-btn text-xl p-1 rounded-lg hover:bg-white/10 hover:scale-110 transition">👍</button>
-              <button type="button" class="emoji-btn text-xl p-1 rounded-lg hover:bg-white/10 hover:scale-110 transition">🔥</button>
-              <button type="button" class="emoji-btn text-xl p-1 rounded-lg hover:bg-white/10 hover:scale-110 transition">👑</button>
-              <button type="button" class="emoji-btn text-xl p-1 rounded-lg hover:bg-white/10 hover:scale-110 transition">💎</button>
-              <button type="button" class="emoji-btn text-xl p-1 rounded-lg hover:bg-white/10 hover:scale-110 transition">⚡</button>
-              <button type="button" class="emoji-btn text-xl p-1 rounded-lg hover:bg-white/10 hover:scale-110 transition">🚀</button>
-              <button type="button" class="emoji-btn text-xl p-1 rounded-lg hover:bg-white/10 hover:scale-110 transition">🎉</button>
-              <button type="button" class="emoji-btn text-xl p-1 rounded-lg hover:bg-white/10 hover:scale-110 transition">🙏</button>
-              <button type="button" class="emoji-btn text-xl p-1 rounded-lg hover:bg-white/10 hover:scale-110 transition">✅</button>
-            </div>
-
-            <div class="flex items-center gap-1.5 sm:gap-2 bg-surface-container-lowest/90 px-2.5 sm:px-4 py-2 rounded-2xl border border-outline-variant/30 focus-within:border-primary/60 transition-all">
-              <button id="toggleCodeBtn" type="button" class="w-10 h-10 rounded-xl text-outline hover:bg-surface-container-high hover:text-primary flex items-center justify-center transition-all shrink-0" title="Code-Block anhängen">
-                <span aria-hidden="true" class="material-symbols-outlined text-[22px]">code</span>
-              </button>
-              <input id="messageInput" class="flex-1 min-w-0 bg-transparent text-on-surface placeholder:text-outline text-base py-2.5 focus:outline-none" placeholder="Nachricht schreiben..." type="text" />
-              <button id="emojiToggleBtn" type="button" class="w-10 h-10 rounded-xl text-outline hover:text-primary hover:bg-surface-container-high flex items-center justify-center transition-all shrink-0" title="Emoji">
-                <span aria-hidden="true" class="material-symbols-outlined text-[22px]">mood</span>
-              </button>
-              <button id="sendBtn" type="button" class="h-11 px-3 sm:px-4 rounded-xl btn-legend-gold text-sm font-bold flex items-center gap-1.5 shrink-0">
-                <span class="hidden sm:inline">Senden</span>
-                <span aria-hidden="true" class="material-symbols-outlined text-[20px]">send</span>
-              </button>
-            </div>
-          </div>
+        <div id="offlineRoomBanner" class="offline-info hidden">Offline · Nur lesen <button class="offline-retry-btn">Verbinden</button></div>
+        <div class="history-wrap">
+          <div id="chatMessages" tabindex="0" aria-label="Nachrichtenverlauf"></div>
+          <button id="jumpDown" class="chat-action" aria-label="Zur neuesten Nachricht" hidden><span class="material-symbols-outlined">keyboard_arrow_down</span></button>
         </div>
-      </div>
+        <div id="codeAttachBar" hidden>
+          <div class="flex items-center gap-2">
+            <input id="codeFilenameInput" type="text" aria-label="Dateiname" placeholder="Dateiname (optional)">
+            <button id="closeCodeAttach" class="chat-action" aria-label="Code entfernen"><span class="material-symbols-outlined">close</span></button>
+          </div>
+          <textarea id="codeSnippetInput" rows="3" placeholder="Code einfügen" aria-label="Code"></textarea>
+        </div>
+        <div class="composer">
+          <div id="emojiPicker" class="chat-popup" hidden></div>
+          <div class="type-field">
+            <button id="emojiToggleBtn" class="chat-action" aria-label="Emojis" aria-controls="emojiPicker" aria-expanded="false"><span class="material-symbols-outlined">mood</span></button>
+            <textarea id="messageInput" rows="1" placeholder="Nachricht schreiben …" aria-label="Nachricht" enterkeyhint="send"></textarea>
+            <button id="toggleCodeBtn" class="chat-action" title="Code anhängen" aria-label="Code anhängen" aria-controls="codeAttachBar"><span class="material-symbols-outlined">attach_file</span></button>
+          </div>
+          <button id="sendBtn" class="chat-action solid" aria-label="Nachricht senden"><span class="material-symbols-outlined">send</span></button>
+        </div>
+      </section>
     </div>
   </main>
 
-  <div id="ehoser-footer"></div>
-
   <!-- Fullscreen In-Chat Call Overlay (1-to-1 & Group Audio/Video Calls) -->
-  <div id="rtcFullscreenOverlay" class="hidden fixed inset-0 z-[140] bg-[#070503]/98 backdrop-blur-2xl flex flex-col justify-between p-4 sm:p-6">
+  <div id="rtcFullscreenOverlay" class="hidden fixed inset-0 z-[140] bg-background/95 backdrop-blur-2xl flex flex-col justify-between p-4 sm:p-6">
     <!-- Top Call Header -->
-    <div class="flex items-center justify-between gap-3 z-20">
+    <div class="flex items-center justify-between gap-3 z-20 max-w-5xl w-full mx-auto">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-[#151109] border border-primary/40 flex items-center justify-center text-primary shrink-0">
-          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">crown</span>
+        <div class="w-10 h-10 rounded-xl bg-surface-container border border-white/10 flex items-center justify-center shrink-0">
+          <img src="/shared/mark.svg" alt="" width="24" height="24" />
         </div>
         <div class="min-w-0">
-          <div id="rtcFsTitle" class="font-headline-sm text-base sm:text-lg font-extrabold gold-text-gradient truncate">Sprachanruf</div>
-          <div id="rtcFsStatus" class="text-xs font-mono text-emerald-400">Verbinde...</div>
+          <div id="rtcFsTitle" class="text-base sm:text-lg font-semibold text-on-surface truncate">Sprachanruf</div>
+          <div id="rtcFsStatus" class="text-xs text-emerald-400">Verbinde…</div>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button id="rtcMinimizeBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/35 text-primary text-xs font-bold flex items-center gap-1.5 transition" title="In die normale Chat-Ansicht wechseln">
-          <span class="material-symbols-outlined text-[18px]">close_fullscreen</span>
+        <button id="rtcMinimizeBtn" type="button" class="px-3.5 py-2 rounded-full bg-surface-container hover:bg-surface-container-high border border-white/10 text-on-surface text-xs font-medium flex items-center gap-1.5 transition" title="In die normale Chat-Ansicht wechseln">
+          <span class="material-symbols-outlined text-[18px] text-primary">close_fullscreen</span>
           <span class="hidden sm:inline">Zurück zum Chat</span>
         </button>
       </div>
@@ -251,64 +154,50 @@
     <div id="rtcRemoteGrid" class="flex-1 my-4 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 items-center justify-center max-w-5xl w-full mx-auto min-h-0 overflow-y-auto"></div>
 
     <!-- Local Self Camera PiP -->
-    <div id="rtcLocalPipWrap" class="hidden fixed bottom-24 right-4 sm:right-8 w-28 h-40 sm:w-40 sm:h-28 rounded-2xl overflow-hidden border-2 border-primary/60 shadow-2xl bg-black z-30">
+    <div id="rtcLocalPipWrap" class="hidden fixed bottom-24 right-4 sm:right-8 w-28 h-40 sm:w-40 sm:h-28 rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-surface-container-lowest z-30">
       <video id="rtcLocalVideo" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
     </div>
 
     <!-- Bottom Call Control Dock -->
     <div class="flex items-center justify-center gap-3 sm:gap-4 z-20 pb-2">
-      <button id="rtcFsMuteBtn" type="button" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 text-on-surface flex items-center justify-center transition" title="Mikrofon stummschalten">
+      <button id="rtcFsMuteBtn" type="button" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-surface-container hover:bg-surface-container-high border border-white/10 text-on-surface flex items-center justify-center transition" title="Mikrofon stummschalten" aria-label="Mikrofon stummschalten">
         <span class="material-symbols-outlined text-[24px]">mic</span>
       </button>
-      <button id="rtcFsCamBtn" type="button" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 text-on-surface flex items-center justify-center transition" title="Kamera umschalten">
+      <button id="rtcFsCamBtn" type="button" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-surface-container hover:bg-surface-container-high border border-white/10 text-on-surface flex items-center justify-center transition" title="Kamera umschalten" aria-label="Kamera umschalten">
         <span class="material-symbols-outlined text-[24px]">videocam</span>
       </button>
-      <button id="rtcFsFlipBtn" type="button" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 text-on-surface flex items-center justify-center transition" title="Kamera drehen (Vorne/Hinten)">
+      <button id="rtcFsFlipBtn" type="button" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-surface-container hover:bg-surface-container-high border border-white/10 text-on-surface flex items-center justify-center transition" title="Kamera drehen (Vorne/Hinten)" aria-label="Kamera drehen">
         <span class="material-symbols-outlined text-[24px]">flip_camera_android</span>
       </button>
-      <button id="rtcFsHangupBtn" type="button" class="w-14 h-12 sm:w-16 sm:h-14 rounded-full bg-error hover:brightness-110 text-white shadow-[0_0_24px_rgba(239,68,68,0.45)] flex items-center justify-center transition" title="Anruf beenden">
+      <button id="rtcFsHangupBtn" type="button" class="w-14 h-12 sm:w-16 sm:h-14 rounded-full bg-error hover:brightness-110 text-on-error flex items-center justify-center transition" title="Anruf beenden" aria-label="Anruf beenden">
         <span class="material-symbols-outlined text-[26px]">call_end</span>
       </button>
     </div>
   </div>
 
-  <!-- New Chat / Group Modal -->
-  <div id="newThreadModal" class="hidden fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
-    <div class="w-full max-w-md rounded-2xl bg-surface-container-low border border-primary/30 p-6 shadow-2xl flex flex-col gap-4 max-h-[90dvh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="font-headline-sm text-lg font-bold text-on-surface">Neuer Chat oder Gruppe</h3>
-        <button id="closeNewThread" class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline">
-          <span class="material-symbols-outlined text-[18px]">close</span>
-        </button>
-      </div>
-      <form id="newThreadForm" class="flex flex-col gap-3">
-        <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Kategorie</label>
-          <select id="newThreadCat" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary">
-            <option value="direct">Direktchat (1 Person)</option>
-            <option value="channels">Gruppenchat (Mehrere Personen + Gruppenanruf)</option>
-            <option value="vip">VIP Kreis</option>
-          </select>
-        </div>
-        <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Mitglieder auswählen</label>
-          <input id="newThreadUserSearch" type="text" placeholder="Nach Name oder @handle suchen..." class="w-full px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs text-on-surface focus:outline-none focus:border-primary mb-2" />
-          <div id="newThreadMembersChecklist" class="max-h-40 overflow-y-auto flex flex-col gap-1.5 p-2 rounded-xl bg-black/35 border border-outline-variant/25"></div>
-          <input id="newThreadTargetUserId" type="hidden" value="" />
-        </div>
-        <div>
-          <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Name (z.B. Freunde-Gruppe)</label>
-          <input id="newThreadName" placeholder="Wird bei Direktchat automatisch ausgefüllt" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary" />
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl btn-legend-gold text-sm font-bold">Chat / Gruppe erstellen</button>
-      </form>
+  <dialog id="newThreadModal" aria-labelledby="createTitle">
+    <div class="list-head">
+      <h2 id="createTitle">Neuer Chat</h2>
+      <button id="closeNewThread" class="chat-action" aria-label="Schließen"><span class="material-symbols-outlined">close</span></button>
     </div>
-  </div>
+    <form id="newThreadForm">
+      <select id="newThreadCat" aria-label="Art der Unterhaltung">
+        <option value="direct">Direktchat</option>
+        <option value="channels">Gruppe</option>
+        <option value="vip">VIP-Kreis</option>
+      </select>
+      <input id="newThreadName" placeholder="Gruppenname" aria-label="Gruppenname" hidden>
+      <input id="newThreadUserSearch" type="search" placeholder="Name oder @Benutzername" aria-label="Kontakte suchen">
+      <div id="newThreadMembersChecklist"></div>
+      <div id="createError" role="alert"></div>
+      <button class="solid" id="createChatBtn" type="submit">Chat öffnen</button>
+    </form>
+  </dialog>
 
   <script>
     (function () {
       const ui = window.EhoserUI;
-      const { apiFetch, showToast, escHtml, initShell, renderAuthGate, renderAvatarHtml, openUserProfile, navigateTo, isAppMode, isOffline, isOfflineError } = ui;
+      const { apiFetch, showToast, escHtml, initShell, renderAvatarHtml, openUserProfile, navigateTo, isAppMode, isOffline, isOfflineError } = ui;
       let isOfflineReadOnly = isOffline();
       let currentUser = null;
       let threads = [];
@@ -318,45 +207,177 @@
       let searchTerm = '';
       const appMode = isAppMode();
 
-      if (appMode) {
-        document.title = 'ehoser plus';
-        document.getElementById('appMobileTopbar').classList.remove('hidden');
-        document.getElementById('appMobileTopbar').classList.add('flex');
-        document.getElementById('chatDesktopSubheader').classList.add('hidden');
-        document.getElementById('chatDesktopSubheader').classList.remove('md:flex');
-        const mainWrap = document.getElementById('chatMainWrap');
-        mainWrap.className = 'w-full relative z-10 flex-1 flex flex-col h-[100dvh]';
-        const chatContainer = document.getElementById('chatContainer');
-        chatContainer.className = 'relative w-full mx-0 px-0 py-0 flex-1 flex flex-col gap-0 h-full';
-        const gridWrap = document.getElementById('chatGridWrap');
-        gridWrap.className = 'grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch flex-1 h-full min-h-0';
-        document.getElementById('chatSidebarPane').className = 'lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-[#090704] p-4 overflow-hidden';
-        document.getElementById('chatRoomPane').className = 'hidden lg:flex lg:col-span-7 xl:col-span-8 flex-col h-full bg-[#090704] overflow-hidden';
-      }
+
+      const $ = id => document.getElementById(id);
+      const phone = matchMedia('(max-width: 899px)');
+      const drafts = new Map();
+      const pending = new Set();
+      let displayedId = null;
+
+      if (appMode) $('appLogoutBtn').hidden = false;
 
       function setMobilePane(showRoom) {
-        const sb = document.getElementById('chatSidebarPane');
-        const rm = document.getElementById('chatRoomPane');
-        if (window.innerWidth >= 1024) {
-          sb.classList.remove('hidden');
-          rm.classList.remove('hidden');
-          rm.classList.add('flex');
-          return;
-        }
+        $('chatContainer').classList.toggle('show-room', !!showRoom);
         if (showRoom) {
-          sb.classList.add('hidden');
-          rm.classList.remove('hidden');
-          rm.classList.add('flex');
-        } else {
-          sb.classList.remove('hidden');
-          rm.classList.add('hidden');
-          rm.classList.remove('flex');
+          resizeComposer();
+          if (phone.matches) scrollToEnd();
         }
       }
-      window.addEventListener('resize', () => {
-        if (window.innerWidth >= 1024) setMobilePane(true);
-      }, { passive: true });
-      document.getElementById('mobileBackToListBtn').onclick = () => setMobilePane(false);
+      $('mobileBackToListBtn').onclick = () => {
+        setMobilePane(false);
+        closeSearch();
+        renderSidebarList();
+      };
+
+      const shortTime = new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit'});
+      function dateOf(value) {
+        if (!value) return null;
+        // SQLite timestamps are UTC without a timezone suffix.
+        const dt = new Date(String(value).replace(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d)$/, '$1T$2Z'));
+        return Number.isNaN(dt.getTime()) ? null : dt;
+      }
+      function dayLabel(dt, compact = false) {
+        if (!dt) return '';
+        const now = new Date();
+        if (dt.toDateString() === now.toDateString()) return compact ? shortTime.format(dt) : 'Heute';
+        now.setDate(now.getDate() - 1);
+        if (dt.toDateString() === now.toDateString()) return 'Gestern';
+        return dt.toLocaleDateString('de-DE',compact ? {day:'2-digit',month:'2-digit'} : {day:'numeric',month:'long',year:'numeric'});
+      }
+      function icon(name) {
+        return `<span aria-hidden="true" class="material-symbols-outlined">${name}</span>`;
+      }
+      function tone(name) {
+        return [...String(name)].reduce((acc, letter) => (acc * 31 + letter.codePointAt(0)) % 8, 0);
+      }
+      function avatar(name, photo, symbol = '') {
+        const label = String(name || '?').trim();
+        const initials = label.split(/\s+/).slice(0,2).map(word => [...word][0]).join('').toUpperCase();
+        const safePhoto = /^(https:\/\/|data:image\/)/i.test(photo || '');
+        const image = safePhoto ? `<img src="${escHtml(photo).replace(/"/g,'&quot;')}" alt="">` : '';
+        return `<span aria-hidden="true" class="person-avatar tone-${tone(label)}">${image || (symbol ? icon(symbol) : escHtml(initials))}</span>`;
+      }
+      function threadAvatar(thread) {
+        const d = getThreadDisplay(thread);
+        return avatar(d.title, d.avatar, thread.is_bot ? 'smart_toy' : d.peer ? '' : 'groups');
+      }
+      function isOwn(msg) {
+        return !!msg.is_own || (msg.sender_user_id && Number(msg.sender_user_id) === Number(currentUser?.id));
+      }
+      function readableBody(m) {
+        if (m.sender === 'System' && !m.sender_user_id && /^Verschlüsselter Chat .* eröffnet/.test(m.body)) return 'Chat erstellt';
+        return m.body || (m.code_snippet ? 'Code-Anhang' : '');
+      }
+      function setCategory(category) {
+        activeCategory = category;
+        document.querySelectorAll('.cat-tab').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.cat === category)));
+        $('threadList').scrollTop = 0;
+        renderSidebarList();
+      }
+      function resetFilters() {
+        $('threadSearch').value = searchTerm = '';
+        setCategory('all');
+      }
+      function renderSidebarList() {
+        const list = $('threadList');
+        const q = searchTerm.replace(/^@/,'');
+        const matches = (...fields) => !q || fields.some(value => String(value || '').toLowerCase().includes(q));
+        const filtered = threads.filter(t => {
+          const group = t.category === 'channels' || t.category === 'vip';
+          if (activeCategory !== 'all' && activeCategory !== (group ? 'channels' : 'direct')) return false;
+          const d = getThreadDisplay(t);
+          return matches(d.title,d.peer?.username,t.last_message);
+        });
+        const contacts = directory.filter(u => {
+          if (Number(u.id) === Number(currentUser.id)) return false;
+          if (activeCategory !== 'members' && !(activeCategory === 'all' && (q || !threads.length))) return false;
+          if (activeCategory === 'all' && filtered.some(t => Number(getThreadDisplay(t).peerId) === Number(u.id))) return false;
+          return matches(u.display_name,u.username,u.city);
+        });
+        let html = filtered.map(t => {
+          const d = getThreadDisplay(t);
+          const last = cache.messagesByThread[t.id]?.at(-1);
+          const cached = last && Number(last.id) >= Number(t.last_message_id || 0);
+          const stamp = dateOf(cached ? last.created_at : t.last_at || t.updated_at);
+          const preview = cached ? readableBody(last) : readableBody({sender:t.last_sender,body:t.last_message});
+          const draft = drafts.get(t.id);
+          const label = draft?.text || draft?.snippet
+            ? `<b>Entwurf</b> ${escHtml(draft.text || 'Code-Anhang')}`
+            : `${cached && isOwn(last) ? icon('check') : ''}${escHtml(preview || 'Noch keine Nachrichten')}`;
+          return `<div class="conversation" data-selected="${t.id === activeThreadId}">
+            <button type="button" class="thread-item" data-thread-id="${escHtml(t.id)}" aria-current="${t.id === activeThreadId}">
+              ${threadAvatar(t)}
+              <span class="name-block">
+                <span class="row-title"><strong>${escHtml(d.title)}</strong><time>${dayLabel(stamp,true)}</time></span>
+                <span class="preview-line">${label}</span>
+              </span>
+            </button>
+          </div>`;
+        }).join('');
+        if (contacts.length && activeCategory === 'all') html += '<h3 class="list-caption">Kontakte</h3>';
+        html += contacts.map(u => `<div class="conversation contact-row">
+          <button data-member-chat="${Number(u.id)}">${avatar(u.display_name,u.avatar_url)}
+            <span class="name-block"><strong>${escHtml(u.display_name)}</strong><span>@${escHtml(u.username)}</span></span>
+          </button>
+          <button class="chat-action" title="Profil ansehen" aria-label="Profil ansehen" data-view-prof="${Number(u.id)}">${icon('person')}</button>
+          <button class="chat-action" title="Anrufen" aria-label="Anrufen" data-member-audio="${Number(u.id)}">${icon('call')}</button>
+          <button class="chat-action" title="Videoanruf" aria-label="Videoanruf" data-member-video="${Number(u.id)}">${icon('videocam')}</button>
+        </div>`).join('');
+        if (!html) {
+          const empty = !threads.length && !q && activeCategory === 'all';
+          html = `<div class="no-chats">${icon(q ? 'search_off' : 'chat_bubble_outline')}
+            <strong>${q ? 'Keine Treffer' : empty ? 'Noch keine Chats' : activeCategory === 'members' ? 'Keine Kontakte' : 'Keine Chats in dieser Ansicht'}</strong>
+            ${empty ? '<p>Hier erscheinen deine Gespräche.</p><button class="solid" data-compose>Neuer Chat</button>' : '<button data-reset>Alle Chats anzeigen</button>'}
+          </div>`;
+        }
+        if (listContent !== html) {
+          const focused = list.contains(document.activeElement) ? document.activeElement.dataset.threadId : null;
+          list.innerHTML = listContent = html;
+          if (focused) list.querySelector(`[data-thread-id="${CSS.escape(focused)}"]`)?.focus({preventScroll:true});
+        }
+      }
+      let listContent = '';
+      $('threadList').onclick = event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        const data = button.dataset;
+        if ('reset' in data) return resetFilters();
+        if (data.threadId) {
+          selectThread(data.threadId);
+          setMobilePane(true);
+          return;
+        }
+        const id = Number(data.viewProf || data.memberChat || data.memberAudio || data.memberVideo);
+        const u = directory.find(x => Number(x.id) === id);
+        if (!u) return;
+        if (data.viewProf) openUserProfile(id,{prefill:u,onStartChat:p=>openChatWithMember(p)});
+        else openChatWithMember(u,data.memberAudio ? 'audio' : data.memberVideo ? 'video' : null);
+      };
+
+      function saveDraft() {
+        if (!displayedId) return;
+        const draft = {text:$('messageInput').value,snippet:$('codeSnippetInput').value,file:$('codeFilenameInput').value};
+        if (draft.text || draft.snippet || draft.file) drafts.set(displayedId,draft);
+        else drafts.delete(displayedId);
+      }
+      function showThread(t) {
+        if (displayedId === t.id) return;
+        saveDraft();
+        displayedId = t.id;
+        const draft = drafts.get(t.id);
+        $('messageInput').value = draft?.text || '';
+        $('codeSnippetInput').value = draft?.snippet || '';
+        $('codeFilenameInput').value = draft?.file || '';
+        $('codeAttachBar').hidden = !draft?.snippet && !draft?.file;
+        $('sendBtn').disabled = pending.has(t.id);
+        togglePopup('roomMenu',false);
+        togglePopup('emojiPicker',false);
+        closeSearch();
+        updateActiveHeader(t);
+        resizeComposer();
+        renderMessages(cache.messagesByThread[t.id] || [], t, true);
+        renderSidebarList();
+      }
 
       // ── Data-Saving localStorage Cache (Delta Sync) ──
       let cache = { threads: [], directory: [], messagesByThread: {}, lastIdByThread: {}, updatedAt: 0 };
@@ -381,7 +402,6 @@
         } catch {}
         threads = cache.threads;
         directory = cache.directory;
-        updateCacheBadge();
       }
       function saveLocalCache() {
         cache.threads = threads;
@@ -400,7 +420,6 @@
             window.EhoserAndroid.saveOfflineSnapshot(JSON.stringify({ user: currentUser, cache }));
           }
         } catch {}
-        updateCacheBadge();
       }
 
       function setOfflineReadOnly(offline) {
@@ -415,7 +434,6 @@
         const newBtn = document.getElementById('newThreadBtn');
         const audioBtn = document.getElementById('chatAudioCallBtn');
         const videoBtn = document.getElementById('chatVideoCallBtn');
-        const sub = document.getElementById('appTopUserSub');
         if (inp) {
           inp.disabled = isOfflineReadOnly;
           inp.placeholder = isOfflineReadOnly ? 'Offline – nur gespeicherte Chats lesbar' : 'Nachricht schreiben...';
@@ -424,19 +442,7 @@
           if (!b) return;
           b.classList.toggle('opacity-45', isOfflineReadOnly);
         });
-        if (currentUser && sub) {
-          sub.textContent = isOfflineReadOnly
-            ? `${currentUser.display_name} · Offline (Nur Lesen)`
-            : `${currentUser.display_name} (@${currentUser.username})`;
-        }
       }
-      function updateCacheBadge() {
-        const badge = document.getElementById('chatCacheBadge');
-        if (!badge) return;
-        const totalMsgs = Object.values(cache.messagesByThread).reduce((a, arr) => a + (arr?.length || 0), 0);
-        badge.textContent = `Cache: ${totalMsgs} Msgs · Datenspar-Sync`;
-      }
-
       function getThreadDisplay(t) {
         if (!t.is_bot && t.category === 'direct' && t.peer_display_name) {
           return {
@@ -448,11 +454,11 @@
               username: t.peer_username,
               display_name: t.peer_display_name,
               avatar_url: t.peer_avatar_url || '',
-              status_text: t.peer_status_text || 'Online'
+              status_text: t.peer_status_text || ''
             }
           };
         }
-        return { title: t.name, avatar: '', peerId: t.peer_id || null, peer: null };
+        return { title: t.name, avatar: '', peerId: null, peer: null };
       }
 
       async function syncDirectoryAndThreads(forceRender = true) {
@@ -471,6 +477,15 @@
           directory = dirRes.users || [];
           if (!activeThreadId || !threads.some((t) => t.id === activeThreadId)) {
             activeThreadId = threads[0]?.id || null;
+            if (!activeThreadId) {
+              saveDraft();
+              displayedId = null;
+              $('chatEmpty').hidden = false;
+              setMobilePane(false);
+            }
+          }
+          if (activeThreadId && displayedId !== activeThreadId) {
+            showThread(threads.find(t => t.id === activeThreadId));
           }
           saveLocalCache();
           if (forceRender) renderSidebarList();
@@ -505,14 +520,7 @@
             })
           });
           await syncDirectoryAndThreads(false);
-          if (activeCategory === 'members') {
-            activeCategory = 'all';
-            document.querySelectorAll('.cat-tab').forEach((b) => {
-              b.className = b.dataset.cat === 'all'
-                ? 'cat-tab py-2.5 text-center rounded-xl bg-primary-container text-on-primary-container font-label-xs text-xs uppercase font-bold'
-                : 'cat-tab py-2.5 text-center rounded-xl text-on-surface-variant hover:text-on-surface font-label-xs text-xs uppercase font-semibold';
-            });
-          }
+          resetFilters();
           await selectThread(res.thread.id);
           setMobilePane(true);
           if (callModeAfter) {
@@ -575,7 +583,7 @@
         for (const [pid, entry] of list) {
           if (spot && Number(pid) !== Number(spot)) continue;
           const tile = document.createElement('div');
-          tile.className = 'relative w-full h-full min-h-[220px] max-h-[65dvh] rounded-3xl overflow-hidden bg-[#120e07] border border-primary/30 flex items-center justify-center cursor-pointer group';
+          tile.className = 'relative w-full h-full min-h-[220px] max-h-[65dvh] rounded-3xl overflow-hidden bg-surface-container border border-white/10 flex items-center justify-center cursor-pointer group';
           tile.onclick = () => {
             rtcState.spotlightPeerId = spot === pid ? null : pid;
             renderCallParticipantsGrid();
@@ -936,142 +944,14 @@
         if (inv.call_id) acceptIncomingCall({ callId: inv.call_id, peerId: inv.from_user_id, roomId: inv.room_id, mode: inv.mode });
       });
 
-      function renderSidebarList() {
-        const list = document.getElementById('threadList');
-        const q = searchTerm.trim().toLowerCase();
-
-        const filteredThreads = threads.filter((t) => {
-          if (activeCategory === 'members') return false;
-          const disp = getThreadDisplay(t);
-          const catOk = activeCategory === 'all' || t.category === activeCategory;
-          const searchOk = !q || disp.title.toLowerCase().includes(q) || (t.last_message || '').toLowerCase().includes(q);
-          return catOk && searchOk;
-        });
-
-        const filteredMembers = directory.filter((u) => {
-          if (activeCategory !== 'all' && activeCategory !== 'members') return false;
-          return !q || (u.display_name || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q) || (u.city || '').toLowerCase().includes(q);
-        });
-
-        let html = '';
-
-        if (filteredThreads.length) {
-          html += filteredThreads.map((t) => {
-            const isActive = t.id === activeThreadId;
-            const disp = getThreadDisplay(t);
-            const cachedList = cache.messagesByThread[t.id];
-            const lastMsg = cachedList?.length ? cachedList[cachedList.length - 1].body : (t.last_message || t.subtitle || 'Keine Nachrichten');
-            const avatarBox = t.is_bot
-              ? `<div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-500/30 to-surface-container-highest border border-primary/50 flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[24px]">smart_toy</span></div>`
-              : (t.category === 'channels' || t.category === 'vip'
-                ? `<div class="w-12 h-12 rounded-full bg-surface-container-highest border border-primary/30 flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[24px]">groups</span></div>`
-                : renderAvatarHtml(disp.title, disp.avatar, 'w-12 h-12 text-base shrink-0'));
-            return `
-              <div data-thread-id="${escHtml(t.id)}" class="thread-item group w-full text-left flex items-center gap-3.5 p-3.5 rounded-2xl cursor-pointer transition-all ${isActive ? 'bg-primary/15 border border-primary/45' : 'bg-surface-container-low/75 hover:bg-surface-container-high border border-outline-variant/15'}">
-                <div class="shrink-0 ${disp.peerId ? 'hover:scale-105 transition' : ''}" ${disp.peerId ? `data-view-prof="${disp.peerId}" title="Profil öffnen"` : ''}>${avatarBox}</div>
-                <div class="flex flex-col flex-1 min-w-0">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="font-bold text-base ${isActive ? 'text-primary' : 'text-on-surface'} truncate">${escHtml(disp.title)}</span>
-                    <span class="px-2 py-0.5 rounded-md bg-surface-container text-tertiary font-label-xs text-[11px] uppercase shrink-0">${escHtml(t.badge)}</span>
-                  </div>
-                  <p class="text-sm text-outline truncate mt-0.5">${escHtml(lastMsg)}</p>
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
-
-        if (filteredMembers.length) {
-          html += `
-            <div class="mt-3 pt-3 border-t border-outline-variant/25">
-              <div class="px-2 pb-2 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-primary">
-                <span>Kontakte (${filteredMembers.length})</span>
-                <span class="text-outline text-[11px]">Tippen für Chat / Call</span>
-              </div>
-              <div class="flex flex-col gap-2">
-                ${filteredMembers.map((u) => `
-                  <div data-member-chat="${u.id}" class="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-surface-container-low/75 hover:bg-surface-container-high border border-outline-variant/20 cursor-pointer transition">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <button type="button" data-view-prof="${u.id}" class="shrink-0" title="Profil öffnen">${renderAvatarHtml(u.display_name, u.avatar_url, 'w-11 h-11 text-sm')}</button>
-                      <div class="min-w-0">
-                        <div class="text-base font-bold text-on-surface truncate">${escHtml(u.display_name)}</div>
-                        <div class="text-xs text-outline truncate">@${escHtml(u.username)} • ${escHtml(u.status_text || 'Online')}</div>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <button type="button" data-member-audio="${u.id}" class="w-11 h-11 rounded-xl bg-surface-container-highest hover:bg-primary/20 border border-primary/25 text-primary flex items-center justify-center transition" title="Anrufen">
-                        <span class="material-symbols-outlined text-[21px]">call</span>
-                      </button>
-                      <button type="button" data-member-video="${u.id}" class="w-11 h-11 rounded-xl bg-primary/20 hover:bg-primary/35 border border-primary/35 text-primary flex items-center justify-center transition" title="Videoanruf">
-                        <span class="material-symbols-outlined text-[21px]">videocam</span>
-                      </button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        }
-
-        if (!html) {
-          html = '<div class="p-6 text-center text-outline text-sm">Noch keine Einträge gefunden.</div>';
-        }
-
-        list.innerHTML = html;
-
-        list.querySelectorAll('.thread-item').forEach((el) => {
-          el.onclick = () => {
-            selectThread(el.dataset.threadId);
-            setMobilePane(true);
-          };
-        });
-        list.querySelectorAll('[data-view-prof]').forEach((btn) => {
-          btn.onclick = (e) => {
-            e.stopPropagation();
-            const uid = Number(btn.dataset.viewProf);
-            const prefill = directory.find((u) => Number(u.id) === uid) || null;
-            openUserProfile(uid, { prefill, onStartChat: (p) => openChatWithMember(p) });
-          };
-        });
-        list.querySelectorAll('[data-member-chat]').forEach((el) => {
-          el.onclick = () => {
-            const uid = Number(el.dataset.memberChat);
-            const u = directory.find((x) => Number(x.id) === uid);
-            if (u) openChatWithMember(u);
-          };
-        });
-        list.querySelectorAll('[data-member-audio]').forEach((btn) => {
-          btn.onclick = (e) => {
-            e.stopPropagation();
-            const u = directory.find((x) => Number(x.id) === Number(btn.dataset.memberAudio));
-            if (u) openChatWithMember(u, 'audio');
-          };
-        });
-        list.querySelectorAll('[data-member-video]').forEach((btn) => {
-          btn.onclick = (e) => {
-            e.stopPropagation();
-            const u = directory.find((x) => Number(x.id) === Number(btn.dataset.memberVideo));
-            if (u) openChatWithMember(u, 'video');
-          };
-        });
-      }
-
       async function selectThread(threadId, opts = {}) {
         if (!threadId) {
-          document.getElementById('activeThreadTitle').textContent = 'Wähle einen Chat';
-          document.getElementById('activeThreadBadge').textContent = 'Bereit';
-          document.getElementById('activeThreadMeta').textContent = 'Datenspar-Cache aktiv';
-          document.getElementById('chatMessages').innerHTML = '<div class="m-auto text-center text-outline text-sm p-6">Klicke auf einen Kontakt oder auf <strong>Neu / Gruppe</strong>, um zu starten.</div>';
+          document.getElementById('chatEmpty').hidden = false;
           return;
         }
         activeThreadId = threadId;
         const threadObj = threads.find((t) => t.id === threadId);
-        if (threadObj) {
-          updateActiveHeader(threadObj);
-          renderSidebarList();
-          const cachedMsgs = cache.messagesByThread[threadId] || [];
-          renderMessages(cachedMsgs, threadObj);
-        }
+        if (threadObj) showThread(threadObj);
 
         if (isOfflineReadOnly || !navigator.onLine) {
           setOfflineReadOnly(true);
@@ -1090,22 +970,26 @@
           const existing = opts.full ? [] : (cache.messagesByThread[threadId] || []);
           const existingIds = new Set(existing.map((m) => m.id));
           const incoming = (data.messages || []).filter((m) => !existingIds.has(m.id));
-          const merged = existing.concat(incoming);
+          const merged = existing.concat(incoming).sort((a,b) => a.id-b.id);
 
           cache.messagesByThread[threadId] = merged;
-          if (merged.length) {
-            cache.lastIdByThread[threadId] = Math.max(...merged.map((m) => Number(m.id || 0)));
+          if (data.messages?.length) {
+            cache.lastIdByThread[threadId] = Math.max(afterId, cache.lastIdByThread[threadId] || 0, ...data.messages.map(m => Number(m.id)));
             const last = merged[merged.length - 1];
             const tRef = threads.find((x) => x.id === threadId);
             if (tRef) {
               tRef.last_message = last.body;
               tRef.last_sender = last.sender;
+              tRef.last_at = last.created_at;
+              tRef.last_message_id = last.id;
             }
           }
           saveLocalCache();
 
           if (activeThreadId === threadId) {
-            updateActiveHeader(threads.find((x) => x.id === threadId) || t);
+            const current = threads.find(x => x.id === threadId) || t;
+            showThread(current);
+            updateActiveHeader(current);
             if (incoming.length > 0 || existing.length === 0) {
               renderMessages(merged, t);
             }
@@ -1120,215 +1004,225 @@
         }
       }
 
+
       function updateActiveHeader(t) {
-        const disp = getThreadDisplay(t);
-        document.getElementById('activeThreadTitle').textContent = disp.title;
-        document.getElementById('activeThreadBadge').textContent = t.badge;
-        document.getElementById('activeThreadMeta').textContent = disp.peer
-          ? `@${disp.peer.username} • ${disp.peer.status_text}`
-          : `${(t.memberIds && t.memberIds.length > 1) ? t.memberIds.length + ' Teilnehmer' : t.subtitle}`;
-        const avWrap = document.getElementById('activeThreadAvatarWrap');
-        if (disp.peer) {
-          avWrap.innerHTML = renderAvatarHtml(disp.title, disp.avatar, 'w-10 h-10 sm:w-11 sm:h-11 text-sm') + '<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>';
-        } else {
-          avWrap.innerHTML = `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-container-high flex items-center justify-center text-primary"><span id="activeThreadIcon" class="material-symbols-outlined text-[22px]">${t.is_bot ? 'smart_toy' : 'groups'}</span></div><span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-surface-container-lowest"></span>`;
-        }
-
-        const profBtn = document.getElementById('chatViewProfileBtn');
-        const profTrigger = document.getElementById('activeProfileTrigger');
-        const audioBtn = document.getElementById('chatAudioCallBtn');
-        const videoBtn = document.getElementById('chatVideoCallBtn');
-
-        if (disp.peerId) {
-          profBtn.classList.remove('hidden');
-          profBtn.classList.add('flex');
-          const openProf = () => openUserProfile(disp.peerId, { prefill: directory.find((u) => Number(u.id) === Number(disp.peerId)) || disp.peer, onStartChat: (p) => openChatWithMember(p) });
-          profBtn.onclick = openProf;
-          profTrigger.onclick = openProf;
-          audioBtn.onclick = () => startInChatCall({ toUserId: disp.peerId, title: disp.title, mode: 'audio' });
-          videoBtn.onclick = () => startInChatCall({ toUserId: disp.peerId, title: disp.title, mode: 'video' });
-          audioBtn.classList.remove('hidden');
-          videoBtn.classList.remove('hidden');
-        } else if (!t.is_bot) {
-          // Group / Channel: trigger real Group Call for all members!
-          profBtn.classList.add('hidden');
-          profBtn.classList.remove('flex');
-          profTrigger.onclick = null;
-          audioBtn.onclick = () => startInChatCall({ threadId: t.id, title: `${disp.title} (Gruppe)`, mode: 'audio' });
-          videoBtn.onclick = () => startInChatCall({ threadId: t.id, title: `${disp.title} (Gruppe)`, mode: 'video' });
-          audioBtn.classList.remove('hidden');
-          videoBtn.classList.remove('hidden');
-        } else {
-          profBtn.classList.add('hidden');
-          profBtn.classList.remove('flex');
-          profTrigger.onclick = null;
-          audioBtn.classList.add('hidden');
-          videoBtn.classList.add('hidden');
+        $('chatEmpty').hidden = true;
+        const d = getThreadDisplay(t);
+        $('activeThreadTitle').textContent = d.title;
+        $('activeThreadMeta').textContent = d.peer
+          ? [d.peer.username && '@' + d.peer.username,d.peer.status_text].filter(Boolean).join(' · ')
+          : t.is_bot ? 'Assistent' : t.memberIds?.length ? `${t.memberIds.length} Mitglieder` : 'Gruppe';
+        const picture = threadAvatar(t);
+        if ($('activeThreadAvatarWrap').innerHTML !== picture) $('activeThreadAvatarWrap').innerHTML = picture;
+        const openProfile = () => openUserProfile(d.peerId,{prefill:directory.find(u=>Number(u.id)===Number(d.peerId)) || d.peer,onStartChat:p=>openChatWithMember(p)});
+        $('activeProfileTrigger').disabled = !d.peerId;
+        $('activeProfileTrigger').onclick = d.peerId ? openProfile : null;
+        $('chatViewProfileBtn').hidden = !d.peerId;
+        $('chatViewProfileBtn').onclick = openProfile;
+        for (const [id,mode] of [['chatAudioCallBtn','audio'],['chatVideoCallBtn','video']]) {
+          $(id).hidden = !!t.is_bot;
+          $(id).onclick = () => startInChatCall({...(d.peerId ? {toUserId:d.peerId} : {threadId:t.id}), title:d.title,mode});
         }
       }
 
-      function renderMessages(messages, threadObj) {
-        const container = document.getElementById('chatMessages');
-        const t = threadObj || threads.find((x) => x.id === activeThreadId);
-        const keyTxt = t ? t.encryption_key : 'E2EE';
-        let html = `
-          <div class="mx-auto max-w-md w-full p-2 rounded-xl bg-surface-container-low/80 border border-primary/15 flex items-center justify-center gap-2">
-            <span class="material-symbols-outlined text-primary text-[15px]">verified_user</span>
-            <p class="font-label-xs text-[10px] text-on-surface-variant uppercase tracking-wider">Verschlüsselt · <span class="text-primary font-semibold">${escHtml(keyTxt)}</span></p>
-          </div>
-        `;
-        html += messages.map((m) => renderSingleMessageHtml(m)).join('');
-        container.innerHTML = html;
-        container.scrollTop = container.scrollHeight;
-        container.querySelectorAll('[data-msg-prof]').forEach((el) => {
-          el.onclick = () => {
-            const uid = Number(el.dataset.msgProf);
-            openUserProfile(uid, { prefill: directory.find((u) => Number(u.id) === uid), onStartChat: (p) => openChatWithMember(p) });
-          };
-        });
+      const stream = $('chatMessages');
+      function atEnd() {
+        return stream.scrollHeight - stream.clientHeight - stream.scrollTop < 65;
       }
+      function scrollToEnd() {
+        stream.scrollTop = stream.scrollHeight;
+        $('jumpDown').hidden = true;
+      }
+      $('jumpDown').onclick = scrollToEnd;
+      stream.onscroll = () => { $('jumpDown').hidden = atEnd(); };
 
-      function renderSingleMessageHtml(m) {
-        const time = String(m.created_at || '').slice(11, 16) || 'Jetzt';
-        const codeHtml = m.code_snippet ? `
-          <div class="mt-2 p-3 rounded-xl bg-surface-container-lowest font-mono text-xs text-tertiary overflow-x-auto border border-outline-variant/25">
-            <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-outline-variant/20 text-[10px] text-outline">
-              <span>${escHtml(m.code_filename || 'SNIPPET.TXT')}</span>
-              <button type="button" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent);window.EhoserUI.showToast('Code kopiert!')" class="hover:text-primary flex items-center gap-1">
-                <span class="material-symbols-outlined text-[13px]">content_copy</span> Kopieren
-              </button>
-            </div>
-            <pre class="whitespace-pre-wrap">${escHtml(m.code_snippet)}</pre>
-          </div>
-        ` : '';
-
-        const isOwn = Boolean(m.is_own || (currentUser && Number(m.sender_user_id) === Number(currentUser.id)));
-        const peerUser = m.sender_user_id ? directory.find((u) => Number(u.id) === Number(m.sender_user_id)) : null;
-
-        if (isOwn) {
-          return `
-            <div class="flex items-start gap-2.5 max-w-[88%] sm:max-w-xl self-end flex-row-reverse animate-fade-in">
-              <div class="shrink-0">${renderAvatarHtml(currentUser?.display_name || m.sender, currentUser?.avatar_url || '', 'w-9 h-9 text-xs')}</div>
-              <div class="flex flex-col gap-1 items-end min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="font-label-xs text-[11px] text-outline">${escHtml(time)}</span>
-                  <span class="text-xs font-semibold text-primary">${escHtml(m.sender)}</span>
-                </div>
-                <div class="p-3.5 rounded-2xl rounded-tr-sm bg-gradient-to-br from-amber-500/20 via-surface-container-highest to-surface-container-high border border-primary/30 text-on-surface max-w-full">
-                  <p class="text-base leading-relaxed whitespace-pre-wrap break-words">${escHtml(m.body)}</p>
-                  ${codeHtml}
-                </div>
-              </div>
-            </div>
-          `;
+      function renderMessages(messages, thread, forceBottom = false) {
+        const follow = forceBottom || atEnd();
+        const top = stream.scrollTop;
+        let day = '';
+        let lastSender = null;
+        let lastStamp = 0;
+        const group = thread.category === 'channels' || thread.category === 'vip';
+        stream.innerHTML = messages.map(m => {
+          const dt = dateOf(m.created_at);
+          const stamp = dayLabel(dt);
+          const divider = stamp && stamp !== day ? `<div class="day-label">${stamp}</div>` : '';
+          day = stamp;
+          if (!m.sender_user_id && m.sender === 'System') {
+            lastSender = null;
+            return divider + `<div class="system-note">${escHtml(readableBody(m))}</div>`;
+          }
+          const sender = m.sender_user_id || m.sender;
+          const same = !divider && sender === lastSender && dt && dt - lastStamp < 300000;
+          lastSender = sender;
+          lastStamp = dt;
+          const own = isOwn(m);
+          const showAuthor = !own && group && !same;
+          const author = showAuthor ? `<button class="author tone-${tone(m.sender)}" data-msg-prof="${Number(m.sender_user_id)}">${escHtml(m.sender)}</button>` : '';
+          const snippet = m.code_snippet ? `<div class="code-block">
+            <div><span>${escHtml(m.code_filename || 'Code')}</span><button data-copy title="Code kopieren" aria-label="Code kopieren">${icon('content_copy')}</button></div>
+            <pre>${escHtml(m.code_snippet)}</pre></div>` : '';
+          return `${divider}<div class="message ${own ? 'outgoing' : 'incoming'} ${same ? 'consecutive' : ''}">
+            <div class="bubble">${author}${snippet}<span class="bubble-body" dir="auto">${escHtml(m.body)}</span><time>${dt ? shortTime.format(dt) : ''}${own ? '<span title="Gesendet" aria-label="Gesendet">' + icon('check') + '</span>' : ''}</time></div>
+          </div>`;
+        }).join('') || '<p class="system-note">Schreib die erste Nachricht.</p>';
+        if (follow) scrollToEnd();
+        else stream.scrollTop = top;
+        if (!$('findBar').hidden) findMessages(false);
+      }
+      stream.onclick = async event => {
+        const btn = event.target.closest('button');
+        if (!btn) return;
+        const uid = Number(btn.dataset.msgProf);
+        if (uid) openUserProfile(uid,{prefill:directory.find(u=>Number(u.id)===uid),onStartChat:p=>openChatWithMember(p)});
+        if (btn.hasAttribute('data-copy')) {
+          try {
+            await navigator.clipboard.writeText(btn.closest('.code-block').querySelector('pre').textContent);
+            showToast('Code kopiert');
+          } catch { showToast('Kopieren nicht möglich.','error'); }
         }
-        const avHtml = m.sender.includes('Aura')
-          ? `<div class="w-9 h-9 rounded-full bg-surface-container-high flex-shrink-0 flex items-center justify-center text-primary border border-primary/30"><span class="material-symbols-outlined text-[18px]">smart_toy</span></div>`
-          : `<button type="button" ${m.sender_user_id ? `data-msg-prof="${m.sender_user_id}"` : ''} class="shrink-0" title="Profil öffnen">${renderAvatarHtml(m.sender, peerUser?.avatar_url || '', 'w-9 h-9 text-xs')}</button>`;
-        return `
-          <div class="flex items-start gap-2.5 max-w-[88%] sm:max-w-xl animate-fade-in">
-            ${avHtml}
-            <div class="flex flex-col gap-1 min-w-0">
-              <div class="flex items-center gap-2">
-                <button type="button" ${m.sender_user_id ? `data-msg-prof="${m.sender_user_id}"` : ''} class="text-xs font-semibold text-primary hover:underline">${escHtml(m.sender)}</button>
-                <span class="font-label-xs text-[11px] text-outline">${escHtml(time)}</span>
-              </div>
-              <div class="p-3.5 rounded-2xl rounded-tl-sm bg-surface-container-high/90 border border-outline-variant/25 text-on-surface max-w-full">
-                <p class="text-base leading-relaxed whitespace-pre-wrap break-words">${escHtml(m.body)}</p>
-                ${codeHtml}
-              </div>
-            </div>
-          </div>
-        `;
-      }
+      };
 
+      let matches = [];
+      let matchIndex = 0;
+      function highlightMatch(scroll) {
+        stream.querySelector('.found')?.classList.remove('found');
+        const target = matches[matchIndex];
+        $('matchCount').textContent = !$('findText').value.trim() ? '' : target ? `${matchIndex+1} / ${matches.length}` : '0 Treffer';
+        if (!target) return;
+        target.classList.add('found');
+        if (scroll) target.scrollIntoView({block:'center'});
+      }
+      function findMessages(scroll = true) {
+        const q = $('findText').value.trim().toLowerCase();
+        matches = q ? [...stream.querySelectorAll('.bubble')].filter(el=>el.textContent.toLowerCase().includes(q)) : [];
+        matchIndex = scroll ? matches.length-1 : Math.min(Math.max(0,matchIndex),matches.length-1);
+        highlightMatch(scroll);
+      }
+      function stepMatch(delta) {
+        if (!matches.length) return;
+        matchIndex = (matchIndex + delta + matches.length) % matches.length;
+        highlightMatch(true);
+      }
+      function closeSearch() {
+        $('findBar').hidden = true;
+        $('findText').value = '';
+        findMessages(false);
+      }
+      $('searchInChat').onclick = () => { $('findBar').hidden = false; $('findText').focus(); };
+      $('findText').oninput = () => findMessages();
+      $('findText').onkeydown = event => { if (event.key === 'Enter') stepMatch(event.shiftKey ? 1 : -1); };
+      $('previousMatch').onclick = () => stepMatch(-1);
+      $('nextMatch').onclick = () => stepMatch(1);
+      $('endFind').onclick = closeSearch;
+
+      const input = $('messageInput');
+      const codeInput = $('codeSnippetInput');
+      const fileInput = $('codeFilenameInput');
+      function resizeComposer() {
+        const follow = atEnd();
+        input.style.height = 'auto';
+        input.style.height = input.scrollHeight + 'px';
+        if (follow) scrollToEnd();
+      }
+      input.oninput = resizeComposer;
+      function clearCode() {
+        fileInput.value = codeInput.value = '';
+        $('codeAttachBar').hidden = true;
+      }
       async function sendMessage() {
-        if (isOfflineReadOnly || !navigator.onLine) {
-          return showToast('Offline – nur auf diesem Handy gespeicherte Chats lesbar.', 'error');
-        }
-        if (!activeThreadId) return showToast('Bitte zuerst einen Chat wählen', 'error');
-        const input = document.getElementById('messageInput');
-        const codeInput = document.getElementById('codeSnippetInput');
-        const fileInput = document.getElementById('codeFilenameInput');
-        const text = input.value.trim();
-        const codeSnippet = codeInput.value.trim();
-        const codeFilename = fileInput.value.trim();
-        if (!text && !codeSnippet) return;
-        input.value = '';
-        codeInput.value = '';
-        fileInput.value = '';
-        document.getElementById('codeAttachBar').classList.add('hidden');
+        const id = displayedId;
+        if (isOfflineReadOnly || !navigator.onLine) return showToast('Senden ist offline nicht möglich.','error');
+        if (!id || id !== activeThreadId || pending.has(id)) return;
+        const payload = {body:input.value.trim(),code_snippet:codeInput.value.trim(),code_filename:fileInput.value.trim()};
+        if (!payload.body && !payload.code_snippet) return;
+        pending.add(id);
+        $('sendBtn').disabled = true;
+        saveDraft();
         try {
-          const res = await apiFetch(`/api/chat/threads/${encodeURIComponent(activeThreadId)}/messages`, {
-            method: 'POST',
-            body: JSON.stringify({ body: text, code_snippet: codeSnippet, code_filename: codeFilename })
-          });
-          const cur = cache.messagesByThread[activeThreadId] || [];
-          const ids = new Set(cur.map((m) => m.id));
-          if (res.message && !ids.has(res.message.id)) cur.push(res.message);
-          if (res.botReply && !ids.has(res.botReply.id)) cur.push(res.botReply);
-          cache.messagesByThread[activeThreadId] = cur;
-          if (cur.length) cache.lastIdByThread[activeThreadId] = Math.max(...cur.map((m) => Number(m.id || 0)));
-          const tRef = threads.find((x) => x.id === activeThreadId);
-          if (tRef && cur.length) tRef.last_message = cur[cur.length - 1].body;
+          const res = await apiFetch(`/api/chat/threads/${encodeURIComponent(id)}/messages`,{method:'POST',body:JSON.stringify(payload)});
+          const cur = cache.messagesByThread[id] || [];
+          for (const m of [res.message,res.botReply]) {
+            if (m && !cur.some(item=>String(item.id)===String(m.id))) cur.push(m);
+          }
+          cur.sort((a,b)=>a.id-b.id);
+          cache.messagesByThread[id] = cur;
+          // Only a completed delta read can advance lastIdByThread. A send may race a peer's message.
+          const thread = threads.find(t=>t.id===id);
+          const last = cur.at(-1);
+          if (thread && last) {
+            Object.assign(thread,{last_message:last.body,last_sender:last.sender,last_message_id:last.id,last_at:last.created_at});
+            threads = [thread,...threads.filter(t=>t.id!==id)];
+          }
           saveLocalCache();
-          renderMessages(cur, tRef);
+          const isOpen = displayedId === id;
+          if (isOpen) saveDraft();
+          const latest = drafts.get(id);
+          if (latest?.text.trim() === payload.body && latest?.snippet.trim() === payload.code_snippet && latest?.file.trim() === payload.code_filename) {
+            drafts.delete(id);
+            if (isOpen) {
+              input.value = '';
+              clearCode();
+              resizeComposer();
+            }
+          }
+          if (isOpen && thread) renderMessages(cur,thread,true);
           renderSidebarList();
         } catch (err) {
-          showToast(err.message, 'error');
+          showToast(err.message,'error');
+        } finally {
+          pending.delete(id);
+          if (displayedId === id) $('sendBtn').disabled = false;
         }
       }
-
-      document.getElementById('sendBtn').onclick = sendMessage;
-      document.getElementById('messageInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
+      $('sendBtn').onclick = sendMessage;
+      input.onkeydown = e => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
           e.preventDefault();
           sendMessage();
         }
-      });
-
-      document.getElementById('toggleCodeBtn').onclick = () => document.getElementById('codeAttachBar').classList.toggle('hidden');
-      document.getElementById('closeCodeAttach').onclick = () => document.getElementById('codeAttachBar').classList.add('hidden');
-
-      document.getElementById('emojiToggleBtn').onclick = (e) => {
-        e.stopPropagation();
-        document.getElementById('emojiPicker').classList.toggle('hidden');
       };
-      document.querySelectorAll('.emoji-btn').forEach((b) => {
-        b.onclick = () => {
-          const inp = document.getElementById('messageInput');
-          inp.value += b.textContent;
-          inp.focus();
-          document.getElementById('emojiPicker').classList.add('hidden');
-        };
+      $('toggleCodeBtn').onclick = () => {
+        $('codeAttachBar').hidden = false;
+        codeInput.focus();
+      };
+      $('closeCodeAttach').onclick = clearCode;
+      function togglePopup(id,open) {
+        $(id).hidden = !open;
+        $(id === 'roomMenu' ? 'chatOptions' : 'emojiToggleBtn').setAttribute('aria-expanded',String(open));
+      }
+      $('emojiPicker').innerHTML = '😀 😂 😅 🥰 😍 😎 🥹 😭 🤔 😴 🥳 🙃 👋 👍 🙌 🤝 🫶 👀 ❤️ 💛 🔥 ⚡ 👑 🎉 🚀 💎 🌻 ☀️ 🐱 ✅'.split(' ').map(emoji=>`<button>${emoji}</button>`).join('');
+      $('emojiPicker').onclick = e => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        input.setRangeText(btn.textContent,input.selectionStart,input.selectionEnd,'end');
+        input.focus();
+        resizeComposer();
+      };
+      document.addEventListener('click',e=>{
+        for (const [popup,trigger] of [['emojiPicker','emojiToggleBtn'],['roomMenu','chatOptions']]) {
+          togglePopup(popup,$(trigger).contains(e.target) && $(popup).hidden);
+        }
+        if (e.target.closest('[data-compose]')) $('newThreadBtn').click();
       });
-      document.addEventListener('click', () => document.getElementById('emojiPicker').classList.add('hidden'));
-
-      document.getElementById('threadSearch').oninput = (e) => {
+      document.addEventListener('keydown',e=>{
+        if(e.key !== 'Escape') return;
+        if (!$('roomMenu').hidden) { togglePopup('roomMenu',false); $('chatOptions').focus(); }
+        else if (!$('emojiPicker').hidden) { togglePopup('emojiPicker',false); input.focus(); }
+        else if (!$('findBar').hidden) closeSearch();
+      });
+      $('threadSearch').oninput = e => {
         searchTerm = e.target.value.trim().toLowerCase();
         renderSidebarList();
       };
-      document.querySelectorAll('.cat-tab').forEach((btn) => {
-        btn.onclick = () => {
-          activeCategory = btn.dataset.cat;
-          document.querySelectorAll('.cat-tab').forEach((b) => {
-            b.className = b === btn
-              ? 'cat-tab py-2.5 text-center rounded-xl bg-primary-container text-on-primary-container font-label-xs text-xs uppercase font-bold'
-              : 'cat-tab py-2.5 text-center rounded-xl text-on-surface-variant hover:text-on-surface font-label-xs text-xs uppercase font-semibold';
-          });
-          renderSidebarList();
-        };
-      });
+      document.querySelectorAll('.cat-tab').forEach(btn=>{ btn.onclick = () => setCategory(btn.dataset.cat); });
 
-      document.getElementById('syncCacheBtn').onclick = async () => {
-        await syncDirectoryAndThreads(true);
-        if (activeThreadId) await selectThread(activeThreadId);
-        showToast('Synchronisiert!');
-      };
-      document.getElementById('appSyncBtn').onclick = async () => {
-        await syncDirectoryAndThreads(true);
-        if (activeThreadId) await selectThread(activeThreadId);
-        showToast('Synchronisiert!');
+      $('syncCacheBtn').onclick = async () => {
+        try {
+          await syncDirectoryAndThreads(true);
+          if (activeThreadId) await selectThread(activeThreadId);
+          if (!isOfflineReadOnly) showToast('Chats aktualisiert');
+        } catch (err) { showToast(err.message,'error'); }
       };
       document.getElementById('appLogoutBtn').onclick = async () => {
         try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch {}
@@ -1336,93 +1230,90 @@
         navigateTo('/login/?app=1');
       };
 
-      document.getElementById('rotateKeyBtn').onclick = async () => {
-        if (!activeThreadId) return showToast('Bitte zuerst einen Chat wählen', 'error');
-        const res = await apiFetch(`/api/chat/threads/${encodeURIComponent(activeThreadId)}/rotate-key`, { method: 'POST' });
-        showToast('Sicherheitsschlüssel erneuert.');
-        await selectThread(activeThreadId, { silent: true });
+
+      $('rotateKeyBtn').onclick = async () => {
+        const id = activeThreadId;
+        if (!id) return;
+        try {
+          await apiFetch(`/api/chat/threads/${encodeURIComponent(id)}/rotate-key`,{method:'POST'});
+          showToast('Schlüssel erneuert');
+          if (activeThreadId === id) await selectThread(id,{silent:true});
+        } catch (err) { showToast(err.message,'error'); }
       };
 
-      // New Chat / Multi-Member Group Modal
-      const newModal = document.getElementById('newThreadModal');
-      const userSearchInp = document.getElementById('newThreadUserSearch');
-      const membersChecklist = document.getElementById('newThreadMembersChecklist');
-      let selectedMemberIds = new Set();
-
-      function renderNewThreadChecklist(q = '') {
-        const term = q.trim().toLowerCase();
-        const hits = directory.filter((u) => !term || (u.display_name || '').toLowerCase().includes(term) || (u.username || '').toLowerCase().includes(term));
-        if (!hits.length) {
-          membersChecklist.innerHTML = '<div class="p-2 text-xs text-outline text-center">Keine Kontakte gefunden.</div>';
+      const newModal = $('newThreadModal');
+      const category = $('newThreadCat');
+      const chosen = new Set();
+      function renderContacts() {
+        const q = $('newThreadUserSearch').value.trim().toLowerCase().replace(/^@/,'');
+        const direct = category.value === 'direct';
+        $('newThreadName').hidden = direct;
+        $('newThreadName').required = !direct;
+        $('createChatBtn').textContent = direct ? 'Chat öffnen' : `Gruppe erstellen (${chosen.size})`;
+        const contacts = directory.filter(u=>Number(u.id)!==Number(currentUser.id) && `${u.display_name} ${u.username}`.toLowerCase().includes(q));
+        $('newThreadMembersChecklist').innerHTML = contacts.map(u=>`
+          <label>${avatar(u.display_name,u.avatar_url)}
+            <span class="name-block"><strong>${escHtml(u.display_name)}</strong><span>@${escHtml(u.username)}</span></span>
+            <input type="${direct ? 'radio' : 'checkbox'}" name="member" value="${Number(u.id)}" ${chosen.has(Number(u.id))?'checked':''}>
+          </label>`).join('') || '<p>Keine Kontakte gefunden.</p>';
+      }
+      $('newThreadMembersChecklist').onchange = e => {
+        if (category.value === 'direct') chosen.clear();
+        if (e.target.checked) chosen.add(Number(e.target.value));
+        else chosen.delete(Number(e.target.value));
+        if (category.value !== 'direct') $('createChatBtn').textContent = `Gruppe erstellen (${chosen.size})`;
+        $('createError').textContent = '';
+      };
+      category.onchange = () => {
+        if (category.value === 'direct') chosen.clear();
+        $('createError').textContent = '';
+        renderContacts();
+      };
+      $('newThreadUserSearch').oninput = renderContacts;
+      $('newThreadBtn').onclick = () => {
+        if (isOfflineReadOnly || !navigator.onLine) return showToast('Neue Chats sind nur online möglich.','error');
+        $('newThreadForm').reset();
+        category.value = activeCategory === 'channels' ? 'channels' : 'direct';
+        $('createError').textContent = '';
+        chosen.clear();
+        renderContacts();
+        newModal.showModal();
+        $('newThreadUserSearch').focus();
+      };
+      $('closeNewThread').onclick = () => newModal.close();
+      $('newThreadForm').onsubmit = async e => {
+        e.preventDefault();
+        const direct = category.value === 'direct';
+        if (!chosen.size && direct) {
+          $('createError').textContent = 'Wähle einen Kontakt aus.';
           return;
         }
-        membersChecklist.innerHTML = hits.map((u) => `
-          <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-surface-container-low/80 hover:bg-primary/10 cursor-pointer text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              <input type="checkbox" value="${u.id}" ${selectedMemberIds.has(Number(u.id)) ? 'checked' : ''} class="new-mem-cb accent-amber-400" />
-              <span class="font-semibold text-on-surface truncate">${escHtml(u.display_name || u.username)}</span>
-            </div>
-            <span class="text-[10px] font-mono text-outline">@${escHtml(u.username)}</span>
-          </label>
-        `).join('');
-        membersChecklist.querySelectorAll('.new-mem-cb').forEach((cb) => {
-          cb.onchange = () => {
-            const uid = Number(cb.value);
-            if (cb.checked) selectedMemberIds.add(uid);
-            else selectedMemberIds.delete(uid);
-            if (selectedMemberIds.size > 1 && document.getElementById('newThreadCat').value === 'direct') {
-              document.getElementById('newThreadCat').value = 'channels';
-            }
-          };
-        });
-      }
-
-      document.getElementById('newThreadBtn').onclick = () => {
-        if (isOfflineReadOnly || !navigator.onLine) {
-          return showToast('Offline – neue Chats oder Gruppen erfordern Internet.', 'error');
-        }
-        selectedMemberIds = new Set();
-        userSearchInp.value = '';
-        renderNewThreadChecklist('');
-        newModal.classList.remove('hidden');
-      };
-      document.getElementById('closeNewThread').onclick = () => newModal.classList.add('hidden');
-      userSearchInp.oninput = (e) => renderNewThreadChecklist(e.target.value);
-
-      document.getElementById('newThreadForm').onsubmit = async (e) => {
-        e.preventDefault();
-        const ids = Array.from(selectedMemberIds);
-        const cat = document.getElementById('newThreadCat').value;
-        const nameInp = document.getElementById('newThreadName').value.trim();
-        if (!nameInp && ids.length === 0) return showToast('Bitte Namen eingeben oder Mitglieder wählen', 'error');
-        const res = await apiFetch('/api/chat/threads', {
-          method: 'POST',
-          body: JSON.stringify({
-            name: nameInp,
-            category: cat,
-            targetUserId: cat === 'direct' && ids.length === 1 ? ids[0] : null,
-            memberIds: ids
-          })
-        });
-        newModal.classList.add('hidden');
-        document.getElementById('newThreadName').value = '';
-        await syncDirectoryAndThreads(false);
-        await selectThread(res.thread.id);
-        setMobilePane(true);
-        showToast(ids.length > 1 ? 'Gruppe erstellt!' : 'Chat geöffnet!');
+        $('createChatBtn').disabled = true;
+        try {
+          const res = await apiFetch('/api/chat/threads', {
+            method:'POST',
+            body:JSON.stringify({
+              name:direct ? '' : $('newThreadName').value.trim(),
+              category:category.value,
+              targetUserId:direct ? [...chosen][0] : null,
+              memberIds:direct ? [] : [...chosen]
+            })
+          });
+          newModal.close();
+          await syncDirectoryAndThreads(false);
+          resetFilters();
+          selectThread(res.thread.id);
+          setMobilePane(true);
+        } catch (err) {
+          if (newModal.open) $('createError').textContent = err.message;
+          else showToast(err.message,'error');
+        } finally { $('createChatBtn').disabled = false; }
       };
 
       initShell('chat').then(async (user) => {
-        if (!user) {
-          renderAuthGate(
-            document.querySelector('main > div'),
-            'ehoser Chat – Anmeldung erforderlich',
-            'Melde dich mit deinem ehoser+ Konto an, um verschlüsselte Nachrichten, Audio- & Videoanrufe zu nutzen.'
-          );
-          return;
-        }
+        if (!user) return;
         currentUser = user;
-        document.getElementById('appTopUserSub').textContent = `${user.display_name} (@${user.username})`;
+        if (user.isKindly || user.account_type === 'kindly') $('toggleCodeBtn').hidden = true;
         loadLocalCache();
         setOfflineReadOnly(isOffline());
         document.querySelectorAll('.offline-retry-btn').forEach((btn) => {
@@ -1442,20 +1333,23 @@
             showToast('Verbindung wiederhergestellt!');
           } catch {}
         });
+        const requestedId = activeThreadId;
         if (threads.length) {
-          if (!activeThreadId || !threads.some((t) => t.id === activeThreadId)) activeThreadId = threads[0].id;
-          renderSidebarList();
-          if (cache.messagesByThread[activeThreadId]) {
-            updateActiveHeader(threads.find((t) => t.id === activeThreadId));
-            renderMessages(cache.messagesByThread[activeThreadId], threads.find((t) => t.id === activeThreadId));
+          const first = threads.find(t => t.id === activeThreadId) || threads[0];
+          if (!requestedId || first.id === requestedId || isOffline()) {
+            activeThreadId = first.id;
+            showThread(first);
           }
         }
+        renderSidebarList();
 
         try {
           if (!isOffline()) {
             await syncDirectoryAndThreads(true);
             if (activeThreadId) await selectThread(activeThreadId);
           }
+
+          if (requestedId && requestedId === displayedId) setMobilePane(true);
 
           // Check URL call parameters (incoming call accepted or direct link)
           const qs = new URLSearchParams(window.location.search);

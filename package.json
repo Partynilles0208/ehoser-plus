@@ -5,12 +5,16 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "build:css": "tailwindcss -i ./styles.css -o ./public/shared/layout.css --minify"
   },
   "engines": {
     "node": "24.x"
   },
   "dependencies": {
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
   }
 }

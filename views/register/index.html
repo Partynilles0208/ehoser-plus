@@ -2,106 +2,27 @@
 <html class="dark" lang="de">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ehoser+ – Kostenlos registrieren</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="/shared/mark.svg" type="image/svg+xml" />
+  <link rel="preload" href="/shared/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/shared/layout.css" />
   <script src="/shared/ehoser-ui.js"></script>
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+  <link rel="stylesheet" href="/shared/access.css" />
+  <meta name="theme-color" content="#0b0f1a" />
 </head>
-<body class="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between relative overflow-x-hidden">
-  <!-- Cosmic Auric Backdrop -->
-  <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(245,158,11,0.10),transparent_70%)]"></div>
-    <div class="absolute -bottom-36 left-1/2 -translate-x-1/2 w-[1600px] h-[520px] rounded-[100%] bg-gradient-to-t from-primary/20 via-primary-container/10 to-transparent blur-3xl opacity-50"></div>
-    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[140px]"></div>
-  </div>
-
-  <!-- Header -->
-  <header class="relative z-20 w-full">
-    <div class="h-20 max-w-[1440px] mx-auto px-4 lg:px-10 flex items-center justify-between">
-      <a id="regBrandLink" href="/" class="flex items-center gap-2.5 group">
-        <div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.2)] ring-1 ring-primary/30 group-hover:ring-primary transition-all">
-          <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings:'FILL' 1;">crown</span>
-        </div>
-        <div class="flex flex-col">
-          <div class="flex items-baseline gap-1">
-            <span class="font-headline-sm text-xl text-primary tracking-tight font-bold">ehoser</span>
-            <span id="regBrandPlus" class="font-label-md text-lg text-primary font-bold">+</span>
-          </div>
-          <span class="font-label-xs text-[9px] uppercase tracking-[0.2em] text-on-surface-variant font-medium -mt-1">GOLDEN PLATFORM</span>
-        </div>
-      </a>
-
-      <div class="flex items-center gap-3">
-        <a data-login-link href="/login/" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant ring-1 ring-outline-variant/30 hover:ring-primary/50 hover:text-primary transition-all text-xs font-mono">
-          <span class="material-symbols-outlined text-[16px] text-primary">language</span>
-          <span id="regLangLabel">DE</span>
-        </a>
-        <a data-login-link href="/login/" class="px-4 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-bright text-primary text-xs font-semibold transition">
-          Anmelden
-        </a>
-      </div>
-    </div>
+<body class="access register">
+  <header class="access-bar">
+    <a class="brand" id="regBrandLink" href="/"><img src="/shared/mark.svg" alt="" width="38" height="38">ehoser<span id="regBrandPlus">+</span></a>
+    <a data-login-link href="/login/" class="back"><span aria-hidden="true" class="material-symbols-outlined">arrow_back</span> Zur Anmeldung</a>
   </header>
-
-  <!-- Main -->
-  <main class="w-full flex-1 flex flex-col justify-center items-center relative z-10 px-4 py-4">
-    <!-- Branding Halo -->
-    <div class="relative flex flex-col items-center justify-center mb-5 text-center select-none">
-      <div class="relative -mb-2 z-20 transform -rotate-6 drop-shadow-[0_0_18px_rgba(255,193,116,0.65)]">
-        <span class="material-symbols-outlined text-primary text-[38px]" style="font-variation-settings:'FILL' 1;">crown</span>
-      </div>
-      <div class="relative flex items-center justify-center px-4 sm:px-10 py-3">
-        <div class="absolute w-[min(300px,82vw)] sm:w-[460px] h-[58px] rounded-[100%] border border-primary/40 -rotate-6 pointer-events-none shadow-[0_0_25px_rgba(245,158,11,0.25)]"></div>
-        <span class="font-headline-xl text-[38px] sm:text-[58px] font-extrabold hero-logo-3d leading-none">ehoser+@</span>
-      </div>
-      <div class="mt-1 flex items-center gap-3">
-        <div class="h-[1px] w-10 bg-gradient-to-r from-transparent to-primary/40"></div>
-        <p class="font-label-sm text-[11px] uppercase tracking-[0.28em] text-primary/80 font-semibold">Mehr als eine Plattform</p>
-        <div class="h-[1px] w-10 bg-gradient-to-l from-transparent to-primary/40"></div>
-      </div>
-    </div>
-
-    <!-- Showcase Grid -->
-    <div class="w-full max-w-[1280px] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-      <!-- Left Claims -->
-      <div class="hidden lg:flex lg:col-span-3 flex-col items-end text-right pr-4 select-none">
-        <div class="space-y-1">
-          <p class="font-headline-md text-2xl font-bold text-secondary italic">Chatten.</p>
-          <p class="font-headline-md text-2xl font-bold text-primary italic">Anrufen.</p>
-          <p class="font-headline-md text-2xl font-bold text-tertiary italic">Entdecken.</p>
-        </div>
-        <div class="mt-4 w-16 h-[2px] bg-gradient-to-l from-primary to-transparent"></div>
-        <p class="mt-3 text-[11px] font-mono text-on-surface-variant max-w-[190px] leading-relaxed">
-          Souveräne Hochsicherheits-Infrastruktur für anspruchsvolle Kommunikation.
-        </p>
-      </div>
-
-      <!-- Registration Dossier -->
-      <div class="lg:col-span-6 w-full max-w-[520px] mx-auto">
-        <div class="relative rounded-3xl p-5 sm:p-8 legend-halo-border legend-card shadow-[0_24px_75px_rgba(0,0,0,0.92),0_0_45px_rgba(245,158,11,0.2)]">
-          <!-- Radiant Corner Accents -->
-          <div class="absolute -top-1 -left-1 w-3 h-3 border-t-2 border-l-2 border-primary rounded-tl-sm pointer-events-none"></div>
-          <div class="absolute -top-1 -right-1 w-3 h-3 border-t-2 border-r-2 border-primary rounded-tr-sm pointer-events-none"></div>
-          <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b-2 border-l-2 border-primary rounded-bl-sm pointer-events-none"></div>
-          <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b-2 border-r-2 border-primary rounded-br-sm pointer-events-none"></div>
-
-          <div class="text-center pb-3 mb-3">
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low mb-2">
-              <span class="material-symbols-outlined text-primary text-[16px]">verified_user</span>
-              <span class="font-label-xs text-[11px] uppercase tracking-wider text-primary font-semibold">Exklusives Golden-Konto</span>
-            </div>
-            <h1 class="font-headline-sm text-2xl font-bold text-secondary">Kostenlos registrieren</h1>
-            <p class="text-sm text-on-surface-variant mt-0.5">Werde Teil des exklusiven ehoser+ Netzwerks</p>
-          </div>
-
-          <form id="registerForm" class="flex flex-col gap-3.5">
+  <main class="access-main">
+    <div class="access-content">
+      <h1>Konto erstellen</h1>
+      <form id="registerForm" class="flex flex-col gap-3.5">
             <div class="flex flex-col gap-1">
-              <label class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">Vollständiger Name</label>
+              <label for="regDisplayName" class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">Vollständiger Name</label>
               <div class="relative flex items-center">
                 <span class="material-symbols-outlined absolute left-3.5 text-[20px] text-primary/70">person</span>
                 <input id="regDisplayName" required type="text" placeholder="z.B. Max Mustermann" class="w-full pl-11 pr-3 py-3 bg-surface-container-lowest/90 rounded-xl text-secondary placeholder:text-outline text-base border border-outline-variant/40 focus:outline-none focus:border-primary transition" />
@@ -110,14 +31,14 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="flex flex-col gap-1">
-                <label class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">Benutzername</label>
+                <label for="regUsername" class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">Benutzername</label>
                 <div class="relative flex items-center">
                   <span class="material-symbols-outlined absolute left-3.5 text-[20px] text-primary/70">alternate_email</span>
                   <input id="regUsername" required minlength="3" type="text" placeholder="max" class="w-full pl-11 pr-3 py-3 bg-surface-container-lowest/90 rounded-xl text-secondary placeholder:text-outline text-base border border-outline-variant/40 focus:outline-none focus:border-primary transition" />
                 </div>
               </div>
               <div class="flex flex-col gap-1">
-                <label class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">E-Mail-Adresse</label>
+                <label for="regEmail" class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">E-Mail-Adresse</label>
                 <div class="relative flex items-center">
                   <span class="material-symbols-outlined absolute left-3.5 text-[20px] text-primary/70">mail</span>
                   <input id="regEmail" required type="email" placeholder="name@beispiel.de" class="w-full pl-11 pr-3 py-3 bg-surface-container-lowest/90 rounded-xl text-secondary placeholder:text-outline text-base border border-outline-variant/40 focus:outline-none focus:border-primary transition" />
@@ -127,18 +48,18 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="flex flex-col gap-1">
-                <label class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">Geburtsdatum (Pflicht)</label>
+                <label for="regBirthday" class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">Geburtsdatum</label>
                 <div class="relative flex items-center">
                   <span class="material-symbols-outlined absolute left-3.5 text-[20px] text-primary/70">cake</span>
                   <input id="regBirthday" required type="date" class="w-full pl-11 pr-3 py-3 bg-surface-container-lowest/90 rounded-xl text-secondary text-base border border-outline-variant/40 focus:outline-none focus:border-primary transition" />
                 </div>
               </div>
               <div class="flex flex-col gap-1">
-                <label class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">Geschlecht</label>
+                <label for="regGender" class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">Geschlecht</label>
                 <div class="relative flex items-center">
                   <span class="material-symbols-outlined absolute left-3.5 text-[20px] text-primary/70">wc</span>
                   <select id="regGender" required class="w-full pl-11 pr-3 py-3 bg-surface-container-lowest/90 rounded-xl text-secondary text-base border border-outline-variant/40 focus:outline-none focus:border-primary transition">
-                    <option value="" disabled selected>Bitte Geschlecht wählen</option>
+                    <option value="" disabled selected>Bitte wählen</option>
                     <option value="male">Männlich</option>
                     <option value="female">Weiblich</option>
                     <option value="diverse">Divers</option>
@@ -159,13 +80,13 @@
 
             <div class="flex flex-col gap-1">
               <div class="flex items-center justify-between">
-                <label class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">Passwort erstellen</label>
+                <label for="regPassword" class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">Passwort erstellen</label>
                 <span id="strengthLabel" class="font-label-xs text-xs text-outline font-medium">Mind. 6 Zeichen</span>
               </div>
               <div class="relative flex items-center">
                 <span class="material-symbols-outlined absolute left-3.5 text-[20px] text-primary/70">lock</span>
                 <input id="regPassword" required minlength="6" type="password" placeholder="Mindestens 6 Zeichen" class="w-full pl-11 pr-11 py-3 bg-surface-container-lowest/90 rounded-xl text-secondary placeholder:text-outline text-base border border-outline-variant/40 focus:outline-none focus:border-primary transition" />
-                <button id="toggleRegPwd" type="button" class="absolute right-3.5 text-on-surface-variant hover:text-primary p-1">
+                <button id="toggleRegPwd" aria-label="Passwort ein- oder ausblenden" type="button" class="absolute right-3.5 text-on-surface-variant hover:text-primary p-1">
                   <span class="material-symbols-outlined text-[20px]">visibility</span>
                 </button>
               </div>
@@ -178,7 +99,7 @@
             </div>
 
             <div class="flex flex-col gap-1">
-              <label class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">Passwort bestätigen</label>
+              <label for="regConfirm" class="font-label-xs text-xs uppercase tracking-wider text-on-surface-variant">Passwort bestätigen</label>
               <div class="relative flex items-center">
                 <span class="material-symbols-outlined absolute left-3.5 text-[20px] text-primary/70">verified</span>
                 <input id="regConfirm" required minlength="6" type="password" placeholder="Passwort erneut eingeben" class="w-full pl-11 pr-3 py-3 bg-surface-container-lowest/90 rounded-xl text-secondary placeholder:text-outline text-base border border-outline-variant/40 focus:outline-none focus:border-primary transition" />
@@ -195,10 +116,10 @@
               </span>
             </label>
 
-            <div id="regError" class="hidden p-3 rounded-xl bg-error-container/50 border border-error/40 text-error text-sm text-center"></div>
+            <div id="regError" role="alert" class="hidden p-3 rounded-xl bg-error-container/50 border border-error/40 text-error text-sm text-center"></div>
 
             <button id="regSubmitBtn" type="submit" class="w-full mt-1 py-3.5 px-4 rounded-xl btn-legend-gold text-base font-bold flex items-center justify-center gap-2">
-              <span>Jetzt kostenlos registrieren</span>
+              <span>Kostenlos registrieren</span>
               <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
             </button>
           </form>
@@ -207,31 +128,14 @@
             Bereits Mitglied?
             <a data-login-link href="/login/" class="text-primary hover:text-secondary-fixed font-semibold ml-1 hover:underline">Jetzt anmelden →</a>
           </div>
-        </div>
-      </div>
-
-      <!-- Right Claims -->
-      <div class="hidden lg:flex lg:col-span-3 flex-col items-start text-left pl-4 select-none">
-        <div class="space-y-1">
-          <p class="font-headline-md text-2xl font-bold text-secondary italic">Deine Welt.</p>
-          <p class="font-headline-md text-2xl font-bold text-primary italic">Deine Freiheit.</p>
-        </div>
-        <div class="mt-4 w-16 h-[2px] bg-gradient-to-r from-primary to-transparent"></div>
-        <p class="mt-3 text-[11px] font-mono text-on-surface-variant max-w-[190px] leading-relaxed">
-          Grenzenlose Vernetzung auf höchstem technologischem Niveau.
-        </p>
-      </div>
     </div>
   </main>
-
-  <footer class="w-full relative z-10 py-5 border-t border-primary/10">
-    <div class="max-w-[1440px] mx-auto px-4 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
-      <span>© 2026 ehoser+. Alle Rechte vorbehalten.</span>
-      <div class="flex items-center gap-4">
-        <button type="button" onclick="window.EhoserUI.openLegalModal('datenschutz')" class="hover:text-primary transition">Datenschutz</button>
-        <button type="button" onclick="window.EhoserUI.openLegalModal('nutzungsbedingungen')" class="hover:text-primary transition">Nutzungsbedingungen</button>
-        <button type="button" onclick="window.EhoserUI.openLegalModal('impressum')" class="hover:text-primary transition">Impressum</button>
-      </div>
+  <footer class="access-bar app-hide-footer">
+    <span>© 2026 ehoser+</span>
+    <div>
+      <button type="button" onclick="EhoserUI.openLegalModal('datenschutz')">Datenschutz</button>
+      <button type="button" onclick="EhoserUI.openLegalModal('nutzungsbedingungen')">Nutzungsbedingungen</button>
+      <button type="button" onclick="EhoserUI.openLegalModal('impressum')">Impressum</button>
     </div>
   </footer>
 
@@ -246,7 +150,6 @@
         document.querySelectorAll('[data-login-link]').forEach((a) => a.setAttribute('href', '/login/?app=1'));
       }
       const { getLang, setToken, navigateTo, apiFetch, showToast, calculateAgeClient, checkUnderageLock } = window.EhoserUI;
-      document.getElementById('regLangLabel').textContent = getLang();
 
       const formEl = document.getElementById('registerForm');
       const dobInput = document.getElementById('regBirthday');

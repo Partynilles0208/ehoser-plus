@@ -299,12 +299,12 @@
       if (c.type === 'toggle') {
         const on = Boolean(val);
         return `
-          <div class="p-3.5 rounded-2xl bg-surface-container-lowest/90 border ${on ? 'border-primary/40' : 'border-outline-variant/25'} flex items-center justify-between gap-3">
+          <div class="p-3.5 rounded-2xl bg-surface-container-lowest border ${on ? 'border-primary/40' : 'border-white/10'} flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <div class="text-xs font-bold text-on-surface">${esc(c.label)}</div>
-              <div class="text-[11px] text-outline mt-0.5 leading-snug">${esc(c.desc || '')}</div>
+              <div class="text-sm font-medium text-on-surface">${esc(c.label)}</div>
+              <div class="text-xs text-outline mt-0.5 leading-snug">${esc(c.desc || '')}</div>
             </div>
-            <button type="button" data-owner-toggle="${esc(c.key)}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-mono font-extrabold transition ${on ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-300' : 'bg-white/5 border border-outline-variant/40 text-outline'}">
+            <button type="button" data-owner-toggle="${esc(c.key)}" aria-pressed="${on}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${on ? 'bg-emerald-500/20 border border-emerald-400/45 text-emerald-300' : 'bg-surface-container border border-white/15 text-outline'}">
               ${on ? 'AN' : 'AUS'}
             </button>
           </div>
@@ -313,15 +313,15 @@
       if (c.type === 'models') {
         const cur = new Set(Array.isArray(val) ? val : []);
         return `
-          <div class="sm:col-span-2 p-3.5 rounded-2xl bg-surface-container-lowest/90 border border-outline-variant/30 flex flex-col gap-2">
+          <div class="sm:col-span-2 p-3.5 rounded-2xl bg-surface-container-lowest border border-white/10 flex flex-col gap-2">
             <div>
-              <div class="text-xs font-bold text-on-surface">${esc(c.label)}</div>
-              <div class="text-[11px] text-outline">${esc(c.desc || '')}</div>
+              <div class="text-sm font-medium text-on-surface">${esc(c.label)}</div>
+              <div class="text-xs text-outline">${esc(c.desc || '')}</div>
             </div>
             <div class="flex flex-wrap gap-2">
               ${['EB1', 'EB2', 'EB3', 'EB4', 'EB5', 'EB6', 'EB7'].map((m) => {
                 const active = cur.has(m);
-                return `<button type="button" data-owner-model="${m}" class="px-3 py-1.5 rounded-xl font-mono text-xs font-bold border transition ${active ? 'bg-primary/20 border-primary/50 text-primary' : 'bg-white/5 border-outline-variant/30 text-outline line-through'}">${m}</button>`;
+                return `<button type="button" data-owner-model="${m}" aria-pressed="${active}" class="px-3 py-1.5 rounded-xl font-mono text-xs font-semibold border transition ${active ? 'bg-primary/20 border-primary/50 text-primary' : 'bg-surface-container border-white/10 text-outline line-through'}">${m}</button>`;
               }).join('')}
             </div>
           </div>
@@ -329,12 +329,12 @@
       }
       if (c.type === 'select') {
         return `
-          <div class="p-3.5 rounded-2xl bg-surface-container-lowest/90 border border-outline-variant/30 flex flex-col gap-2">
+          <div class="p-3.5 rounded-2xl bg-surface-container-lowest border border-white/10 flex flex-col gap-2">
             <div>
-              <div class="text-xs font-bold text-on-surface">${esc(c.label)}</div>
-              <div class="text-[11px] text-outline">${esc(c.desc || '')}</div>
+              <div class="text-sm font-medium text-on-surface">${esc(c.label)}</div>
+              <div class="text-xs text-outline">${esc(c.desc || '')}</div>
             </div>
-            <select data-owner-select="${esc(c.key)}" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-outline-variant/40 text-xs text-on-surface focus:border-primary focus:outline-none">
+            <select data-owner-select="${esc(c.key)}" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant/40 text-xs text-on-surface focus:border-primary focus:outline-none">
               ${c.options.map((o) => `<option value="${esc(o.value)}" ${String(val) === String(o.value) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
             </select>
           </div>
@@ -343,17 +343,17 @@
       const strVal = Array.isArray(val) ? val.join(', ') : String(val ?? '');
       const inputType = c.type === 'number' ? 'number' : 'text';
       return `
-        <div class="p-3.5 rounded-2xl bg-surface-container-lowest/90 border border-outline-variant/30 flex flex-col gap-2">
+        <div class="p-3.5 rounded-2xl bg-surface-container-lowest border border-white/10 flex flex-col gap-2">
           <div>
-            <div class="text-xs font-bold text-on-surface">${esc(c.label)}</div>
-            <div class="text-[11px] text-outline">${esc(c.desc || '')}</div>
+            <div class="text-sm font-medium text-on-surface">${esc(c.label)}</div>
+            <div class="text-xs text-outline">${esc(c.desc || '')}</div>
           </div>
           <div class="flex items-center gap-2">
             <input type="${inputType}" ${c.min !== undefined ? `min="${c.min}"` : ''} ${c.max !== undefined ? `max="${c.max}"` : ''} ${c.step ? `step="${c.step}"` : ''}
               data-owner-input="${esc(c.key)}" data-input-kind="${esc(c.type)}"
               value="${esc(strVal)}" placeholder="${esc(c.placeholder || '')}"
-              class="flex-1 px-3 py-1.5 rounded-xl bg-black/50 border border-outline-variant/40 text-xs font-mono text-on-surface focus:border-primary focus:outline-none" />
-            <button type="button" data-owner-save-key="${esc(c.key)}" class="px-3 py-1.5 rounded-xl bg-primary/20 hover:bg-primary/35 border border-primary/40 text-primary text-[11px] font-bold shrink-0">Speichern</button>
+              class="min-w-0 flex-1 px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant/40 text-xs font-mono text-on-surface focus:border-primary focus:outline-none" />
+            <button type="button" data-owner-save-key="${esc(c.key)}" class="px-3 py-1.5 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/35 text-primary text-xs font-semibold shrink-0">Speichern</button>
           </div>
         </div>
       `;
@@ -376,50 +376,50 @@
       container.innerHTML = `
         <div class="flex flex-col gap-6">
           <!-- Sovereign Hero Banner -->
-          <div class="rounded-3xl p-5 sm:p-6 legend-halo-border ${cfg.lockdownEnabled ? 'bg-red-950/35 border-red-400/50' : 'bg-surface-container-low/95 border-primary/35'} border flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="rounded-3xl p-5 sm:p-6 legend-card ${cfg.lockdownEnabled ? 'border-red-400/50 bg-red-950/30' : ''} flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div class="flex flex-col gap-1.5">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/50 text-primary text-[11px] font-mono font-extrabold">👑 EXKLUSIV FÜR @NILS · ${totalCaps}+ FUNKTIONEN</span>
-                <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold ${cfg.lockdownEnabled ? 'bg-red-500/30 text-red-200 border border-red-400/50' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'}">
-                  ${cfg.lockdownEnabled ? '🔒 TOTAL-LOCKDOWN AKTIV' : '🟢 PLATTFORM ERREICHBAR'}
+                <span class="px-2.5 py-0.5 rounded-full bg-primary/15 border border-primary/35 text-primary text-xs font-semibold">👑 @nils · ${totalCaps}+ Funktionen</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${cfg.lockdownEnabled ? 'bg-red-500/25 text-red-200 border border-red-400/45' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/35'}">
+                  ${cfg.lockdownEnabled ? '🔒 Total-Lockdown aktiv' : '🟢 Plattform erreichbar'}
                 </span>
-                ${cfg.freezeOtherAdmins ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-200 text-[11px] font-mono font-bold">🧊 ADMINS EINGEFROREN</span>' : ''}
+                ${cfg.freezeOtherAdmins ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">🧊 Admins eingefroren</span>' : ''}
               </div>
-              <h2 class="font-headline-sm text-xl sm:text-2xl font-extrabold gold-text-gradient">Sovereign Eigentümer-Kommandozentrale</h2>
+              <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-on-surface">Eigentümer-Kommandozentrale</h2>
               <p class="text-xs text-on-surface-variant">
-                Deine aktuelle IP: <strong class="font-mono text-primary">${esc(state.currentIp || 'unbekannt')}</strong>
-                · Geräte-Schlüssel: <strong class="font-mono text-emerald-300">${esc(state.currentDeviceId || 'wird gesetzt')}</strong>
-                · Abgelehnte Fremd-Verbindungen: <strong class="font-mono text-error">${Number(state.lockdownHits || 0)}</strong>
+                Aktuelle IP: <strong class="font-mono text-primary">${esc(state.currentIp || 'unbekannt')}</strong>
+                · Gerät: <strong class="font-mono text-emerald-300">${esc(state.currentDeviceId || 'wird gesetzt')}</strong>
+                · Blockiert: <strong class="font-mono text-error">${Number(state.lockdownHits || 0)}</strong>
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
               ${cfg.lockdownEnabled
-                ? `<button type="button" data-quick-act="disable_total_lockdown" class="px-5 py-3 rounded-2xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/60 text-emerald-200 text-xs font-extrabold transition">🔓 Lockdown aufheben</button>`
-                : `<button type="button" data-quick-act="enable_total_lockdown" class="px-5 py-3 rounded-2xl bg-red-600/30 hover:bg-red-600/45 border border-red-400/60 text-red-100 text-xs font-extrabold shadow-[0_0_25px_rgba(239,68,68,0.3)] transition">🔒 Seite komplett sperren</button>`
+                ? `<button type="button" data-quick-act="disable_total_lockdown" class="px-5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-semibold transition">🔓 Lockdown aufheben</button>`
+                : `<button type="button" data-quick-act="enable_total_lockdown" class="px-5 py-2.5 rounded-xl bg-red-600/25 hover:bg-red-600/40 border border-red-400/50 text-red-100 text-xs font-semibold transition">🔒 Seite komplett sperren</button>`
               }
-              <button type="button" data-quick-act="panic_lockdown_and_logout" data-confirm="Notfall-Lockdown aktivieren, Admins einfrieren und alle anderen Nutzer sofort abmelden?" class="px-4 py-3 rounded-2xl bg-red-900/50 hover:bg-red-800/70 border border-red-400/50 text-red-200 text-xs font-extrabold transition">🚨 Panik-Sperre</button>
+              <button type="button" data-quick-act="panic_lockdown_and_logout" data-confirm="Notfall-Lockdown aktivieren, Admins einfrieren und alle anderen Nutzer sofort abmelden?" class="px-4 py-2.5 rounded-xl bg-red-900/45 hover:bg-red-800/65 border border-red-400/45 text-red-200 text-xs font-semibold transition">🚨 Panik-Sperre</button>
             </div>
           </div>
 
           <!-- Whitelist & Trusted @nils Devices Vault -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <!-- Whitelist IP Manager -->
-            <div class="rounded-3xl p-5 bg-surface-container-lowest/95 border border-primary/25 flex flex-col gap-3">
+            <div class="rounded-3xl p-5 legend-card flex flex-col gap-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <h3 class="text-sm font-extrabold text-primary flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[18px]">lan</span> IP-Whitelist &amp; Sperr-IP
+                  <h3 class="text-base font-semibold text-on-surface flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-primary text-[19px]">lan</span> IP-Whitelist &amp; Sperr-IP
                   </h3>
-                  <p class="text-[11px] text-outline">Im Lockdown kommen nur Sperr-IP, Whitelist-IPs und angemeldete @nils-Geräte durch.</p>
+                  <p class="text-xs text-outline">Im Lockdown kommen nur Sperr-IP, Whitelist-IPs und angemeldete @nils-Geräte durch.</p>
                 </div>
-                <button type="button" data-quick-act="whitelist_add_current_ip" class="px-3 py-1.5 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary text-[11px] font-bold shrink-0">+ Meine IP (${esc(state.currentIp || '?')})</button>
+                <button type="button" data-quick-act="whitelist_add_current_ip" class="px-3 py-1.5 rounded-xl bg-primary/15 hover:bg-primary/25 border border-primary/35 text-primary text-xs font-semibold shrink-0">+ Meine IP (${esc(state.currentIp || '?')})</button>
               </div>
               <div class="flex gap-2">
-                <input id="owAddIpInput" type="text" placeholder="IPv4 / IPv6 zur Whitelist hinzufügen..." class="flex-1 px-3 py-2 rounded-xl bg-black/50 border border-outline-variant/40 text-xs font-mono" />
-                <button id="owAddIpBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs font-extrabold">Hinzufügen</button>
-                <button type="button" data-quick-act="whitelist_clear" data-confirm="Alle manuellen Whitelist-IPs entfernen?" class="px-3 py-2 rounded-xl bg-error/15 text-error text-xs font-bold">Leeren</button>
+                <input id="owAddIpInput" type="text" placeholder="IPv4 / IPv6 zur Whitelist hinzufügen…" class="min-w-0 flex-1 px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-mono" />
+                <button id="owAddIpBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs">Hinzufügen</button>
+                <button type="button" data-quick-act="whitelist_clear" data-confirm="Alle manuellen Whitelist-IPs entfernen?" class="px-3 py-2 rounded-xl bg-error/15 text-error text-xs font-semibold">Leeren</button>
               </div>
-              <div class="text-[11px] font-mono text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-xl px-3 py-2">
+              <div class="text-xs font-mono text-primary bg-primary/10 border border-primary/25 rounded-xl px-3 py-2">
                 Sperr-Gerät-IP: <strong>${esc(cfg.lockdownLockedByIp || 'noch nicht gesetzt')}</strong>
                 ${cfg.lockdownLockedAt ? ` (gesetzt: ${esc(cfg.lockdownLockedAt.slice(0, 19).replace('T', ' '))})` : ''}
               </div>
@@ -434,91 +434,91 @@
             </div>
 
             <!-- Trusted @nils Devices Vault -->
-            <div class="rounded-3xl p-5 bg-surface-container-lowest/95 border border-primary/25 flex flex-col gap-3">
+            <div class="rounded-3xl p-5 legend-card flex flex-col gap-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 class="text-sm font-extrabold text-primary flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[18px]">devices</span> Geräte-Tresor (Jedes @nils-Login-Gerät)
+                  <h3 class="text-base font-semibold text-on-surface flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-primary text-[19px]">devices</span> Geräte-Tresor (@nils Geräte)
                   </h3>
-                  <p class="text-[11px] text-outline">Bleibt per Langzeit-Schlüsselcookie erhalten — auch nach Abmeldung oder IP-Wechsel.</p>
+                  <p class="text-xs text-outline">Bleibt per Langzeit-Schlüsselcookie erhalten — auch nach Abmeldung oder IP-Wechsel.</p>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" data-quick-act="register_current_device" class="px-3 py-1.5 rounded-xl bg-primary/20 text-primary text-[11px] font-bold">Gerät registrieren</button>
-                  <button type="button" data-quick-act="revoke_all_other_owner_devices" data-confirm="Alle anderen @nils Schlüssel-Geräte sperren?" class="px-3 py-1.5 rounded-xl bg-error/15 text-error text-[11px] font-bold">Andere sperren</button>
+                  <button type="button" data-quick-act="register_current_device" class="px-3 py-1.5 rounded-xl bg-primary/15 text-primary text-xs font-semibold">Gerät registrieren</button>
+                  <button type="button" data-quick-act="revoke_all_other_owner_devices" data-confirm="Alle anderen @nils Schlüssel-Geräte sperren?" class="px-3 py-1.5 rounded-xl bg-error/15 text-error text-xs font-semibold">Andere sperren</button>
                 </div>
               </div>
               <div class="flex flex-col gap-2 max-h-[210px] overflow-y-auto pr-1">
                 ${devs.length ? devs.map((d) => `
-                  <div class="p-2.5 rounded-xl bg-black/45 border ${d.revoked ? 'border-error/40 opacity-65' : (d.isCurrentDevice ? 'border-emerald-400/50' : 'border-outline-variant/30')} flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="p-2.5 rounded-xl bg-surface-container-lowest border ${d.revoked ? 'border-error/40 opacity-65' : (d.isCurrentDevice ? 'border-emerald-400/50' : 'border-white/10')} flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
-                      <div class="font-bold text-on-surface flex items-center gap-1.5 flex-wrap">
+                      <div class="font-semibold text-on-surface flex items-center gap-1.5 flex-wrap">
                         <span>${esc(d.label || 'Gerät')}</span>
                         ${d.isCurrentDevice ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono">DIESES GERÄT</span>' : ''}
                         ${d.revoked ? '<span class="px-1.5 py-0.5 rounded bg-error/20 text-error text-[10px] font-mono">GESPERRT</span>' : ''}
                       </div>
-                      <div class="text-[10px] font-mono text-outline truncate">${esc(d.deviceId)} · IP: ${esc(d.ip || '-')} · ${esc(String(d.lastSeenAt || '').slice(0, 16).replace('T', ' '))}</div>
+                      <div class="text-[11px] font-mono text-outline truncate">${esc(d.deviceId)} · IP: ${esc(d.ip || '-')} · ${esc(String(d.lastSeenAt || '').slice(0, 16).replace('T', ' '))}</div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button" data-rename-dev="${esc(d.deviceId)}" data-cur-label="${esc(d.label || '')}" class="px-2 py-1 rounded bg-white/5 hover:bg-primary/20 text-[10px] font-bold">Name</button>
+                      <button type="button" data-rename-dev="${esc(d.deviceId)}" data-cur-label="${esc(d.label || '')}" class="px-2 py-1 rounded bg-surface-container hover:bg-primary/20 text-xs font-medium">Name</button>
                       ${d.revoked
-                        ? `<button type="button" data-unrevoke-dev="${esc(d.deviceId)}" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Freigeben</button>`
-                        : `<button type="button" data-revoke-dev="${esc(d.deviceId)}" class="px-2 py-1 rounded bg-error/20 text-error text-[10px] font-bold">Sperren</button>`}
+                        ? `<button type="button" data-unrevoke-dev="${esc(d.deviceId)}" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 text-xs font-semibold">Freigeben</button>`
+                        : `<button type="button" data-revoke-dev="${esc(d.deviceId)}" class="px-2 py-1 rounded bg-error/20 text-error text-xs font-semibold">Sperren</button>`}
                     </div>
                   </div>
                 `).join('') : '<span class="text-xs text-outline italic">Noch keine Geräte gespeichert.</span>'}
               </div>
               <div class="flex justify-end">
-                <button type="button" data-quick-act="purge_revoked_devices" class="text-[11px] text-outline hover:text-error font-semibold">Widerrufene aus Liste entfernen</button>
+                <button type="button" data-quick-act="purge_revoked_devices" class="text-xs text-outline hover:text-error font-medium">Widerrufene aus Liste entfernen</button>
               </div>
             </div>
           </div>
 
-          <!-- Owner Workbench Quick Tools: Economy Airdrop, Global Chat Broadcast, Keyword Purge, Admin Governance, JSON Import -->
+          <!-- Owner Workbench Quick Tools -->
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 flex flex-col gap-2">
-              <div class="text-xs font-extrabold text-primary">💰 Coin Airdrop / Reset (Alle Nutzer)</div>
+            <div class="p-4 rounded-2xl legend-card flex flex-col gap-2">
+              <div class="text-xs font-semibold text-primary">💰 Coin Airdrop / Reset</div>
               <div class="flex gap-2">
-                <input id="owAirdropAmt" type="number" value="100" class="w-24 px-2.5 py-1.5 rounded-xl bg-black/50 border border-outline-variant/40 text-xs font-mono" />
-                <button id="owAirdropBtn" type="button" class="flex-1 px-3 py-1.5 rounded-xl bg-primary/20 text-primary text-xs font-bold">+ Airdrop</button>
-                <button id="owResetCoinsBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/5 text-outline hover:text-on-surface text-xs font-bold">Setzen</button>
+                <input id="owAirdropAmt" type="number" value="100" class="w-20 px-2.5 py-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-mono" />
+                <button id="owAirdropBtn" type="button" class="flex-1 px-2.5 py-1.5 rounded-xl bg-primary/20 text-primary text-xs font-semibold">+ Airdrop</button>
+                <button id="owResetCoinsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-surface-container text-outline hover:text-on-surface text-xs font-medium">Setzen</button>
               </div>
             </div>
 
-            <div class="p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 flex flex-col gap-2">
-              <div class="text-xs font-extrabold text-primary">📢 Chat-System-Broadcast (Alle Threads)</div>
+            <div class="p-4 rounded-2xl legend-card flex flex-col gap-2">
+              <div class="text-xs font-semibold text-primary">📢 Chat-System-Broadcast</div>
               <div class="flex gap-2">
-                <input id="owChatBroadcastInp" type="text" placeholder="Wichtige Eigentümer-Meldung..." class="flex-1 px-2.5 py-1.5 rounded-xl bg-black/50 border border-outline-variant/40 text-xs" />
-                <button id="owChatBroadcastBtn" type="button" class="px-3 py-1.5 rounded-xl btn-legend-gold text-xs font-extrabold">Senden</button>
+                <input id="owChatBroadcastInp" type="text" placeholder="Wichtige Meldung…" class="min-w-0 flex-1 px-2.5 py-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs" />
+                <button id="owChatBroadcastBtn" type="button" class="px-3 py-1.5 rounded-xl btn-legend-gold text-xs">Senden</button>
               </div>
             </div>
 
-            <div class="p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 flex flex-col gap-2">
-              <div class="text-xs font-extrabold text-error">🧹 Chat-Nachrichten nach Wort löschen</div>
+            <div class="p-4 rounded-2xl legend-card flex flex-col gap-2">
+              <div class="text-xs font-semibold text-error">🧹 Nachrichten nach Wort löschen</div>
               <div class="flex gap-2">
-                <input id="owPurgeWordInp" type="text" placeholder="Suchwort..." class="flex-1 px-2.5 py-1.5 rounded-xl bg-black/50 border border-outline-variant/40 text-xs" />
-                <button id="owPurgeWordBtn" type="button" class="px-3 py-1.5 rounded-xl bg-error/20 text-error text-xs font-bold">Löschen</button>
+                <input id="owPurgeWordInp" type="text" placeholder="Suchwort…" class="min-w-0 flex-1 px-2.5 py-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs" />
+                <button id="owPurgeWordBtn" type="button" class="px-3 py-1.5 rounded-xl bg-error/20 text-error text-xs font-semibold">Löschen</button>
               </div>
             </div>
 
-            <div class="p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 flex flex-col gap-2">
-              <div class="text-xs font-extrabold text-primary">📥 Konfig-Backup importieren (JSON)</div>
+            <div class="p-4 rounded-2xl legend-card flex flex-col gap-2">
+              <div class="text-xs font-semibold text-primary">📥 Konfig-Backup (JSON)</div>
               <div class="flex gap-2">
                 <input id="owImportFile" type="file" accept=".json,application/json" class="hidden" />
-                <button id="owImportBtn" type="button" class="flex-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-primary/15 border border-outline-variant/40 text-xs font-bold">JSON laden &amp; anwenden</button>
-                <button type="button" data-quick-act="export_owner_snapshot" class="px-3 py-1.5 rounded-xl bg-primary/20 text-primary text-xs font-bold">Export</button>
+                <button id="owImportBtn" type="button" class="flex-1 px-3 py-1.5 rounded-xl bg-surface-container hover:bg-primary/15 border border-white/10 text-xs font-medium">JSON laden</button>
+                <button type="button" data-quick-act="export_owner_snapshot" class="px-3 py-1.5 rounded-xl bg-primary/20 text-primary text-xs font-semibold">Export</button>
               </div>
             </div>
           </div>
 
-          <!-- Search & 10 Category Filter Bar for all 115+ Owner Functions -->
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-primary/20">
+          <!-- Search & Category Filter Bar -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-white/10">
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" data-ow-grp="all" class="px-3 py-1.5 rounded-full text-xs font-bold ${activeGroup === 'all' ? 'nav-active-pill' : 'bg-surface-container-high border border-outline-variant/40 text-on-surface-variant'}">Alle Kategorien (${totalCaps}+)</button>
+              <button type="button" data-ow-grp="all" class="px-3 py-1.5 rounded-full text-xs font-semibold ${activeGroup === 'all' ? 'nav-active-pill' : 'bg-surface-container border border-white/10 text-on-surface-variant'}">Alle (${totalCaps}+)</button>
               ${OWNER_CONTROL_GROUPS.map((g) => `
-                <button type="button" data-ow-grp="${g.id}" class="px-3 py-1.5 rounded-full text-xs font-semibold ${activeGroup === g.id ? 'nav-active-pill font-bold' : 'bg-surface-container-high border border-outline-variant/40 text-on-surface-variant'}">${esc(g.title.split('.')[0])}. ${esc(g.title.replace(/^\d+\.\s*/, '').split('&')[0].trim())}</button>
+                <button type="button" data-ow-grp="${g.id}" class="px-3 py-1.5 rounded-full text-xs font-medium ${activeGroup === g.id ? 'nav-active-pill font-semibold' : 'bg-surface-container border border-white/10 text-on-surface-variant'}">${esc(g.title.split('.')[0])}. ${esc(g.title.replace(/^\d+\.\s*/, '').split('&')[0].trim())}</button>
               `).join('')}
             </div>
-            <input id="owSearchInput" type="search" value="${esc(searchQuery)}" placeholder="115+ Owner-Funktionen durchsuchen..." class="w-full lg:w-72 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-primary/35 text-xs focus:outline-none focus:border-primary" />
+            <input id="owSearchInput" type="search" value="${esc(searchQuery)}" placeholder="Owner-Funktionen durchsuchen…" class="w-full lg:w-72 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs focus:outline-none focus:border-primary" />
           </div>
 
           <!-- Categorized Controls & Commands Grid -->
@@ -528,23 +528,23 @@
               const matchedActions = g.actions.filter((a) => !q || `${g.title} ${a.label} ${a.desc} ${a.id}`.toLowerCase().includes(q));
               if (!matchedControls.length && !matchedActions.length) return '';
               return `
-                <div class="rounded-3xl p-5 bg-surface-container-low/90 border border-primary/20 flex flex-col gap-4">
-                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-primary/15">
+                <div class="rounded-3xl p-5 legend-card flex flex-col gap-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
                     <div>
-                      <h3 class="text-sm sm:text-base font-extrabold text-primary flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[20px]">${esc(g.icon)}</span> ${esc(g.title)}
+                      <h3 class="text-base font-semibold text-on-surface flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-[20px]">${esc(g.icon)}</span> ${esc(g.title)}
                       </h3>
                       <p class="text-xs text-outline mt-0.5">${esc(g.desc)}</p>
                     </div>
-                    <span class="text-[11px] font-mono text-outline">${matchedControls.length} Regler · ${matchedActions.length} Aktionen</span>
+                    <span class="text-xs text-outline">${matchedControls.length} Regler · ${matchedActions.length} Aktionen</span>
                   </div>
                   ${matchedControls.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${matchedControls.map((c) => renderControl(c, cfg)).join('')}</div>` : ''}
                   ${matchedActions.length ? `
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
                       ${matchedActions.map((a) => `
-                        <button type="button" data-quick-act="${esc(a.id)}" ${a.confirm ? `data-confirm="${esc(a.confirm)}"` : ''} class="p-3 rounded-2xl text-left flex flex-col gap-1 transition ${toneBtnCls(a.tone)}">
-                          <span class="text-xs font-extrabold">${esc(a.label)}</span>
-                          <span class="text-[10px] opacity-80 leading-snug">${esc(a.desc)}</span>
+                        <button type="button" data-quick-act="${esc(a.id)}" ${a.confirm ? `data-confirm="${esc(a.confirm)}"` : ''} class="p-3.5 rounded-2xl text-left flex flex-col gap-1 transition ${toneBtnCls(a.tone)}">
+                          <span class="text-xs font-semibold">${esc(a.label)}</span>
+                          <span class="text-xs opacity-80 leading-snug">${esc(a.desc)}</span>
                         </button>
                       `).join('')}
                     </div>
@@ -554,60 +554,60 @@
             }).join('')}
           </div>
 
-          <!-- Admin Governance Roster + Live Logs (Blocked Lockdown Hits & Owner Audit) -->
+          <!-- Admin Governance Roster + Live Logs -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div class="rounded-3xl p-5 bg-surface-container-lowest border border-outline-variant/30 flex flex-col gap-3">
-              <h3 class="text-sm font-extrabold text-primary">🛡️ Aktuelle Admins (${admins.length})</h3>
+            <div class="rounded-3xl p-5 legend-card flex flex-col gap-3">
+              <h3 class="text-base font-semibold text-on-surface">🛡️ Aktuelle Admins (${admins.length})</h3>
               <div class="flex flex-col gap-2 max-h-[200px] overflow-y-auto">
                 ${admins.map((a) => `
-                  <div class="p-2.5 rounded-xl bg-black/40 border border-outline-variant/25 flex items-center justify-between gap-2 text-xs">
+                  <div class="p-2.5 rounded-xl bg-surface-container-lowest border border-white/10 flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
-                      <div class="font-bold truncate">${esc(a.display_name)} <span class="font-mono text-outline">@${esc(a.username)}</span></div>
-                      <div class="text-[10px] font-mono text-outline">IP: ${esc(a.last_ip || '-')}</div>
+                      <div class="font-semibold truncate">${esc(a.display_name)} <span class="font-mono text-outline">@${esc(a.username)}</span></div>
+                      <div class="text-[11px] font-mono text-outline">IP: ${esc(a.last_ip || '-')}</div>
                     </div>
                     ${a.isOwner
-                      ? '<span class="px-2 py-0.5 rounded bg-primary/20 text-primary text-[10px] font-mono font-bold">👑 EIGENTÜMER</span>'
-                      : `<button type="button" data-demote-admin="${a.id}" class="px-2.5 py-1 rounded bg-error/15 hover:bg-error/30 text-error text-[10px] font-bold">Entmachten</button>`}
+                      ? '<span class="px-2 py-0.5 rounded bg-primary/15 text-primary text-xs font-semibold">👑 Eigentümer</span>'
+                      : `<button type="button" data-demote-admin="${a.id}" class="px-2.5 py-1 rounded bg-error/15 hover:bg-error/30 text-error text-xs font-semibold">Entmachten</button>`}
                   </div>
                 `).join('')}
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-outline-variant/20">
-                <select id="owUserQuickSelect" class="flex-1 min-w-[130px] px-2.5 py-1.5 rounded-xl bg-black/50 border border-outline-variant/35 text-[11px]">
-                  <option value="">Nutzer wählen...</option>
+              <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/10">
+                <select id="owUserQuickSelect" class="min-w-[130px] flex-1 px-2.5 py-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs">
+                  <option value="">Nutzer wählen…</option>
                   ${(typeof getAllUsers === 'function' ? getAllUsers() : []).filter((u) => String(u.username || '').toLowerCase() !== 'nils').map((u) => `<option value="${u.id}">@${esc(u.username)} (${esc(u.role)})</option>`).join('')}
                 </select>
-                <button id="owPromoteUserBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-primary/20 text-primary text-[10px] font-bold">⬆️ Admin</button>
-                <button id="owGiftThemesUserBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">🎨 Alle Themes</button>
+                <button id="owPromoteUserBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-primary/15 text-primary text-xs font-semibold">⬆️ Admin</button>
+                <button id="owGiftThemesUserBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-semibold">🎨 Alle Themes</button>
               </div>
-              <div class="text-[10px] font-mono text-outline pt-1 border-t border-outline-variant/20">
+              <div class="text-xs font-mono text-outline pt-1 border-t border-white/10">
                 Uptime: ${tel.uptimeSec || 0}s · RAM: ${tel.memoryMb || 0} MB · RateLimits: ${tel.rateLimitEntries || 0} · SSE: ${(tel.chatSseClients || 0) + (tel.devSseClients || 0)}
               </div>
             </div>
 
-            <div class="rounded-3xl p-5 bg-surface-container-lowest border border-error/25 flex flex-col gap-3">
+            <div class="rounded-3xl p-5 legend-card border-error/25 flex flex-col gap-3">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-extrabold text-error">🚫 Blockierte Verbindungen (${Number(state.lockdownHits || 0)})</h3>
-                <button type="button" data-quick-act="clear_lockdown_log" class="text-[11px] text-outline hover:text-error">Leeren</button>
+                <h3 class="text-base font-semibold text-error">🚫 Blockiert (${Number(state.lockdownHits || 0)})</h3>
+                <button type="button" data-quick-act="clear_lockdown_log" class="text-xs text-outline hover:text-error">Leeren</button>
               </div>
-              <div class="flex flex-col gap-1.5 max-h-[260px] overflow-y-auto font-mono text-[10px]">
+              <div class="flex flex-col gap-1.5 max-h-[260px] overflow-y-auto font-mono text-xs">
                 ${lockLogs.length ? lockLogs.map((l) => `
-                  <div class="p-2 rounded-lg bg-black/45 border border-error/20 flex items-center justify-between gap-2">
+                  <div class="p-2 rounded-lg bg-surface-container-lowest border border-error/20 flex items-center justify-between gap-2">
                     <span class="text-error truncate">${esc(l.ip)} · ${esc(l.method)} ${esc(l.path)}</span>
-                    <button type="button" data-wl-allow-ip="${esc(l.ip)}" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">+ Allow</button>
+                    <button type="button" data-wl-allow-ip="${esc(l.ip)}" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">+ Allow</button>
                   </div>
                 `).join('') : '<span class="text-outline italic font-sans text-xs">Keine blockierten Zugriffe aufgezeichnet.</span>'}
               </div>
             </div>
 
-            <div class="rounded-3xl p-5 bg-surface-container-lowest border border-outline-variant/30 flex flex-col gap-3">
+            <div class="rounded-3xl p-5 legend-card flex flex-col gap-3">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-extrabold text-primary">📒 Eigentümer Audit-Log</h3>
-                <button type="button" data-quick-act="clear_owner_audit" class="text-[11px] text-outline hover:text-error">Leeren</button>
+                <h3 class="text-base font-semibold text-on-surface">📒 Eigentümer Audit-Log</h3>
+                <button type="button" data-quick-act="clear_owner_audit" class="text-xs text-outline hover:text-error">Leeren</button>
               </div>
-              <div class="flex flex-col gap-1.5 max-h-[260px] overflow-y-auto text-[11px]">
+              <div class="flex flex-col gap-1.5 max-h-[260px] overflow-y-auto text-xs">
                 ${audit.length ? audit.map((a) => `
-                  <div class="p-2 rounded-lg bg-black/40 border border-outline-variant/20">
-                    <div class="font-mono text-[10px] text-primary font-bold">${esc(a.action)} · <span class="text-outline">${esc(String(a.ts || '').slice(11, 19))}</span></div>
+                  <div class="p-2.5 rounded-lg bg-surface-container-lowest border border-white/10">
+                    <div class="font-mono text-xs text-primary font-semibold">${esc(a.action)} · <span class="text-outline">${esc(String(a.ts || '').slice(11, 19))}</span></div>
                     <div class="text-on-surface-variant truncate">${esc(a.details || '')}</div>
                   </div>
                 `).join('') : '<span class="text-outline italic text-xs">Noch keine Owner-Einträge.</span>'}

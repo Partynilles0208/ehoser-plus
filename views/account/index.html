@@ -4,30 +4,32 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ehoser+ – Einstellungen</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="/shared/mark.svg" type="image/svg+xml" />
+  <link rel="preload" href="/shared/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/shared/layout.css" />
   <script src="/shared/ehoser-ui.js"></script>
   <link rel="stylesheet" href="/shared/ehoser-theme.css" />
+  <style>
+    .set-cat-btn, #settingsSearch { font-size: 14px; font-weight: 500 }
+    #accHeroName { overflow-wrap: anywhere }
+    main input:not([type=checkbox],[type=radio]), main select { min-width: 0 }
+  </style>
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between">
   <div id="ehoser-header"></div>
 
   <main class="w-full pt-24 pb-14 relative z-10 flex-1">
-    <div class="w-full max-w-[1160px] mx-auto px-4 sm:px-8 flex flex-col gap-6">
+    <div class="w-full max-w-[1248px] mx-auto px-4 sm:px-6 flex flex-col gap-6">
       <!-- Clean Settings Header -->
-      <div class="legend-card rounded-3xl p-6 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
         <div class="flex items-center gap-4">
           <div id="accHeroAvatar" class="p-0.5 rounded-full border border-primary/40 shrink-0"></div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-mono text-[11px] uppercase text-primary font-semibold" id="accHeroTier">ehoser+</span>
-              <span class="text-xs font-mono text-outline" id="accHeroUsername">@...</span>
+              <span class="text-sm text-primary font-semibold" id="accHeroTier">ehoser+</span>
+              <span class="text-sm text-outline" id="accHeroUsername">@...</span>
             </div>
             <h1 id="accHeroName" class="font-headline-lg text-2xl sm:text-3xl font-extrabold gold-text-gradient mt-0.5">Einstellungen</h1>
-            <p class="text-xs text-on-surface-variant mt-1">Wähle eine Kategorie oder durchsuche alle Einstellungen direkt.</p>
           </div>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
@@ -47,7 +49,7 @@
           <div class="legend-card rounded-3xl p-4 flex flex-col gap-3">
             <div class="relative">
               <span class="material-symbols-outlined text-[17px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
-              <input id="settingsSearch" type="search" placeholder="Einstellungen filtern (z.B. 2FA, Sprache, PIN)..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs focus:outline-none focus:border-primary" />
+              <input id="settingsSearch" type="search" placeholder="Einstellungen suchen" class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs focus:outline-none focus:border-primary" />
             </div>
 
             <nav id="settingsCatNav" class="flex flex-row lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
@@ -111,7 +113,7 @@
             </div>
 
             <form id="accProfileForm" class="flex flex-col gap-5">
-              <div class="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-black/35 border border-outline-variant/25">
+              <div class="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-surface-container-lowest border border-white/10">
                 <div id="accAvatarPreview"></div>
                 <div class="flex flex-col gap-2">
                   <div class="text-xs font-semibold text-on-surface">Profilbild</div>
@@ -127,30 +129,30 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Anzeigename</label>
+                  <label class="text-sm font-medium text-outline block mb-1">Anzeigename</label>
                   <input id="accDispName" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-sm focus:outline-none focus:border-primary" />
                 </div>
                 <div>
                   <div class="flex items-center justify-between mb-1">
-                    <label class="font-label-xs text-[10px] uppercase text-primary">E-Mail-Adresse</label>
+                    <label class="text-sm font-medium text-primary">E-Mail-Adresse</label>
                     <span id="accEmailBadge" class="hidden px-2 py-0.5 rounded-full text-[9px] font-mono uppercase font-bold"></span>
                   </div>
                   <input id="accEmail" type="email" placeholder="deine@email.de" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-sm focus:outline-none focus:border-primary" />
                 </div>
                 <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geburtstag</label>
+                  <label class="text-sm font-medium text-outline block mb-1">Geburtstag</label>
                   <input id="accBirthday" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-sm focus:outline-none focus:border-primary" />
                 </div>
                 <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Stadt / Region</label>
+                  <label class="text-sm font-medium text-outline block mb-1">Stadt / Region</label>
                   <input id="accCity" placeholder="z.B. Berlin" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-sm focus:outline-none focus:border-primary" />
                 </div>
                 <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Tagline</label>
-                  <input id="accTagline" placeholder="z.B. Building in Gold" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-sm focus:outline-none focus:border-primary" />
+                  <label class="text-sm font-medium text-outline block mb-1">Motto</label>
+                  <input id="accTagline" placeholder="Dein Motto" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-sm focus:outline-none focus:border-primary" />
                 </div>
                 <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Online-Status</label>
+                  <label class="text-sm font-medium text-outline block mb-1">Online-Status</label>
                   <select id="accStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-sm focus:outline-none focus:border-primary">
                     <option value="Online">Online</option>
                     <option value="Fokus">Fokus</option>
@@ -159,7 +161,7 @@
                   </select>
                 </div>
                 <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geschlecht</label>
+                  <label class="text-sm font-medium text-outline block mb-1">Geschlecht</label>
                   <select id="accGender" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-sm focus:outline-none focus:border-primary">
                     <option value="">Nicht angegeben</option>
                     <option value="male">Männlich</option>
@@ -167,7 +169,7 @@
                   </select>
                 </div>
                 <div class="sm:col-span-2">
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Über mich (Bio)</label>
+                  <label class="text-sm font-medium text-outline block mb-1">Über mich (Bio)</label>
                   <textarea id="accBio" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-sm focus:outline-none focus:border-primary"></textarea>
                 </div>
               </div>
@@ -182,7 +184,7 @@
                   <button id="accSendVerifyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 text-xs font-bold shrink-0">Code anfordern</button>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                  <input id="accVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="6-stelliger Code" class="w-40 px-3 py-2 rounded-xl bg-black/50 border border-amber-400/40 text-sm font-mono tracking-widest text-center focus:outline-none focus:border-primary" />
+                  <input id="accVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="6-stelliger Code" class="w-40 px-3 py-2 rounded-xl bg-surface-container-lowest border border-amber-400/40 text-sm font-mono tracking-widest text-center focus:outline-none focus:border-primary" />
                   <button id="accVerifyBtn" type="button" class="px-4 py-2 rounded-xl btn-legend-gold text-xs font-bold">E-Mail verifizieren</button>
                 </div>
               </div>
@@ -213,11 +215,11 @@
 
               <form id="accChangePwForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                 <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Aktuelles Passwort</label>
+                  <label class="text-sm font-medium text-outline block mb-1">Aktuelles Passwort</label>
                   <input id="accCurPw" type="password" required class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs focus:outline-none focus:border-primary" />
                 </div>
                 <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Neues Passwort (min. 6)</label>
+                  <label class="text-sm font-medium text-outline block mb-1">Neues Passwort (min. 6)</label>
                   <input id="accNewPw" type="password" required minlength="6" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs focus:outline-none focus:border-primary" />
                 </div>
                 <button type="submit" class="px-4 py-2 rounded-xl btn-legend-gold text-xs font-bold">Passwort ändern</button>
@@ -236,7 +238,7 @@
                 <button id="accToggle2FABtn" type="button" class="px-3.5 py-1.5 rounded-full bg-primary/20 border border-primary/40 text-primary text-xs font-bold">2FA Aktiv</button>
               </div>
 
-              <div class="p-4 rounded-2xl bg-black/35 border border-outline-variant/25 flex flex-col gap-2.5">
+              <div class="p-4 rounded-2xl bg-surface-container-lowest border border-white/10 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-semibold text-on-surface">Notfall Backup-Codes</span>
                   <button id="accRegenBackupBtn" type="button" class="text-xs text-primary hover:underline font-semibold">Neu generieren</button>
@@ -274,20 +276,20 @@
                 <button type="button" onclick="window.EhoserUI.openLegalModal('datenschutz')" class="text-xs text-primary hover:underline font-semibold shrink-0">Datenschutz lesen</button>
               </div>
 
-              <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-black/35 border border-outline-variant/20 cursor-pointer">
+              <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-container-lowest border border-white/10 cursor-pointer">
                 <div>
-                  <div class="text-xs font-semibold text-on-surface">Sicherheitswarnungen &amp; Login-Hinweise</div>
-                  <div class="text-[11px] text-outline">Bei neuem Login, Passwortänderung, Fehlversuchen &amp; Reset-Codes</div>
+                  <div class="text-sm font-medium text-on-surface">Sicherheitswarnungen &amp; Login-Hinweise</div>
+                  <div class="text-xs text-outline">Bei neuem Login, Passwortänderung, Fehlversuchen &amp; Reset-Codes</div>
                 </div>
-                <input id="accAlertSec" type="checkbox" class="w-4 h-4 accent-primary cursor-pointer" />
+                <input id="accAlertSec" type="checkbox" class="w-4 h-4 accent-primary cursor-pointer shrink-0" />
               </label>
 
-              <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-black/35 border border-outline-variant/20 cursor-pointer">
+              <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-container-lowest border border-white/10 cursor-pointer">
                 <div>
-                  <div class="text-xs font-semibold text-on-surface">Neue Chat-Nachrichten per E-Mail</div>
-                  <div class="text-[11px] text-outline">Benachrichtigung erhalten, wenn dir jemand eine Nachricht schreibt</div>
+                  <div class="text-sm font-medium text-on-surface">Neue Chat-Nachrichten per E-Mail</div>
+                  <div class="text-xs text-outline">Benachrichtigung erhalten, wenn dir jemand eine Nachricht schreibt</div>
                 </div>
-                <input id="accAlertMsg" type="checkbox" class="w-4 h-4 accent-primary cursor-pointer" />
+                <input id="accAlertMsg" type="checkbox" class="w-4 h-4 accent-primary cursor-pointer shrink-0" />
               </label>
 
               <div class="flex justify-end">
@@ -310,7 +312,7 @@
               <form id="accParentalForm" class="flex flex-col gap-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Max. Altersfreigabe (USK)</label>
+                    <label class="text-sm font-medium text-outline block mb-1">Max. Altersfreigabe (USK)</label>
                     <select id="parentMaxUsk" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs">
                       <option value="0">Nur Ab 0 Jahren</option>
                       <option value="6">Bis Ab 6 Jahren</option>
@@ -320,7 +322,7 @@
                     </select>
                   </div>
                   <div>
-                    <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Tägliches Spielzeitlimit</label>
+                    <label class="text-sm font-medium text-outline block mb-1">Tägliches Spielzeitlimit</label>
                     <select id="parentDailyLimit" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs">
                       <option value="30">30 Minuten / Tag</option>
                       <option value="60">60 Minuten / Tag</option>
@@ -330,34 +332,34 @@
                   </div>
                 </div>
 
-                <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-black/35 border border-outline-variant/20 cursor-pointer">
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-container-lowest border border-white/10 cursor-pointer">
                   <div>
-                    <div class="text-xs font-semibold text-on-surface">Waffen- &amp; Shooter-Spiele sperren</div>
-                    <div class="text-[11px] text-outline">KI blockiert automatisch Shooter-, Waffen- &amp; Gewalt-Spiele</div>
+                    <div class="text-sm font-medium text-on-surface">Waffen- &amp; Shooter-Spiele sperren</div>
+                    <div class="text-xs text-outline">KI blockiert automatisch Shooter-, Waffen- &amp; Gewalt-Spiele</div>
                   </div>
-                  <input id="parentBlockShooters" type="checkbox" class="w-4 h-4 accent-primary cursor-pointer" />
+                  <input id="parentBlockShooters" type="checkbox" class="w-4 h-4 accent-primary cursor-pointer shrink-0" />
                 </label>
 
-                <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-black/35 border border-outline-variant/20 cursor-pointer">
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-container-lowest border border-white/10 cursor-pointer">
                   <div>
-                    <div class="text-xs font-semibold text-on-surface">Strenger Chat- &amp; KI-Kinderschutz</div>
-                    <div class="text-[11px] text-outline">Filtert Schimpfwörter &amp; hält KI-Antworten altersgerecht</div>
+                    <div class="text-sm font-medium text-on-surface">Strenger Chat- &amp; KI-Kinderschutz</div>
+                    <div class="text-xs text-outline">Filtert Schimpfwörter &amp; hält KI-Antworten altersgerecht</div>
                   </div>
-                  <input id="parentChatStrict" type="checkbox" class="w-4 h-4 accent-primary cursor-pointer" />
+                  <input id="parentChatStrict" type="checkbox" class="w-4 h-4 accent-primary cursor-pointer shrink-0" />
                 </label>
 
                 <div>
-                  <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">E-Mail der Erziehungsberechtigten</label>
+                  <label class="text-sm font-medium text-outline block mb-1">E-Mail der Erziehungsberechtigten</label>
                   <input id="parentEmail" type="email" placeholder="eltern@familie.de" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs" />
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div id="parentCurPinWrap" class="hidden">
-                    <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Aktuelle Eltern-PIN</label>
+                    <label class="text-sm font-medium text-outline block mb-1">Aktuelle Eltern-PIN</label>
                     <input id="parentCurrentPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN zum Ändern" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs" />
                   </div>
                   <div>
-                    <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Neue Eltern-PIN (4–8 Ziffern)</label>
+                    <label class="text-sm font-medium text-outline block mb-1">Neue Eltern-PIN (4–8 Ziffern)</label>
                     <input id="parentNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="Optional festlegen" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-xs" />
                   </div>
                 </div>
@@ -412,49 +414,49 @@
           <!-- SECTION: SYSTEM & RECHTLICHES -->
           <section data-setting-cat="system" data-keywords="system server node rechtliches impressum nutzungsbedingungen datenschutz control center apps ai studio" class="setting-section legend-card rounded-3xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="flex flex-col gap-2.5">
-              <h2 class="font-headline-sm text-sm font-bold text-on-surface flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary text-[18px]">dns</span> System &amp; Server Node
+              <h2 class="text-base font-semibold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[19px]">dns</span> System &amp; Status
               </h2>
-              <div class="text-xs text-on-surface-variant flex items-center justify-between p-3 rounded-xl bg-black/35 border border-outline-variant/25">
-                <span>Server Status</span>
-                <span id="accSysNodePill" class="font-mono text-emerald-400 font-semibold">Operativ</span>
+              <div class="text-xs text-on-surface-variant flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest border border-white/10">
+                <span>Server-Status</span>
+                <span id="accSysNodePill" class="font-mono text-emerald-400 font-semibold">Aktiv</span>
               </div>
-              <div class="text-[11px] font-mono text-outline space-y-1 pt-1">
-                <div>• E2EE &amp; Gate · Groq Ultra-Speed</div>
+              <div class="text-xs text-outline space-y-1 pt-1">
+                <div>• Verschlüsselte Verbindung</div>
                 <div>• ehoser+ Plattform</div>
               </div>
             </div>
 
             <div class="flex flex-col gap-2.5">
-              <h2 class="font-headline-sm text-sm font-bold text-on-surface flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary text-[18px]">apps</span> Plattform-Direktzugriff
+              <h2 class="text-base font-semibold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[19px]">apps</span> Direktzugriff
               </h2>
               <div class="flex flex-col gap-2 text-xs">
-                <a href="/control-center/?app=ki" class="px-3.5 py-2 rounded-xl bg-black/35 hover:bg-primary/10 border border-outline-variant/25 flex items-center justify-between transition">
-                  <span>ehoser AI Studio</span>
+                <a href="/control-center/?app=ki" class="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest hover:bg-primary/10 border border-white/10 flex items-center justify-between transition">
+                  <span>KI-Assistent</span>
                   <span class="material-symbols-outlined text-[15px] text-primary">arrow_forward</span>
                 </a>
-                <a href="/control-center/" class="px-3.5 py-2 rounded-xl bg-black/35 hover:bg-primary/10 border border-outline-variant/25 flex items-center justify-between transition">
-                  <span>Alle 12 Control Center Apps</span>
+                <a href="/control-center/" class="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest hover:bg-primary/10 border border-white/10 flex items-center justify-between transition">
+                  <span>Alle Apps im Control Center</span>
                   <span class="material-symbols-outlined text-[15px] text-primary">arrow_forward</span>
                 </a>
               </div>
             </div>
 
             <div class="flex flex-col gap-2.5">
-              <h2 class="font-headline-sm text-sm font-bold text-on-surface flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary text-[18px]">gavel</span> Rechtliches
+              <h2 class="text-base font-semibold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[19px]">gavel</span> Rechtliches
               </h2>
               <div class="flex flex-col gap-2 text-xs">
-                <button type="button" onclick="window.EhoserUI.openLegalModal('datenschutz')" class="px-3.5 py-2 rounded-xl bg-black/35 hover:bg-primary/10 border border-outline-variant/25 text-left flex items-center justify-between transition">
+                <button type="button" onclick="window.EhoserUI.openLegalModal('datenschutz')" class="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest hover:bg-primary/10 border border-white/10 text-left flex items-center justify-between transition">
                   <span>Datenschutz</span>
                   <span class="material-symbols-outlined text-[15px] text-outline">open_in_new</span>
                 </button>
-                <button type="button" onclick="window.EhoserUI.openLegalModal('nutzungsbedingungen')" class="px-3.5 py-2 rounded-xl bg-black/35 hover:bg-primary/10 border border-outline-variant/25 text-left flex items-center justify-between transition">
+                <button type="button" onclick="window.EhoserUI.openLegalModal('nutzungsbedingungen')" class="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest hover:bg-primary/10 border border-white/10 text-left flex items-center justify-between transition">
                   <span>Nutzungsbedingungen</span>
                   <span class="material-symbols-outlined text-[15px] text-outline">open_in_new</span>
                 </button>
-                <button type="button" onclick="window.EhoserUI.openLegalModal('impressum')" class="px-3.5 py-2 rounded-xl bg-black/35 hover:bg-primary/10 border border-outline-variant/25 text-left flex items-center justify-between transition">
+                <button type="button" onclick="window.EhoserUI.openLegalModal('impressum')" class="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest hover:bg-primary/10 border border-white/10 text-left flex items-center justify-between transition">
                   <span>Impressum</span>
                   <span class="material-symbols-outlined text-[15px] text-outline">open_in_new</span>
                 </button>
@@ -518,7 +520,7 @@
         grid.innerHTML = langs.map((l) => {
           const act = l.code === curLang;
           return `
-            <button type="button" data-lang-pick="${escHtml(l.code)}" class="p-3 rounded-2xl bg-black/35 border ${act ? 'border-primary ring-1 ring-primary/50' : 'border-outline-variant/25 hover:border-primary/50'} text-left flex items-center gap-2.5 transition">
+            <button type="button" data-lang-pick="${escHtml(l.code)}" class="p-3 rounded-2xl bg-surface-container-lowest border ${act ? 'border-primary ring-1 ring-primary/50' : 'border-white/10 hover:border-primary/50'} text-left flex items-center gap-2.5 transition">
               <span class="text-lg shrink-0">${escHtml(l.flag)}</span>
               <div class="min-w-0">
                 <div class="text-xs font-bold text-on-surface truncate">${escHtml(l.name)}</div>
@@ -562,7 +564,7 @@
           `).join('');
 
           document.getElementById('accSessionsList').innerHTML = (sec.sessions || []).map((s) => `
-            <div class="p-3 rounded-xl bg-black/35 border border-outline-variant/25 flex items-center justify-between gap-2">
+            <div class="p-3 rounded-xl bg-surface-container-lowest border border-white/10 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-xs font-semibold text-on-surface truncate flex items-center gap-1.5">
                   <span>${escHtml(s.device)}</span>
@@ -603,7 +605,11 @@
         document.getElementById('accBirthday').value = user.birthday || '';
         document.getElementById('accCity').value = user.city || '';
         document.getElementById('accTagline').value = user.tagline || '';
-        document.getElementById('accStatus').value = user.status_text || 'Online';
+        const status = document.getElementById('accStatus');
+        if (user.status_text && !Array.from(status.options).some(opt => opt.value === user.status_text)) {
+          status.add(new Option(user.status_text, user.status_text));
+        }
+        status.value = user.status_text || 'Online';
         document.getElementById('accGender').value = user.gender || '';
         document.getElementById('accBio').value = user.bio || '';
         document.getElementById('accAlertSec').checked = user.email_alerts_security !== false && user.email_alerts_security !== 0;

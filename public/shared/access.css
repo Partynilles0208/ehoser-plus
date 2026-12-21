@@ -1,0 +1,176 @@
+body.access {
+  --side: clamp(32px, 6vw, 124px);
+  --sun: #ffca68;
+  background: #0b0e19;
+  color: #fafaff;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+.access::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #090d19a6, #090d1955 39%, transparent 65%),
+    url(/shared/assets/abendsee.webp) 74% 48% / cover;
+}
+.access-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(22px, 4.6vh, 52px) var(--side);
+}
+.access-bar .brand { font-size: 30px }
+.help-btn, .back, #langToggleBtn {
+  background: #1115236b;
+  color: white;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  font-size: 15px;
+  box-shadow: none;
+  border: 1px solid #ffffff3d;
+  border-radius: 30px;
+  backdrop-filter: blur(8px);
+}
+.help-btn:hover, .back:hover, #langToggleBtn:hover { background: #303647 }
+.help-btn span, .back span { font-size: 20px }
+#langToggleBtn span { color: inherit; letter-spacing: normal }
+#langDropdown { max-height: 70svh; overflow-y: auto; box-shadow: 0 12px 32px #0005 }
+.access-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 36px 0 62px max(var(--side), 10vw);
+}
+.access-content { width: min(420px, 43vw) }
+.access-overline {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sun);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  margin-bottom: 16px;
+}
+.access-overline span { width: 32px; height: 2px; background: currentColor }
+.access h1 {
+  font-size: clamp(38px, 4.4vw, 58px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  margin-bottom: 32px;
+}
+.gate h1 { font-size: clamp(48px, 5.3vw, 74px); margin-bottom: 14px }
+.access h1 span { color: var(--sun) }
+.intro { font-size: clamp(16px, 1.35vw, 19px); color: #c1c6d3; margin-bottom: 34px }
+.code-field { position: relative; display: flex; align-items: center }
+.code-field > span { position: absolute; left: 18px; font-size: 22px; color: #ccd0de; pointer-events: none }
+#revealCode {
+  position: absolute;
+  right: 4px;
+  width: 48px;
+  height: 48px;
+  font-size: 22px;
+  color: #adb2c2;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+}
+#revealCode:hover { color: white }
+.access-content :is(input:not([type=checkbox],[type=radio]),select) {
+  min-width: 0;
+  background: #1c2030d9;
+  border: 1px solid #ffffff38;
+  border-radius: 13px;
+  color: white;
+  font-size: 16px;
+}
+.code-field input { width: 100%; height: 58px; padding: 0 56px 0 52px; letter-spacing: .15em }
+.access-content input::placeholder { color: #b2b7c6; letter-spacing: normal }
+.access-content input:focus, .access-content select:focus {
+  border-color: var(--sun);
+  box-shadow: 0 0 0 3px #ffca6822;
+}
+.access-content button[type=submit], .continue {
+  background: var(--sun);
+  font-weight: 600;
+  font-size: 17px;
+  color: #1e160b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 13px;
+  min-height: 55px;
+  width: 100%;
+  box-shadow: none;
+  letter-spacing: normal;
+  transition: background .2s;
+}
+.access-content button[type=submit]:hover, .continue:hover { background: #ffda92 }
+#gateSubmitBtn { margin-top: 16px; height: 57px }
+#gateSubmitBtn span { font-size: 22px; transition: transform .2s }
+#gateSubmitBtn:hover span { transform: translateX(4px) }
+#gateError { color: #ffb9ab; font-size: 15px; margin-top: 12px }
+footer.access-bar { font-size: 14px; color: #b0b6c6; gap: 16px }
+footer.access-bar div { display: flex; gap: 26px; flex-wrap: wrap; justify-content: center }
+footer.access-bar button:hover { color: white }
+#accessHelp {
+  margin: auto;
+  border-radius: 22px;
+  padding: 32px;
+  width: min(430px, 90vw);
+  background: #191d2b;
+  color: white;
+  border: 1px solid #ffffff1f;
+}
+#accessHelp::backdrop { background: #070a13ba; backdrop-filter: blur(6px) }
+#accessHelp h2 { font-size: 24px; font-weight: 600; letter-spacing: -.025em }
+#accessHelp p { color: #c1c6d3; margin: 14px 0 22px; line-height: 1.55 }
+.register .access-content, .forgot-password .access-content { width: min(515px, 49vw) }
+.register .access-main, .forgot-password .access-main { padding: 10px 0 32px var(--side) }
+.register h1, .forgot-password h1 { font-size: clamp(32px, 3.5vw, 44px); margin-bottom: 20px }
+.register label[for] { font-size: 14px; letter-spacing: normal; text-transform: none; font-weight: 500 }
+.register select option { background: #1c2030 }
+.register :is(input, select) { padding-block: 10px }
+.register input[type=checkbox] { flex-shrink: 0 }
+@media (max-aspect-ratio: 5/4) {
+  .access::after { background-position: 64% center }
+  .access-main { padding-left: var(--side) }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  body.access { --side: clamp(20px,6vw,42px) }
+  .access::after {
+    height: clamp(260px,48svh,530px);
+    background:
+      linear-gradient(#090c1970,transparent 36%,transparent 55%,#0b0e19 100%),
+      url(/shared/assets/abendsee.webp) 84% center / cover;
+    position: absolute;
+  }
+  .access-bar .brand { font-size: 24px }
+  footer.access-bar { padding-block: 22px }
+  .access-bar .brand img { width: 30px }
+  .help-btn, .back, #langToggleBtn { padding: 8px 11px; font-size: 13px; gap: 5px }
+  .access .access-main { padding: clamp(142px,28svh,320px) var(--side) 32px; align-items: center }
+  .access .access-content { width: 100%; max-width: 500px; margin: 0 auto }
+  .gate h1 { font-size: clamp(39px,11vw,58px) }
+  .access-overline { font-size: 11px; margin-bottom: 12px }
+  .intro { margin-bottom: 24px }
+  footer.access-bar { font-size: 12px; flex-wrap: wrap; gap: 12px }
+  .access:not(.gate) footer.access-bar { flex-direction: column-reverse }
+  footer.access-bar div { gap: 14px }
+  .forgot-password [id^="stepBadge"] > div:nth-child(2) span:nth-child(2) { display: none }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .access .access-main { padding: 20px var(--side) }
+  .access::after { background-image: linear-gradient(90deg,#090d19ef,#090d19bb 50%,transparent),url(/shared/assets/abendsee.webp); height: 100vh; position: fixed }
+}

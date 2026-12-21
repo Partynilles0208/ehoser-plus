@@ -130,97 +130,17 @@
     return valid;
   }
   try {
-    applyTheme(localStorage.getItem(THEME_KEY) || 'golden');
-  } catch {}
-
-  window.tailwind = window.tailwind || {};
-  tailwind.config = {
-    darkMode: 'class',
-    theme: {
-      extend: {
-        colors: {
-          'outline-variant': '#534434',
-          'on-tertiary-fixed-variant': '#5c4300',
-          'tertiary-fixed': '#ffdf9f',
-          'tertiary': '#ffc32d',
-          'tertiary-container': '#e0a800',
-          'surface-dim': '#17130a',
-          'surface-container-high': '#2e291f',
-          'surface-container-highest': '#393429',
-          'on-tertiary-fixed': '#261a00',
-          'surface-variant': '#393429',
-          'on-secondary-fixed-variant': '#544600',
-          'on-background': '#ebe1d1',
-          'surface-tint': '#ffb95f',
-          'primary': '#ffc174',
-          'primary-fixed-dim': '#ffb95f',
-          'inverse-on-surface': '#353025',
-          'secondary-fixed-dim': '#e9c400',
-          'on-primary-fixed': '#2a1700',
-          'background': '#17130a',
-          'on-secondary-fixed': '#221b00',
-          'surface-bright': '#3e392e',
-          'on-tertiary': '#402d00',
-          'primary-fixed': '#ffddb8',
-          'on-primary': '#472a00',
-          'tertiary-fixed-dim': '#f9bd22',
-          'error-container': '#93000a',
-          'on-secondary': '#3a3000',
-          'primary-container': '#f59e0b',
-          'surface-container': '#231f15',
-          'outline': '#a08e7a',
-          'surface-container-lowest': '#110e06',
-          'surface-container-low': '#1f1b12',
-          'secondary-fixed': '#ffe16d',
-          'on-secondary-container': '#725f00',
-          'on-surface': '#ebe1d1',
-          'inverse-primary': '#855300',
-          'inverse-surface': '#ebe1d1',
-          'on-primary-container': '#613b00',
-          'on-primary-fixed-variant': '#653e00',
-          'on-tertiary-container': '#584000',
-          'surface': '#17130a',
-          'secondary-container': '#ffdb3c',
-          'on-surface-variant': '#d8c3ad',
-          'error': '#ffb4ab',
-          'on-error': '#690005',
-          'on-error-container': '#ffdad6',
-          'secondary': '#fff9ef'
-        },
-        borderRadius: { DEFAULT: '0.25rem', lg: '0.5rem', xl: '0.75rem', full: '9999px' },
-        spacing: {
-          'space-lg': '1.5rem',
-          'space-xs': '0.25rem',
-          'margin': '2.5rem',
-          'margin-mobile': '1rem',
-          'space-xl': '2.5rem',
-          'gutter': '1.5rem',
-          'gutter-mobile': '1rem',
-          'space-sm': '0.5rem',
-          'space-md': '1rem'
-        },
-        fontFamily: {
-          'body-lg': ['Outfit', 'sans-serif'],
-          'body-md': ['Outfit', 'sans-serif'],
-          'body-sm': ['Outfit', 'sans-serif'],
-          'headline-xl': ['Syne', 'sans-serif'],
-          'headline-lg': ['Syne', 'sans-serif'],
-          'headline-md': ['Syne', 'sans-serif'],
-          'headline-sm': ['Syne', 'sans-serif'],
-          'label-xs': ['JetBrains Mono', 'monospace'],
-          'label-sm': ['JetBrains Mono', 'monospace'],
-          'label-md': ['JetBrains Mono', 'monospace']
-        }
-      }
+    if (!/^\/(gate|login|register|forgot-password)\//.test(location.pathname)) {
+      applyTheme(localStorage.getItem(THEME_KEY) || 'golden');
     }
-  };
+  } catch {}
 
   const NAV_ITEMS = [
     { key: 'home', label: 'Start', href: '/', icon: 'home' },
     { key: 'chat', label: 'Chat', href: '/chat/', icon: 'forum' },
     { key: 'secrets', label: 'Secrets', href: '/secrets/', icon: 'shield_lock' },
     { key: 'control-center', label: 'Apps', href: '/control-center/', icon: 'apps' },
-    { key: 'labs', label: 'ehoser bot', href: '/labs/', icon: 'smart_toy' }
+    { key: 'labs', label: 'Labs', href: '/labs/', icon: 'smart_toy' }
   ];
 
   function isAppMode() {
@@ -274,8 +194,9 @@
 
   const I18N_MAP = {
     EN: {
-      'Home': 'Home', 'Chat': 'Chat', 'Anrufe': 'Calls', 'Video': 'Video', 'API': 'API', 'Developer': 'Developer',
-      'Control Center': 'Control Center', 'Admin': 'Admin', 'Suche': 'Search',
+      'Home': 'Home', 'Start': 'Home', 'Chat': 'Chat', 'Anrufe': 'Calls', 'Video': 'Video', 'API': 'API', 'Developer': 'Developer',
+      'Control Center': 'Control Center', 'Apps': 'Apps', 'Labs': 'Labs', 'Admin': 'Admin', 'Suche': 'Search',
+      'Schnellzugriff': 'Quick Access', 'Mein Konto': 'My Account', 'Chat öffnen': 'Open Chat', 'KI fragen': 'Ask AI', 'Alle Apps': 'All Apps',
       'MEHR ALS EINE PLATTFORM': 'MORE THAN A PLATFORM',
       'Aureus Messenger & Mitglieder': 'Aureus Messenger & Members',
       'Voice-HQ & Audio-Calls': 'Voice-HQ & Audio Calls',
@@ -582,31 +503,7 @@
         return;
       }
     } catch {}
-    if (document.body) {
-      document.body.classList.add('ehoser-leaving');
-      setTimeout(() => {
-        window.location.href = url;
-      }, 90);
-      setTimeout(() => {
-        if (document.body) document.body.classList.remove('ehoser-leaving');
-      }, 1200);
-    } else {
-      window.location.href = url;
-    }
-  }
-
-  // Global Specular Spotlight on all .gold-glass-card & .legend-card surfaces
-  document.addEventListener('pointermove', (e) => {
-    const card = e.target && e.target.closest ? e.target.closest('.gold-glass-card, .legend-card') : null;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
-    card.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
-  }, { passive: true });
-
-  // Ambient dust disabled across subpages for calm architectural clarity
-  function mountAmbientGoldDust() {
-    return;
+    window.location.href = url;
   }
 
   function openCommandPalette() {
@@ -619,11 +516,11 @@
       { title: 'Startseite', sub: 'Übersicht & Schnellstart', href: '/', icon: 'home', tag: 'Seite' },
       { title: 'Chat & Anrufe', sub: 'Nachrichten, Sprach- & Videoanrufe sowie Gruppen', href: '/chat/', icon: 'forum', tag: 'Seite' },
       { title: 'ehoser Secrets', sub: 'Passcode-Tresor & vertraute Nutzer', href: '/secrets/', icon: 'shield_lock', tag: 'Tresor' },
-      { title: 'Control Center', sub: 'Alle Apps auf einen Blick', href: '/control-center/', icon: 'apps', tag: 'Apps' },
+      { title: 'Apps', sub: 'Alle Apps auf einen Blick', href: '/control-center/', icon: 'apps', tag: 'Apps' },
       ...(isKindly ? [] : [{ title: 'ehoser bot', sub: 'KI-Studio mit EB1–EB7', href: '/labs/', icon: 'smart_toy', tag: 'KI' }]),
       { title: 'Mein Konto', sub: 'Profil, Design, Sicherheit & Einstellungen', href: '/account/', icon: 'manage_accounts', tag: 'Konto' },
       { title: 'KI-Assistent', sub: 'Fragen stellen, Texte schreiben & Ideen sammeln', href: '/control-center/?app=ki', icon: 'auto_awesome', tag: 'KI' },
-      { title: 'Weltkarte', sub: 'Interaktive Weltkarte entdecken', href: '/control-center/?app=world', icon: 'public', tag: 'App' },
+      { title: 'Weltkarte', sub: 'Interaktive Weltkarte entdecken', href: '/control-center/?app=map', icon: 'public', tag: 'App' },
       { title: 'Wetter', sub: 'Aktuelle Vorhersage weltweit', href: '/control-center/?app=weather', icon: 'partly_cloudy_day', tag: 'App' },
       { title: 'Notizen', sub: 'Persönliche Notizen speichern', href: '/control-center/?app=notes', icon: 'edit_note', tag: 'App' },
       { title: 'Aufgaben', sub: 'To-Dos & Checklisten verwalten', href: '/control-center/?app=todos', icon: 'check_circle', tag: 'App' },
@@ -639,10 +536,10 @@
     modal.id = 'ehoser-cmd-palette';
     modal.className = 'fixed inset-0 z-[9998] flex items-start justify-center pt-[12vh] p-4 bg-black/65 backdrop-blur-md animate-fade-in';
     modal.innerHTML = `
-      <div class="w-full max-w-xl rounded-3xl bg-[#100c07]/95 backdrop-blur-2xl border border-amber-300/25 shadow-[0_30px_90px_rgba(0,0,0,0.85)] overflow-hidden">
+      <div class="w-full max-w-xl rounded-3xl bg-surface-container-low/95 backdrop-blur-2xl border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.65)] overflow-hidden">
         <div class="flex items-center gap-3 px-5 py-4 border-b border-white/10">
           <span aria-hidden="true" class="material-symbols-outlined text-primary text-[22px]">search</span>
-          <input id="ehCmdInput" type="text" placeholder="Wohin möchtest du? (z.B. Chat, Apps, Konto, Wetter...)" class="flex-1 bg-transparent text-on-surface placeholder:text-outline text-sm focus:outline-none" autofocus />
+          <input id="ehCmdInput" type="text" aria-label="Bereiche und Apps suchen" placeholder="Bereiche und Apps suchen" class="min-w-0 flex-1 bg-transparent text-on-surface placeholder:text-outline text-sm focus:outline-none" autofocus />
           <kbd class="px-2 py-0.5 rounded bg-white/[0.06] text-[10px] font-mono text-outline border border-white/10">ESC</kbd>
         </div>
         <div id="ehCmdList" class="max-h-[380px] overflow-y-auto p-2.5 flex flex-col gap-1"></div>
@@ -717,36 +614,10 @@
   }
 
   document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    if (document.getElementById('ehoser-header') && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       openCommandPalette();
     }
-  });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountAmbientGoldDust);
-  } else {
-    mountAmbientGoldDust();
-  }
-
-  window.addEventListener('pageshow', () => {
-    if (document.body) document.body.classList.remove('ehoser-leaving');
-  });
-
-  document.addEventListener('click', (e) => {
-    const link = e.target.closest('a[href]');
-    if (!link) return;
-    const href = link.getAttribute('href');
-    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
-    if (link.target === '_blank' || link.hasAttribute('download')) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    try {
-      const targetUrl = new URL(href, window.location.href);
-      if (targetUrl.origin !== window.location.origin) return;
-      if (targetUrl.pathname === window.location.pathname && targetUrl.hash) return;
-      e.preventDefault();
-      navigateTo(targetUrl.href);
-    } catch {}
   });
 
   async function apiFetch(url, options = {}) {
@@ -825,10 +696,11 @@
     const isError = type === 'error';
     const icon = isError ? 'error' : (type === 'info' ? 'info' : (type === 'warning' ? 'warning' : 'check_circle'));
     const colorClass = isError
-      ? 'text-error border-error/45 bg-[#1b0b0b]/95'
-      : 'text-primary border-primary/35 bg-[#120e07]/95';
-    toast.className = `fixed bottom-5 right-4 sm:right-6 z-[9999] max-w-[calc(100vw-2rem)] sm:max-w-sm transform transition-all duration-200 px-4 py-3 rounded-2xl backdrop-blur-xl border text-xs font-medium shadow-[0_14px_40px_rgba(0,0,0,0.8)] flex items-center gap-2.5 cursor-pointer ${colorClass}`;
-    toast.innerHTML = `<span aria-hidden="true" class="material-symbols-outlined text-[18px] shrink-0">${icon}</span><span class="leading-snug"></span>`;
+      ? 'text-error border-error/45 bg-[#221218]/95'
+      : 'text-on-surface border-white/15 bg-surface-container-low/95';
+    const iconColor = isError ? 'text-error' : 'text-primary';
+    toast.className = `fixed bottom-5 right-4 sm:right-6 z-[9999] max-w-[calc(100vw-2rem)] sm:max-w-sm transform transition-all duration-200 px-4 py-3 rounded-2xl backdrop-blur-xl border text-xs font-medium shadow-[0_14px_40px_rgba(0,0,0,0.55)] flex items-center gap-2.5 cursor-pointer ${colorClass}`;
+    toast.innerHTML = `<span aria-hidden="true" class="material-symbols-outlined text-[18px] shrink-0 ${iconColor}">${icon}</span><span class="leading-snug"></span>`;
     toast.querySelector('span:last-child').textContent = String(message || '');
     toast.onclick = () => toast.classList.add('translate-y-4', 'opacity-0', 'pointer-events-none');
     clearTimeout(toast._timer);
@@ -862,9 +734,9 @@
     const label = String(name || '?').trim();
     const initials = label.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
     if (avatarUrl && (avatarUrl.startsWith('data:image/') || avatarUrl.startsWith('https://'))) {
-      return `<img src="${escHtml(avatarUrl)}" alt="${escHtml(label)}" class="${sizeClass} rounded-full object-cover border border-primary/50 shadow-[0_0_16px_rgba(245,158,11,0.3)] ${extraClass}" />`;
+      return `<img src="${escHtml(avatarUrl)}" alt="${escHtml(label)}" class="${sizeClass} rounded-full object-cover border border-white/15 ${extraClass}" />`;
     }
-    return `<div class="${sizeClass} rounded-full bg-gradient-to-br from-amber-500/30 via-primary/20 to-surface-container-highest border border-primary/45 text-primary font-bold flex items-center justify-center shadow-[0_0_16px_rgba(245,158,11,0.22)] select-none ${extraClass}">${escHtml(initials)}</div>`;
+    return `<div class="${sizeClass} rounded-full bg-surface-container-highest border border-primary/35 text-primary font-bold flex items-center justify-center select-none ${extraClass}">${escHtml(initials)}</div>`;
   }
 
   function compressAvatarFile(file) {
@@ -939,81 +811,87 @@
 
     const modal = document.createElement('div');
     modal.id = 'ehoser-public-profile-modal';
-    modal.className = 'fixed inset-0 z-[9992] flex items-center justify-center p-4 bg-black/85 backdrop-blur-2xl';
+    modal.className = 'fixed inset-0 z-[9992] flex items-center justify-center p-4 bg-black/70 backdrop-blur-xl';
     modal.innerHTML = `
-      <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-[#261e10] via-[#161108] to-[#0e0b05] border border-primary/45 shadow-[0_0_80px_rgba(245,158,11,0.32)] overflow-hidden animate-fade-in">
-        <div class="h-24 bg-gradient-to-r from-amber-600/35 via-yellow-500/25 to-amber-900/30 relative border-b border-primary/25">
-          <button id="ehProfClose" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 hover:bg-black/80 flex items-center justify-center text-on-surface border border-primary/30">
+      <div class="w-full max-w-md rounded-3xl bg-surface-container-low border border-white/15 shadow-[0_24px_70px_rgba(0,0,0,0.65)] overflow-hidden animate-fade-in">
+        <div class="h-24 bg-gradient-to-r from-surface-container-highest via-surface-container-high to-surface-container relative border-b border-white/10">
+          <button id="ehProfClose" type="button" aria-label="Profil schließen" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/80 hover:bg-surface-container-highest flex items-center justify-center text-on-surface border border-white/10 transition">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
         <div class="px-6 pb-6 -mt-12 relative">
           <div class="flex items-end justify-between gap-3">
-            <div class="p-1 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-600 shadow-[0_0_30px_rgba(245,158,11,0.45)]">
-              ${renderAvatarHtml(profile.display_name, profile.avatar_url, 'w-20 h-20 text-2xl', 'border-2 border-[#161108]')}
+            <div class="p-1 rounded-full bg-surface-container-low border border-primary/45">
+              ${renderAvatarHtml(profile.display_name, profile.avatar_url, 'w-20 h-20 text-2xl', 'border-0')}
             </div>
-            <span class="px-3 py-1 rounded-full bg-primary/15 border border-primary/35 text-primary font-mono text-[10px] uppercase font-bold mb-1">${escHtml(profile.tier || 'ehoser+ Mitglied')}</span>
+            <span class="px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary text-xs font-semibold mb-1">${escHtml(profile.tier || 'ehoser+ Mitglied')}</span>
           </div>
 
           <div class="mt-3">
             <div class="flex items-center gap-2">
-              <h3 class="font-headline-sm text-xl font-extrabold text-secondary truncate">${escHtml(profile.display_name)}</h3>
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" title="${escHtml(profile.status_text || 'Online')}"></span>
+              <h3 class="text-xl font-semibold tracking-tight text-on-surface truncate">${escHtml(profile.display_name)}</h3>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" title="${escHtml(profile.status_text || 'Online')}"></span>
             </div>
-            <div class="text-xs font-mono text-primary/90">@${escHtml(profile.username)} • ${escHtml(profile.status_text || 'Online')}</div>
-            ${profile.tagline ? `<p class="mt-2 text-xs italic text-amber-200/90">"${escHtml(profile.tagline)}"</p>` : ''}
+            <div class="text-sm text-on-surface-variant">@${escHtml(profile.username)} · ${escHtml(profile.status_text || 'Online')}</div>
+            ${profile.tagline ? `<p class="mt-2 text-sm italic text-primary/90">"${escHtml(profile.tagline)}"</p>` : ''}
           </div>
 
-          <div class="mt-4 grid grid-cols-1 gap-2.5 bg-black/35 rounded-2xl p-4 border border-primary/20 text-xs">
+          <div class="mt-4 grid grid-cols-1 gap-2.5 bg-surface-container-lowest rounded-2xl p-4 border border-white/10 text-sm">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-outline flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[16px]">cake</span> Geburtstag</span>
-              <span class="text-on-surface font-semibold text-right">${escHtml(bdayLabel)}</span>
+              <span class="text-outline flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[17px]">cake</span> Geburtstag</span>
+              <span class="text-on-surface font-medium text-right">${escHtml(bdayLabel)}</span>
             </div>
             ${profile.city ? `
             <div class="flex items-center justify-between gap-2">
-              <span class="text-outline flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[16px]">location_on</span> Standort</span>
-              <span class="text-on-surface font-semibold">${escHtml(profile.city)}</span>
+              <span class="text-outline flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[17px]">location_on</span> Standort</span>
+              <span class="text-on-surface font-medium">${escHtml(profile.city)}</span>
             </div>` : ''}
             ${joinedLabel ? `
             <div class="flex items-center justify-between gap-2">
-              <span class="text-outline flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[16px]">verified</span> Dabei seit</span>
-              <span class="text-on-surface font-mono">${escHtml(joinedLabel)}</span>
+              <span class="text-outline flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[17px]">verified</span> Dabei seit</span>
+              <span class="text-on-surface">${escHtml(joinedLabel)}</span>
             </div>` : ''}
             ${profile.bio ? `
-            <div class="pt-2 border-t border-outline-variant/25">
-              <span class="text-[10px] font-mono uppercase text-outline block mb-1">Über mich</span>
+            <div class="pt-2 border-t border-white/10">
+              <span class="text-xs font-medium text-outline block mb-1">Über mich</span>
               <p class="text-on-surface-variant leading-relaxed whitespace-pre-wrap">${escHtml(profile.bio)}</p>
             </div>` : ''}
           </div>
 
           ${!isSelf ? `
           <div class="mt-4 grid grid-cols-3 gap-2">
-            <button id="ehProfChatBtn" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-primary-container to-primary text-on-primary-container font-bold text-xs flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:scale-[1.02] transition">
+            <button id="ehProfChatBtn" type="button" class="py-2.5 px-2 rounded-xl btn-legend-gold text-xs flex items-center justify-center gap-1.5 transition">
               <span class="material-symbols-outlined text-[16px]">forum</span> Chat
             </button>
-            <button id="ehProfAudioBtn" class="py-2.5 px-2 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/30 text-primary font-semibold text-xs flex items-center justify-center gap-1.5 transition">
-              <span class="material-symbols-outlined text-[16px]">call</span> Anruf
+            <button id="ehProfAudioBtn" type="button" class="py-2.5 px-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-white/10 text-on-surface font-medium text-xs flex items-center justify-center gap-1.5 transition">
+              <span class="material-symbols-outlined text-[16px] text-primary">call</span> Anruf
             </button>
-            <button id="ehProfVideoBtn" class="py-2.5 px-2 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/30 text-primary font-semibold text-xs flex items-center justify-center gap-1.5 transition">
-              <span class="material-symbols-outlined text-[16px]">videocam</span> Video
+            <button id="ehProfVideoBtn" type="button" class="py-2.5 px-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-white/10 text-on-surface font-medium text-xs flex items-center justify-center gap-1.5 transition">
+              <span class="material-symbols-outlined text-[16px] text-primary">videocam</span> Video
             </button>
           </div>` : `
           <div class="mt-4">
-            <a href="/control-center/" class="w-full py-2.5 rounded-xl bg-primary/15 border border-primary/35 text-primary font-bold text-xs flex items-center justify-center gap-2 hover:bg-primary/25 transition">
-              <span class="material-symbols-outlined text-[16px]">edit</span> Eigenes Profil &amp; Foto bearbeiten
+            <a href="/account/" class="w-full py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-white/10 text-primary font-semibold text-sm flex items-center justify-center gap-2 transition">
+              <span class="material-symbols-outlined text-[17px]">edit</span> Eigenes Profil bearbeiten
             </a>
           </div>`}
         </div>
       </div>
     `;
     document.body.appendChild(modal);
-    modal.querySelector('#ehProfClose').onclick = () => modal.remove();
-    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    const closeProfileModal = () => {
+      document.removeEventListener('keydown', onProfEsc);
+      modal.remove();
+    };
+    const onProfEsc = (e) => { if (e.key === 'Escape') closeProfileModal(); };
+    document.addEventListener('keydown', onProfEsc);
+    modal.querySelector('#ehProfClose').onclick = closeProfileModal;
+    modal.onclick = (e) => { if (e.target === modal) closeProfileModal(); };
 
     const chatBtn = modal.querySelector('#ehProfChatBtn');
     if (chatBtn) {
       chatBtn.onclick = async () => {
-        modal.remove();
+        closeProfileModal();
         if (typeof opts.onStartChat === 'function') {
           opts.onStartChat(profile);
         } else {
@@ -1026,9 +904,9 @@
       };
     }
     const audioBtn = modal.querySelector('#ehProfAudioBtn');
-    if (audioBtn) audioBtn.onclick = () => { modal.remove(); startDirectRtcCall(profile, 'audio'); };
+    if (audioBtn) audioBtn.onclick = () => { closeProfileModal(); startDirectRtcCall(profile, 'audio'); };
     const videoBtn = modal.querySelector('#ehProfVideoBtn');
-    if (videoBtn) videoBtn.onclick = () => { modal.remove(); startDirectRtcCall(profile, 'video'); };
+    if (videoBtn) videoBtn.onclick = () => { closeProfileModal(); startDirectRtcCall(profile, 'video'); };
   }
 
   function openLegalModal(type = 'datenschutz') {
@@ -1051,23 +929,29 @@
     const d = docs[type] || docs.datenschutz;
     const modal = document.createElement('div');
     modal.id = 'ehoser-legal-modal';
-    modal.className = 'fixed inset-0 z-[9995] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl';
+    modal.className = 'fixed inset-0 z-[9995] flex items-center justify-center p-4 bg-black/70 backdrop-blur-xl';
     modal.innerHTML = `
-      <div class="w-full max-w-md rounded-2xl bg-surface-container-low border border-primary/30 p-6 shadow-2xl flex flex-col gap-4 animate-fade-in">
-        <div class="flex items-center justify-between">
-          <h3 class="font-headline-sm text-lg font-bold text-primary">${escHtml(d.title)}</h3>
-          <button id="legalCloseBtn" class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface">
+      <div class="w-full max-w-md rounded-3xl bg-surface-container-low border border-white/15 p-6 shadow-[0_24px_64px_rgba(0,0,0,0.65)] flex flex-col gap-4 animate-fade-in">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-lg font-semibold text-on-surface">${escHtml(d.title)}</h3>
+          <button id="legalCloseBtn" type="button" aria-label="Schließen" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface transition">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
         <p class="text-sm text-on-surface-variant leading-relaxed">${escHtml(d.body)}</p>
-        <button id="legalOkBtn" class="w-full py-2.5 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm">Verstanden</button>
+        <button id="legalOkBtn" type="button" class="w-full py-2.5 rounded-xl btn-legend-gold text-sm">Verstanden</button>
       </div>
     `;
     document.body.appendChild(modal);
-    modal.querySelector('#legalCloseBtn').onclick = () => modal.remove();
-    modal.querySelector('#legalOkBtn').onclick = () => modal.remove();
-    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    const closeLegal = () => {
+      document.removeEventListener('keydown', onLegalEsc);
+      modal.remove();
+    };
+    const onLegalEsc = (e) => { if (e.key === 'Escape') closeLegal(); };
+    document.addEventListener('keydown', onLegalEsc);
+    modal.querySelector('#legalCloseBtn').onclick = closeLegal;
+    modal.querySelector('#legalOkBtn').onclick = closeLegal;
+    modal.onclick = (e) => { if (e.target === modal) closeLegal(); };
   }
 
   function openAuthModal(user) {
@@ -1075,69 +959,73 @@
     if (modal) modal.remove();
     modal = document.createElement('div');
     modal.id = 'ehoser-auth-modal';
-    modal.className = 'fixed inset-0 z-[9990] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl';
+    modal.className = 'fixed inset-0 z-[9990] flex items-center justify-center p-4 bg-black/70 backdrop-blur-xl';
     modal.innerHTML = `
-      <div class="w-full max-w-md rounded-2xl bg-surface-container-low border border-primary/30 p-6 shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col gap-4 animate-fade-in">
+      <div class="w-full max-w-md rounded-3xl bg-surface-container-low border border-white/15 p-6 shadow-[0_24px_64px_rgba(0,0,0,0.65)] flex flex-col gap-4 animate-fade-in">
         <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
-              <span class="material-symbols-outlined">crown</span>
-            </div>
+          <div class="flex items-center gap-3">
+            <img src="/shared/mark.svg" alt="" width="34" height="34" />
             <div>
-              <h3 class="font-headline-sm text-lg font-bold text-on-surface">ehoser+ Account</h3>
-              <p class="font-label-xs text-[11px] text-outline">${user ? `Angemeldet als: ${escHtml(user.display_name)}` : 'Nicht angemeldet (Gast)'}</p>
+              <h3 class="text-lg font-semibold text-on-surface">ehoser+ Konto</h3>
+              <p class="text-xs text-outline">${user ? `Angemeldet als: ${escHtml(user.display_name)}` : 'Nicht angemeldet (Gast)'}</p>
             </div>
           </div>
-          <button id="ehAuthClose" class="w-8 h-8 rounded-full bg-surface-container-high hover:bg-surface-bright flex items-center justify-center text-outline hover:text-on-surface">
+          <button id="ehAuthClose" type="button" aria-label="Schließen" class="w-9 h-9 rounded-full bg-surface-container-high hover:bg-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
-          <a href="/login/" class="py-2 px-2 rounded-xl bg-surface-container-high hover:bg-primary/20 text-primary text-xs font-semibold text-center flex items-center justify-center gap-1 transition">
-            <span class="material-symbols-outlined text-[15px]">login</span> Login
+          <a href="/login/" class="py-2 px-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-medium text-center flex items-center justify-center gap-1 transition">
+            <span class="material-symbols-outlined text-[15px] text-primary">login</span> Login
           </a>
-          <a href="/register/" class="py-2 px-2 rounded-xl bg-surface-container-high hover:bg-primary/20 text-primary text-xs font-semibold text-center flex items-center justify-center gap-1 transition">
-            <span class="material-symbols-outlined text-[15px]">person_add</span> Registrieren
+          <a href="/register/" class="py-2 px-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-medium text-center flex items-center justify-center gap-1 transition">
+            <span class="material-symbols-outlined text-[15px] text-primary">person_add</span> Registrieren
           </a>
-          <a href="/forgot-password/" class="py-2 px-2 rounded-xl bg-surface-container-high hover:bg-primary/20 text-primary text-xs font-semibold text-center flex items-center justify-center gap-1 transition">
-            <span class="material-symbols-outlined text-[15px]">lock_reset</span> Reset
+          <a href="/forgot-password/" class="py-2 px-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-medium text-center flex items-center justify-center gap-1 transition">
+            <span class="material-symbols-outlined text-[15px] text-primary">lock_reset</span> Reset
           </a>
         </div>
 
-        <form id="ehAuthForm" class="flex flex-col gap-3 pt-1 border-t border-outline-variant/20">
+        <form id="ehAuthForm" class="flex flex-col gap-3 pt-2 border-t border-white/10">
           <div>
-            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Schnell-Anmeldung (Benutzername oder E-Mail)</label>
+            <label for="ehAuthUser" class="text-sm text-on-surface-variant block mb-1">Benutzername oder E-Mail</label>
             <input id="ehAuthUser" type="text" required minlength="3" placeholder="Benutzername oder E-Mail" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary" />
           </div>
           <div>
-            <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Passwort</label>
+            <label for="ehAuthPass" class="text-sm text-on-surface-variant block mb-1">Passwort</label>
             <input id="ehAuthPass" type="password" required minlength="6" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary" />
           </div>
           <p id="ehAuthErr" class="text-xs text-error hidden"></p>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-primary-container to-primary text-on-primary-container font-bold text-sm shadow-[0_0_20px_rgba(245,158,11,0.35)]">
-            Sofort anmelden
+          <button type="submit" class="w-full py-2.5 rounded-xl btn-legend-gold text-sm">
+            Anmelden
           </button>
         </form>
 
-        <div class="pt-2 border-t border-outline-variant/20 flex items-center justify-between text-xs text-outline">
+        <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-outline">
           <span>Session im Browser gespeichert</span>
-          ${user ? '<button id="ehLogoutBtn" class="text-error hover:underline font-semibold">Abmelden</button>' : '<a href="/register/" class="text-primary hover:underline font-semibold">Konto erstellen →</a>'}
+          ${user ? '<button id="ehLogoutBtn" type="button" class="text-error hover:underline font-semibold">Abmelden</button>' : '<a href="/register/" class="text-primary hover:underline font-semibold">Konto erstellen →</a>'}
         </div>
       </div>
     `;
     document.body.appendChild(modal);
 
     const errEl = modal.querySelector('#ehAuthErr');
-    modal.querySelector('#ehAuthClose').onclick = () => modal.remove();
-    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    const closeAuthModal = () => {
+      document.removeEventListener('keydown', onAuthEsc);
+      modal.remove();
+    };
+    const onAuthEsc = (e) => { if (e.key === 'Escape') closeAuthModal(); };
+    document.addEventListener('keydown', onAuthEsc);
+    modal.querySelector('#ehAuthClose').onclick = closeAuthModal;
+    modal.onclick = (e) => { if (e.target === modal) closeAuthModal(); };
     const logoutBtn = modal.querySelector('#ehLogoutBtn');
     if (logoutBtn) {
       logoutBtn.onclick = async () => {
         try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch {}
         setToken('');
         showToast('Erfolgreich abgemeldet');
-        modal.remove();
+        closeAuthModal();
         navigateTo('/login/');
       };
     }
@@ -1154,7 +1042,7 @@
         });
         setToken(data.token);
         showToast(`Angemeldet als ${data.user.display_name}`);
-        modal.remove();
+        closeAuthModal();
         window.location.reload();
       } catch (err) {
         errEl.textContent = err.message;
@@ -1166,21 +1054,21 @@
   function renderAuthGate(targetEl, title = 'Anmeldung erforderlich', desc = 'Melde dich mit deinem ehoser+ Konto an oder erstelle kostenlos ein neues Konto, um diesen Bereich zu nutzen.') {
     if (!targetEl) return;
     targetEl.innerHTML = `
-      <div class="w-full max-w-lg mx-auto my-8 p-6 sm:p-8 rounded-2xl bg-surface-container-low/95 border border-primary/30 shadow-[0_0_50px_rgba(245,158,11,0.18)] text-center flex flex-col items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary">
+      <div class="w-full max-w-lg mx-auto my-8 p-6 sm:p-8 rounded-3xl legend-card text-center flex flex-col items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary">
           <span class="material-symbols-outlined text-[30px]">lock_person</span>
         </div>
         <div>
-          <h2 class="font-headline-sm text-xl font-bold text-on-surface">${escHtml(title)}</h2>
+          <h2 class="text-xl font-semibold text-on-surface">${escHtml(title)}</h2>
           <p class="text-sm text-on-surface-variant mt-1.5 leading-relaxed">${escHtml(desc)}</p>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-3 w-full pt-2">
-          <a href="/login/" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary-container to-primary text-on-primary-container font-bold text-sm flex items-center gap-2 shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:scale-[1.02] transition">
+          <a href="/login/" class="px-5 py-2.5 rounded-xl btn-legend-gold text-sm flex items-center gap-2 transition">
             <span class="material-symbols-outlined text-[18px]">login</span>
             <span>Jetzt anmelden</span>
           </a>
-          <a href="/register/" class="px-5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-bright border border-primary/25 text-primary font-semibold text-sm flex items-center gap-2 transition">
-            <span class="material-symbols-outlined text-[18px]">person_add</span>
+          <a href="/register/" class="px-5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-white/10 text-on-surface font-medium text-sm flex items-center gap-2 transition">
+            <span class="material-symbols-outlined text-[18px] text-primary">person_add</span>
             <span>Konto erstellen</span>
           </a>
         </div>
@@ -1275,15 +1163,12 @@
         ? NAV_ITEMS.filter((it) => !['api', 'developer', 'labs'].includes(it.key))
         : [...NAV_ITEMS];
       if (isAdmin) {
-        visibleNav.push({ key: 'admin', label: user?.isOwner ? 'Eigentümer & Admin' : 'Admin', href: '/admin/', icon: user?.isOwner ? 'crown' : 'admin_panel_settings' });
+        visibleNav.push({ key: 'admin', label: 'Admin', href: '/admin/', icon: user?.isOwner ? 'crown' : 'admin_panel_settings' });
       }
-      const navHtml = visibleNav.map((item, idx) => {
-        const isActive = item.key === activeKey;
-        const cls = isActive
-          ? 'relative z-10 px-3.5 py-1.5 rounded-full font-label-md text-xs nav-active-pill transition-all duration-150 flex items-center gap-1.5'
-          : 'relative z-10 px-3.5 py-1.5 rounded-full font-label-md text-xs text-on-surface-variant hover:text-primary hover:bg-primary/10 transition-all duration-150 flex items-center gap-1.5';
-        return `<a href="${item.href}" data-nav-idx="${idx}" data-nav-key="${item.key}" class="${cls}" ${isActive ? 'aria-current="page"' : ''}><span class="material-symbols-outlined text-[15px]">${item.icon}</span><span>${item.label}</span></a>`;
-      }).join('');
+      const navHtml = visibleNav.map((item) =>
+        '<a href="' + item.href + '" data-nav-key="' + item.key + '"' +
+        (item.key === activeKey ? ' aria-current="page"' : '') + '>' + item.label + '</a>'
+      ).join('');
 
       const mobileNavHtml = visibleNav.map((item) => {
         const isActive = item.key === activeKey;
@@ -1294,123 +1179,39 @@
       }).join('');
 
       const displayName = user ? user.display_name : 'Anmelden';
-      const statusText = user ? (user.status_text || 'Online') : 'Gast-Modus';
-      const dotClass = user ? 'bg-emerald-400' : 'bg-amber-400/70';
-
       headerTarget.innerHTML = `
-        <header id="ehPullHeader" class="fixed top-0 w-full z-50 bg-[#0c0905]/78 backdrop-blur-2xl border-b border-amber-300/12 shadow-[0_14px_45px_rgba(0,0,0,0.45)]">
-          <div class="h-16 w-full max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-4">
-            <a href="/" class="flex items-center gap-2.5 group shrink-0">
-              <span class="w-8 h-8 rounded-xl bg-primary/15 border border-primary/35 flex items-center justify-center text-primary group-hover:bg-primary/25 transition">
-                <span aria-hidden="true" class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">crown</span>
-              </span>
-              <div class="flex items-center gap-0.5">
-                <span id="ehHeaderBrandWord" class="font-headline-md text-lg font-extrabold tracking-tight gold-text-gradient">ehoser</span>
-                <span class="font-headline-md text-lg font-extrabold text-secondary">+</span>
-              </div>
+        <header id="ehPullHeader" class="fixed top-0 w-full z-50">
+          <div class="h-16 w-full max-w-[1248px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
+            <a href="/" class="brand">
+              <img src="/shared/mark.svg" alt="" width="31" height="31">
+              <span id="ehHeaderBrandWord">ehoser</span><span>+</span>
             </a>
-
-            <nav id="ehNavBar" class="relative hidden md:flex items-center gap-1 px-1.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.08]">
-              <div id="ehNavSweepPill" class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full nav-active-pill opacity-0 transition-all duration-75 ease-out z-0"></div>
+            <nav id="ehNavBar" aria-label="Hauptmenü" class="hidden lg:flex items-center gap-1">
               ${navHtml}
             </nav>
-
-            <div class="flex items-center gap-2">
-              <button id="ehAppSwitcherBtn" type="button" title="App-Switcher öffnen (Tab)" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.03] hover:bg-primary/10 border border-white/[0.08] hover:border-primary/30 text-xs text-on-surface-variant hover:text-primary transition">
-                <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-primary">grid_view</span>
-                <span class="font-medium">Alle Apps</span>
-                <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.06] text-outline">Tab</kbd>
+            <div class="flex items-center gap-1">
+              <button id="ehCmdBtn" aria-label="Suche" title="Suchen (Strg+K)" class="nav-tool flex">
+                <span aria-hidden="true" class="material-symbols-outlined">search</span>
               </button>
-              <button id="ehCmdBtn" type="button" title="Schnellsuche (Strg+K)" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/[0.03] hover:bg-primary/10 border border-white/[0.08] hover:border-primary/25 text-xs text-on-surface-variant hover:text-primary transition">
-                <span aria-hidden="true" class="material-symbols-outlined text-[15px] text-primary">search</span>
-                <kbd class="text-[10px] font-mono opacity-80">⌘K</kbd>
+              <button id="ehAppSwitcherBtn" aria-label="Schnellzugriff" title="Schnellzugriff" class="nav-tool hidden sm:flex">
+                <span aria-hidden="true" class="material-symbols-outlined">grid_view</span>
               </button>
-              <button id="ehHeaderUserBtn" title="Konto &amp; Einstellungen öffnen" class="flex items-center gap-2.5 px-1.5 sm:pl-3.5 sm:pr-1.5 py-1 rounded-full bg-white/[0.03] hover:bg-primary/10 border border-amber-300/20 hover:border-primary/45 transition group">
-                <div class="hidden sm:flex flex-col text-right">
-                  <span class="font-label-md text-xs font-bold text-secondary group-hover:text-primary transition truncate max-w-[130px]">${escHtml(displayName)}</span>
-                  <div class="flex items-center justify-end gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
-                    <span class="font-label-xs text-[10px] text-outline">${escHtml(statusText)}</span>
-                  </div>
-                </div>
-                ${user ? renderAvatarHtml(user.display_name, user.avatar_url, 'w-8 h-8 text-xs', 'border border-primary/40') : '<div class="w-8 h-8 rounded-full bg-[#151109] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[18px]">login</span></div>'}
+              <button id="ehHeaderUserBtn" aria-label="Mein Konto" title="${escHtml(displayName)}" class="flex p-1 rounded-full">
+                ${renderAvatarHtml(displayName, user?.avatar_url, 'w-8 h-8 text-xs')}
               </button>
-              <button id="ehMobileMenuBtn" aria-label="Navigation umschalten" class="md:hidden w-9 h-9 rounded-xl bg-white/[0.04] border border-primary/25 flex items-center justify-center text-primary">
+              <button id="ehMobileMenuBtn" aria-label="Menü" aria-expanded="false" aria-controls="ehMobileNav" class="nav-tool flex lg:hidden">
                 <span aria-hidden="true" class="material-symbols-outlined">menu</span>
               </button>
             </div>
           </div>
-          <div id="ehMobileNav" class="hidden md:hidden px-4 pb-4 pt-2 bg-[#0b0804]/92 backdrop-blur-xl border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 shadow-2xl">
+          <nav id="ehMobileNav" aria-label="Hauptmenü" class="hidden lg:hidden p-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
             ${mobileNavHtml}
-            <button type="button" onclick="window.EhoserUI.toggleAppSwitcher(true)" class="px-3 py-2 rounded-xl text-primary hover:bg-primary/10 text-sm flex items-center gap-2"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">grid_view</span><span>Alle Apps</span></button>
-            <button type="button" onclick="window.EhoserUI.openCommandPalette()" class="px-3 py-2 rounded-xl text-primary hover:bg-primary/10 text-sm flex items-center gap-2"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">search</span><span>Suche</span></button>
-          </div>
+            <button type="button" onclick="window.EhoserUI.toggleAppSwitcher(true)" class="px-3 py-2 text-sm flex items-center gap-2">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px]">grid_view</span>Schnellzugriff
+            </button>
+          </nav>
         </header>
       `;
-
-      (() => {
-
-        // Sequential Left-to-Right / Right-to-Left Nav Tab Sweep Transition
-        const navBar = document.getElementById('ehNavBar');
-        const sweepPill = document.getElementById('ehNavSweepPill');
-        if (navBar) {
-          const navLinks = Array.from(navBar.querySelectorAll('a[data-nav-idx]'));
-          let sweepTimer = null;
-          let sweeping = false;
-
-          const activateStep = (idx) => {
-            navLinks.forEach((lnk, i) => {
-              const on = i === idx;
-              lnk.classList.toggle('nav-active-pill', on);
-              lnk.classList.toggle('text-on-surface-variant', !on);
-            });
-            const el = navLinks[idx];
-            if (sweepPill && el) {
-              sweepPill.style.opacity = '0.95';
-              sweepPill.style.width = `${el.offsetWidth}px`;
-              sweepPill.style.transform = `translate3d(${el.offsetLeft}px, 0, 0)`;
-            }
-          };
-
-          navLinks.forEach((link) => {
-            link.addEventListener('click', (ev) => {
-              if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
-              const toIdx = Number(link.dataset.navIdx);
-              const href = link.getAttribute('href');
-              let fromIdx = navLinks.findIndex((lnk) => lnk.classList.contains('nav-active-pill'));
-              if (fromIdx < 0) fromIdx = 0;
-              if (fromIdx === toIdx) return;
-
-              ev.preventDefault();
-              if (sweeping && sweepTimer) clearTimeout(sweepTimer);
-              sweeping = true;
-
-              const stepDir = toIdx > fromIdx ? 1 : -1;
-              const steps = [];
-              for (let i = fromIdx; i !== toIdx + stepDir; i += stepDir) {
-                steps.push(i);
-              }
-              const hopMs = Math.max(55, Math.min(85, Math.round(420 / Math.max(1, steps.length - 1))));
-              activateStep(steps[0]);
-              let cursor = 1;
-
-              const advance = () => {
-                if (cursor < steps.length) {
-                  activateStep(steps[cursor]);
-                  cursor += 1;
-                  sweepTimer = setTimeout(advance, hopMs);
-                } else {
-                  sweepTimer = setTimeout(() => {
-                    sweeping = false;
-                    navigateTo(href);
-                  }, 90);
-                }
-              };
-              sweepTimer = setTimeout(advance, 20);
-            });
-          });
-        }
-      })();
 
       document.getElementById('ehHeaderUserBtn').onclick = () => {
         if (user) navigateTo('/account/');
@@ -1420,27 +1221,23 @@
       if (cmdBtn) cmdBtn.onclick = openCommandPalette;
       const switcherBtn = document.getElementById('ehAppSwitcherBtn');
       if (switcherBtn) switcherBtn.onclick = () => toggleAppSwitcher();
-      if (!window.__EHOSER_TAB_SWITCHER_BOUND) {
-        window.__EHOSER_TAB_SWITCHER_BOUND = true;
-        document.addEventListener('keydown', (e) => {
-          if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
-          const openPanel = document.getElementById('ehAppSwitcherPanel');
-          if (openPanel) {
-            e.preventDefault();
-            toggleAppSwitcher(false);
-            return;
-          }
-          const ae = document.activeElement;
-          const tag = ae ? String(ae.tagName || '').toUpperCase() : '';
-          const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ae && ae.isContentEditable);
-          if (isTyping || document.getElementById('ehoser-cmd-palette')) return;
-          e.preventDefault();
-          toggleAppSwitcher(true);
-        });
+      const menu = document.getElementById('ehMobileNav');
+      const menuBtn = document.getElementById('ehMobileMenuBtn');
+      function setMenu(open) {
+        menu.classList.toggle('hidden', !open);
+        menuBtn.setAttribute('aria-expanded', String(open));
+        menuBtn.firstElementChild.textContent = open ? 'close' : 'menu';
       }
-      document.getElementById('ehMobileMenuBtn').onclick = () => {
-        document.getElementById('ehMobileNav').classList.toggle('hidden');
-      };
+      menuBtn.onclick = () => setMenu(menu.classList.contains('hidden'));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !menu.classList.contains('hidden')) {
+          setMenu(false);
+          menuBtn.focus();
+        }
+      });
+      document.addEventListener('click', (event) => {
+        if (!menu.classList.contains('hidden') && !menuBtn.contains(event.target)) setMenu(false);
+      });
       applyTheme(isKindlyMode ? (userThemeMeta.kindly ? userThemeMeta.id : 'kindly') : ((user && user.active_theme) || localStorage.getItem(THEME_KEY) || 'golden'));
 
       const existingBanner = document.getElementById('ehOwnerGlobalBanner');
@@ -1487,7 +1284,7 @@
       if (user && user.email && user.email.includes('@') && !user.email_verified && !verifyHidden && activeKey !== 'account' && !document.getElementById('ehVerifyBanner')) {
         const banner = document.createElement('div');
         banner.id = 'ehVerifyBanner';
-        banner.className = 'fixed bottom-4 left-4 right-4 sm:right-auto sm:left-5 sm:bottom-5 z-[110] sm:max-w-sm rounded-2xl bg-[#100c07]/95 backdrop-blur-xl border border-amber-300/30 p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.85)] flex items-center gap-3';
+        banner.className = 'fixed bottom-4 left-4 right-4 sm:right-auto sm:left-5 sm:bottom-5 z-[110] sm:max-w-sm rounded-2xl bg-surface-container-low/95 backdrop-blur-xl border border-white/15 p-3.5 shadow-[0_18px_48px_rgba(0,0,0,0.6)] flex items-center gap-3';
         banner.innerHTML = `
           <span aria-hidden="true" class="material-symbols-outlined text-amber-400 text-[22px] shrink-0">mark_email_unread</span>
           <div class="min-w-0 flex-1">
@@ -1539,7 +1336,7 @@
         const iconMap = { info: 'campaign', warning: 'warning', success: 'verified', promo: 'auto_awesome' };
         const annBox = document.createElement('div');
         annBox.id = 'ehPlatformAnnouncement';
-        annBox.className = `fixed top-5 right-5 z-[115] max-w-sm rounded-2xl bg-[#120e07]/95 backdrop-blur-xl border ${styleMap[ann.type] || styleMap.info} p-3.5 shadow-[0_18px_48px_rgba(0,0,0,0.85)] flex items-start gap-3`;
+        annBox.className = `fixed top-20 right-5 z-[115] max-w-sm rounded-2xl bg-surface-container-low/95 backdrop-blur-xl border ${styleMap[ann.type] || styleMap.info} p-3.5 shadow-[0_18px_48px_rgba(0,0,0,0.6)] flex items-start gap-3`;
         const safeHref = ann.ctaHref && ann.ctaHref.startsWith('/') ? ann.ctaHref : '';
         annBox.innerHTML = `
           <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5">${iconMap[ann.type] || 'campaign'}</span>
@@ -1559,20 +1356,11 @@
 
     if (footerTarget) {
       footerTarget.innerHTML = `
-        <footer class="relative z-10 w-full border-t border-white/10 bg-[#090704]/60 backdrop-blur-md mt-8">
-          <div class="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-primary">ehoser+</span>
-              <span class="text-white/25">·</span>
-              <span>Mehr als eine Plattform</span>
-            </div>
-            <div class="flex flex-wrap items-center justify-center gap-4">
-              <a href="/" class="hover:text-primary transition">Start</a>
-              <a href="/chat/" class="hover:text-primary transition">Chat</a>
-              <a href="/control-center/" class="hover:text-primary transition">Apps</a>
-              ${isKindlyMode ? '' : '<a href="/labs/" class="hover:text-primary transition">ehoser bot</a>'}
-              <a href="/account/" class="hover:text-primary transition">Mein Konto</a>
-            </div>
+        <footer>
+          <span>© 2026 ehoser+</span>
+          <div class="flex flex-wrap gap-5">
+            <button onclick="EhoserUI.openLegalModal('datenschutz')">Datenschutz</button>
+            <button onclick="EhoserUI.openLegalModal('impressum')">Impressum</button>
           </div>
         </footer>
       `;
@@ -1608,7 +1396,7 @@
     if (old) old.remove();
     const banner = document.createElement('div');
     banner.id = 'ehoser-incoming-call';
-    banner.className = 'fixed top-24 right-4 sm:right-6 z-[9996] w-[calc(100vw-2rem)] max-w-sm rounded-2xl bg-gradient-to-br from-[#281e0c]/95 via-[#18130a]/95 to-[#0b0904]/95 backdrop-blur-2xl border-2 border-primary/70 p-4 shadow-[0_0_50px_rgba(245,158,11,0.5)] animate-fade-in';
+    banner.className = 'fixed top-20 right-4 sm:right-6 z-[9996] w-[calc(100vw-2rem)] max-w-sm rounded-2xl bg-surface-container-low/95 backdrop-blur-2xl border border-primary/50 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.65)] animate-fade-in';
     const isVideo = inv.mode === 'video';
     banner.innerHTML = `
       <div class="flex items-center gap-3.5">
@@ -1676,11 +1464,12 @@
     const apps = [
       { label: 'Startseite', desc: 'Übersicht & Schnellstart', icon: 'home', href: '/' },
       { label: 'Chat & Anrufe', desc: 'Nachrichten, Sprach- & Videoanrufe', icon: 'forum', href: '/chat/' },
-      { label: 'Control Center', desc: 'Alle Apps auf einen Blick', icon: 'apps', href: '/control-center/' },
-      ...(kindly ? [] : [{ label: 'ehoser bot', desc: 'KI-Studio mit EB1–EB7', icon: 'smart_toy', href: '/labs/' }]),
+      { label: 'Secrets', desc: 'Passcode-Tresor & Freigaben', icon: 'shield_lock', href: '/secrets/' },
+      { label: 'Apps', desc: 'Alle Apps auf einen Blick', icon: 'apps', href: '/control-center/' },
+      ...(kindly ? [] : [{ label: 'Labs', desc: 'KI-Studio mit EB1–EB7', icon: 'smart_toy', href: '/labs/' }]),
       { label: 'KI-Assistent', desc: 'Direkt Fragen stellen', icon: 'auto_awesome', href: '/control-center/?app=ki' },
       { label: 'Spiele', desc: 'Spielen & Coins sammeln', icon: 'sports_esports', href: '/control-center/?app=games' },
-      { label: 'Weltkarte', desc: 'Interaktive Weltkarte', icon: 'public', href: '/control-center/?app=world' },
+      { label: 'Weltkarte', desc: 'Interaktive Weltkarte', icon: 'public', href: '/control-center/?app=map' },
       { label: 'Notizen', desc: 'Schnelle Notizen speichern', icon: 'edit_note', href: '/control-center/?app=notes' },
       { label: 'Wetter', desc: 'Aktuelle Vorhersage', icon: 'partly_cloudy_day', href: '/control-center/?app=weather' },
       { label: 'Mein Konto', desc: 'Profil, Design & Sicherheit', icon: 'manage_accounts', href: '/account/' },
@@ -1695,18 +1484,17 @@
     backdrop.id = 'ehAppSwitcherBackdrop';
     backdrop.className = 'fixed inset-0 z-[180] bg-black/55 backdrop-blur-md flex items-start justify-center pt-20 px-4 transition-opacity duration-200 opacity-0';
     backdrop.innerHTML = `
-      <div id="ehAppSwitcherPanel" class="w-full max-w-3xl rounded-3xl bg-[#100c07]/95 backdrop-blur-2xl border border-amber-300/25 shadow-[0_28px_80px_rgba(0,0,0,0.8)] p-5 sm:p-6 transition-all duration-200 ease-out" style="opacity:0; transform: translateY(-10px) scale(0.98);">
+      <div id="ehAppSwitcherPanel" class="w-full max-w-3xl rounded-3xl bg-surface-container-low/95 backdrop-blur-2xl border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.65)] p-5 sm:p-6 transition-all duration-200 ease-out" style="opacity:0; transform: translateY(-10px) scale(0.98);">
         <div class="flex items-center justify-between gap-3 pb-3.5 mb-4 border-b border-white/10">
           <div class="flex items-center gap-2.5">
             <span class="w-8 h-8 rounded-xl bg-primary/15 border border-primary/35 flex items-center justify-center text-primary">
               <span aria-hidden="true" class="material-symbols-outlined text-[18px]">grid_view</span>
             </span>
             <div>
-              <div class="text-sm font-extrabold text-white">Alle Apps</div>
-              <div class="text-[11px] text-on-surface-variant">Drücke <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">Tab</kbd> oder <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">Esc</kbd> zum Schließen</div>
+              <div class="text-lg font-semibold text-white">Schnellzugriff</div>
             </div>
           </div>
-          <button id="ehAppSwitcherClose" type="button" aria-label="App-Switcher schließen" class="w-8 h-8 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 flex items-center justify-center text-on-surface-variant hover:text-white transition">
+          <button id="ehAppSwitcherClose" type="button" aria-label="Schnellzugriff schließen" class="w-8 h-8 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 flex items-center justify-center text-on-surface-variant hover:text-white transition">
             <span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>

@@ -160,15 +160,14 @@
     function renderPasscodeSetup() {
       root.innerHTML = `
         <div class="max-w-md mx-auto py-4">
-          <div class="rounded-3xl bg-surface-container-lowest/90 border border-primary/30 p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.65)] flex flex-col gap-5">
+          <div class="flex flex-col gap-5">
             <div class="flex flex-col items-center text-center gap-2.5">
               <div class="w-16 h-16 rounded-2xl bg-primary/15 border border-primary/40 flex items-center justify-center text-primary shadow-[0_0_25px_rgba(245,158,11,0.22)]">
                 <span class="material-symbols-outlined text-[34px]">shield_lock</span>
               </div>
-              <span class="px-3 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-[10px] font-mono uppercase tracking-widest text-primary font-bold">Passcode erstellen</span>
-              <h3 class="font-headline-sm text-2xl font-extrabold text-on-surface">ehoser Secrets einrichten</h3>
-              <p class="text-xs text-on-surface-variant leading-relaxed">
-                Erstelle zuerst deinen persönlichen <strong>Passcode</strong>. Nur mit diesem Passcode lassen sich deine Geheimnisse öffnen – danach kannst du gezielt vertraute Nutzer entsperren.
+              <h3 class="font-headline-sm text-2xl font-extrabold text-on-surface">Tresor einrichten</h3>
+              <p class="text-sm text-on-surface-variant leading-relaxed">
+                Wähle einen eigenen Passcode für deinen Tresor. Du kannst später einzelne Einträge mit anderen teilen.
               </p>
             </div>
 
@@ -181,22 +180,22 @@
 
             <form id="secSetupForm" class="flex flex-col gap-3.5">
               <div>
-                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Neuer Passcode (mind. 4 Zeichen)</label>
+                <label class="text-sm text-on-surface-variant block mb-1">Neuer Passcode (mind. 4 Zeichen)</label>
                 <div class="relative">
                   <input id="secSetupPin" type="password" minlength="4" maxlength="64" required autocomplete="new-password" placeholder="Passcode eingeben..." class="w-full px-4 py-3 pr-11 rounded-xl bg-surface-container-high border border-primary/25 text-sm text-on-surface focus:outline-none focus:border-primary" />
-                  <button type="button" id="secSetupToggleEye" class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary">
+                  <button type="button" id="secSetupToggleEye" aria-label="Passcode ein- oder ausblenden" class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary">
                     <span class="material-symbols-outlined text-[19px]">visibility</span>
                   </button>
                 </div>
               </div>
               <div>
-                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Passcode bestätigen</label>
+                <label class="text-sm text-on-surface-variant block mb-1">Passcode bestätigen</label>
                 <input id="secSetupPinConfirm" type="password" minlength="4" maxlength="64" required autocomplete="new-password" placeholder="Passcode wiederholen..." class="w-full px-4 py-3 rounded-xl bg-surface-container-high border border-primary/25 text-sm text-on-surface focus:outline-none focus:border-primary" />
               </div>
               <div id="secSetupErr" class="hidden text-xs text-error font-medium"></div>
               <button type="submit" class="w-full py-3 rounded-xl btn-legend-gold text-sm font-extrabold flex items-center justify-center gap-2 mt-1">
                 <span class="material-symbols-outlined text-[18px]">verified_user</span>
-                <span>Passcode erstellen &amp; Tresor öffnen</span>
+                <span>Tresor erstellen</span>
               </button>
             </form>
           </div>
@@ -247,13 +246,12 @@
     function renderLockScreen() {
       root.innerHTML = `
         <div class="max-w-md mx-auto py-4">
-          <div class="rounded-3xl bg-surface-container-lowest/90 border border-primary/30 p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.65)] flex flex-col gap-5">
+          <div class="flex flex-col gap-5">
             <div class="flex flex-col items-center text-center gap-2.5">
               <div class="w-16 h-16 rounded-2xl bg-primary/15 border border-primary/40 flex items-center justify-center text-primary shadow-[0_0_25px_rgba(245,158,11,0.25)]">
                 <span class="material-symbols-outlined text-[34px]">lock</span>
               </div>
-              <span class="px-3 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-[10px] font-mono uppercase tracking-widest text-primary font-bold">Passcode geschützt</span>
-              <h3 class="font-headline-sm text-2xl font-extrabold text-on-surface">ehoser Secrets entsperren</h3>
+              <h3 class="font-headline-sm text-2xl font-extrabold text-on-surface">Tresor öffnen</h3>
               <p class="text-xs text-on-surface-variant">
                 Gib deinen Passcode ein, um deine verschlüsselten Geheimnisse zu lesen und Nutzer zu entsperren.
               </p>
@@ -332,7 +330,7 @@
             </h3>
             <button type="button" id="closeResetModal" class="text-outline hover:text-on-surface"><span class="material-symbols-outlined">close</span></button>
           </div>
-          <p class="text-xs text-on-surface-variant leading-relaxed">
+          <p class="text-sm text-on-surface-variant leading-relaxed">
             Wenn du deinen Passcode vergessen hast, kann der Tresor mit deinem <strong>Account-Passwort</strong> zurückgesetzt werden. <strong class="text-error">Alle bisher gespeicherten eigenen Geheimnisse und Freigaben werden dabei gelöscht.</strong>
           </p>
           <input id="resetAccPw" type="password" placeholder="Dein ehoser+ Account-Passwort..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-error" />
@@ -380,15 +378,15 @@
           </div>
           <form id="chgPinForm" class="flex flex-col gap-3">
             <div>
-              <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Aktueller Passcode</label>
+              <label class="text-sm text-on-surface-variant block mb-1">Aktueller Passcode</label>
               <input id="chgCurPin" type="password" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary" />
             </div>
             <div>
-              <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Neuer Passcode (4–64 Zeichen)</label>
+              <label class="text-sm text-on-surface-variant block mb-1">Neuer Passcode (4–64 Zeichen)</label>
               <input id="chgNewPin" type="password" minlength="4" maxlength="64" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary" />
             </div>
             <div>
-              <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Neuen Passcode bestätigen</label>
+              <label class="text-sm text-on-surface-variant block mb-1">Neuen Passcode bestätigen</label>
               <input id="chgNewPin2" type="password" minlength="4" maxlength="64" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm focus:outline-none focus:border-primary" />
             </div>
             <div id="chgPinErr" class="hidden text-xs text-error"></div>
@@ -767,15 +765,15 @@
                 <span class="text-[10px] font-mono text-outline">AES-256-GCM</span>
               </div>
               <div>
-                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Titel / Bezeichnung</label>
+                <label class="text-sm text-on-surface-variant block mb-1">Titel / Bezeichnung</label>
                 <input id="secTitleInput" type="text" maxlength="120" value="${escHtml(state.draftTitle)}" placeholder="z.B. Geheimer Code, Tagebuch, WLAN..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-high border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary" />
               </div>
               <div>
-                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1.5">Kategorie</label>
+                <label class="text-sm text-on-surface-variant block mb-1.5">Kategorie</label>
                 <div class="flex flex-wrap gap-1.5">${catPillsHtml}</div>
               </div>
               <div>
-                <label class="font-label-xs text-[10px] uppercase text-outline block mb-1">Geheimnis</label>
+                <label class="text-sm text-on-surface-variant block mb-1">Geheimnis</label>
                 <textarea id="secContentInput" rows="5" maxlength="10000" required placeholder="Schreibe hier dein Geheimnis rein...">${escHtml(state.draftContent)}</textarea>
               </div>
               <div class="flex gap-2">

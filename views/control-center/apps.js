@@ -7,106 +7,106 @@
     {
       id: 'ki',
       title: 'KI-Assistent',
-      desc: 'Drei KI-Modi für Alltag, tiefes Nachdenken und komplexe Aufgaben.',
-      badge: '3 KI-Modelle',
+      desc: 'Fragen stellen und Ideen sammeln',
       cat: 'ki',
-      asset: '/shared/assets/app-ki.jpg'
+      icon: 'auto_awesome',
+      tone: 'honey'
     },
     {
       id: 'map',
       title: 'Weltkarte',
-      desc: 'Interaktive OpenStreetMap- & Satellitenkarte mit Ortssuche & Schnellzielen.',
-      badge: 'Leaflet Live',
+      desc: 'Orte auf der Karte finden',
       cat: 'ki',
-      asset: '/shared/assets/app-map.jpg'
+      icon: 'public',
+      tone: 'blue'
     },
     {
       id: 'weather',
       title: 'Live-Wetter',
-      desc: 'Echtzeit-Temperatur, Wind, Luftfeuchte & Schnellauswahl weltweit.',
-      badge: 'Open-Meteo',
+      desc: 'Das Wetter vor Ort prüfen',
       cat: 'ki',
-      asset: '/shared/assets/app-weather.jpg'
+      icon: 'partly_cloudy_day',
+      tone: 'mint'
     },
     {
       id: 'news',
       title: 'Nachrichten',
-      desc: 'Aktuelle Tagesschau- & Tech-Headlines mit Suchfilter im Control Center.',
-      badge: 'Live Feed',
+      desc: 'Schlagzeilen lesen',
       cat: 'ki',
-      asset: '/shared/assets/app-news.jpg'
+      icon: 'newspaper',
+      tone: 'lilac'
     },
     {
       id: 'secrets',
       title: 'ehoser Secrets',
-      desc: 'Geheimnisse mit Passcode schützen & gezielt vertraute Nutzer zum Mitlesen entsperren.',
-      badge: 'Passcode Tresor',
+      desc: 'Privates aufbewahren',
       cat: 'prod',
-      asset: '/shared/assets/app-security.jpg'
+      icon: 'lock',
+      tone: 'lilac'
     },
     {
       id: 'notes',
       title: 'Notizen',
-      desc: 'Notizen anheften, bearbeiten, durchsuchen und sicher speichern.',
-      badge: 'Cloud Sync',
+      desc: 'Gedanken festhalten',
       cat: 'prod',
-      asset: '/shared/assets/app-notes.jpg'
+      icon: 'edit_note',
+      tone: 'honey'
     },
     {
       id: 'todos',
       title: 'Aufgaben',
-      desc: 'Aufgaben übersichtlich planen, priorisieren und abhaken.',
-      badge: 'Produktivität',
+      desc: 'Deinen Tag planen',
       cat: 'prod',
-      asset: '/shared/assets/app-todos.jpg'
+      icon: 'task_alt',
+      tone: 'mint'
     },
     {
       id: 'calc',
       title: 'Taschenrechner',
-      desc: 'Wissenschaftlicher Rechner mit Tastatur-Support, Verlauf & Funktionen.',
-      badge: 'Wissenschaft',
+      desc: 'Rechnen und Ergebnisse prüfen',
       cat: 'prod',
-      asset: '/shared/assets/app-calc.jpg'
+      icon: 'calculate',
+      tone: 'blue'
     },
     {
       id: 'sites',
       title: 'Sites Studio',
-      desc: 'Eigene Microsites mit Live-Vorschau erstellen und sicher veröffentlichen.',
-      badge: 'Web Builder',
+      desc: 'Eigene Webseiten gestalten',
       cat: 'prod',
-      asset: '/shared/assets/app-sites.jpg'
+      icon: 'web',
+      tone: 'blue'
     },
     {
       id: 'security',
       title: 'Passwort-Generator',
-      desc: 'Sichere Passwörter erstellen, Stärke prüfen und Texte umwandeln.',
-      badge: 'Web Crypto',
+      desc: 'Passwörter erstellen',
       cat: 'dev',
-      asset: '/shared/assets/app-security.jpg'
+      icon: 'key',
+      tone: 'mint'
     },
     {
       id: 'qr',
       title: 'QR-Code Studio',
-      desc: 'QR-Codes im Golden- oder Classic-Look erzeugen & als PNG laden.',
-      badge: 'Studio HD',
+      desc: 'QR-Codes erstellen',
       cat: 'dev',
-      asset: '/shared/assets/app-qr.jpg'
+      icon: 'qr_code_2',
+      tone: 'lilac'
     },
     {
       id: 'sandbox',
       title: 'Code-Werkbank',
-      desc: 'JSON formatieren und JavaScript direkt im Browser testen.',
-      badge: 'Dev Tool',
+      desc: 'Code und JSON testen',
       cat: 'dev',
-      asset: '/shared/assets/app-sandbox.jpg'
+      icon: 'code',
+      tone: 'honey'
     },
     {
       id: 'games',
       title: 'Spiele-Welt & Coins',
-      desc: 'Viele Spiele mit Altersfilter & Jugendschutz – sammle beim Spielen Coins.',
-      badge: 'Arcade + Coins',
+      desc: 'Eine Runde spielen',
       cat: 'games',
-      asset: '/shared/assets/app-games.jpg'
+      icon: 'sports_esports',
+      tone: 'blue'
     }
   ];
 
@@ -130,21 +130,10 @@
     }
 
     grid.innerHTML = filtered.map((app) => `
-      <button data-app-id="${app.id}" class="cc-app-card gold-glass-card rounded-2xl p-5 text-left flex flex-col justify-between gap-4 group border border-primary/20 hover:border-primary/55 bg-gradient-to-b from-[#231b0e]/85 to-[#141008]/95 shadow-[0_8px_28px_rgba(0,0,0,0.65)] transition-all hover:-translate-y-0.5">
-        <div class="flex items-start justify-between gap-3">
-          <div class="p-0.5 rounded-2xl bg-gradient-to-tr from-amber-500/70 via-yellow-300/60 to-amber-800/60 shadow-[0_0_20px_rgba(245,158,11,0.25)] group-hover:scale-105 transition-transform">
-            <img src="${escHtml(app.asset)}" alt="${escHtml(app.title)}" class="w-14 h-14 rounded-2xl object-cover bg-[#141008]" loading="lazy" />
-          </div>
-          <span class="px-2.5 py-0.5 rounded-full bg-surface-container-highest text-primary font-mono text-[10px] font-semibold border border-primary/20">${escHtml(app.badge)}</span>
-        </div>
-        <div>
-          <h3 class="font-headline-sm text-base font-bold text-on-surface group-hover:text-primary transition-colors">${escHtml(app.title)}</h3>
-          <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">${escHtml(app.desc)}</p>
-        </div>
-        <div class="flex items-center justify-between text-xs font-mono text-primary pt-2.5 border-t border-outline-variant/20">
-          <span>App öffnen</span>
-          <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
-        </div>
+      <button data-app-id="${app.id}" class="cc-app-card shortcut">
+        <span class="tile-icon material-symbols-outlined ${app.tone}" aria-hidden="true">${app.icon}</span>
+        <span><strong>${escHtml(app.title)}</strong><small>${escHtml(app.desc)}</small></span>
+        <span class="launch material-symbols-outlined" aria-hidden="true">arrow_outward</span>
       </button>
     `).join('');
 
@@ -161,24 +150,35 @@
     document.getElementById('appRunnerView').classList.add('hidden');
     document.getElementById('appRunnerView').classList.remove('flex');
     document.getElementById('appsHubView').classList.remove('hidden');
+    const url = new URL(location.href);
+    if (url.searchParams.has('app')) {
+      url.searchParams.delete('app');
+      history.replaceState(null, '', url);
+    }
+    window.scrollTo(0, 0);
   }
 
   function openApp(appId) {
     const app = IMPORTANT_APPS.find((a) => a.id === appId);
-    if (!app) return;
+    const user = window.__EHOSER_USER__;
+    if (!app || (app.id === 'sandbox' && (user?.isKindly || user?.account_type === 'kindly'))) return;
     if (typeof activeCleanup === 'function') {
       try { activeCleanup(); } catch {}
       activeCleanup = null;
     }
     document.getElementById('appsHubView').classList.add('hidden');
+    const url = new URL(location.href);
+    url.searchParams.set('app', app.id);
+    history.replaceState(null, '', url);
+    window.scrollTo(0, 0);
     const runner = document.getElementById('appRunnerView');
     runner.classList.remove('hidden');
     runner.classList.add('flex');
     document.getElementById('runnerTitle').textContent = app.title;
     document.getElementById('runnerDesc').textContent = app.desc;
-    document.getElementById('runnerBadge').textContent = app.badge;
-    const assetEl = document.getElementById('runnerAssetImg');
-    if (assetEl) assetEl.src = app.asset;
+    const icon = document.getElementById('runnerIcon');
+    icon.textContent = app.icon;
+    icon.className = 'tile-icon material-symbols-outlined ' + app.tone;
 
     const container = document.getElementById('runnerContent');
     container.innerHTML = '';
@@ -203,19 +203,19 @@
   // ── 1. EHOSER AI STUDIO (STANDARD / THINKING / PRO VIA GROQ) ──────────────
   function buildKIApp(root) {
     const MODELS = [
-      { id: 'standard', name: 'ehoser AI Standard', sub: 'Blitzschnell (Groq Llama 8B)', icon: 'bolt' },
-      { id: 'thinking', name: 'ehoser AI Thinking', sub: 'Reasoning & Logik (Groq Qwen 3)', icon: 'psychology' },
-      { id: 'pro', name: 'ehoser AI Pro', sub: 'Flaggschiff-Experte (Groq 120B)', icon: 'workspace_premium' }
+      { id: 'standard', name: 'Standard', sub: 'Für schnelle Antworten', icon: 'bolt' },
+      { id: 'thinking', name: 'Thinking', sub: 'Für knifflige Fragen', icon: 'psychology' },
+      { id: 'pro', name: 'Pro', sub: 'Für komplexe Aufgaben', icon: 'workspace_premium' }
     ];
     let selectedTier = localStorage.getItem('ehoser_ai_tier') || 'standard';
     const history = JSON.parse(localStorage.getItem('ehoser_ki_history') || '[]');
     if (!history.length) {
-      history.push({ role: 'assistant', content: 'Willkommen im ehoser AI Studio. Wähle oben zwischen ehoser AI Standard, Thinking oder Pro und stelle deine Frage.', provider: 'ehoser AI System' });
+      history.push({ role: 'assistant', content: 'Hallo! Wobei kann ich dir helfen?', provider: 'ehoser AI System' });
     }
 
     root.innerHTML = `
-      <div class="flex flex-col gap-3 h-[520px]">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="kiModelSelector"></div>
+      <div class="flex flex-col gap-3 h-[clamp(490px,62dvh,740px)]">
+        <div class="grid grid-cols-3 gap-2" id="kiModelSelector"></div>
         <div class="flex flex-wrap items-center gap-2">
           <button class="ki-q px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-primary text-xs flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-primary">menu_book</span> Thema erklären</button>
           <button class="ki-q px-3 py-1.5 rounded-lg bg-surface-container-high hover:text-primary text-xs flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-primary">summarize</span> Text zusammenfassen</button>
@@ -230,12 +230,12 @@
           </div>
           <div id="kiMemChips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
         </div>
-        <div id="kiChatBox" class="flex-1 overflow-y-auto bg-surface-container-lowest rounded-2xl p-4 flex flex-col gap-3 border border-primary/20"></div>
+        <div id="kiChatBox" class="min-h-[150px] flex-1 overflow-y-auto bg-surface-container-lowest rounded-2xl p-4 flex flex-col gap-3 border border-primary/20"></div>
         <div class="flex gap-2">
-          <input id="kiPromptInput" type="text" placeholder="Frag ehoser AI etwas..." class="flex-1 px-4 py-3 rounded-xl bg-surface-container-lowest border border-primary/25 text-sm focus:outline-none focus:border-primary" />
-          <button id="kiSendBtn" class="px-5 py-3 rounded-xl bg-gradient-to-r from-primary-container to-primary text-on-primary-container font-bold text-sm flex items-center gap-1.5">
+          <input id="kiPromptInput" aria-label="Frage" type="text" placeholder="Frag ehoser AI etwas..." class="flex-1 px-4 py-3 rounded-xl bg-surface-container-lowest border border-primary/25 text-sm focus:outline-none focus:border-primary" />
+          <button id="kiSendBtn" aria-label="Senden" class="px-4 py-3 rounded-xl btn-legend-gold font-bold text-sm flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">send</span>
-            <span>Senden</span>
+            <span class="hidden sm:inline">Senden</span>
           </button>
         </div>
       </div>
@@ -246,13 +246,13 @@
       selBox.innerHTML = MODELS.map((m) => {
         const active = m.id === selectedTier;
         return `
-          <button type="button" data-tier="${m.id}" class="ki-tier-btn p-3 rounded-xl border text-left flex items-center gap-2.5 transition ${active ? 'bg-primary/20 border-primary shadow-[0_0_20px_rgba(245,158,11,0.2)]' : 'bg-surface-container-lowest border-outline-variant/30 hover:border-primary/40'}">
+          <button type="button" data-tier="${m.id}" aria-pressed="${active}" class="ki-tier-btn p-3 rounded-xl border text-left flex items-center gap-2.5 transition ${active ? 'bg-primary/10 border-primary' : 'bg-surface-container-lowest border-outline-variant/30 hover:border-primary/40'}">
             <div class="w-9 h-9 rounded-lg ${active ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-primary'} flex items-center justify-center shrink-0">
               <span class="material-symbols-outlined text-[20px]">${m.icon}</span>
             </div>
             <div class="min-w-0">
               <div class="text-xs font-bold ${active ? 'text-primary' : 'text-on-surface'} truncate">${m.name}</div>
-              <div class="text-[10px] text-outline truncate">${m.sub}</div>
+              <div class="text-xs text-outline truncate">${m.sub}</div>
             </div>
           </button>
         `;
@@ -348,7 +348,21 @@
   }
 
   // ── 2. WELTKARTE (LEAFLET) ────────────────────────────────────────────────
+  // The map is the only app that needs Leaflet.
   function buildMapApp(root) {
+    if (window.L) return showMap(root);
+    root.innerHTML = '<p class="text-outline">Karte wird geladen …</p>';
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    script.onload = script.onerror = () => { activeCleanup = showMap(root) || null; };
+    document.head.append(link, script);
+    return () => { script.onload = script.onerror = null; };
+  }
+
+  function showMap(root) {
     root.innerHTML = `
       <div class="flex flex-col gap-3">
         <div class="flex flex-wrap gap-2">
@@ -1359,9 +1373,7 @@
       btn.onclick = () => {
         activeCat = btn.dataset.appCat;
         document.querySelectorAll('.app-cat-btn').forEach((b) => {
-          b.className = b === btn
-            ? 'app-cat-btn px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary-container text-xs font-bold whitespace-nowrap'
-            : 'app-cat-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-xs whitespace-nowrap';
+          b.setAttribute('aria-pressed', String(b === btn));
         });
         renderAppsGrid();
       };

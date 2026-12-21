@@ -1,10 +1,19 @@
-const CACHE_NAME = 'ehoser-plus-offline-v3';
+const CACHE_NAME = 'ehoser-plus-offline-v5';
 const APP_SHELL_URLS = [
   '/chat/?app=1',
   '/chat/',
   '/login/?app=1',
   '/shared/ehoser-ui.js',
-  '/shared/ehoser-theme.css'
+  '/shared/ehoser-theme.css',
+  '/shared/layout.css',
+  '/shared/access.css',
+  '/shared/chat.css',
+  '/shared/dashboard.css',
+  '/shared/assets/abendsee.webp',
+  '/shared/assets/chat-pattern.svg',
+  '/shared/fonts/outfit.woff2',
+  '/shared/fonts/symbols.woff2',
+  '/shared/mark.svg'
 ];
 
 self.addEventListener('install', (event) => {
