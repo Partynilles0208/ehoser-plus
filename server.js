@@ -2264,6 +2264,10 @@ async function requestHandler(req, res) {
       }
     }
 
+    if (await require('./lib/store-catalog')({ req, res, pathname, method, db, readJsonBody, sendJson,
+      authorize: async () => { const user = await getCurrentUser(req); return user && isAdminUser(user, ownerCfg); }
+    })) return;
+
     // ── SERVER-SIDE ACCESS CODE GATE (020818) ─────────────────────────────────
     if (pathname === '/api/gate/status' && method === 'GET') {
       return sendJson(res, 200, { unlocked: ownerCfg.gateEnabled === false || hasValidGateCookie(req), gateEnabled: ownerCfg.gateEnabled !== false, devQuickTestLogin: DEV_QUICK_TEST_LOGIN });
